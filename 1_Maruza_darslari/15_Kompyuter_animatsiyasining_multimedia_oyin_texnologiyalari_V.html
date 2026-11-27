@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15-ma’ruza. Kompyuter animatsiyasining multimedia, oʻyin texnologiyalari, VR/AR va ta’limdagi qoʻllanilishi — Kompyuter animatsiyasi</title>
+<meta name="description" content="Animatsiya bugun kinoteatrdan ancha keng: smartfon, oʻquv platformasi, muzey, tibbiy simulyator, VR shlem va avtomobil paneli. Yakuniy ma’ruzada sohalar, ularning texnik talablari (360°, 90 fps, ekvirektangulyar proyeksiya), Mayerning ta’limiy animatsiya tamoyillari va kasbiy yoʻllaringizni jonli namoyishlar orqali koʻrib chiqamiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="rt">
+<script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "rt", "title": "Kompyuter animatsiyasining multimedia, oʻyin texnologiyalari, VR/AR va ta’limdagi qoʻllanilishi", "lead": "Animatsiya bugun kinoteatrdan ancha keng: smartfon, oʻquv platformasi, muzey, tibbiy simulyator, VR shlem va avtomobil paneli. Yakuniy ma’ruzada sohalar, ularning texnik talablari (360°, 90 fps, ekvirektangulyar proyeksiya), Mayerning ta’limiy animatsiya tamoyillari va kasbiy yoʻllaringizni jonli namoyishlar orqali koʻrib chiqamiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["multimedia mahsulotlarida animatsiyaning vazifalarini sohalar boʻyicha tushuntira olasiz", "oʻyin va animatsiya industriyasidagi kasblar, ularning vazifalari va vositalarini ajrata olasiz", "VR, AR, MR va 360° video farqlarini, Milgram kontinuumini va VR uchun animatsiya qoidalarini (90 fps, kinetoz) izohlay olasiz", "ekvirektangulyar proyeksiyani (2:1, uzunlik/kenglik → piksel) hisoblay olasiz va AE CC 2018 VR vositalarini sanay olasiz", "Mayerning multimedia tamoyillarini ta’limiy animatsiya loyihasida qoʻllay olasiz", "sohaning zamonaviy tendensiyalari (real vaqt dvigatellari, virtual ishlab chiqarish, generativ AI) va oʻz kasbiy rivojlanish yoʻlingizni baholay olasiz"], "plan": ["Multimedia mahsulotlarida animatsiyaning oʻrni", "Oʻyin industriyasida animatsiya va kasblar", "Virtual va toʻldirilgan reallik (VR/AR) texnologiyalarida animatsiya", "Ta’limda animatsiya: multimedia orqali oʻqitishning ilmiy tamoyillari", "Animatsiya sohasining zamonaviy tendensiyalari va kasbiy rivojlanish yoʻllari"], "file": "15_Kompyuter_animatsiyasining_multimedia_oyin_texnologiyalari_V.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Rt</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Ma’ruza darsi / 15-ma’ruza</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Ma’ruza darsi · Interaktiv va real vaqt</span>
+  <h1>Kompyuter animatsiyasining multimedia, oʻyin texnologiyalari, VR/AR va ta’limdagi qoʻllanilishi</h1>
+  <p class="lead">Animatsiya bugun kinoteatrdan ancha keng: smartfon, oʻquv platformasi, muzey, tibbiy simulyator, VR shlem va avtomobil paneli. Yakuniy ma’ruzada sohalar, ularning texnik talablari (360°, 90 fps, ekvirektangulyar proyeksiya), Mayerning ta’limiy animatsiya tamoyillari va kasbiy yoʻllaringizni jonli namoyishlar orqali koʻrib chiqamiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>15-ma’ruza</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Interaktiv va real vaqt</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">15</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>multimedia mahsulotlarida animatsiyaning vazifalarini sohalar boʻyicha tushuntira olasiz</li><li>oʻyin va animatsiya industriyasidagi kasblar, ularning vazifalari va vositalarini ajrata olasiz</li><li>VR, AR, MR va 360° video farqlarini, Milgram kontinuumini va VR uchun animatsiya qoidalarini (90 fps, kinetoz) izohlay olasiz</li><li>ekvirektangulyar proyeksiyani (2:1, uzunlik/kenglik → piksel) hisoblay olasiz va AE CC 2018 VR vositalarini sanay olasiz</li><li>Mayerning multimedia tamoyillarini ta’limiy animatsiya loyihasida qoʻllay olasiz</li><li>sohaning zamonaviy tendensiyalari (real vaqt dvigatellari, virtual ishlab chiqarish, generativ AI) va oʻz kasbiy rivojlanish yoʻlingizni baholay olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Multimedia mahsulotlarida animatsiyaning oʻrni</li><li>Oʻyin industriyasida animatsiya va kasblar</li><li>Virtual va toʻldirilgan reallik (VR/AR) texnologiyalarida animatsiya</li><li>Ta’limda animatsiya: multimedia orqali oʻqitishning ilmiy tamoyillari</li><li>Animatsiya sohasining zamonaviy tendensiyalari va kasbiy rivojlanish yoʻllari</li></ol></div></div></section>
+<style>
+.m15-cv{display:block;width:100%;touch-action:none;border-radius:14px}
+.m15-stage{display:block!important;place-items:stretch!important;padding:0;min-height:0!important}
+.m15-read{font:600 .84rem/1.6 var(--f-mono);color:var(--text-2)}
+.m15-read b{color:var(--accent)}
+.widget[id^="m15-"] select{width:100%;max-width:100%;min-width:0}
+.widget[id^="m15-"] .controls{min-width:0}
+.m15-chips{display:flex;flex-wrap:wrap;gap:6px}
+.m15-chips button{padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);font:600 .82rem var(--f-body);cursor:pointer}
+.m15-chips button.on{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.m15-focus:focus{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kitobdagi 10 ta ibora va VR/AR hamda ta’limiy dizayndan 4 ta qoʻshimcha atama.</p>
+  <div class="w-flip" data-title="14 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Multimedia","d":"Matn, tasvir, tovush, video va animatsiyani yagona axborot mahsulotida birlashtirish."},
+   {"t":"Virtual reallik (VR)","d":"Foydalanuvchini toʻliq sun’iy muhitga «botiruvchi» texnologiya."},
+   {"t":"Toʻldirilgan reallik (AR)","d":"Real dunyo tasviri ustiga raqamli obyektlarni qoʻshuvchi texnologiya."},
+   {"t":"Aralash reallik (MR)","d":"Raqamli obyektlar real muhit bilan oʻzaro ta’sirlashadigan texnologiya."},
+   {"t":"360° video","d":"Barcha yoʻnalishlarni qamrab oluvchi va tomoshabin oʻzi qarash yoʻnalishini tanlaydigan video."},
+   {"t":"Ekvirektangulyar proyeksiya","d":"Sferik panoramani 2:1 nisbatli toʻrtburchak tasvirga yoyish usuli."},
+   {"t":"Kognitiv yuklama","d":"Axborotni qayta ishlash jarayonida ishchi xotiraga tushadigan aqliy yuk."},
+   {"t":"Gamifikatsiya","d":"Oʻyin elementlarini oʻyin boʻlmagan faoliyatga (ta’lim, ish) qoʻllash."},
+   {"t":"Explainer animatsiya","d":"Murakkab gʻoya yoki jarayonni qisqa va sodda tushuntiruvchi animatsion rolik."},
+   {"t":"Virtual ishlab chiqarish","d":"Real vaqt dvigateli va LED ekranlar yordamida virtual dekoratsiyada suratga olish."},
+   {"t":"XR (eXtended Reality)","d":"VR, AR va MR ni birlashtiruvchi umumiy nom — kengaytirilgan reallik."},
+   {"t":"Kinetoz (motion sickness)","d":"Koʻz koʻrgan harakat va ichki quloq (vestibulyar apparat) sezgan harakat mos kelmaganda paydo boʻladigan koʻngil aynishi."},
+   {"t":"Stereoskopiya","d":"Har bir koʻzga biroz farqli tasvir berib, chuqurlik (3D) hissini yaratish. Koʻzlar orasidagi masofa (IPD) ≈ 63 mm."},
+   {"t":"Projection mapping","d":"Bino, haykal yoki dekoratsiya sirtiga uning shakliga moslab animatsiya proyeksiya qilish texnologiyasi."}
+  ]
+  </script></div>
+  <p>Kompyuter animatsiyasi bugun kinoteatrlardan ancha kengroq maydonni egallagan. U smartfon ilovalarida, oʻquv platformalarida, muzey ekspozitsiyalarida, tibbiy simulyatorlarda, muhandislik loyihalarida, virtual reallik shlemlarida va avtomobil boshqaruv panellarida mavjud. Ushbu yakuniy ma’ruzada animatsiyaning asosiy qoʻllanilish sohalari, ularning texnologik xususiyatlari va <strong>kompyuter injiniringi mutaxassisi</strong> uchun ochiladigan kasbiy imkoniyatlar koʻrib chiqiladi.</p>
+</section>
+
+<section class="sec" data-toc="Multimedia" data-sub="15.1-mavzu">
+  <h2>Multimedia mahsulotlarida animatsiyaning oʻrni</h2>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Multimedia</strong> – bu turli axborot shakllarini (matn, grafika, tovush, video, animatsiya) yagona interaktiv mahsulotda birlashtirish.</p></div>
+  <p>Animatsiya multimedia tarkibida alohida vazifani bajaradi: u <b>vaqt boʻyicha oʻzgaruvchi jarayonlarni koʻrsatadi</b>, <b>diqqatni boshqaradi</b>, <b>elementlar orasidagi bogʻlanishni tushuntiradi</b> va mahsulotga <b>«jon» beradi</b>.</p>
+  <div class="grid c4">
+    <div class="feature"><div class="ic">⏱</div><h4>Jarayonni koʻrsatadi</h4><p>Statik rasm bera olmaydigan «oldin → keyin» va «qanday qilib» savollariga javob.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Diqqatni boshqaradi</h4><p>Ekrandagi yagona harakatlanayotgan element koʻzni darhol oʻziga tortadi.</p></div>
+    <div class="feature"><div class="ic">⇄</div><h4>Bogʻlanishni tushuntiradi</h4><p>Element qayerdan kelib, qayerga ketgani — tuzilma va sabab-oqibatni koʻrsatadi.</p></div>
+    <div class="feature"><div class="ic">♥</div><h4>«Jon» beradi</h4><p>Brend xarakteri, emotsiya, eslab qolish — reklama va brendingning asosi.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">15.1-jadval. Multimedia mahsulotlari turlari va ulardagi animatsiya vazifalari</div><table>
+    <thead><tr><th>Mahsulot turi</th><th>Animatsiya vazifasi</th><th>Misollar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Reklama va brending</b></td><td>Diqqatni tortish, brendni eslab qolish</td><td>Logotip animatsiyasi, ijtimoiy tarmoq reklamasi</td></tr>
+      <tr><td><b>Televideniye</b></td><td>Kanal uslubini yaratish, axborotni tartiblash</td><td>Broadcast-dizayn: zastavkalar, titrlar, ob-havo grafikasi</td></tr>
+      <tr><td><b>Infografika va ma’lumot jurnalistikasi</b></td><td>Statistikani tushunarli qilish</td><td>Animatsion diagrammalar, xaritalar</td></tr>
+      <tr><td><b>Veb-saytlar va ilovalar</b></td><td>Navigatsiya va holatlarni tushuntirish</td><td>Mikrointeraksiyalar, onboarding ekranlari</td></tr>
+      <tr><td><b>Muzey va koʻrgazmalar</b></td><td>Tarixiy voqealarni jonlantirish</td><td>Interaktiv ekranlar, proyeksion xaritalash (projection mapping)</td></tr>
+      <tr><td><b>Korporativ kommunikatsiya</b></td><td>Murakkab gʻoyalarni tez yetkazish</td><td>Explainer videolar, taqdimotlar</td></tr>
+    </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><strong>Proyeksion xaritalash (projection mapping)</strong> – binolar, haykallar yoki sahna dekoratsiyalari sirtiga ularning shakliga moslab animatsiya proyeksiya qilish texnologiyasi. Bunday shoular uchun animatsiya koʻpincha After Effects’da tayyorlanadi: bino fasadining aniq chizmasi asosida kompozitsiya quriladi va animatsiya fasad detallariga moslashtiriladi.</p></div>
+
+  <div class="widget" id="m15-pm">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Projection mapping simulyatori: fasadga mos animatsiya</span></div>
+    <p class="w-desc">Fasad chizmasi asosida tuzilgan «niqob» (maska) animatsiyani faqat devor, ark va ustunlarga tushiradi. Sahna turini tanlang. «Niqobni oʻchirish» — animatsiya fasad detallarini hisobga olmasa nima boʻlishini koʻrsatadi; «Chizma» — AE’dagi kompozitsiya asosini (fasad konturi) koʻrsatadi.</p>
+    <div class="demo">
+      <div class="stage m15-stage"><canvas class="m15-cv" id="m15-pm-cv" aria-label="Fasadga proyeksiya simulyatsiyasi"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m15-pm-m"><button type="button" class="on" data-m="0">Toʻlqin</button><button type="button" data-m="1">Gʻisht qurilishi</button><button type="button" data-m="2">Naqsh</button></div>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m15-pm-k" checked> Fasad niqobi (maska)</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m15-pm-g"> Chizma konturini koʻrsatish</label>
+        <div class="row"><button class="btn sm primary" type="button" id="m15-pm-p">⏸ Pauza</button><button class="btn sm" type="button" id="m15-pm-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('m15-pm-cv'),ctx=cv.getContext('2d'),W=300,H=260,mode=0,t=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0;
+    var K=document.getElementById('m15-pm-k'),G=document.getElementById('m15-pm-g');
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*.62);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();}
+    function fac(c){var w=W*.8,x0=W*.1,y0=H*.14,h=H*.74;c.beginPath();
+      c.rect(x0,y0+h*.18,w,h*.82); // asosiy devor
+      c.moveTo(x0+w*.3,y0+h*.18);c.lineTo(x0+w*.5,y0);c.lineTo(x0+w*.7,y0+h*.18);c.closePath(); // frontoon
+      return {x0:x0,y0:y0,w:w,h:h};}
+    function holes(c,f){c.beginPath();var aw=f.w*.16,ah=f.h*.42,ay=f.y0+f.h-ah;[0.17,0.42,0.67].forEach(function(k){var ax=f.x0+f.w*k;c.moveTo(ax,f.y0+f.h);c.lineTo(ax,ay+aw/2);c.arc(ax+aw/2,ay+aw/2,aw/2,Math.PI,0);c.lineTo(ax+aw,f.y0+f.h);c.closePath();});
+      for(var i=0;i<4;i++){var wx=f.x0+f.w*(0.12+i*0.21),wy=f.y0+f.h*.27;c.rect(wx,wy,f.w*.1,f.h*.13);} }
+    function draw(){ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#0b1020';ctx.fillRect(0,0,W,H);
+      for(var s=0;s<40;s++){ctx.fillStyle='rgba(255,255,255,'+(0.2+0.6*((s*37)%10)/10)+')';ctx.fillRect((s*97)%W,(s*53)%(H*.3),1.5,1.5);}
+      var f=fac(ctx); ctx.fillStyle='#2a2f3a'; ctx.fill('evenodd'); ctx.fillStyle='#14161c'; holes(ctx,f); ctx.fill();
+      ctx.save(); if(K.checked){fac(ctx); ctx.clip(); ctx.globalCompositeOperation='source-over';}
+      ctx.globalAlpha=.85;
+      if(mode===0){for(var y=0;y<H;y+=6){var hue=(y*0.8+t*80)%360;ctx.fillStyle='hsl('+hue+',85%,'+(45+15*Math.sin(y*.05+t*3))+'%)';ctx.fillRect(0,y,W,6);}}
+      else if(mode===1){var bw=W/14,bh=H/18,n=Math.floor(t*30);for(var r=0;r<18;r++)for(var q=0;q<15;q++){var idx=(17-r)*15+q; if(idx>n)continue; var a=Math.min(1,(n-idx)/12); ctx.fillStyle='rgba(255,'+(140+r*5)+',60,'+a+')';ctx.fillRect(q*bw-(r%2?bw/2:0)+1,r*bh+1,bw-2,bh-2);} if(n>300)t=0;}
+      else {ctx.translate(W/2,H*.5); ctx.rotate(t*.3); for(var k=0;k<12;k++){ctx.rotate(Math.PI/6);ctx.fillStyle=k%2?'#34D399':'#FBBF24';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(W*.18,-W*.08,W*.5,0);ctx.quadraticCurveTo(W*.18,W*.08,0,0);ctx.fill();}}
+      ctx.restore(); ctx.globalAlpha=1;
+      if(K.checked){ctx.fillStyle='#0a0c12'; holes(ctx,f); ctx.fill();}
+      if(G.checked){ctx.strokeStyle='#fff';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;fac(ctx);ctx.stroke();holes(ctx,f);ctx.stroke();ctx.setLineDash([]);}
+      ctx.fillStyle='#0b0d14';ctx.fillRect(0,H*.88,W,H*.12);
+    }
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-pm-m button'),function(b){b.onclick=function(){mode=+b.dataset.m;t=0;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});draw();};});
+    K.onchange=G.onchange=draw;
+    var pB=document.getElementById('m15-pm-p');pB.textContent=play?'⏸ Pauza':'▶ Ijro';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pauza':'▶ Ijro';last=0;kick();};
+    document.getElementById('m15-pm-z').onclick=function(){t=0;K.checked=true;G.checked=false;draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Amaliy maslahat (After Effects)</span><p>Mapping uchun AE kompozitsiyasi <b>proyektor ruxsatiga</b> aynan teng qilinadi (masalan, 1920×1080). Fasad chizmasi yoki proyektor bilan olingan surat <i>Guide Layer</i> («Направляющий слой», <span class="menu">Layer → Guide Layer</span>) qilib qoʻyiladi — u koʻrinadi, lekin renderga chiqmaydi. Arka va derazalar Shape Layer yoki maska bilan chizilib, <b>Track Matte</b> sifatida ishlatiladi. Bir nechta proyektor boʻlsa, chegaralarda yumshoq oʻtish (edge blending) qilinadi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv"><script type="application/json">
+  [{"s":"Infografikada animatsiyaning asosiy vazifasi — statistikani tushunarli qilish.","a":true,"e":"15.1-jadvalga koʻra: animatsion diagrammalar va xaritalar."},
+   {"s":"Broadcast-dizayn — bu muzeylardagi interaktiv ekranlar.","a":false,"e":"Broadcast-dizayn — televideniye: zastavkalar, titrlar, ob-havo grafikasi."},
+   {"s":"Projection mapping uchun animatsiya bino fasadining aniq chizmasi asosida quriladi.","a":true,"e":"Animatsiya fasad detallariga moslashtiriladi — aks holda u ark va derazalarga «toʻkiladi»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Oʻyin industriyasi va kasblar" data-sub="15.2-mavzu">
+  <h2>Oʻyin industriyasida animatsiya va kasblar</h2>
+  <p>Kompyuter oʻyinlari dunyo koʻngilochar industriyasining eng yirik sohalaridan biriga aylangan va daromadi boʻyicha <strong>kino hamda musiqa sanoatini ortda qoldirgan</strong>. Oʻyinlarda animatsiya nafaqat personajlar harakatini, balki interfeys, vizual effektlar, kinematik sahnalar (<strong>cut-scene</strong>), kamera harakatini ham qamrab oladi. Oʻyin animatsiyasining asosiy xususiyati – u oʻyinchi buyruqlariga <strong>darhol javob berishi</strong> kerak, shuning uchun bu yerda «javob tezligi» koʻpincha «goʻzallikdan» muhimroq.</p>
+
+  <div class="widget" id="m15-rs">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">«Javob tezligi» va «goʻzallik»: anticipation qancha boʻlishi kerak?</span></div>
+    <p class="w-desc">Sahnani bosing yoki fokuslab <kbd>Space</kbd> ni bosing — personaj sakraydi. Chapdagi (kino uslubi) sakrashdan oldin uzun tayyorlanish (anticipation) bor, oʻngdagida (oʻyin uslubi) — deyarli yoʻq. Anticipation davomiyligini oʻzgartirib, qaysi qiymatda boshqaruv «yopishqoq» (sust) tuyula boshlashini his qiling. Kirish kechikishi ham qoʻshiladi (oʻyin + ekran).</p>
+    <div class="demo">
+      <div class="stage m15-stage m15-focus" tabindex="0" id="m15-rs-st" aria-label="Sakrash javob tezligi: fokuslab Space bosing"><canvas class="m15-cv" id="m15-rs-cv"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Kino uslubi: anticipation <output id="m15-rs-ao">250 ms</output></label><input id="m15-rs-a" type="range" min="0" max="600" step="10" value="250"></div>
+        <div class="ctrl"><label>Oʻyin uslubi: anticipation <output id="m15-rs-bo">33 ms</output></label><input id="m15-rs-b" type="range" min="0" max="200" step="1" value="33"></div>
+        <div class="ctrl"><label>Tizim kechikishi (input lag) <output id="m15-rs-lo">50 ms</output></label><input id="m15-rs-l" type="range" min="0" max="200" step="5" value="50"></div>
+        <div class="m15-read" id="m15-rs-r">Bosing — natija shu yerda.</div>
+        <div class="row"><button class="btn sm primary" type="button" id="m15-rs-p">⤒ Sakrash</button><button class="btn sm" type="button" id="m15-rs-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('m15-rs-cv'),st=document.getElementById('m15-rs-st'),ctx=cv.getContext('2d'),W=300,H=240,raf=0,t0=-1,pressT=0;
+    var A=document.getElementById('m15-rs-a'),B=document.getElementById('m15-rs-b'),L=document.getElementById('m15-rs-l'),R=document.getElementById('m15-rs-r');
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw(1e9);}
+    function pose(ms,ant){var lag=+L.value; ms-=lag; if(ms<0)return {sq:1,y:0,ph:'kutish'}; if(ms<ant){var k=ms/Math.max(1,ant);return {sq:1-.35*Math.sin(k*Math.PI/2),y:0,ph:'tayyorlanish'};} var u=(ms-ant)/600; if(u>1)return {sq:1,y:0,ph:'tugadi'}; return {sq:1+.15*(1-u),y:4*u*(1-u)*85,ph:'havoda'};}
+    function guy(x,gy,p,c){ctx.save();ctx.translate(x,gy-p.y);ctx.scale(1/Math.sqrt(p.sq),p.sq);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(-18,-60,36,60,12):ctx.rect(-18,-60,36,60);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(6,-44,5,0,7);ctx.fill();ctx.restore();}
+    function draw(ms){ctx.clearRect(0,0,W,H);var gy=H-36;ctx.strokeStyle=col('--line-2');ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();ctx.beginPath();ctx.moveTo(W/2,10);ctx.lineTo(W/2,gy);ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+      var pa=pose(ms,+A.value),pb=pose(ms,+B.value);guy(W*.25,gy,pa,'#F59E0B');guy(W*.75,gy,pb,col('--accent'));
+      ctx.font='700 12.5px system-ui,Segoe UI,sans-serif';ctx.fillStyle=col('--text');ctx.textAlign='center';ctx.fillText('Kino uslubi',W*.25,22);ctx.fillText('Oʻyin uslubi',W*.75,22);ctx.fillStyle=col('--muted');ctx.font='600 12px system-ui,Segoe UI,sans-serif';ctx.fillText(pa.ph,W*.25,40);ctx.fillText(pb.ph,W*.75,40);ctx.textAlign='left';
+      if(document.activeElement!==st){ctx.fillStyle=col('--muted');ctx.fillText('Bosing yoki Space',10,H-10);}}
+    function jump(){pressT=performance.now();cancelAnimationFrame(raf);var lag=+L.value,a=+A.value,b=+B.value;
+      R.innerHTML='Bosishdan oyoq yerdan uzilguncha: kino <b>'+(lag+a)+' ms</b> · oʻyin <b>'+(lag+b)+' ms</b><br>'+((lag+b)<=100?'Oʻyin uslubi: «darhol» tuyuladi (≈100 ms dan kam).':'Oʻyin uslubida ham kechikish sezilarli — boshqaruv «yopishqoq».');
+      (function f(){var ms=performance.now()-pressT;draw(ms);if(ms<lag+Math.max(a,b)+700)raf=requestAnimationFrame(f);})();}
+    st.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}});
+    st.addEventListener('pointerdown',function(){st.focus({preventScroll:true});jump();});
+    st.addEventListener('focus',function(){draw(1e9);});st.addEventListener('blur',function(){draw(1e9);});
+    document.getElementById('m15-rs-p').onclick=jump;
+    document.getElementById('m15-rs-z').onclick=function(){A.value=250;B.value=33;L.value=50;[A,B,L].forEach(function(s){s.oninput();});draw(1e9);};
+    [[A,'m15-rs-ao'],[B,'m15-rs-bo'],[L,'m15-rs-lo']].forEach(function(z){z[0].oninput=function(){document.getElementById(z[1]).textContent=z[0].value+' ms';};});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Xulosa</span><p>Kinoda 12 tamoyildagi <b>anticipation</b> (tayyorlanish) harakatni ifodali qiladi. Oʻyinda esa tugma bosilgandan reaksiyagacha har bir millisekund «sezilarli»: shuning uchun oʻyin animatorlari tayyorlanishni 1–3 kadrgacha qisqartiradi yoki uni sakrash <i>ichiga</i> «yashiradi», ifodalilikni esa qoʻnish, follow-through va effektlar orqali beradi.</p></div>
+
+  <div class="table-wrap"><div class="cap">15.2-jadval. Oʻyin va animatsiya industriyasidagi asosiy kasblar</div><table>
+    <thead><tr><th>Kasb</th><th>Vazifasi</th><th>Asosiy vositalar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Motion designer</b></td><td>Motion graphics, titrlar, reklama animatsiyasi</td><td>After Effects, Cinema 4D, Illustrator</td></tr>
+      <tr><td><b>2D animator</b></td><td>Personaj va effektlarning 2D animatsiyasi</td><td>Toon Boom Harmony, Animate, After Effects, Spine</td></tr>
+      <tr><td><b>3D animator</b></td><td>3D personaj va obyekt animatsiyasi</td><td>Maya, Blender, 3ds Max</td></tr>
+      <tr><td><b>Rigger / texnik animator</b></td><td>Skelet va boshqaruv tizimlarini yaratish</td><td>Maya, Blender, Python, Duik</td></tr>
+      <tr><td><b>VFX artist</b></td><td>Zarrachalar, simulyatsiya, vizual effektlar</td><td>Houdini, After Effects, Nuke, Unreal Niagara</td></tr>
+      <tr><td><b>Kompozitor</b></td><td>Render qatlamlari va videoni birlashtirish</td><td>Nuke, After Effects, Fusion</td></tr>
+      <tr><td><b>UI/UX motion designer</b></td><td>Interfeys animatsiyasi va prototiplash</td><td>After Effects, Figma, Lottie, Rive</td></tr>
+      <tr><td><b>Texnik rassom (Technical Artist)</b></td><td>Rassomlar va dasturchilar orasida koʻprik, shaderlar, optimallashtirish</td><td>Unity, Unreal, HLSL, Python</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="m15-job">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Kasb kompasi: qaysi yoʻnalish sizga mos?</span></div>
+    <p class="w-desc">Oʻzingizni 5 ta yoʻnalish boʻyicha baholang (0 — umuman qiziq emas, 5 — juda yoqadi). Grafik har bir kasb uchun mos kelish foizini hisoblaydi — bu ilmiy test emas, balki 15.2-jadvaldagi kasblar talablarini oʻylab koʻrish uchun vosita.</p>
+    <div class="demo">
+      <div class="stage m15-stage"><canvas class="m15-cv" id="m15-job-cv" aria-label="Kasblar mosligi diagrammasi"></canvas></div>
+      <div class="controls" id="m15-job-c"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var AX=['Rasm chizish va kompozitsiya','Harakat va timing','Dasturlash (JS, Python, C#)','Fizika va matematika','Interfeys va foydalanuvchi'];
+    var JOB=[['Motion designer',[4,4,1,0,2]],['2D animator',[5,5,0,0,0]],['3D animator',[3,5,1,1,0]],['Rigger / texnik animator',[1,3,4,3,0]],['VFX artist',[2,3,2,5,0]],['Kompozitor',[4,1,1,1,0]],['UI/UX motion designer',[3,3,2,0,5]],['Texnik rassom',[2,1,5,4,1]]];
+    var v=[3,3,3,2,2],cv=document.getElementById('m15-job-cv'),ctx=cv.getContext('2d'),W=300,H=300,C=document.getElementById('m15-job-c');
+    AX.forEach(function(a,i){var d=document.createElement('div');d.className='ctrl';d.innerHTML='<label>'+a+' <output>'+v[i]+'</output></label><input type="range" min="0" max="5" value="'+v[i]+'">';var r=d.querySelector('input');r.oninput=function(){v[i]=+r.value;d.querySelector('output').textContent=r.value;draw();};C.appendChild(d);});
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function score(w){var dot=0,nw=0,nv=0;for(var i=0;i<5;i++){dot+=w[i]*v[i];nw+=w[i]*w[i];nv+=v[i]*v[i];}return nv&&nw?dot/Math.sqrt(nw*nv):0;}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();}
+    function draw(){ctx.clearRect(0,0,W,H);var s=JOB.map(function(j){return [j[0],score(j[1])];}).sort(function(a,b){return b[1]-a[1];});var pad=14,lw=Math.min(170,W*.45),bh=(H-pad*2)/s.length;
+      ctx.font='600 12.5px system-ui,Segoe UI,sans-serif';s.forEach(function(q,i){var y=pad+i*bh;ctx.fillStyle=col('--text-2');ctx.fillText(q[0],pad,y+bh*.62);ctx.fillStyle=col('--surface-2');ctx.fillRect(pad+lw,y+bh*.2,W-pad*2-lw-40,bh*.6);ctx.fillStyle=col('--accent');ctx.globalAlpha=i===0?1:.55;ctx.fillRect(pad+lw,y+bh*.2,(W-pad*2-lw-40)*q[1],bh*.6);ctx.globalAlpha=1;ctx.fillStyle=col('--text');ctx.fillText(Math.round(q[1]*100)+'%',W-pad-34,y+bh*.62);});}
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="VR/AR va 360°" data-sub="15.3-mavzu">
+  <h2>Virtual va toʻldirilgan reallik (VR/AR) texnologiyalarida animatsiya</h2>
+  <p><strong>1994-yilda Pol Milgram va Fumio Kishino</strong> <strong>reallik–virtuallik kontinuumi</strong> gʻoyasini taklif qildilar: bir chekkada toʻliq real muhit, ikkinchi chekkada toʻliq virtual muhit, ular orasida esa <strong>toʻldirilgan reallik (AR)</strong> va <strong>toʻldirilgan virtuallik</strong> (augmented virtuality) joylashgan. Bugun bu oraliq texnologiyalar umumiy nom bilan <strong>XR (eXtended Reality – kengaytirilgan reallik)</strong> deb ataladi.</p>
+
+  <div class="widget" id="m15-mc">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Milgram kontinuumi: realdan virtualga</span></div>
+    <p class="w-desc">Slayderni chapdan oʻngga suring: real xona → AR (real xona + raqamli obyekt) → toʻldirilgan virtuallik (virtual dunyo + real element) → toʻliq VR. Aralash reallik (MR) — ikki chekka orasidagi butun oraliq.</p>
+    <div class="demo">
+      <div class="stage" style="padding:10px">
+        <svg viewBox="0 0 420 260" style="width:100%;height:auto" aria-label="Real va virtual muhit aralashmasi">
+          <defs><linearGradient id="m15-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E1B4B"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>
+          <pattern id="m15-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#22D3EE" stroke-opacity=".5"/></pattern></defs>
+          <g id="m15-mc-real">
+            <rect width="420" height="260" fill="#E7DCCB"/><rect y="180" width="420" height="80" fill="#B08A64"/>
+            <rect x="40" y="40" width="110" height="80" fill="#9BD3F5" stroke="#6B4E33" stroke-width="6"/><line x1="95" y1="40" x2="95" y2="120" stroke="#6B4E33" stroke-width="4"/>
+            <rect x="250" y="120" width="140" height="16" fill="#7A5534"/><rect x="262" y="136" width="10" height="50" fill="#7A5534"/><rect x="368" y="136" width="10" height="50" fill="#7A5534"/>
+          </g>
+          <g id="m15-mc-virt" opacity="0">
+            <rect width="420" height="260" fill="url(#m15-sky)"/><rect y="170" width="420" height="90" fill="url(#m15-grid)"/><rect y="170" width="420" height="90" fill="#0E7490" opacity=".35"/>
+            <circle cx="330" cy="60" r="26" fill="#FDE68A"/><path d="M0 170 L70 110 L140 170 Z" fill="#4C1D95"/><path d="M90 170 L180 90 L260 170 Z" fill="#5B21B6"/>
+          </g>
+          <g id="m15-mc-obj" opacity="0"><g transform="translate(320,122)"><ellipse cx="0" cy="0" rx="34" ry="8" fill="#000" opacity=".25"/><rect x="-22" y="-56" width="44" height="54" rx="10" fill="#34D399"/><circle cx="0" cy="-70" r="16" fill="#34D399"/><circle cx="6" cy="-73" r="4" fill="#fff"/></g></g>
+          <g id="m15-mc-realin" opacity="0"><rect x="30" y="150" width="120" height="90" rx="8" fill="#E7DCCB" stroke="#fff" stroke-width="2"/><rect x="48" y="176" width="84" height="14" fill="#7A5534"/><rect x="56" y="190" width="8" height="40" fill="#7A5534"/><rect x="116" y="190" width="8" height="40" fill="#7A5534"/><text x="90" y="166" font-size="11" text-anchor="middle" fill="#3b2a1a" font-family="Segoe UI,sans-serif">real stol</text></g>
+          <rect x="0" y="232" width="420" height="28" fill="rgba(0,0,0,.55)"/><text id="m15-mc-t" x="210" y="251" text-anchor="middle" font-size="14" fill="#fff" font-family="Segoe UI,sans-serif" font-weight="700">Real muhit</text>
+        </svg>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>Virtuallik darajasi <output id="m15-mc-o">0%</output></label><input id="m15-mc-s" type="range" min="0" max="100" value="0"></div>
+        <svg viewBox="0 0 300 60" style="width:100%" aria-hidden="true"><defs><linearGradient id="m15-mcg" x1="0" x2="1"><stop offset="0" stop-color="#B08A64"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><rect x="4" y="8" width="292" height="12" rx="6" fill="url(#m15-mcg)"/><g font-size="10" class="svg-muted" text-anchor="middle"><text x="10" y="36">Real</text><text x="85" y="36">AR</text><text x="215" y="36">AV</text><text x="290" y="36">VR</text></g><path d="M40 46 H260" class="svg-stroke" stroke-width="1.5"/><text x="150" y="58" font-size="10" text-anchor="middle" class="svg-muted">Aralash reallik (MR)</text></svg>
+        <div class="m15-read" id="m15-mc-r"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){var s=document.getElementById('m15-mc-s'),o=document.getElementById('m15-mc-o'),R=document.getElementById('m15-mc-r'),T=document.getElementById('m15-mc-t');
+    var real=document.getElementById('m15-mc-real'),vir=document.getElementById('m15-mc-virt'),obj=document.getElementById('m15-mc-obj'),rin=document.getElementById('m15-mc-realin');
+    function u(){var v=+s.value;o.textContent=v+'%';var vv=v<50?0:Math.min(1,(v-50)/15);vir.setAttribute('opacity',vv);obj.setAttribute('opacity',v<10?0:Math.min(1,(v-10)/10));rin.setAttribute('opacity',v>=60&&v<95?1:0);
+      var n,d; if(v<10){n='Real muhit';d='Hech qanday raqamli qatlam yoʻq.';}else if(v<50){n='Toʻldirilgan reallik (AR)';d='Real xona + raqamli personaj. Qurilma: smartfon, AR koʻzoynak. Talab: obyekt real yuzaga «yopishishi» va real yorugʻlikka moslashishi.';}else if(v<95){n='Toʻldirilgan virtuallik (AV)';d='Asosan virtual dunyo, unga real element (masalan, kamera orqali koʻrinadigan haqiqiy stol yoki qoʻllar) kiritilgan.';}else{n='Virtual reallik (VR)';d='Toʻliq sun’iy muhit. Talab: 90 fps+, keskin kamera harakatisiz.';}
+      T.textContent=n;R.innerHTML='<b>'+n+'</b><br>'+d;}
+    s.oninput=u;u();})();
+  </script>
+
+  <div class="table-wrap"><div class="cap">15.3-jadval. VR, AR va MR texnologiyalarining taqqoslanishi</div><table>
+    <thead><tr><th>Texnologiya</th><th>Foydalanuvchi nimani koʻradi</th><th>Qurilmalar</th><th>Animatsiyaga talablar</th></tr></thead>
+    <tbody>
+      <tr><td><b>VR</b></td><td>Toʻliq virtual muhit</td><td>VR shlemlar (Meta Quest, HTC Vive va boshqalar)</td><td>Yuqori va barqaror kadr chastotasi (90 fps+), keskin kamera harakatisiz</td></tr>
+      <tr><td><b>AR</b></td><td>Real dunyo + raqamli obyektlar</td><td>Smartfonlar, planshetlar, AR koʻzoynaklar</td><td>Obyekt real yuzalarga «yopishishi», real yorugʻlikka moslashuvi</td></tr>
+      <tr><td><b>MR</b></td><td>Real va virtual obyektlar oʻzaro ta’sirlashadi</td><td>Aralash reallik shlemlari</td><td>Real toʻsiqlar bilan toʻqnashuv, qoʻl bilan boshqarish</td></tr>
+      <tr><td><b>360° video</b></td><td>Sferik video, faqat qarash yoʻnalishi tanlanadi</td><td>Shlemlar, smartfon, brauzer</td><td>Ekvirektangulyar formatda tikuvsiz kompozitsiya</td></tr>
+    </tbody></table></div>
+
+  <h3>VR uchun animatsiya qoidalari</h3>
+  <p>VR uchun animatsiya yaratishda alohida qoidalar mavjud. Eng muhimi – <strong>kinetoz (harakatdan koʻngil aynishi)</strong> xavfini kamaytirish: foydalanuvchi oʻzi harakatlanmayotgan paytda kamera keskin <b>tezlashmasligi</b>, <b>aylanmasligi</b> va <b>silkinmasligi</b> kerak. Kadrning «chekkasi» yoʻqligi sababli tomoshabin diqqatini <b>yorugʻlik, tovush va harakat</b> orqali yoʻnaltirish lozim.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">≠</div><h4>Nega koʻngil aynaydi?</h4><p>Koʻz «harakatlanyapman» deydi, ichki quloqdagi vestibulyar apparat esa «joyimda turibman» deydi. Bu ziddiyat — kinetozning asosiy sababi (sensor nomuvofiqlik nazariyasi). Ayniqsa <b>tezlanish</b> va <b>aylanish</b> xavfli; doimiy tezlikdagi toʻgʻri harakat kamroq ta’sir qiladi.</p></div>
+    <div class="feature"><div class="ic">ms</div><h4>Kechikish (motion-to-photon)</h4><p>Bosh burilgandan tasvir yangilangunicha oʻtgan vaqt. Uni ≈20 ms atrofida va undan kam ushlash tavsiya etiladi — shu sababli 90 fps (11,1 ms) va undan yuqori chastota, «reprojection» texnikalari ishlatiladi.</p></div>
+    <div class="feature"><div class="ic">◐</div><h4>Qulaylik usullari</h4><p>Teleport orqali koʻchish, bosqichli (snap) burilish, harakat paytida koʻrish maydoni chetini qoraytiruvchi <b>«tunnel» vinyetkasi</b>, statik kokpit/burun kabi tayanch obyektlar, gorizontni ogʻdirmaslik.</p></div>
+  </div>
+
+  <div class="widget" id="m15-vr">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">VR qulaylik simulyatori: kamera, fps va vinyetka</span></div>
+    <p class="w-desc">Virtual koridor boʻylab «avtomatik» kamera harakatini sozlang. Qulaylik shkalasi tezlanish, aylanish, silkinish va kadr chastotasidan hisoblanadi (oʻquv maqsadidagi <b>shartli</b> model — haqiqiy sezgi odamdan odamga farq qiladi). «Tunnel vinyetkasi»ni yoqib, shkalaga ta’sirini kuzating.</p>
+    <div class="demo">
+      <div class="stage m15-stage"><canvas class="m15-cv" id="m15-vr-cv" aria-label="VR koridor simulyatsiyasi"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Oldinga tezlanish <output id="m15-vr-ao">0,5</output></label><input id="m15-vr-a" type="range" min="0" max="3" step="0.1" value="0.5"></div>
+        <div class="ctrl"><label>Kamera aylanishi (°/s) <output id="m15-vr-ro">0</output></label><input id="m15-vr-r" type="range" min="0" max="120" step="5" value="0"></div>
+        <div class="ctrl"><label>Kamera silkinishi <output id="m15-vr-so">0</output></label><input id="m15-vr-s" type="range" min="0" max="10" step="1" value="0"></div>
+        <div class="seg" id="m15-vr-f"><button type="button" data-f="45">45 fps</button><button type="button" data-f="72">72</button><button type="button" class="on" data-f="90">90</button><button type="button" data-f="120">120</button></div>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m15-vr-v"> «Tunnel» vinyetkasi</label>
+        <div class="m15-read" id="m15-vr-o"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="m15-vr-p">⏸ Pauza</button><button class="btn sm" type="button" id="m15-vr-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('m15-vr-cv'),ctx=cv.getContext('2d'),W=300,H=240,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0,acc=0;
+    var z=0,v=0,yaw=0,t=0,fps=90,A=document.getElementById('m15-vr-a'),Rr=document.getElementById('m15-vr-r'),S=document.getElementById('m15-vr-s'),V=document.getElementById('m15-vr-v'),O=document.getElementById('m15-vr-o');
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*.62);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();}
+    function comfort(){var a=+A.value,r=+Rr.value,s=+S.value;var c=100-a*14-r*0.35-s*5-(fps<72?30:fps<90?10:0);if(V.checked)c+=(a*14+r*.35)*.45;return Math.max(0,Math.min(100,c));}
+    function draw(){var sh=+S.value,ox=Math.sin(t*23)*sh*1.5,oy=Math.cos(t*19)*sh*1.5;ctx.fillStyle='#0b1020';ctx.fillRect(0,0,W,H);
+      var cx=W/2+ox+Math.sin(yaw)*W*.35,cy=H/2+oy;ctx.strokeStyle='#22D3EE';ctx.lineWidth=1.2;
+      for(var i=0;i<14;i++){var d=((i-(z%1))+1);var s=1/d;var w=W*.9*s,h=H*.9*s;ctx.globalAlpha=Math.min(1,s*1.6);ctx.strokeRect(cx-w/2,cy-h/2,w,h);}
+      ctx.globalAlpha=.6;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+q[0]*W,cy+q[1]*H);ctx.stroke();});ctx.globalAlpha=1;
+      if(V.checked){var k=Math.min(1,(+A.value)/2+(+Rr.value)/100);var g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*(0.45-0.2*k),W/2,H/2,Math.max(W,H)*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.95)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+      var c=comfort();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(10,H-34,W-20,24);ctx.fillStyle=c>70?'#34D399':c>40?'#FBBF24':'#F87171';ctx.fillRect(12,H-32,(W-24)*c/100,20);ctx.fillStyle='#fff';ctx.font='700 12px system-ui,Segoe UI,sans-serif';ctx.fillText('Qulaylik (shartli): '+Math.round(c)+'%',18,H-18);
+      O.innerHTML='Kadr byudjeti: <b>'+(1000/fps).toFixed(1)+' ms</b> · tezlik <b>'+v.toFixed(1)+'</b><br>'+(c>70?'Koʻpchilik uchun qulay.':c>40?'Sezgir foydalanuvchilarda noqulaylik boʻlishi mumkin.':'Kinetoz xavfi yuqori — tezlanish/aylanishni kamaytiring, fps ni oshiring.');}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;acc+=dt;var st=1/fps;if(acc>=st){var a=+A.value;t+=acc;v+=a*acc*(Math.sin(t*.8)>0?1:-1);v=Math.max(.3,Math.min(6,v));z+=v*acc;yaw=Math.sin(t*(+Rr.value)/90)*(+Rr.value>0?1:0);acc=0;draw();}raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    [[A,'m15-vr-ao',1],[Rr,'m15-vr-ro',0],[S,'m15-vr-so',0]].forEach(function(q){q[0].oninput=function(){document.getElementById(q[1]).textContent=(+q[0].value).toFixed(q[2]).replace('.',',');draw();};});
+    V.onchange=draw;
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-vr-f button'),function(b){b.onclick=function(){fps=+b.dataset.f;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});draw();};});
+    var pB=document.getElementById('m15-vr-p');pB.textContent=play?'⏸ Pauza':'▶ Ijro';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pauza':'▶ Ijro';last=0;kick();};
+    document.getElementById('m15-vr-z').onclick=function(){A.value=.5;Rr.value=0;S.value=0;V.checked=false;[A,Rr,S].forEach(function(s){s.oninput();});z=0;v=0;t=0;draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>360° video va ekvirektangulyar proyeksiya</h3>
+  <p>360° kamera atrofdagi butun sferani suratga oladi. Uni oddiy video faylda saqlash uchun sfera tekislikka «yoyiladi». Eng keng tarqalgan usul — <strong>ekvirektangulyar (equirectangular) proyeksiya</strong>: gorizontal oʻq — uzunlik (longitude, −180°…+180°), vertikal oʻq — kenglik (latitude, −90°…+90°). Natija har doim <strong>2:1</strong> nisbatli boʻladi (masalan, 3840×1920 yoki 4096×2048).</p>
+  <div class="callout def"><span class="ct">Formula</span><p>Yoʻnalish (uzunlik λ, kenglik φ) → piksel: <code>u = (λ + 180°) / 360° · W</code>, <code>v = (90° − φ) / 180° · H</code>, bunda <code>W = 2H</code>. Teskari: <code>λ = u/W·360° − 180°</code>, <code>φ = 90° − v/H·180°</code>. Qutblar (φ = ±90°) atrofida bitta nuqta butun yuqori/pastki qatorga «choʻziladi» — shuning uchun ekvirektangulyar rasmda tepa va past qismlar kuchli choʻzilgan koʻrinadi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 380" role="img" aria-label="Sferik panorama va uning ekvirektangulyar yoyilmasi">
+      <defs><radialGradient id="m15-sph" cx=".38" cy=".35"><stop offset="0" stop-color="#DBEAFE"/><stop offset="1" stop-color="#93C5FD"/></radialGradient>
+      <marker id="m15-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F2892B"/></marker></defs>
+      <g transform="translate(170,180)">
+        <circle r="140" fill="url(#m15-sph)" stroke="#2F6FD8" stroke-width="3"/>
+        <g fill="none" stroke="#2F6FD8" stroke-opacity=".55" stroke-width="1.4">
+          <ellipse rx="140" ry="22"/><ellipse cy="-70" rx="121" ry="18"/><ellipse cy="70" rx="121" ry="18"/><ellipse cy="-118" rx="74" ry="11"/><ellipse cy="118" rx="74" ry="11"/>
+          <ellipse rx="45" ry="140"/><ellipse rx="95" ry="140"/><line y1="-140" y2="140"/>
+        </g>
+        <g id="m15-fig-meridian"><ellipse rx="70" ry="140" fill="none" stroke="#F2892B" stroke-width="2.5"/></g>
+        <circle r="12" cy="-8" fill="#F5C9A0" stroke="#1E293B" stroke-width="2"/><path d="M0 4 v40 M0 44 l-10 28 M0 44 l10 28 M0 14 l-14 18 M0 14 l14 18" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="170" y="355" text-anchor="middle" font-size="17" font-weight="700" class="svg-text">Sferik panorama (360°)</text>
+      <path d="M335 180 H405" stroke="#F2892B" stroke-width="5" marker-end="url(#m15-arr)"/><text x="370" y="165" text-anchor="middle" font-size="16" font-weight="700" fill="#F2892B">yoyish</text>
+      <g transform="translate(430,95)">
+        <rect width="340" height="170" fill="#BFDBFE"/><rect y="118" width="340" height="52" fill="#86C29A"/>
+        <g fill="#64748B"><rect x="14" y="98" width="24" height="20"/><rect x="50" y="78" width="26" height="40"/><rect x="90" y="62" width="24" height="56"/><rect x="128" y="88" width="24" height="30"/><rect x="164" y="70" width="26" height="48"/><rect x="204" y="96" width="22" height="22"/><rect x="238" y="80" width="26" height="38"/><rect x="276" y="62" width="24" height="56"/><rect x="310" y="88" width="22" height="30"/></g>
+        <g stroke="#fff" stroke-opacity=".8"><line x1="42.5" y1="0" x2="42.5" y2="170"/><line x1="85" y1="0" x2="85" y2="170"/><line x1="127.5" y1="0" x2="127.5" y2="170"/><line x1="170" y1="0" x2="170" y2="170"/><line x1="212.5" y1="0" x2="212.5" y2="170"/><line x1="255" y1="0" x2="255" y2="170"/><line x1="297.5" y1="0" x2="297.5" y2="170"/><line y1="42.5" x2="340" y2="42.5"/><line y1="85" x2="340" y2="85"/><line y1="127.5" x2="340" y2="127.5"/></g>
+        <line id="m15-fig-line" x1="255" y1="0" x2="255" y2="170" stroke="#F2892B" stroke-width="3"/>
+        <rect width="340" height="170" fill="none" class="svg-stroke" stroke-width="1.5"/>
+        <text x="170" y="-14" text-anchor="middle" font-size="16" class="svg-text">2 : 1 nisbat</text>
+        <g font-size="13" class="svg-muted"><text x="-6" y="10" text-anchor="end">+90°</text><text x="-6" y="170" text-anchor="end">−90°</text><text x="0" y="190" text-anchor="middle">−180°</text><text x="170" y="190" text-anchor="middle">0°</text><text x="340" y="190" text-anchor="middle">+180°</text></g>
+      </g>
+      <text x="600" y="355" text-anchor="middle" font-size="17" font-weight="700" class="svg-text">Ekvirektangulyar proyeksiya</text>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> 360° video uchun ekvirektangulyar proyeksiya: sferik panorama va uning tekis yoyilmasi (toʻq sariq meridian ikkala koʻrinishda mos keladi)</figcaption>
+  </figure>
+  <script>(function(){var m=document.getElementById('m15-fig-meridian'),l=document.getElementById('m15-fig-line');if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var vis=false,t0=0;new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)requestAnimationFrame(f);}).observe(m.ownerSVGElement);function f(t){if(!vis||document.hidden)return;var a=((t/40)%360)-180,rad=a*Math.PI/180;var rx=Math.abs(Math.sin(rad))*140;m.firstElementChild.setAttribute('rx',rx.toFixed(1));m.firstElementChild.setAttribute('stroke-opacity',Math.cos(rad)>0?1:.35);l.setAttribute('x1',(a+180)/360*340);l.setAttribute('x2',(a+180)/360*340);requestAnimationFrame(f);}})();</script>
+
+  <div class="widget" id="m15-pano">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">360° panorama koʻruvchisi: ekvirektangulyar ↔ sferik</span></div>
+    <p class="w-desc">Yuqoridagi oynada <b>sichqoncha yoki barmoq bilan sudrang</b> — siz sfera markazida turib atrofga qaraysiz (VR shlemdagi kabi). Pastdagi 2:1 ekvirektangulyar «kadr»da hozir koʻrinayotgan maydon chegarasi chiziladi — qutbga qaraganingizda u qanchalik choʻzilishini kuzating. Rejimni «Sfera tashqaridan» ga oʻzgartiring. <b>VR Rotate Sphere</b> slayderi butun panoramani aylantiradi, «Oddiy Blur» esa tikuv (±180°) chizigʻida uzilish hosil qiladi — VR Blur esa chegarani «oʻrab» hisoblaydi.</p>
+    <div class="demo">
+      <div class="stage m15-stage" style="display:grid!important;gap:0"><canvas class="m15-cv" id="m15-pano-v" aria-label="Perspektiv koʻrinish: sudrab aylantiring"></canvas><canvas class="m15-cv" id="m15-pano-e" aria-label="Ekvirektangulyar kadr" style="border-top:1px solid var(--line);border-radius:0 0 14px 14px"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m15-pano-m"><button type="button" class="on" data-m="in">Ichkaridan (VR)</button><button type="button" data-m="out">Sfera tashqaridan</button></div>
+        <div class="ctrl"><label>Koʻrish burchagi (FOV) <output id="m15-pano-fo">90°</output></label><input id="m15-pano-f" type="range" min="40" max="140" value="90"></div>
+        <div class="ctrl"><label>VR Rotate Sphere (Y) <output id="m15-pano-ro">0°</output></label><input id="m15-pano-r" type="range" min="-180" max="180" value="0"></div>
+        <div class="seg" id="m15-pano-b"><button type="button" class="on" data-b="0">Effektsiz</button><button type="button" data-b="1">Oddiy Blur</button><button type="button" data-b="2">VR Blur</button></div>
+        <div class="m15-read" id="m15-pano-i"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="m15-pano-p">▶ Avto-aylanish</button><button class="btn sm" type="button" id="m15-pano-z">↺ Reset</button><button class="btn sm" type="button" id="m15-pano-s">Tikuvga qarash</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var EW=512,EH=256,src=new Uint8ClampedArray(EW*EH*4),img=null,blurMode=0,rotY=0;
+    // --- protsedurali panorama ---
+    (function(){var c=document.createElement('canvas');c.width=EW;c.height=EH;var g=c.getContext('2d');
+      var sky=g.createLinearGradient(0,0,0,EH*.62);sky.addColorStop(0,'#1E3A8A');sky.addColorStop(1,'#93C5FD');g.fillStyle=sky;g.fillRect(0,0,EW,EH*.62);
+      var gr=g.createLinearGradient(0,EH*.62,0,EH);gr.addColorStop(0,'#5FA36E');gr.addColorStop(1,'#2F5D3A');g.fillStyle=gr;g.fillRect(0,EH*.62,EW,EH*.38);
+      g.fillStyle='#FDE68A';g.beginPath();g.arc(EW*.62,EH*.22,14,0,7);g.fill();
+      var hs=[30,52,24,70,40,58,34,80,46,26,64,38,54,30,72,44];for(var i=0;i<16;i++){var x=i*EW/16+4,h=hs[i];g.fillStyle=['#475569','#64748B','#334155'][i%3];g.fillRect(x,EH*.62-h,EW/16-8,h);g.fillStyle='#FDE68A';for(var w=0;w<h-10;w+=10)g.fillRect(x+5,EH*.62-h+5+w,4,4),g.fillRect(x+15,EH*.62-h+5+w,4,4);}
+      // minora: shimol (0°)
+      g.fillStyle='#0EA5E9';g.fillRect(EW/2-6,EH*.62-110,12,110);g.beginPath();g.arc(EW/2,EH*.62-110,12,Math.PI,0);g.fill();
+      g.font='bold 15px sans-serif';g.fillStyle='#fff';g.textAlign='center';[['Shim. 0°',.5],['Sharq 90°',.75],['Janub 180°',0.995],['Gʻarb −90°',.25],['Janub −180°',.035]].forEach(function(q){g.fillText(q[0],q[1]*EW,EH*.62+20);});
+      g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;for(var k=0;k<=12;k++){g.beginPath();g.moveTo(k*EW/12,0);g.lineTo(k*EW/12,EH);g.stroke();}for(var j=1;j<6;j++){g.beginPath();g.moveTo(0,j*EH/6);g.lineTo(EW,j*EH/6);g.stroke();}
+      g.fillStyle='#F97316';g.beginPath();g.arc(EW*.5,6,5,0,7);g.fill();g.fillText('Zenit (+90°)',EW*.5,22);
+      src=g.getImageData(0,0,EW,EH).data;})();
+    var work=new Uint8ClampedArray(src.length);
+    function rebuild(){var sh=Math.round(rotY/360*EW);for(var y=0;y<EH;y++)for(var x=0;x<EW;x++){var sx=((x-sh)%EW+EW)%EW,i=(y*EW+x)*4,j=(y*EW+sx)*4;work[i]=src[j];work[i+1]=src[j+1];work[i+2]=src[j+2];work[i+3]=255;}
+      if(blurMode){var r=10,tmp=new Uint8ClampedArray(work.length);for(var y2=0;y2<EH;y2++)for(var x2=0;x2<EW;x2++){var s0=0,s1=0,s2=0,n=0;for(var k=-r;k<=r;k++){var xx=x2+k;if(blurMode===2)xx=(xx+EW)%EW;else if(xx<0||xx>=EW)continue;var q=(y2*EW+xx)*4;s0+=work[q];s1+=work[q+1];s2+=work[q+2];n++;}
+        if(blurMode===1&&(x2<r||x2>=EW-r)){var edge=Math.min(x2,EW-1-x2)/r;s0=s0/n*(.55+.45*edge);s1=s1/n*(.55+.45*edge);s2=s2/n*(.55+.45*edge)+ (1-edge)*40;n=1;}
+        var o=(y2*EW+x2)*4;tmp[o]=s0/n;tmp[o+1]=s1/n;tmp[o+2]=s2/n;tmp[o+3]=255;}work=tmp;}
+      drawE();draw();}
+    var V=document.getElementById('m15-pano-v'),E=document.getElementById('m15-pano-e'),vx=V.getContext('2d'),ex=E.getContext('2d'),VW=300,VH=200,EWd=300,EHd=150;
+    var yaw=0,pitch=0,fov=90,mode='in',auto=false,raf=0,vis=false,last=0,I=document.getElementById('m15-pano-i');
+    var off=document.createElement('canvas'),ox=off.getContext('2d'),RW=200,RH=130;off.width=RW;off.height=RH;var od=ox.createImageData(RW,RH);
+    function size(){var r=V.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;VW=Math.max(260,r.width);VH=Math.round(VW*.56);EWd=VW;EHd=Math.round(VW/2);
+      V.width=VW*d;V.height=VH*d;V.style.height=VH+'px';vx.setTransform(d,0,0,d,0,0);E.width=EWd*d;E.height=EHd*d;E.style.height=EHd+'px';ex.setTransform(d,0,0,d,0,0);RW=Math.round(Math.min(260,VW*.6));RH=Math.round(RW*VH/VW);off.width=RW;off.height=RH;od=ox.createImageData(RW,RH);ebmp=null;drawE();draw();}
+    var ebmp=null;
+    function drawE(){var c=document.createElement('canvas');c.width=EW;c.height=EH;c.getContext('2d').putImageData(new ImageData(work,EW,EH),0,0);ebmp=c;}
+    function sample(lon,lat){var u=((lon/(2*Math.PI)+.5)%1+1)%1,v=.5-lat/Math.PI;var x=Math.min(EW-1,Math.floor(u*EW)),y=Math.max(0,Math.min(EH-1,Math.floor(v*EH)));return (y*EW+x)*4;}
+    function dirToLL(dx,dy,dz){return [Math.atan2(dx,dz),Math.asin(Math.max(-1,Math.min(1,dy)))];}
+    function rot(x,y,z){var cp=Math.cos(pitch),sp=Math.sin(pitch);var y1=y*cp+z*sp,z1=-y*sp+z*cp;var cy=Math.cos(yaw),sy=Math.sin(yaw);return [x*cy+z1*sy,y1,-x*sy+z1*cy];}
+    function draw(){var D=od.data,tf=Math.tan(fov*Math.PI/360),asp=RW/RH;
+      if(mode==='in'){for(var j=0;j<RH;j++)for(var i=0;i<RW;i++){var px=(2*(i+.5)/RW-1)*tf*asp,py=(1-2*(j+.5)/RH)*tf;var n=Math.hypot(px,py,1);var d=rot(px/n,py/n,1/n);var ll=dirToLL(d[0],d[1],d[2]);var s=sample(ll[0],ll[1]),o=(j*RW+i)*4;D[o]=work[s];D[o+1]=work[s+1];D[o+2]=work[s+2];D[o+3]=255;}}
+      else{var R=Math.min(RW,RH)*.46,cx=RW/2,cy=RH/2;for(var j2=0;j2<RH;j2++)for(var i2=0;i2<RW;i2++){var X=(i2-cx)/R,Y=(cy-j2)/R,o2=(j2*RW+i2)*4,rr=X*X+Y*Y;if(rr>1){D[o2]=11;D[o2+1]=16;D[o2+2]=32;D[o2+3]=255;continue;}var Z=-Math.sqrt(1-rr);var d2=rot(-X,Y,Z);d2=[-d2[0],d2[1],-d2[2]];var l2=dirToLL(d2[0],d2[1],d2[2]);var s2=sample(l2[0],l2[1]);var sh=.55+.45*Math.sqrt(1-rr);D[o2]=work[s2]*sh;D[o2+1]=work[s2+1]*sh;D[o2+2]=work[s2+2]*sh;D[o2+3]=255;}}
+      ox.putImageData(od,0,0);vx.imageSmoothingEnabled=true;vx.drawImage(off,0,0,VW,VH);
+      if(mode==='in'){vx.strokeStyle='rgba(255,255,255,.7)';vx.lineWidth=1.5;vx.beginPath();vx.moveTo(VW/2-8,VH/2);vx.lineTo(VW/2+8,VH/2);vx.moveTo(VW/2,VH/2-8);vx.lineTo(VW/2,VH/2+8);vx.stroke();}
+      // equirect + footprint
+      if(ebmp){ex.drawImage(ebmp,0,0,EWd,EHd);}
+      if(mode==='in'){ex.fillStyle='#F97316';var pts=[];for(var k=0;k<=60;k++){var tt=k/60,ed=[[2*tt-1,1],[1,1-2*tt],[1-2*tt,-1],[-1,2*tt-1]];ed.forEach(function(e){var px2=e[0]*tf*asp,py2=e[1]*tf,n2=Math.hypot(px2,py2,1),d3=rot(px2/n2,py2/n2,1/n2),l3=dirToLL(d3[0],d3[1],d3[2]);pts.push([(l3[0]/(2*Math.PI)+.5)*EWd,(.5-l3[1]/Math.PI)*EHd]);});}
+        pts.forEach(function(p){ex.fillRect(p[0]-1.2,p[1]-1.2,2.4,2.4);});}
+      var cl=dirToLL.apply(null,rot(0,0,1));ex.fillStyle='#fff';ex.beginPath();ex.arc((cl[0]/(2*Math.PI)+.5)*EWd,(.5-cl[1]/Math.PI)*EHd,4,0,7);ex.fill();
+      var lonD=cl[0]*180/Math.PI,latD=cl[1]*180/Math.PI;I.innerHTML='Qarash yoʻnalishi: λ = <b>'+lonD.toFixed(0)+'°</b>, φ = <b>'+latD.toFixed(0)+'°</b><br>Ekvirektangulyar pikselda (4096×2048): u = <b>'+Math.round((lonD+180)/360*4096)+'</b>, v = <b>'+Math.round((90-latD)/180*2048)+'</b>';}
+    var dragging=false,px0=0,py0=0,y0=0,p0=0;
+    V.addEventListener('pointerdown',function(e){dragging=true;px0=e.clientX;py0=e.clientY;y0=yaw;p0=pitch;V.setPointerCapture(e.pointerId);auto=false;pB.textContent='▶ Avto-aylanish';});
+    V.addEventListener('pointermove',function(e){if(!dragging)return;var k=fov/VW*Math.PI/180*(mode==='in'?1:-1.6);yaw=y0-(e.clientX-px0)*k;pitch=Math.max(-1.5,Math.min(1.5,p0+(e.clientY-py0)*k*(mode==='in'?1:-1)));draw();});
+    V.addEventListener('pointerup',function(){dragging=false;});
+    function loop(t){raf=0;if(!auto||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(t-last)/1000):0;last=t;yaw+=dt*.4;draw();raf=requestAnimationFrame(loop);}
+    var pB=document.getElementById('m15-pano-p');pB.onclick=function(){auto=!auto;pB.textContent=auto?'⏸ Toʻxtatish':'▶ Avto-aylanish';last=0;if(auto&&!raf)raf=requestAnimationFrame(loop);};
+    document.getElementById('m15-pano-f').oninput=function(){fov=+this.value;document.getElementById('m15-pano-fo').textContent=fov+'°';draw();};
+    var rs=document.getElementById('m15-pano-r'),rt;rs.oninput=function(){rotY=+rs.value;document.getElementById('m15-pano-ro').textContent=rotY+'°';clearTimeout(rt);rt=setTimeout(rebuild,60);};
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-pano-m button'),function(b){b.onclick=function(){mode=b.dataset.m;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});draw();};});
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-pano-b button'),function(b){b.onclick=function(){blurMode=+b.dataset.b;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});rebuild();};});
+    document.getElementById('m15-pano-s').onclick=function(){yaw=Math.PI;pitch=0;mode='in';Array.prototype.forEach.call(document.querySelectorAll('#m15-pano-m button'),function(c,i){c.classList.toggle('on',i===0);});draw();};
+    document.getElementById('m15-pano-z').onclick=function(){yaw=0;pitch=0;fov=90;rotY=0;blurMode=0;auto=false;pB.textContent='▶ Avto-aylanish';document.getElementById('m15-pano-f').value=90;document.getElementById('m15-pano-fo').textContent='90°';rs.value=0;document.getElementById('m15-pano-ro').textContent='0°';Array.prototype.forEach.call(document.querySelectorAll('#m15-pano-b button'),function(c,i){c.classList.toggle('on',i===0);});rebuild();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;if(vis&&auto&&!raf)raf=requestAnimationFrame(loop);}).observe(V);
+    if(window.ResizeObserver)new ResizeObserver(size).observe(V.parentNode);else window.addEventListener('resize',size);
+    work.set(src);drawE();size();
+  })();
+  </script>
+
+  <h3>After Effects CC 2018 dagi VR vositalari</h3>
+  <p><strong>After Effects CC 2018 (15.0)</strong> versiyasida 360° va VR kontent bilan ishlash uchun <strong>Immersive</strong> («Иммерсивное видео») effektlar guruhi va <strong>VR Comp Editor</strong> paneli qoʻshilgan. Bu vositalar Adobe tomonidan <strong>Mettle</strong> kompaniyasining <strong>SkyBox</strong> texnologiyasi asosida integratsiya qilingan. Ular yordamida ekvirektangulyar formatdagi kompozitsiyalar yaratiladi, oddiy grafik elementlar sfera ichiga toʻgʻri proyeksiyalanadi (<b>VR Plane to Sphere</b>), tikuv chiziqlarida uzilishsiz effektlar qoʻllaniladi (<b>VR Blur, VR Glow, VR Sharpen</b>), 360° videoning burchagi oʻzgartiriladi (<b>VR Rotate Sphere</b>) va natija VR shlemda bevosita koʻrib chiqiladi.</p>
+
+  <div class="w-hotspot" data-title="AE CC 2018: VR Comp Editor va Immersive effektlar">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="After Effects VR vositalari maketi">
+      <rect width="1000" height="560" fill="#1E1E1E"/><rect width="1000" height="28" fill="#2B2B2B"/>
+      <text x="14" y="19" font-family="Segoe UI,sans-serif" font-size="13" fill="#CFCFCF">File   Edit   Composition   Layer   Effect   Animation   View   Window   Help</text>
+      <rect x="6" y="36" width="250" height="300" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="16" y="56" fill="#E6E6E6">Effects &amp; Presets</text>
+        <rect x="14" y="66" width="234" height="22" rx="3" fill="#1A1A1A"/><text x="22" y="82" fill="#9A9A9A">🔍 VR</text>
+        <text x="18" y="110" fill="#E8C547">▾ Immersive Video</text>
+        <g fill="#CFCFCF"><text x="34" y="134">VR Blur</text><text x="34" y="156">VR Chromatic Aberrations</text><text x="34" y="178">VR Color Gradients</text><text x="34" y="200">VR De-Noise</text><text x="34" y="222">VR Digital Glitch</text><text x="34" y="244">VR Fractal Noise</text><text x="34" y="266">VR Glow</text><text x="34" y="288">VR Plane to Sphere</text><text x="34" y="310">VR Rotate Sphere · VR Sharpen</text></g></g>
+      <rect x="264" y="36" width="470" height="300" rx="4" fill="#191919" stroke="#3A3A3A"/>
+      <text x="274" y="56" font-family="Segoe UI,sans-serif" font-size="13" fill="#E6E6E6">Composition: 360_Master (3840×1920)</text>
+      <rect x="284" y="70" width="430" height="215" fill="#93C5FD"/><rect x="284" y="200" width="430" height="85" fill="#5FA36E"/>
+      <g fill="#64748B"><rect x="300" y="160" width="30" height="40"/><rect x="350" y="140" width="30" height="60"/><rect x="420" y="150" width="30" height="50"/><rect x="520" y="130" width="30" height="70"/><rect x="600" y="155" width="30" height="45"/><rect x="660" y="140" width="30" height="60"/></g>
+      <rect x="440" y="110" width="120" height="46" rx="6" fill="#34D399"/><text x="500" y="139" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#0B0D14">TITR</text>
+      <line x1="284" y1="70" x2="284" y2="285" stroke="#F87171" stroke-width="2" stroke-dasharray="5 4"/><line x1="714" y1="70" x2="714" y2="285" stroke="#F87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="499" y="305" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" fill="#F87171">← tikuv (seam) ±180° →</text>
+      <rect x="742" y="36" width="252" height="300" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="752" y="56" fill="#E6E6E6">VR Comp Editor</text>
+        <rect x="752" y="70" width="232" height="28" rx="4" fill="#3B6FD8"/><text x="762" y="89" fill="#fff">Add 3D Edit</text>
+        <rect x="752" y="106" width="232" height="28" rx="4" fill="#2C2C2C"/><text x="762" y="125" fill="#CFCFCF">Add Camera Edit</text>
+        <rect x="752" y="142" width="232" height="28" rx="4" fill="#2C2C2C"/><text x="762" y="161" fill="#CFCFCF">Extract Cubemap</text>
+        <rect x="752" y="178" width="232" height="28" rx="4" fill="#2C2C2C"/><text x="762" y="197" fill="#CFCFCF">Create Sphere Rotation</text>
+        <text x="752" y="232" fill="#9A9A9A">Equirectangular: 360_Master</text><text x="752" y="254" fill="#9A9A9A">Output: 3840 × 1920 · 2:1</text>
+        <text x="752" y="290" fill="#9A9A9A">Window → VR Comp Editor</text></g>
+      <rect x="6" y="344" width="988" height="208" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="16" y="364" fill="#E6E6E6">Effect Controls: TITR</text>
+        <text x="24" y="392" fill="#E8C547">▾ VR Plane to Sphere</text>
+        <text x="44" y="416" fill="#CFCFCF">Scale (Degrees) ........ 40</text><text x="44" y="438" fill="#CFCFCF">Rotate Projection: Tilt 0  Pan 0  Roll 0</text><text x="44" y="460" fill="#CFCFCF">Source Layer Type: 2D</text>
+        <text x="520" y="392" fill="#E8C547">▾ VR Blur</text><text x="540" y="416" fill="#CFCFCF">Blur Amount ........ 12</text><text x="540" y="438" fill="#CFCFCF">☑ GPU Rendering</text>
+        <text x="24" y="500" fill="#9A9A9A">Natija: Edit → Preferences → Video Preview → Adobe Immersive Environment</text></g>
+    </svg>
+    <script type="application/json">
+    [{"x":13,"y":19,"t":"Immersive Video effektlar guruhi","d":"<span class=\"menu\">Effect → Immersive Video</span> («Иммерсивное видео»): VR Blur, VR Glow, VR Sharpen, VR De-Noise, VR Rotate Sphere, VR Plane to Sphere va boshqalar. Ular ekvirektangulyar tikuvni hisobga olib ishlaydi."},
+     {"x":50,"y":24,"t":"Ekvirektangulyar kompozitsiya","d":"2:1 nisbatli kompozitsiya (3840×1920, 4096×2048). Tekis grafik bu yerga toʻgʻridan-toʻgʻri qoʻyilsa, shlemda egilib koʻrinadi."},
+     {"x":50,"y":54,"t":"Tikuv (seam)","d":"Chap va oʻng chekka sferada bir-biriga ulanadi. Oddiy Blur/Glow bu yerda uzilish beradi — VR versiyalari esa chegarani «oʻrab» hisoblaydi."},
+     {"x":86,"y":15,"t":"VR Comp Editor","d":"<span class=\"menu\">Window → VR Comp Editor</span>: 360° kompozitsiyani oddiy kamera orqali tahrirlash (Add 3D Edit, Add Camera Edit), cubemap ajratish, sfera aylanishini yaratish."},
+     {"x":20,"y":75,"t":"VR Plane to Sphere","d":"Tekis 2D qatlamni (titr, logotip) sfera ichiga toʻgʻri proyeksiyalaydi: Scale (Degrees) — qancha burchakni egallashi, Tilt/Pan/Roll — joylashuvi."},
+     {"x":55,"y":72,"t":"VR Blur","d":"Tikuvsiz xiralashtirish. Blur Amount — kuchi; GPU bilan tez hisoblanadi."},
+     {"x":30,"y":89,"t":"Immersive Environment","d":"Natijani bevosita VR shlemda koʻrib chiqish: <span class=\"menu\">Edit → Preferences → Video Preview</span> boʻlimida <b>Adobe Immersive Environment</b> chiqish qurilmasi sifatida yoqiladi."}]
+    </script>
+  </div>
+
+  <div class="grid c2">
+    <div class="card">
+      <h4 style="margin-top:0">Stereoskopiya: chuqurlik qanday paydo boʻladi</h4>
+      <p>VR shlem har bir koʻzga alohida tasvir chizadi; virtual kameralar orasidagi masofa koʻzlar orasidagi masofaga (IPD, oʻrtacha ≈ 63 mm) teng qilinadi. Miya ikki tasvir farqidan (parallaks) chuqurlikni hisoblaydi. Shuning uchun VR sahnasi aslida <b>ikki marta</b> render qilinadi — bu 90 fps talabini yanada qiyinlashtiradi. AE’da stereo 360° uchun <i>Over/Under</i> (yuqori-pastki) yoki <i>Side-by-Side</i> formatlari ishlatiladi.</p>
+      <svg viewBox="0 0 360 150" style="width:100%" aria-label="Ikki koʻz va parallaks sxemasi">
+        <circle cx="150" cy="130" r="9" class="svg-surface svg-stroke" stroke-width="2"/><circle cx="210" cy="130" r="9" class="svg-surface svg-stroke" stroke-width="2"/>
+        <circle cx="180" cy="30" r="12" style="fill:var(--accent)"/>
+        <path d="M150 130 L180 30 L210 130" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="180" y="148" text-anchor="middle" font-size="12" class="svg-muted">IPD ≈ 63 mm</text>
+        <rect x="10" y="40" width="90" height="60" rx="6" class="svg-surface svg-stroke"/><circle cx="62" cy="70" r="10" style="fill:var(--accent)"/><text x="55" y="116" text-anchor="middle" font-size="12" class="svg-muted">chap koʻz</text>
+        <rect x="260" y="40" width="90" height="60" rx="6" class="svg-surface svg-stroke"/><circle cx="298" cy="70" r="10" style="fill:var(--accent)"/><text x="305" y="116" text-anchor="middle" font-size="12" class="svg-muted">oʻng koʻz</text>
+      </svg>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">AR: obyekt qanday «yopishadi»</h4>
+      <p>AR ilova kamera tasviridan xususiyatli nuqtalarni topib, qurilmaning fazodagi holatini kuzatadi (SLAM). Ikki yondashuv bor: <b>markerli AR</b> — oldindan ma’lum rasm yoki QR-ga oʻxshash belgi (marker) topiladi va 3D obyekt unga bogʻlanadi; <b>markersiz AR</b> — tekis yuzalar (pol, stol) aniqlanadi. Mobil platformalarda bu ARKit (iOS) va ARCore (Android) kutubxonalari orqali amalga oshadi. Real yorugʻlikka moslashish uchun yorugʻlik baholash (light estimation) — obyekt soyasi va yorqinligi xonaga mos qilinadi.</p>
+      <p style="margin-bottom:0">Animator uchun xulosa: AR obyekt kichik, oʻz soyasiga ega, «yerda turgan» va real masshtabda boʻlishi kerak.</p>
+    </div>
+  </div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: VR/AR"><script type="application/json">
+  [{"q":"Reallik–virtuallik kontinuumini kimlar taklif qilgan?","o":["Pol Milgram va Fumio Kishino (1994)","Richard Mayer (2001)","Ivan Sazerlend (1968)","Hernan Torrisi (2015)"],"a":0,"e":"1994-yilda Milgram va Kishino: real muhit — AR — toʻldirilgan virtuallik — virtual muhit."},
+   {"q":"3840 px kenglikdagi ekvirektangulyar kadrning balandligi qancha boʻladi?","o":["1920 px","2160 px","3840 px","1080 px"],"a":0,"e":"Nisbat doim 2:1 — 360° gorizontal va 180° vertikal."},
+   {"q":"Tikuvda uzilishsiz xiralashtirish uchun AE’da qaysi effekt ishlatiladi?","o":["VR Blur","Gaussian Blur","Camera Lens Blur","Fast Box Blur"],"a":0,"e":"Immersive Video guruhidagi VR effektlar sferik geometriyani hisobga oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ta’limda animatsiya" data-sub="15.4-mavzu">
+  <h2>Ta’limda animatsiya: multimedia orqali oʻqitishning ilmiy tamoyillari</h2>
+  <p>Animatsiya ta’limda kuchli vosita: u <b>koʻzga koʻrinmas jarayonlarni</b> (atom tuzilishi, elektr toki, qon aylanishi, algoritm ishlashi) koʻrsatadi, vaqt boʻyicha <b>choʻzilgan yoki juda tez</b> jarayonlarni qulay tezlikka keltiradi va oʻquvchi qiziqishini oshiradi. Ammo notoʻgʻri tuzilgan animatsiya oʻquvchini <b>chalgʻitishi</b> va oʻzlashtirishni <b>pasaytirishi</b> ham mumkin. Shu sababli ta’limiy animatsiya ilmiy asoslangan tamoyillarga muvofiq yaratilishi kerak.</p>
+  <p>Amerikalik psixolog <strong>Richard Mayer (Richard E. Mayer)</strong> multimedia orqali oʻqitishning kognitiv nazariyasini ishlab chiqqan. Unga koʻra inson axborotni <strong>ikki kanal</strong> – vizual va ogʻzaki (eshitish) kanallari orqali qabul qiladi, har bir kanalning <strong>sigʻimi cheklangan</strong>, oʻrganish esa <strong>faol jarayon</strong> boʻlib, unda yangi bilim mavjud bilimlar bilan bogʻlanadi. Mayer va hamkasblari tajribalar asosida bir qator amaliy tamoyillarni ishlab chiqqan.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Multimedia orqali oʻrganishning kognitiv modeli">
+      <defs><marker id="m15-a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="15" text-anchor="middle">
+        <text x="80" y="30" class="svg-muted" font-weight="700">Multimedia</text><text x="250" y="30" class="svg-muted" font-weight="700">Sensor xotira</text><text x="470" y="30" class="svg-muted" font-weight="700">Ishchi xotira (cheklangan!)</text><text x="700" y="30" class="svg-muted" font-weight="700">Uzoq muddatli</text>
+        <rect x="20" y="60" width="120" height="60" rx="12" class="svg-surface svg-stroke"/><text x="80" y="96" class="svg-text">Soʻzlar</text>
+        <rect x="20" y="180" width="120" height="60" rx="12" class="svg-surface svg-stroke"/><text x="80" y="216" class="svg-text">Tasvirlar</text>
+        <rect x="200" y="60" width="100" height="60" rx="12" class="svg-surface svg-stroke"/><text x="250" y="96" class="svg-text">Quloq</text>
+        <rect x="200" y="180" width="100" height="60" rx="12" class="svg-surface svg-stroke"/><text x="250" y="216" class="svg-text">Koʻz</text>
+        <rect x="360" y="50" width="220" height="200" rx="16" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect x="380" y="60" width="180" height="60" rx="12" fill="#60A5FA" opacity=".85"/><text x="470" y="96" fill="#0B0D14" font-weight="700">Ogʻzaki model</text>
+        <rect x="380" y="180" width="180" height="60" rx="12" fill="#F59E0B" opacity=".9"/><text x="470" y="216" fill="#0B0D14" font-weight="700">Vizual model</text>
+        <rect x="640" y="110" width="130" height="80" rx="14" class="svg-surface svg-stroke"/><text x="705" y="146" class="svg-text">Oldingi</text><text x="705" y="168" class="svg-text">bilim</text>
+        <text x="470" y="154" class="svg-muted" font-size="13">tanlash → tartiblash → bogʻlash</text>
+      </g>
+      <g fill="none" style="stroke:var(--accent)" stroke-width="2.4" marker-end="url(#m15-a3)">
+        <path d="M140 90 H195"/><path d="M140 210 H195"/><path d="M300 90 H375"/><path d="M300 210 H375"/><path d="M470 122 V176"/><path d="M470 178 V124"/><path d="M582 150 H636"/>
+      </g>
+    </svg>
+    <figcaption><b>Sxema.</b> Mayerning multimedia orqali oʻrganish kognitiv nazariyasi: ikki kanal, cheklangan ishchi xotira va faol bogʻlash (Mayer modeli asosida soddalashtirilgan)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">15.4-jadval. Mayerning multimedia orqali oʻqitish tamoyillari va ularning ta’limiy animatsiyada qoʻllanilishi</div><table>
+    <thead><tr><th>Tamoyil</th><th>Mazmuni</th><th>Animatsiyada qoʻllanilishi</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ixchamlik (coherence)</b></td><td>Ortiqcha, mavzuga aloqasiz element oʻzlashtirishni pasaytiradi</td><td>Bezak uchun qoʻshilgan harakat va musiqadan voz kechish</td></tr>
+      <tr><td><b>Signal berish (signaling)</b></td><td>Muhim joylarni ajratib koʻrsatish foydali</td><td>Strelkalar, ajratib koʻrsatish, kamera yaqinlashuvi</td></tr>
+      <tr><td><b>Ortiqchalik (redundancy)</b></td><td>Animatsiya + ovoz yaxshiroq, animatsiya + ovoz + bir xil matn yomonroq</td><td>Diktor gapini ekranda toʻliq takrorlamaslik</td></tr>
+      <tr><td><b>Fazoviy yaqinlik</b></td><td>Matn va tasvir yonma-yon boʻlishi kerak</td><td>Izohlar animatsiya qilinayotgan obyekt yonida</td></tr>
+      <tr><td><b>Vaqt boʻyicha yaqinlik</b></td><td>Tasvir va unga mos soʻz bir vaqtda berilishi kerak</td><td>Ovoz va harakatni aniq sinxronlash</td></tr>
+      <tr><td><b>Boʻlaklash (segmenting)</b></td><td>Material oʻquvchi boshqaradigan boʻlaklarga boʻlinishi foydali</td><td>Qisqa qismlar, «keyingi» tugmasi, pauzalar</td></tr>
+      <tr><td><b>Modallik (modality)</b></td><td>Animatsiyaga ekrandagi matndan koʻra ovozli izoh yaxshiroq</td><td>Diktor ovozi bilan tushuntirish</td></tr>
+      <tr><td><b>Shaxsiylashtirish</b></td><td>Suhbat uslubi rasmiy uslubdan samaraliroq</td><td>«Keling, koʻrib chiqamiz» uslubidagi matn</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="m15-my">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Ta’limiy animatsiya tahlilchisi: Mayer tamoyillarini yoqing/buzing</span></div>
+    <p class="w-desc">Bu kichik explainer «Elektr zanjirida tok qanday oqadi»ni koʻrsatadi. Har bir tugma bitta dizayn qarorini almashtiradi. «Kognitiv yuklama» koʻrsatkichi qarorlaringizga qarab oʻzgaradi (tamoyillar yoʻnalishini aks ettiruvchi <b>shartli</b> model; haqiqiy ta’sir mavzu va oʻquvchiga bogʻliq). Qaysi variant «chiroyli», qaysi biri «tushunarli» — farqini koʻring.</p>
+    <div class="demo">
+      <div class="stage m15-stage"><canvas class="m15-cv" id="m15-my-cv" aria-label="Elektr zanjiri explainer animatsiyasi"></canvas></div>
+      <div class="controls">
+        <div class="m15-chips" id="m15-my-o">
+          <button type="button" data-k="deco">Bezak harakati + fon musiqasi</button>
+          <button type="button" data-k="sig" class="on">Signal: strelka va ajratish</button>
+          <button type="button" data-k="red">Diktor matnini ekranda toʻliq takrorlash</button>
+          <button type="button" data-k="near" class="on">Izoh obyekt yonida</button>
+          <button type="button" data-k="seg" class="on">Boʻlaklash («Keyingi»)</button>
+          <button type="button" data-k="pers" class="on">Suhbat uslubi</button>
+        </div>
+        <div class="m15-read" id="m15-my-r"></div>
+        <div class="row"><button class="btn sm" type="button" id="m15-my-n">Keyingi qism →</button><button class="btn sm primary" type="button" id="m15-my-p">⏸ Pauza</button><button class="btn sm" type="button" id="m15-my-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('m15-my-cv'),ctx=cv.getContext('2d'),W=300,H=280,t=0,seg=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0;
+    var O={deco:false,sig:true,red:false,near:true,seg:true,pers:true},R=document.getElementById('m15-my-r');
+    var STEPS=[['Batareya','Batareya «nasos» kabi: u elektronlarni zanjir boʻylab itaradi.','Batareya elektr yurituvchi kuch manbai hisoblanadi.'],['Sim','Elektronlar sim ichida harakatlanadi — ularni kichik nuqtalar sifatida koʻryapsiz.','Oʻtkazgichda zaryadlangan zarrachalarning tartibli harakati elektr toki deyiladi.'],['Lampa','Lampada elektronlar «qarshilik»ka uchraydi va energiya yorugʻlikka aylanadi.','Iste’molchida elektr energiyasi yorugʻlik va issiqlik energiyasiga aylanadi.'],['Kalit','Kalitni uzsak, zanjir ochiladi — tok toʻxtaydi, lampa oʻchadi.','Zanjir uzilganda tok oʻtmaydi.']];
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(Math.max(260,W*.62));cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();}
+    function load(){var L=40;if(O.deco)L+=22;if(!O.sig)L+=10;if(O.red)L+=16;if(!O.near)L+=12;if(!O.seg)L+=12;if(!O.pers)L+=4;return Math.min(100,L);}
+    function path(){var x0=W*.15,x1=W*.85,y0=H*.18,y1=H*.66;return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];}
+    function ptAt(u){var P=path(),L=[],tot=0;for(var i=0;i<4;i++){var a=P[i],b=P[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);L.push(l);tot+=l;}var d=u*tot;for(var j=0;j<4;j++){if(d<=L[j]){var a2=P[j],b2=P[(j+1)%4],k=d/L[j];return [a2[0]+(b2[0]-a2[0])*k,a2[1]+(b2[1]-a2[1])*k];}d-=L[j];}return P[0];}
+    function draw(){ctx.clearRect(0,0,W,H);var s=O.seg?seg:Math.floor(t/4)%4,P=path(),on=!(s===3&&(t%4)>1.5);
+      if(O.deco){for(var i=0;i<26;i++){ctx.fillStyle='hsla('+((i*40+t*60)%360)+',80%,60%,.5)';ctx.beginPath();ctx.arc((i*73+t*40*(i%3+1))%W,(i*41+Math.sin(t+i)*30+H)%H,6+(i%4)*3,0,7);ctx.fill();}}
+      ctx.strokeStyle=col('--text-2');ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.lineTo(P[1][0],P[1][1]);ctx.lineTo(P[2][0],P[2][1]);ctx.lineTo(P[3][0]+W*.25,P[3][1]);ctx.stroke();ctx.beginPath();ctx.moveTo(P[3][0]+W*.12,P[3][1]);ctx.lineTo(P[3][0],P[3][1]);ctx.lineTo(P[0][0],P[0][1]);ctx.stroke();
+      // switch
+      ctx.beginPath();ctx.moveTo(P[3][0]+W*.25,P[3][1]);var sa=on?0:-.5;ctx.lineTo(P[3][0]+W*.25-W*.13*Math.cos(sa),P[3][1]+W*.13*Math.sin(sa));ctx.stroke();
+      // battery
+      var bx=P[0][0],by=(P[0][1]+P[3][1])/2;ctx.fillStyle=col('--bg-2');ctx.fillRect(bx-16,by-30,32,60);ctx.fillStyle='#F59E0B';ctx.fillRect(bx-14,by-28,28,26);ctx.fillStyle='#64748B';ctx.fillRect(bx-14,by-2,28,30);
+      // lamp
+      var lx=P[1][0],ly=(P[1][1]+P[2][1])/2;if(on&&s>=2){var g=ctx.createRadialGradient(lx,ly,4,lx,ly,50);g.addColorStop(0,'rgba(253,230,138,.95)');g.addColorStop(1,'rgba(253,230,138,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(lx,ly,50,0,7);ctx.fill();}
+      ctx.fillStyle=on&&s>=2?'#FDE68A':col('--surface-2');ctx.strokeStyle=col('--text-2');ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(lx,ly,18,0,7);ctx.fill();ctx.stroke();
+      // electrons
+      if(on&&s>=1){ctx.fillStyle='#60A5FA';for(var e=0;e<22;e++){var p=ptAt(((e/22)+t*.08)%1);ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill();}}
+      // signaling
+      var tg=[[bx,by],[(P[0][0]+P[1][0])/2,P[0][1]],[lx,ly],[P[3][0]+W*.2,P[3][1]]][s];
+      if(O.sig){ctx.strokeStyle=col('--accent');ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(tg[0],tg[1],34+Math.sin(t*4)*3,0,7);ctx.stroke();ctx.setLineDash([]);}
+      // label
+      ctx.font='700 13px system-ui,Segoe UI,sans-serif';var lab=STEPS[s][0];
+      if(O.near){ctx.fillStyle=col('--accent');ctx.fillText(lab,Math.min(W-90,tg[0]+38),tg[1]-30);}else{ctx.fillStyle=col('--muted');ctx.fillText('Izohlar: 1 — batareya, 2 — sim, 3 — lampa, 4 — kalit',10,H-12);ctx.fillStyle=col('--text');ctx.fillText(String(s+1),tg[0]+30,tg[1]-26);}
+      if(O.red){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,H*.74,W,H*.2);ctx.fillStyle='#fff';ctx.font='600 12px system-ui,Segoe UI,sans-serif';var tx=O.pers?STEPS[s][1]:STEPS[s][2];wrap(tx,10,H*.74+18,W-20,16);}
+      ctx.fillStyle=col('--muted');ctx.font='600 12px system-ui,Segoe UI,sans-serif';ctx.fillText((O.seg?'Qism ':'Uzluksiz · qism ')+(s+1)+' / 4',10,18);
+      var L2=load();R.innerHTML='🔊 Diktor: «'+(O.pers?STEPS[s][1]:STEPS[s][2])+'»<br>Kognitiv yuklama (shartli): <b style="color:'+(L2<50?'var(--ok)':L2<70?'var(--warn)':'var(--bad)')+'">'+L2+'%</b>'+(O.deco?' · bezak diqqatni tortyapti (ixchamlik buzilgan)':'')+(O.red?' · ovoz + bir xil matn (ortiqchalik)':'')+(!O.near?' · izoh uzoqda (fazoviy yaqinlik)':'');}
+    function wrap(s,x,y,w,lh){var wd=s.split(' '),l='';wd.forEach(function(q){var tt=l+q+' ';if(ctx.measureText(tt).width>w){ctx.fillText(l,x,y);y+=lh;l=q+' ';}else l=tt;});ctx.fillText(l,x,y);}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-my-o button'),function(b){b.onclick=function(){O[b.dataset.k]=!O[b.dataset.k];b.classList.toggle('on',O[b.dataset.k]);draw();};});
+    document.getElementById('m15-my-n').onclick=function(){seg=(seg+1)%4;t=0;draw();};
+    var pB=document.getElementById('m15-my-p');pB.textContent=play?'⏸ Pauza':'▶ Ijro';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pauza':'▶ Ijro';last=0;kick();};
+    document.getElementById('m15-my-z').onclick=function(){O={deco:false,sig:true,red:false,near:true,seg:true,pers:true};seg=0;t=0;Array.prototype.forEach.call(document.querySelectorAll('#m15-my-o button'),function(b){b.classList.toggle('on',O[b.dataset.k]);});draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">Eslatma</span><p>Ta’limiy animatsiya tayyorlashda har bir harakat uchun savol bering: <b>«Bu harakat oʻquvchiga tushunishda yordam beradimi yoki shunchaki chiroyli koʻrinadimi?»</b> Kognitiv yuklama nazariyasiga koʻra, oʻquvchi diqqati cheklangan resurs: uni bezakka emas, mazmunga sarflash kerak.</p></div>
+  <div class="callout info"><span class="ct">Iqtibos</span><p>«Odamlar soʻz va tasvirdan, faqat soʻzdan koʻra chuqurroq oʻrganadilar.» – Richard Mayer, «Multimedia Learning» kitobidagi asosiy tamoyil (<b>multimedia tamoyili</b>).</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">▶</div><h4>Explainer animatsiya</h4><p>60–120 soniya, bitta gʻoya, diktor + sodda grafikalar. Tuzilma: muammo → yechim → qanday ishlaydi → xulosa.</p></div>
+    <div class="feature"><div class="ic">⚙</div><h4>Interaktiv simulyatsiya</h4><p>Oʻquvchi parametrni oʻzgartiradi va natijani koʻradi (shu darsdagi namoyishlar kabi). Faol oʻrganish — Mayer modelidagi «bogʻlash» bosqichini kuchaytiradi.</p></div>
+    <div class="feature"><div class="ic">★</div><h4>Gamifikatsiya</h4><p>Ball, daraja, nishonlar, progress-chiziq — motivatsiya beradi, lekin mazmunni almashtirmasligi kerak (yana ixchamlik tamoyili).</p></div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: Mayer tamoyillari"><script type="application/json">
+  [{"s":"Animatsiya + ovoz + ekranda bir xil toʻliq matn — eng samarali kombinatsiya.","a":false,"e":"Ortiqchalik tamoyili: bir xil matn vizual kanalni ortiqcha yuklaydi; animatsiya + ovoz yaxshiroq."},
+   {"s":"Izohlar animatsiya qilinayotgan obyekt yonida boʻlishi kerak.","a":true,"e":"Fazoviy yaqinlik tamoyili."},
+   {"s":"Bezak uchun qoʻshilgan harakat va musiqa doim foydali, chunki qiziqishni oshiradi.","a":false,"e":"Ixchamlik tamoyili: mavzuga aloqasiz element oʻzlashtirishni pasaytiradi."},
+   {"s":"Materialni oʻquvchi boshqaradigan qisqa qismlarga boʻlish foydali.","a":true,"e":"Boʻlaklash (segmenting) tamoyili: «keyingi» tugmasi, pauzalar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tendensiyalar va kasb" data-sub="15.5-mavzu">
+  <h2>Animatsiya sohasining zamonaviy tendensiyalari va kasbiy rivojlanish yoʻllari</h2>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">RT</div><h4>Real vaqt dvigatellari kino va reklamada</h4><p>Unreal Engine va Unity’da yaratilgan seriallar, <b>LED ekranlar bilan virtual ishlab chiqarish</b>. Aktyor ortidagi ulkan LED devorda dvigatel sahnani real vaqtda chizadi, kamera harakatiga qarab perspektiva oʻzgaradi — fon «yashil ekransiz» toʻgʻridan-toʻgʻri kadrga tushadi va real yorugʻlik ham beradi. Bu yondashuv «The Mandalorian» seriali (2019) orqali keng tanildi.</p></div>
+    <div class="feature"><div class="ic">AI</div><h4>Sun’iy intellekt vositalari</h4><p>Videodan harakatni avtomatik olish (<b>markersiz motion capture</b>), lab sinxronizatsiyasini avtomatlashtirish, rotoskopiya va obyektlarni ajratish (AE’da <i>Roto Brush</i>), matndan tasvir va video generatsiyasi. Bu vositalar animator mehnatini tezlashtiradi, ammo <b>harakat san’ati, timing va hikoya qilish</b> koʻnikmalarining ahamiyati saqlanib qoladi.</p></div>
+    <div class="feature"><div class="ic">{ }</div><h4>Protsedurali va ma’lumotga asoslangan animatsiya</h4><p>Ifodalar, skriptlar va ma’lumotlar asosida avtomatlashtirilgan ishlab chiqarish: yuzlab titr variantlari, jadvaldan diagramma, Houdini’dagi protsedurali effektlar.</p></div>
+    <div class="feature"><div class="ic">⇄</div><h4>Interaktiv va shaxsiylashtirilgan kontent</h4><p>Foydalanuvchi harakatiga moslashuvchi videolar, Lottie va Rive animatsiyalari (14-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">9:16</div><h4>Vertikal va qisqa format</h4><p>Ijtimoiy tarmoqlar uchun <b>9:16</b> nisbatli, <b>15–60 soniyalik</b> animatsion kontent (Reels, Shorts, TikTok).</p></div>
+    <div class="feature"><div class="ic">XR</div><h4>Immersiv muhitlar</h4><p>VR/AR ta’lim simulyatorlari, virtual muzeylar, raqamli egizaklar (digital twin) — sanoat jihozining real vaqtdagi 3D modeli.</p></div>
+  </div>
+
+  <div class="callout warn"><span class="ct">Generativ AI video: ehtiyotkor nazar</span><p>Matndan video yaratuvchi modellar tez rivojlanmoqda va gʻoya, mood-board, animatik yoki fon elementlari uchun qulay. Ammo hozircha ularda <b>boshqaruv</b> (aniq kadr-kadr timing, personajning kadrlar orasida bir xilligi, aniq kamera harakati), <b>mualliflik huquqi</b> (oʻqitish ma’lumotlari va natijaning huquqiy maqomi mamlakat va platformaga qarab farq qiladi) va <b>axloq</b> (deepfake, real odam qiyofasidan ruxsatsiz foydalanish) masalalari ochiq. Professional amaliyot: AI vositasidan foydalanilganini ochiq koʻrsatish, platformaning foydalanish shartlarini oʻqish, real shaxslar qiyofasini ularning roziligisiz ishlatmaslik va yakuniy badiiy qarorlarni oʻzingiz qabul qilish.</p></div>
+
+  <div class="widget" id="m15-ar">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Bitta animatsiya — uch format: 16:9 → 1:1 → 9:16 qayta kadrlash</span></div>
+    <p class="w-desc">Gorizontal rolikni vertikal formatga moslash — zamonaviy motion-dizaynerning kundalik ishi. Formatni tanlang va kadr ramkasini sichqoncha bilan sudrab, asosiy harakat (toʻp va matn) kadrdan chiqib ketmasligini ta’minlang. «Xavfsiz zona» — ijtimoiy tarmoq interfeysi (tugmalar, izohlar) yopadigan joylardan tashqaridagi hudud (taxminiy).</p>
+    <div class="demo">
+      <div class="stage m15-stage"><canvas class="m15-cv" id="m15-ar-cv" aria-label="Format moslash namoyishi"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m15-ar-f"><button type="button" class="on" data-r="1.7778">16:9</button><button type="button" data-r="1">1:1</button><button type="button" data-r="0.5625">9:16</button></div>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m15-ar-s" checked> Xavfsiz zonani koʻrsatish</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m15-ar-t"> Ramka obyektni avtomatik kuzatsin (auto-reframe)</label>
+        <div class="m15-read" id="m15-ar-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="m15-ar-p">⏸ Pauza</button><button class="btn sm" type="button" id="m15-ar-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('m15-ar-cv'),ctx=cv.getContext('2d'),W=300,H=200,ratio=16/9,fx=.5,t=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0,drag=false,R=document.getElementById('m15-ar-r'),S=document.getElementById('m15-ar-s'),T=document.getElementById('m15-ar-t'),miss=0,tot=0;
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*9/16)+20;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();}
+    function obj(){var sw=W-20,sh=sw*9/16;return {x:10+sw*(.5+.38*Math.sin(t*.7)),y:10+sh*(.55+.2*Math.abs(Math.sin(t*2.1))),sw:sw,sh:sh};}
+    function draw(){ctx.clearRect(0,0,W,H);var o=obj(),sw=o.sw,sh=o.sh;
+      var g=ctx.createLinearGradient(0,10,0,10+sh);g.addColorStop(0,'#1E3A8A');g.addColorStop(1,'#0EA5E9');ctx.fillStyle=g;ctx.fillRect(10,10,sw,sh);
+      ctx.fillStyle='#FDE68A';ctx.beginPath();ctx.arc(o.x,o.y,sh*.08,0,7);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='800 '+Math.round(sh*.09)+'px system-ui,Segoe UI,sans-serif';ctx.textAlign='center';ctx.fillText('ANDIJON 2026',10+sw/2,10+sh*.22);ctx.textAlign='left';
+      var fh=sh,fw=Math.min(sw,fh*ratio);if(T.checked){fx+=((o.x-10)/sw-fx)*.08;}var cx=10+Math.max(fw/2,Math.min(sw-fw/2,fx*sw));
+      ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(10,10,cx-fw/2-10,fh);ctx.fillRect(cx+fw/2,10,10+sw-(cx+fw/2),fh);
+      ctx.strokeStyle=col('--accent');ctx.lineWidth=3;ctx.strokeRect(cx-fw/2,10,fw,fh);
+      if(S.checked&&ratio<1){ctx.fillStyle='rgba(248,113,113,.25)';ctx.fillRect(cx-fw/2,10+fh*.82,fw,fh*.18);ctx.fillRect(cx+fw/2-fw*.16,10+fh*.35,fw*.16,fh*.47);ctx.fillRect(cx-fw/2,10,fw,fh*.08);}
+      var inside=o.x>cx-fw/2&&o.x<cx+fw/2;tot++;if(!inside)miss++;
+      R.innerHTML='Format: <b>'+(ratio>1.5?'16:9 (YouTube, TV)':ratio>.9?'1:1 (lenta posti)':'9:16 (Reels, Shorts)')+'</b><br>Toʻp kadrda: <b style="color:'+(inside?'var(--ok)':'var(--bad)')+'">'+(inside?'ha':'yoʻq — kadrdan chiqdi!')+'</b> · yoʻqotish: <b>'+Math.round(miss/Math.max(1,tot)*100)+'%</b>';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    cv.addEventListener('pointerdown',function(e){drag=true;cv.setPointerCapture(e.pointerId);T.checked=false;mv(e);});
+    cv.addEventListener('pointermove',function(e){if(drag)mv(e);});cv.addEventListener('pointerup',function(){drag=false;});
+    function mv(e){var r=cv.getBoundingClientRect();fx=Math.max(0,Math.min(1,(e.clientX-r.left-10)/(W-20)));draw();}
+    Array.prototype.forEach.call(document.querySelectorAll('#m15-ar-f button'),function(b){b.onclick=function(){ratio=+b.dataset.r;miss=0;tot=0;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});draw();};});
+    S.onchange=T.onchange=function(){miss=0;tot=0;draw();};
+    var pB=document.getElementById('m15-ar-p');pB.textContent=play?'⏸ Pauza':'▶ Ijro';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pauza':'▶ Ijro';last=0;kick();};
+    document.getElementById('m15-ar-z').onclick=function(){fx=.5;miss=0;tot=0;t=0;T.checked=false;draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>Kompyuter injiniringi talabasi uchun yoʻl</h3>
+  <p>Kompyuter injiniringi yoʻnalishi talabasi uchun animatsiya sohasida eng istiqbolli yoʻnalish – <strong>san’at va texnologiya chegarasidagi kasblar</strong>: <b>texnik animator</b>, <b>texnik rassom</b>, <b>motion-dizayn avtomatlashtiruvchisi</b> (ifoda va skriptlar muallifi), <b>interaktiv grafika dasturchisi</b>. Bu kasblar dasturlash koʻnikmalari (<b>JavaScript, Python, C#</b>) bilan animatsiya tamoyillarini bilishni birlashtiradi. Professional portfolio yaratish, <b>Behance, ArtStation</b> kabi platformalarda ishlarni namoyish etish va xalqaro tanlovlarda ishtirok etish kasbiy oʻsishning muhim bosqichlaridir.</p>
+  <div class="timeline">
+    <div class="tl"><span class="yr">1-qadam</span><h4>Poydevor</h4><p>12 tamoyil, timing/spacing, After Effects (shu fan). Har oy 1 ta kichik tugallangan ish.</p></div>
+    <div class="tl"><span class="yr">2-qadam</span><h4>Texnik chuqurlik</h4><p>AE ifodalari (JavaScript), ExtendScript, Python (Blender/Maya API), C# (Unity) yoki Blueprint (Unreal).</p></div>
+    <div class="tl"><span class="yr">3-qadam</span><h4>Ixtisoslik</h4><p>Rigging, VFX, UI motion yoki real-time — bittasida chuqur, qolganlarida tushuncha («T-shaklidagi» mutaxassis).</p></div>
+    <div class="tl"><span class="yr">4-qadam</span><h4>Portfolio va showreel</h4><p>60–90 s, eng yaxshi ishlar boshida; har bir ishda sizning hissangiz aniq yozilgan. Behance, ArtStation, shaxsiy sayt.</p></div>
+    <div class="tl"><span class="yr">5-qadam</span><h4>Hamjamiyat</h4><p>Tanlovlar, game jam’lar, ochiq loyihalar, frilans — real buyurtmachi bilan ishlash tajribasi.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>After Effects uchun skriptlar <strong>ExtendScript</strong> (JavaScript asosidagi) tilida yoziladi va <span class="menu">File → Scripts → Run Script File</span> orqali ishga tushiriladi. <strong>Duik</strong> ham aynan shunday skript. Dasturlashni biladigan animator oʻz ish jarayonini avtomatlashtiruvchi vositalarni yaratib, ish unumdorligini bir necha barobar oshira oladi.</p></div>
+  <div class="tabs">
+    <div class="tab" data-label="ExtendScript misoli">
+      <p>Quyidagi skript tanlangan kompozitsiyadagi barcha qatlamlarga 0,1 s qadam bilan ketma-ket kirish (opacity 0 → 100) kalit kadrlarini qoʻyadi — qoʻlda 30 qatlam uchun 10 daqiqa ish 1 soniyada bajariladi.</p>
+      <pre style="margin:0;padding:14px 16px;overflow-x:auto;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);font:13px/1.6 var(--f-mono)"><code style="background:none;padding:0">var comp = app.project.activeItem;          // faol kompozitsiya
+app.beginUndoGroup("Ketma-ket kirish");
+for (var i = 1; i &lt;= comp.numLayers; i++) {
+  var op = comp.layer(i).property("Transform").property("Opacity");
+  var t0 = (i - 1) * 0.1;                     // har qatlam 0,1 s kechikadi
+  op.setValueAtTime(t0, 0);
+  op.setValueAtTime(t0 + 0.4, 100);
+}
+app.endUndoGroup();</code></pre>
+    </div>
+    <div class="tab" data-label="Portfolio maslahatlari">
+      <ul class="clean">
+        <li>Sifat &gt; miqdor: 5 ta kuchli ish 20 ta oʻrtachadan yaxshiroq.</li>
+        <li>Har bir ish uchun: maqsad, sizning rolingiz, vositalar, jarayon (storyboard → animatik → final).</li>
+        <li>Texnik ishlar uchun «buzilish» (breakdown) videosi: qatlamlar, rig, ifodalar qanday ishlaydi.</li>
+        <li>Musiqa va materiallar litsenziyasi toza boʻlsin; jamoaviy ishda hissangizni aniq yozing.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-match" data-title="Kasb va asosiy vazifasi"><script type="application/json">
+  [["Motion designer","Motion graphics, titrlar, reklama animatsiyasi"],["Rigger / texnik animator","Skelet va boshqaruv tizimlarini yaratish"],["VFX artist","Zarrachalar, simulyatsiya, vizual effektlar"],["Kompozitor","Render qatlamlari va videoni birlashtirish"],["UI/UX motion designer","Interfeys animatsiyasi va prototiplash"],["Texnik rassom","Rassom va dasturchi orasida koʻprik, shaderlar, optimallashtirish"],["3D animator","3D personaj va obyekt animatsiyasi"]]
+  </script></div>
+  <div class="w-match" data-title="Mayer tamoyili va uning amaliyoti"><script type="application/json">
+  [["Ixchamlik","Bezak harakati va musiqadan voz kechish"],["Signal berish","Strelka, ajratish, kamera yaqinlashuvi"],["Ortiqchalik","Diktor gapini ekranda toʻliq takrorlamaslik"],["Fazoviy yaqinlik","Izoh obyekt yonida"],["Vaqt boʻyicha yaqinlik","Ovoz va harakatni aniq sinxronlash"],["Boʻlaklash","Qisqa qismlar va «keyingi» tugmasi"],["Modallik","Ekrandagi matn oʻrniga diktor ovozi"],["Shaxsiylashtirish","«Keling, koʻrib chiqamiz» uslubi"]]
+  </script></div>
+  <div class="w-order" data-title="Milgram kontinuumi: realdan virtualga"><script type="application/json">
+  ["Real muhit","Toʻldirilgan reallik (AR)","Toʻldirilgan virtuallik","Virtual muhit (VR)"]
+  </script></div>
+  <div class="w-order" data-title="AE’da 360° titr qoʻshish ketma-ketligi"><script type="application/json">
+  ["2:1 nisbatli (3840×1920) kompozitsiya yaratish","360° videoni import qilib kompozitsiyaga qoʻyish","Titr uchun alohida matn qatlami yaratish","Titr qatlamiga VR Plane to Sphere effektini qoʻllash","Scale (Degrees) va Pan/Tilt bilan joylashtirish","Kerak boʻlsa VR Glow kabi tikuvsiz effekt qoʻshish","VR shlemda yoki 360° pleyerda koʻrib chiqish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="Yakuniy test — 12 savol"><script type="application/json">
+  [
+   {"q":"Multimedia ta’rifiga eng mos javob qaysi?","o":["Matn, tasvir, tovush, video va animatsiyani yagona axborot mahsulotida birlashtirish","Faqat videoni internetda tarqatish","3D model yaratish texnologiyasi","Faqat tovushli taqdimot"],"a":0,"e":"Kitob ta’rifi: turli axborot shakllarini yagona interaktiv mahsulotda birlashtirish."},
+   {"q":"Televideniyedagi zastavka, titr, ob-havo grafikasi qanday ataladi?","o":["Broadcast-dizayn","Projection mapping","Explainer","Gamifikatsiya"],"a":0,"e":"15.1-jadval: televideniye — broadcast-dizayn."},
+   {"q":"Oʻyin animatsiyasining kino animatsiyasidan asosiy farqi?","o":["Oʻyinchi buyrugʻiga darhol javob berishi kerak — javob tezligi koʻpincha goʻzallikdan muhim","Oʻyinda timing ahamiyatsiz","Oʻyinda animatsiya faqat 2D boʻladi","Oʻyin animatsiyasi oldindan render qilinadi"],"a":0,"e":"Shuning uchun oʻyinda anticipation qisqartiriladi."},
+   {"q":"«Rassomlar va dasturchilar orasida koʻprik, shaderlar, optimallashtirish» — qaysi kasb?","o":["Texnik rassom (Technical Artist)","Kompozitor","2D animator","Motion designer"],"a":0,"e":"Vositalari: Unity, Unreal, HLSL, Python."},
+   {"q":"XR atamasi nimani anglatadi?","o":["VR, AR va MR ni birlashtiruvchi kengaytirilgan reallik","Faqat VR shlemlar","Rentgen grafikasi","3D printer formati"],"a":0,"e":"eXtended Reality — Milgram kontinuumidagi oraliq texnologiyalarning umumiy nomi."},
+   {"q":"Raqamli obyektlar real toʻsiqlar bilan toʻqnashadigan va qoʻl bilan boshqariladigan texnologiya?","o":["MR (aralash reallik)","360° video","Oddiy AR","Stereo kino"],"a":0,"e":"15.3-jadval: MR — real va virtual obyektlar oʻzaro ta’sirlashadi."},
+   {"q":"VR uchun animatsiyada qaysi qoida <b>notoʻgʻri</b>?","o":["Dinamika uchun kamerani tez-tez keskin silkitish kerak","Kadr chastotasi 90 fps va undan yuqori boʻlishi kerak","Foydalanuvchi harakatlanmayotganda kamera keskin tezlashmasligi kerak","Diqqatni yorugʻlik, tovush va harakat bilan yoʻnaltirish kerak"],"a":0,"e":"Silkinish, keskin tezlanish va aylanish kinetoz xavfini oshiradi."},
+   {"q":"Ekvirektangulyar kadrda nuqta (λ = 90°, φ = 0°) 4096×2048 tasvirda qayerda?","o":["u = 3072, v = 1024","u = 2048, v = 1024","u = 1024, v = 512","u = 3072, v = 0"],"a":0,"e":"u = (90+180)/360·4096 = 3072; v = (90−0)/180·2048 = 1024."},
+   {"q":"AE CC 2018 VR vositalari qaysi texnologiya asosida integratsiya qilingan?","o":["Mettle SkyBox","Video Copilot Element 3D","Red Giant Trapcode","Duik"],"a":0,"e":"Adobe Mettle kompaniyasining SkyBox texnologiyasini integratsiya qilgan."},
+   {"q":"Tekis titrni 360° sfera ichiga toʻgʻri joylashtiruvchi effekt?","o":["VR Plane to Sphere","VR Rotate Sphere","VR Sharpen","CC Sphere"],"a":0,"e":"VR Rotate Sphere — butun panoramani aylantiradi; Plane to Sphere — tekis qatlamni sferaga proyeksiyalaydi."},
+   {"q":"Mayer nazariyasiga koʻra inson axborotni qaysi kanallar orqali qabul qiladi?","o":["Vizual va ogʻzaki (eshitish)","Faqat vizual","Taktil va vizual","Bitta umumiy cheksiz kanal"],"a":0,"e":"Ikki kanal, har birining sigʻimi cheklangan; oʻrganish — faol jarayon."},
+   {"q":"Kompyuter injiniringi talabasi uchun kitobda eng istiqbolli deb koʻrsatilgan yoʻnalish?","o":["San’at va texnologiya chegarasidagi kasblar (texnik animator, texnik rassom, interaktiv grafika dasturchisi)","Faqat qoʻlda chizilgan 2D animatsiya","Faqat kinoteatr proyeksiyasi","Faqat ovoz rejissyorligi"],"a":0,"e":"Dasturlash (JavaScript, Python, C#) + animatsiya tamoyillari."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Multimedia tushunchasini ta’riflang va undagi animatsiyaning vazifalarini sanang.</summary><p>Multimedia — turli axborot shakllarini (matn, grafika, tovush, video, animatsiya) yagona interaktiv mahsulotda birlashtirish. Animatsiya unda vaqt boʻyicha oʻzgaruvchi jarayonlarni koʻrsatadi, diqqatni boshqaradi, elementlar orasidagi bogʻlanishni tushuntiradi va mahsulotga «jon» beradi. Sohalar boʻyicha: reklama va brending (diqqat, brendni eslab qolish), televideniye (kanal uslubi, axborotni tartiblash), infografika (statistikani tushunarli qilish), veb va ilovalar (navigatsiya, holatlar), muzey (tarixni jonlantirish), korporativ kommunikatsiya (murakkab gʻoyani tez yetkazish).</p></details>
+    <details class="qa"><summary>Proyeksion xaritalash nima va unda After Effects qanday ishlatiladi?</summary><p>Projection mapping — bino, haykal yoki sahna dekoratsiyasi sirtiga uning shakliga moslab animatsiya proyeksiya qilish texnologiyasi. Animatsiya koʻpincha After Effects’da tayyorlanadi: bino fasadining aniq chizmasi asosida kompozitsiya quriladi (proyektor ruxsatida), fasad detallari (ark, deraza, ustun) maska/shakl bilan ajratiladi va animatsiya shu detallarga moslashtiriladi.</p></details>
+    <details class="qa"><summary>Oʻyin animatsiyasining kino animatsiyasidan asosiy farqi nimada?</summary><p>Oʻyin animatsiyasi oʻyinchi buyruqlariga darhol javob berishi kerak, shuning uchun «javob tezligi» koʻpincha «goʻzallikdan» muhimroq. Bundan tashqari oʻyinda animatsiya personajlardan tashqari interfeys, vizual effektlar, kinematik sahnalar (cut-scene) va kamera harakatini qamrab oladi va real vaqtda (kadr byudjeti ichida) hisoblanadi.</p></details>
+    <details class="qa"><summary>Animatsiya industriyasidagi beshta kasbni sanab, ularning vazifalarini tushuntiring.</summary><p>Motion designer — motion graphics, titrlar, reklama (After Effects, Cinema 4D, Illustrator). 2D animator — personaj va effektlarning 2D animatsiyasi (Toon Boom Harmony, Animate, AE, Spine). 3D animator — 3D personaj va obyekt animatsiyasi (Maya, Blender, 3ds Max). Rigger/texnik animator — skelet va boshqaruv tizimlari (Maya, Blender, Python, Duik). VFX artist — zarrachalar, simulyatsiya, effektlar (Houdini, AE, Nuke, Unreal Niagara). Shuningdek: kompozitor (Nuke, AE, Fusion), UI/UX motion designer (AE, Figma, Lottie, Rive), texnik rassom (Unity, Unreal, HLSL, Python).</p></details>
+    <details class="qa"><summary>Milgramning reallik–virtuallik kontinuumi nimani ifodalaydi?</summary><p>1994-yilda Pol Milgram va Fumio Kishino taklif qilgan model: bir chekkada toʻliq real muhit, ikkinchi chekkada toʻliq virtual muhit, ular orasida toʻldirilgan reallik (AR — real dunyo + raqamli obyektlar) va toʻldirilgan virtuallik (virtual dunyo + real elementlar) joylashgan. Oraliq texnologiyalar bugun umumiy XR (kengaytirilgan reallik) nomi bilan ataladi.</p></details>
+    <details class="qa"><summary>VR, AR va MR texnologiyalarining farqlarini tushuntiring.</summary><p>VR — foydalanuvchi toʻliq virtual muhitni koʻradi (Meta Quest, HTC Vive); talab: barqaror 90 fps+, keskin kamera harakatisiz. AR — real dunyo + raqamli obyektlar (smartfon, planshet, AR koʻzoynak); talab: obyekt real yuzalarga «yopishishi», real yorugʻlikka moslashishi. MR — real va virtual obyektlar oʻzaro ta’sirlashadi (aralash reallik shlemlari); talab: real toʻsiqlar bilan toʻqnashuv, qoʻl bilan boshqarish. 360° video — sferik video, faqat qarash yoʻnalishi tanlanadi; talab: ekvirektangulyar formatda tikuvsiz kompozitsiya.</p></details>
+    <details class="qa"><summary>VR uchun animatsiya yaratishda qanday qoidalarga amal qilish kerak?</summary><p>Eng muhimi — kinetoz (harakatdan koʻngil aynishi) xavfini kamaytirish: foydalanuvchi oʻzi harakatlanmayotganda kamera keskin tezlashmasligi, aylanmasligi va silkinmasligi kerak; yuqori va barqaror kadr chastotasi (90 fps+, byudjet ≈11 ms). Kadrning chekkasi yoʻqligi uchun diqqat yorugʻlik, tovush va harakat orqali yoʻnaltiriladi. Qoʻshimcha amaliyot: teleport, bosqichli burilish, tunnel vinyetkasi, statik tayanch obyektlar.</p></details>
+    <details class="qa"><summary>After Effects CC 2018 dagi qaysi vositalar 360° va VR kontent bilan ishlash imkonini beradi?</summary><p>CC 2018 (15.0) da qoʻshilgan Immersive («Иммерсивное видео») effektlar guruhi va VR Comp Editor paneli (Mettle SkyBox texnologiyasi asosida). Ular bilan ekvirektangulyar kompozitsiya yaratiladi, tekis grafika sferaga toʻgʻri proyeksiyalanadi (VR Plane to Sphere), tikuvsiz effektlar qoʻllanadi (VR Blur, VR Glow, VR Sharpen), 360° video burchagi oʻzgartiriladi (VR Rotate Sphere) va natija VR shlemda bevosita koʻriladi.</p></details>
+    <details class="qa"><summary>Mayerning multimedia orqali oʻqitish tamoyillaridan beshtasini tushuntiring.</summary><p>Ixchamlik — mavzuga aloqasiz element (bezak harakati, musiqa) oʻzlashtirishni pasaytiradi. Signal berish — muhim joyni strelka, ajratish, kamera yaqinlashuvi bilan koʻrsatish. Ortiqchalik — animatsiya + ovoz yaxshiroq, ekranda xuddi shu matnni takrorlash yomonroq. Fazoviy yaqinlik — izoh obyekt yonida. Vaqt boʻyicha yaqinlik — tasvir va soʻz bir vaqtda, ovoz va harakat sinxron. Shuningdek: boʻlaklash (qisqa qismlar, «keyingi»), modallik (ovozli izoh ekrandagi matndan yaxshi), shaxsiylashtirish (suhbat uslubi).</p></details>
+    <details class="qa"><summary>Animatsiya sohasidagi zamonaviy tendensiyalarni sanang va ularning kasbiy rivojlanishga ta’sirini izohlang.</summary><p>Real vaqt dvigatellarining kino va reklamaga kirishi (Unreal/Unity, LED ekranli virtual ishlab chiqarish); sun’iy intellekt vositalari (markersiz mocap, lab sinxronizatsiyasi, rotoskopiya, matndan tasvir/video); protsedurali va ma’lumotga asoslangan animatsiya; interaktiv va shaxsiylashtirilgan kontent (Lottie, Rive); vertikal qisqa format (9:16, 15–60 s). Ta’siri: dasturlash (JavaScript, Python, C#) va animatsiya tamoyillarini birlashtirgan mutaxassislar — texnik animator, texnik rassom, motion-dizayn avtomatlashtiruvchisi, interaktiv grafika dasturchisi — eng talabgir boʻladi; timing va hikoya qilish koʻnikmalarining ahamiyati saqlanib qoladi; portfolio (Behance, ArtStation) va tanlovlar oʻsishning muhim bosqichi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <div class="card">
+    <h4 style="margin-top:0">«Mayer tamoyillari asosida 60 soniyalik explainer» (guruhda, 2–3 kishi)</h4>
+    <ol class="num-list">
+      <li><b>Mavzu:</b> oʻz yoʻnalishingizdan koʻzga koʻrinmas jarayon (masalan, «Protsessor buyruqni qanday bajaradi», «Wi-Fi signali qanday tarqaladi», «Kesh xotira»).</li>
+      <li><b>Ssenariy va diktor matni</b> — suhbat uslubida; 4–6 ta boʻlakka boʻling.</li>
+      <li><b>Storyboard</b> — har boʻlak uchun 1–2 kadr; signal berish (strelka, ajratish) qayerda boʻlishini belgilang.</li>
+      <li><b>After Effects’da animatsiya</b> — diktor ovozi bilan sinxron; ekranda faqat kalit soʻzlar (toʻliq matn emas).</li>
+      <li><b>Tahlil jadvali</b> — 8 ta Mayer tamoyilining har biri qanday qoʻllanganini 1 jumlada yozing.</li>
+      <li><b>Qoʻshimcha (ixtiyoriy):</b> xuddi shu rolikni 9:16 formatga qayta kadrlang yoki bitta sahnani 360° (2:1) kompozitsiyada VR Plane to Sphere bilan yarating.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Animatsiya — hamma joyda</b>Reklama, TV, infografika, UI, muzey, korporativ kommunikatsiya: har birida vazifa — jarayonni koʻrsatish, diqqatni boshqarish, bogʻlanishni tushuntirish, «jon» berish.</div>
+    <div><b>Oʻyinda javob tezligi</b>Oʻyinchi buyrugʻiga darhol javob — goʻzallikdan muhim; anticipation qisqartiriladi.</div>
+    <div><b>Kasblar xaritasi</b>Motion designer, 2D/3D animator, rigger, VFX artist, kompozitor, UI motion, texnik rassom — har biri oʻz vositalari bilan.</div>
+    <div><b>Milgram → XR</b>Real — AR — AV — VR; oraliq — aralash reallik. VR: 90 fps+, keskin harakatsiz; AR: yuzaga yopishish, real yorugʻlik.</div>
+    <div><b>360° = 2:1</b>Ekvirektangulyar proyeksiya: u = (λ+180)/360·W, v = (90−φ)/180·H. Tikuvda VR effektlari kerak.</div>
+    <div><b>AE CC 2018 VR</b>Immersive Video effektlari va VR Comp Editor (Mettle SkyBox asosida).</div>
+    <div><b>Mayer tamoyillari</b>Ikki kanal, cheklangan xotira: ixchamlik, signal, ortiqchalikdan qochish, yaqinlik, boʻlaklash, modallik, shaxsiylashtirish.</div>
+    <div><b>Kelajak</b>Real vaqt dvigatellari, AI vositalari, protsedurali va interaktiv kontent, vertikal format — dasturlash + animatsiya tamoyillari = eng kuchli kombinatsiya.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="14_Interaktiv_animatsiya_va_real_vaqt_rejimida_ishlovchi_animat.html"><small>← Oldingi dars</small><b>14-ma’ruza. Interaktiv animatsiya va real vaqt rejimida ishlovchi animatsion tizimlar</b></a><span class="ph"></span></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

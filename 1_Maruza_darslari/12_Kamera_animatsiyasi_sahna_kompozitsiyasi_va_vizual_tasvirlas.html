@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12-ma’ruza. Kamera animatsiyasi, sahna kompozitsiyasi va vizual tasvirlash texnologiyalari — Kompyuter animatsiyasi</title>
+<meta name="description" content="Kamera — tomoshabinning koʻzi: u qayerda turishi, qayoqqa qarashi va qanday harakatlanishi hikoyaning his-tuygʻusini belgilaydi. Bu ma’ruzada kinematografiya tilini — plan va rakurslarni, kamera harakatlarini, kompozitsiya, parallaks va montaj qoidalarini — jonli 3D namoyishlarda oʻz qoʻlingiz bilan sinab koʻrasiz va After Effects kamerasi, rigʻlar hamda 3D Camera Tracker bilan tanishasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="3d">
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "3d", "title": "Kamera animatsiyasi, sahna kompozitsiyasi va vizual tasvirlash texnologiyalari", "lead": "Kamera — tomoshabinning koʻzi: u qayerda turishi, qayoqqa qarashi va qanday harakatlanishi hikoyaning his-tuygʻusini belgilaydi. Bu ma’ruzada kinematografiya tilini — plan va rakurslarni, kamera harakatlarini, kompozitsiya, parallaks va montaj qoidalarini — jonli 3D namoyishlarda oʻz qoʻlingiz bilan sinab koʻrasiz va After Effects kamerasi, rigʻlar hamda 3D Camera Tracker bilan tanishasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["plan oʻlchamlari va rakurslarni farqlay olasiz hamda ularning dramaturgik vazifasini tushuntira olasiz", "pan, tilt, roll, zoom, dolly, truck, pedestal, crane, orbit va qoʻl kamerasi harakatlarini farqlay olasiz va After Effects xossalariga moslay olasiz", "fokus masofasi, koʻrish burchagi va Zoom bogʻliqligini formula orqali hisoblay olasiz, dolly zoom effektini tushuntira olasiz", "uchdan bir, oltin nisbat, yoʻnaltiruvchi chiziqlar va vizual ierarxiya qoidalarini kadrda qoʻllay olasiz", "parallaks va chuqurlik signallarini, 180° va 30° montaj qoidalarini tushuntira olasiz", "After Effects’da One-Node / Two-Node kamera, Null rig va 3D Camera Tracker bilan ishlash tartibini bilasiz"], "plan": ["Kinematografiya tili: plan oʻlchamlari va kamera burchaklari", "Kamera harakatlari: pan, tilt, zoom, dolly, tracking, crane va boshqalar", "Kadr kompozitsiyasi qoidalari va vizual ierarxiya", "Chuqurlik, parallaks va montaj qoidalari", "After Effects’da kamera bilan ishlash: kamera turlari, rigʻlar va 3D Camera Tracker"], "file": "12_Kamera_animatsiyasi_sahna_kompozitsiyasi_va_vizual_tasvirlas.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">3D</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Ma’ruza darsi / 12-ma’ruza</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Ma’ruza darsi · 3D sahna</span>
+  <h1>Kamera animatsiyasi, sahna kompozitsiyasi va vizual tasvirlash texnologiyalari</h1>
+  <p class="lead">Kamera — tomoshabinning koʻzi: u qayerda turishi, qayoqqa qarashi va qanday harakatlanishi hikoyaning his-tuygʻusini belgilaydi. Bu ma’ruzada kinematografiya tilini — plan va rakurslarni, kamera harakatlarini, kompozitsiya, parallaks va montaj qoidalarini — jonli 3D namoyishlarda oʻz qoʻlingiz bilan sinab koʻrasiz va After Effects kamerasi, rigʻlar hamda 3D Camera Tracker bilan tanishasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>12-ma’ruza</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>3D sahna</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">12</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>plan oʻlchamlari va rakurslarni farqlay olasiz hamda ularning dramaturgik vazifasini tushuntira olasiz</li><li>pan, tilt, roll, zoom, dolly, truck, pedestal, crane, orbit va qoʻl kamerasi harakatlarini farqlay olasiz va After Effects xossalariga moslay olasiz</li><li>fokus masofasi, koʻrish burchagi va Zoom bogʻliqligini formula orqali hisoblay olasiz, dolly zoom effektini tushuntira olasiz</li><li>uchdan bir, oltin nisbat, yoʻnaltiruvchi chiziqlar va vizual ierarxiya qoidalarini kadrda qoʻllay olasiz</li><li>parallaks va chuqurlik signallarini, 180° va 30° montaj qoidalarini tushuntira olasiz</li><li>After Effects’da One-Node / Two-Node kamera, Null rig va 3D Camera Tracker bilan ishlash tartibini bilasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Kinematografiya tili: plan oʻlchamlari va kamera burchaklari</li><li>Kamera harakatlari: pan, tilt, zoom, dolly, tracking, crane va boshqalar</li><li>Kadr kompozitsiyasi qoidalari va vizual ierarxiya</li><li>Chuqurlik, parallaks va montaj qoidalari</li><li>After Effects’da kamera bilan ishlash: kamera turlari, rigʻlar va 3D Camera Tracker</li></ol></div></div></section>
+<style>
+.m12-cv{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:#0d1220}
+.m12-stage{place-items:stretch!important;padding:10px;min-height:0!important}
+.m12-info{font-size:.88rem;color:var(--text-2);padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.m12-info b{color:var(--accent)}
+.m12-chk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text-2);cursor:pointer}
+.m12-chks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.m12-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:760px){.m12-row2{grid-template-columns:1fr}}
+.m12-formula{font:600 1.05rem/1.7 var(--f-mono);text-align:center;padding:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin:12px 0;overflow-x:auto}
+.m12-formula small{display:block;font:400 .85rem var(--f-body);color:var(--muted)}
+#m12-comp-svg{touch-action:none;cursor:grab;user-select:none}
+#m12-comp-svg .ov{display:none}
+#m12-comp-svg.thirds .ov.thirds,#m12-comp-svg.golden .ov.golden,#m12-comp-svg.spiral .ov.spiral,#m12-comp-svg.diag .ov.diag,#m12-comp-svg.center .ov.center,#m12-comp-svg.lines .ov.lines{display:inline}
+.m12-play-ic{display:inline-block;animation:m12spin 4s linear infinite}
+@keyframes m12spin{to{transform:rotate(360deg)}}
+.m12-pulse{transform-box:fill-box;transform-origin:center;animation:m12pulse 2s ease-in-out infinite}
+@keyframes m12pulse{50%{transform:scale(1.25);opacity:.5}}
+.m12-ox{animation:m12ox 3s ease-in-out infinite alternate}
+@keyframes m12ox{from{transform:translateX(-170px)}to{transform:translateX(170px)}}
+.m12-oy{animation:m12oy 3s ease-in-out infinite alternate;animation-delay:-1.5s}
+@keyframes m12oy{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.m12-draw{animation:m12draw 4s ease-in-out infinite}
+@keyframes m12draw{0%{stroke-dashoffset:700}60%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.m12-play-ic,.m12-pulse,.m12-draw,.m12-ox,.m12-oy{animation:none}}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kitobdagi atamalar va qoʻshimcha muhim tushunchalar. Kartani bosing — orqasida ta’rif.</p>
+  <div class="w-flip" data-title="15 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Plan","d":"Kadrda obyekt qanday oʻlchamda koʻrsatilishini belgilovchi kinematografik birlik."},
+   {"t":"Rakurs","d":"Kameraning obyektga nisbatan koʻrish burchagi (yuqoridan, pastdan, koʻz sathida)."},
+   {"t":"Pan","d":"Kameraning joyida turib gorizontal tekislikda burilishi."},
+   {"t":"Tilt","d":"Kameraning joyida turib vertikal tekislikda yuqori-pastga burilishi."},
+   {"t":"Dolly","d":"Kameraning obyektga yaqinlashishi yoki undan uzoqlashishi (fazoda siljishi)."},
+   {"t":"Zoom","d":"Kamera joyida qolib, fokus masofasini oʻzgartirish orqali kattalashtirish."},
+   {"t":"Tracking (truck)","d":"Kameraning obyekt bilan yonma-yon, yon tomonga siljishi."},
+   {"t":"Uchdan bir qoidasi","d":"Kadrni 3×3 toʻrga boʻlib, muhim elementlarni chiziqlar kesishmasiga joylash qoidasi."},
+   {"t":"Parallaks","d":"Kamera siljiganda yaqin obyektlarning uzoqdagilarga nisbatan tezroq siljib koʻrinishi."},
+   {"t":"180 daraja qoidasi","d":"Ikki personaj orasidagi xayoliy chiziqni kamera kesib oʻtmasligi haqidagi montaj qoidasi."},
+   {"t":"Fokus masofasi (Focal Length)","d":"Ob’ektivning optik markazidan sensorgacha masofa (mm). Kichik — keng burchak, katta — tor (telefoto). <i>Qoʻshimcha</i>"},
+   {"t":"Koʻrish burchagi (FOV, Angle of View)","d":"Kadrga sigʻadigan fazo burchagi: FOV = 2·arctg(sensor / 2f). 36 mm sensor, 50 mm ob’ektiv → ≈39,6°. <i>Qoʻshimcha</i>"},
+   {"t":"Maydon chuqurligi (DOF)","d":"Kadrda tiniq koʻrinadigan masofa oraligʻi. Diafragma ochiq (kichik f-son) — DOF sayoz, fon xira. <i>Qoʻshimcha</i>"},
+   {"t":"Dolly zoom (Vertigo effekti)","d":"Kamera uzoqlashadi va bir vaqtda zoom bilan kattalashtiradi: personaj oʻlchami saqlanadi, fon «choʻziladi»."},
+   {"t":"Matchmoving","d":"Real videodagi kamera harakatini tahlil qilib, unga mos 3D kamerani qayta tiklash (AE’da — 3D Camera Tracker)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kirish: kamera — koʻz" data-sub="Kirish">
+  <h2>Kamera — tomoshabinning koʻzi</h2>
+  <p class="lead-p">Animatsiyada kamera – bu <b>tomoshabinning koʻzi</b>. Tomoshabin sahnani faqat kamera koʻrsatgan nuqtai nazardan koʻradi. Kamera qayerda turishi, qanday burchakdan qarashi, qachon va qanday harakatlanishi hikoyaning his-tuygʻusi va ma’nosini belgilaydi.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">↑</div><h4>Burchak — ma’no</h4><p>Bir xil sahna <b>pastdan</b> olinganda personaj qudratli, <b>yuqoridan</b> olinganda kichik va himoyasiz koʻrinadi.</p></div>
+    <div class="feature"><div class="ic">⇢</div><h4>Harakat — his</h4><p><b>Sekin yaqinlashuvchi</b> kamera keskinlikni oshiradi, <b>keskin silkinuvchi</b> kamera esa vahima hissini beradi.</p></div>
+  </div>
+  <p>Kinematografiya yuz yildan ortiq tarix davomida oʻzining vizual «tilini» ishlab chiqqan. Kompyuter animatsiyasi bu tilni toʻliq meros oldi va unga real kamera bilan imkonsiz boʻlgan harakatlarni qoʻshdi: <b>devorlar orqali oʻtish</b>, <b>mikroskopik oʻlchamdan kosmik masshtabga uzluksiz oʻtish</b> va hokazo.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Kinodagi mashhur <b>«Vertigo effekti» (dolly zoom)</b> – kamera obyektdan uzoqlashgani sari bir vaqtda zoom bilan kattalashtirish. Natijada personaj oʻlchami saqlanadi, fon esa «choʻzilib» ketadi. Bu usulni birinchi boʻlib <b>Alfred Xichkok 1958-yilgi «Vertigo»</b> filmida qoʻllagan. After Effects’da uni kamera <b>Position</b> va <b>Zoom</b> xossalarini qarama-qarshi animatsiya qilish orqali takrorlash mumkin. (Quyidagi «Kamera harakatlari» namoyishida «Dolly zoom» tugmasini bosing.)</p></div>
+
+  <h3>Optika asoslari: fokus masofasi va koʻrish burchagi</h3>
+  <p>Virtual kamera real kameraning optik qonunlariga boʻysunadi. Uchta kattalik oʻzaro bogʻliq: <b>fokus masofasi f</b> (mm), <b>sensor (kadr) kengligi s</b> (After Effects’da <i>Film Size</i>, standart 36 mm) va <b>koʻrish burchagi FOV</b>:</p>
+  <div class="m12-formula">FOV = 2 · arctg( s / (2·f) )<small>36 mm sensor: 15 mm → ≈100°, 50 mm → ≈40°, 200 mm → ≈10° (gorizontal)</small></div>
+  <p>After Effects’ning <b>Zoom</b> xossasi esa — kameradan tasvir tekisligigacha boʻlgan masofa <b>piksellarda</b>: shu masofada joylashgan 3D qatlam 100 % masshtabda, aynan oʻz oʻlchamida koʻrinadi. Kompozitsiya kengligi W boʻlsa:</p>
+  <div class="m12-formula">Zoom = (W / 2) / tg(FOV / 2) = W · f / s<small>1920 px, 50 mm, 36 mm → Zoom ≈ 2667 px</small></div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Shuning uchun kamera <b>Position Z = −Zoom</b> boʻlsa (masalan, 50mm’da −2666,7), Z = 0 dagi 3D qatlam piksel-piksel oʻz oʻlchamida koʻrinadi. AE yangi kamerani aynan shunday joylashtiradi — 2D tartib buzilmaydi.</p></div>
+</section>
+<section class="sec" data-toc="Plan va rakurslar" data-sub="12.1-mavzu">
+  <h2>Kinematografiya tili: plan oʻlchamlari va kamera burchaklari</h2>
+  <h3>Plan oʻlchamlari</h3>
+  <p>Plan — kadrda obyekt (koʻpincha inson) qancha joy egallashini belgilaydi. Plan qanchalik yaqin boʻlsa, tomoshabin personajning <b>ichki dunyosiga</b> shunchalik yaqinlashadi; qanchalik umumiy boʻlsa, <b>muhit va masshtab</b> shunchalik koʻp koʻrinadi.</p>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Plan oʻlchamlari va ularning dramaturgik vazifasi</div>
+    <table><thead><tr><th>Plan</th><th>Kadrda nima koʻrinadi</th><th>Vazifasi</th></tr></thead><tbody>
+      <tr><td><b>Umumiy plan</b> (Extreme Wide Shot)</td><td>Butun manzara, personaj juda kichik</td><td>Joy va masshtabni tanishtirish</td></tr>
+      <tr><td><b>Uzoq plan</b> (Wide / Long Shot)</td><td>Personaj toʻliq boʻyi bilan, atrofi bilan</td><td>Harakat va muhitni koʻrsatish</td></tr>
+      <tr><td><b>Oʻrta plan</b> (Medium Shot)</td><td>Personaj belidan yuqorisi</td><td>Muloqot, imo-ishoralar</td></tr>
+      <tr><td><b>Yaqin plan</b> (Close-Up)</td><td>Yuz</td><td>His-tuygʻu, reaksiya</td></tr>
+      <tr><td><b>Juda yaqin plan</b> (Extreme Close-Up)</td><td>Koʻz, lab, qoʻl yoki buyumning detali</td><td>Muhim detalni ta’kidlash, keskinlik</td></tr>
+      <tr><td><b>Yelka ortidan</b> (Over the Shoulder)</td><td>Bir personaj yelkasi ortidan ikkinchisi</td><td>Dialog sahnalari</td></tr>
+    </tbody></table></div>
+  <div class="callout note"><span class="ct">Qoʻshimcha</span><p>Professional storyboard va ssenariylarda planlar qisqartma bilan yoziladi: <b>EWS / ELS</b>, <b>WS / LS</b> (Full Shot ham deyiladi), <b>MS</b>, <b>MCU</b> (Medium Close-Up — koʻkrakdan yuqori), <b>CU</b>, <b>ECU</b>, <b>OTS</b>. Sahnani odatda umumiy plan bilan «ochish» — <b>establishing shot</b> deyiladi: tomoshabin avval qayerdaligini bilib oladi, keyin yaqin planlarga oʻtiladi.</p></div>
+
+  <h3>Kamera burchaklari (rakurslar)</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">═</div><h4>Koʻz sathi (Eye Level)</h4><p>Neytral, tabiiy idrok; tomoshabin personaj bilan teng.</p></div>
+    <div class="feature"><div class="ic">↑</div><h4>Pastdan (Low Angle)</h4><p>Personaj ulkan, qudratli, ba’zan tahdidli koʻrinadi.</p></div>
+    <div class="feature"><div class="ic">↓</div><h4>Yuqoridan (High Angle)</h4><p>Personaj kichik, zaif, himoyasiz koʻrinadi.</p></div>
+    <div class="feature"><div class="ic">⊙</div><h4>Qush parvozi (Bird’s Eye, Top View)</h4><p>Toʻliq yuqoridan; xarita, reja, taqdir «koʻzi» effekti.</p></div>
+    <div class="feature"><div class="ic">⟋</div><h4>Qiyshiq burchak (Dutch Angle)</h4><p>Gorizont ogʻgan; beqarorlik, xavotir, aqldan ozish holati.</p></div>
+    <div class="feature"><div class="ic">⇡</div><h4>Qurbaqa nigohi (Worm’s Eye)</h4><p><i>Qoʻshimcha:</i> yerdan, deyarli tik yuqoriga — binolar, gigantlar, «yuksaklik» effekti.</p></div>
+  </div>
+
+  <div class="widget" id="m12-shots">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Plan va rakurs galereyasi (jonli 3D kamera)</span></div>
+    <p class="w-desc">Bitta 3D sahna — oltita plan va beshta rakurs. Tugmalarni bosing: kamera silliq koʻchadi. Fokus masofasini oʻzgartirib, bir xil planni keng burchak va telefoto bilan solishtiring — personaj oʻlchami bir xil, fon esa butunlay boshqacha.</p>
+    <div class="demo"><div class="stage m12-stage"><canvas class="m12-cv" id="m12-shots-cv" width="640" height="360" aria-label="Plan va rakurs 3D namoyishi"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Plan</label><div class="seg" id="m12-shots-size"><button type="button" data-s="ews">Umumiy</button><button type="button" class="on" data-s="ws">Uzoq</button><button type="button" data-s="ms">Oʻrta</button><button type="button" data-s="cu">Yaqin</button><button type="button" data-s="ecu">Juda yaqin</button><button type="button" data-s="ots">Yelka ortidan</button></div></div>
+        <div class="ctrl"><label>Rakurs</label><div class="seg" id="m12-shots-ang"><button type="button" class="on" data-a="eye">Koʻz sathi</button><button type="button" data-a="low">Pastdan</button><button type="button" data-a="high">Yuqoridan</button><button type="button" data-a="bird">Qush parvozi</button><button type="button" data-a="dutch">Dutch</button></div></div>
+        <div class="ctrl"><label>Fokus masofasi <output id="m12-shots-fo">35 mm · FOV 54°</output></label><input id="m12-shots-f" type="range" min="15" max="200" value="35"></div>
+        <label class="m12-chk"><input type="checkbox" id="m12-shots-grid"> Uchdan bir toʻri</label>
+        <div class="m12-info" id="m12-shots-info"></div>
+      </div></div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: plan va rakurs"><script type="application/json">
+  [{"s":"Yaqin plan (Close-Up) personajning his-tuygʻusi va reaksiyasini koʻrsatish uchun ishlatiladi.","a":true,"e":"Close-Up — yuz; tomoshabin personaj kechinmasiga eng yaqin turadi."},
+   {"s":"Pastdan olingan kadrda personaj kichik va himoyasiz koʻrinadi.","a":false,"e":"Aksincha: Low Angle personajni ulkan va qudratli qiladi; himoyasizlik — High Angle."},
+   {"s":"Dutch angle’da gorizont ogʻgan boʻladi va u beqarorlik hissini beradi.","a":true,"e":"Kamera oʻz oʻqi atrofida (Z Rotation / Roll) buriladi."},
+   {"s":"Umumiy plan (Extreme Wide Shot) odatda sahnaning boshida joy va masshtabni tanishtirish uchun qoʻllaniladi.","a":true,"e":"Bu «establishing shot» deyiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kamera harakatlari" data-sub="12.2-mavzu">
+  <h2>Kamera harakatlari: pan, tilt, zoom, dolly, tracking, crane va boshqalar</h2>
+  <p class="lead-p">Kamera harakatlari ikki guruhga boʻlinadi: <b>kamera joyida turib buriladigan</b> harakatlar (pan, tilt, roll, zoom) va <b>kamera fazoda siljiydigan</b> harakatlar (dolly, truck, pedestal, crane, orbit). Ularning asosiy farqi – <b>parallaks</b>: faqat kamera fazoda siljiganda yaqin va uzoqdagi obyektlar bir-biriga nisbatan siljiydi va chuqurlik hissi paydo boʻladi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Kamera harakatlari sxemasi">
+      <defs><marker id="m12-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="14">
+        <rect x="10" y="10" width="380" height="310" rx="14" class="svg-surface svg-stroke"/>
+        <text x="200" y="36" text-anchor="middle" class="svg-text" font-weight="700">Joyida burilish — parallaks YOʻQ</text>
+        <g transform="translate(200,175)">
+          <rect x="-22" y="-14" width="44" height="28" rx="5" class="svg-text" style="fill:currentColor"/><path d="M22 -8 L40 -16 L40 16 L22 8z" class="svg-text" style="fill:currentColor"/>
+          <path d="M-60 -70 A90 90 0 0 1 60 -70" fill="none" style="stroke:var(--accent)" stroke-width="3" marker-start="url(#m12-ah)" marker-end="url(#m12-ah)"/><text x="0" y="-92" text-anchor="middle" class="svg-text" font-weight="700">Pan</text><text x="0" y="-76" text-anchor="middle" class="svg-muted" font-size="12">Y Rotation</text>
+          <path d="M-95 -40 A80 80 0 0 0 -95 40" fill="none" style="stroke:var(--accent)" stroke-width="3" marker-start="url(#m12-ah)" marker-end="url(#m12-ah)"/><text x="-150" y="5" text-anchor="middle" class="svg-text" font-weight="700">Tilt</text><text x="-150" y="22" text-anchor="middle" class="svg-muted" font-size="12">X Rotation</text>
+          <ellipse cx="0" cy="0" rx="62" ry="22" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" transform="translate(70,0) rotate(90)"/><text x="125" y="-30" class="svg-text" font-weight="700">Roll</text><text x="125" y="-14" class="svg-muted" font-size="12">Z Rotation</text>
+          <g style="stroke:var(--accent)" stroke-width="2.5"><path d="M50 50 l60 0" marker-end="url(#m12-ah)"/><path d="M50 62 l40 0" marker-end="url(#m12-ah)"/></g><text x="80" y="92" text-anchor="middle" class="svg-text" font-weight="700">Zoom</text><text x="80" y="108" text-anchor="middle" class="svg-muted" font-size="12">Camera Options → Zoom</text>
+        </g>
+        <rect x="410" y="10" width="380" height="310" rx="14" class="svg-surface svg-stroke"/>
+        <text x="600" y="36" text-anchor="middle" class="svg-text" font-weight="700">Fazoda siljish — parallaks BOR</text>
+        <g transform="translate(600,190)">
+          <rect x="-22" y="-14" width="44" height="28" rx="5" class="svg-text" style="fill:currentColor"/><path d="M22 -8 L40 -16 L40 16 L22 8z" class="svg-text" style="fill:currentColor"/>
+          <path d="M60 0 h70" style="stroke:var(--accent)" stroke-width="3" marker-start="url(#m12-ah)" marker-end="url(#m12-ah)"/><text x="100" y="-12" text-anchor="middle" class="svg-text" font-weight="700">Dolly</text><text x="100" y="22" text-anchor="middle" class="svg-muted" font-size="12">Position Z</text>
+          <path d="M0 -30 v-60" style="stroke:var(--accent)" stroke-width="3" marker-start="url(#m12-ah)" marker-end="url(#m12-ah)"/><text x="10" y="-100" class="svg-text" font-weight="700">Pedestal</text><text x="10" y="-84" class="svg-muted" font-size="12">Position Y</text>
+          <path d="M-30 40 l-60 50" style="stroke:var(--accent)" stroke-width="3" marker-start="url(#m12-ah)" marker-end="url(#m12-ah)"/><text x="-120" y="110" class="svg-text" font-weight="700">Truck</text><text x="-120" y="126" class="svg-muted" font-size="12">Position X</text>
+          <path d="M-60 -10 A100 100 0 0 1 -10 -110" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#m12-ah)"/><text x="-160" y="-70" class="svg-text" font-weight="700">Crane</text><text x="-160" y="-54" class="svg-muted" font-size="12">null rig</text>
+          <ellipse cx="0" cy="40" rx="150" ry="40" fill="none" style="stroke:var(--accent)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".7"/><text x="120" y="96" class="svg-text" font-weight="700">Orbit</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Sxema.</b> Kamera harakatlarining ikki guruhi (oʻqlar AE xossalariga mos)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">12.2-jadval. Asosiy kamera harakatlari va ularning After Effects’dagi ifodasi</div>
+    <table><thead><tr><th>Harakat</th><th>Tavsifi</th><th>Hissiy ta’siri</th><th>After Effects’da</th></tr></thead><tbody>
+      <tr><td><b>Pan</b></td><td>Gorizontal burilish (chap–oʻng)</td><td>Makonni koʻrsatish, kuzatish</td><td>Kamera Y Rotation yoki Point of Interest siljishi</td></tr>
+      <tr><td><b>Tilt</b></td><td>Vertikal burilish (yuqori–past)</td><td>Balandlikni ochish (bino, daraxt)</td><td>Kamera X Rotation</td></tr>
+      <tr><td><b>Roll</b></td><td>Ob’ektiv oʻqi atrofida aylanish</td><td>Beqarorlik, hayajon</td><td>Kamera Z Rotation</td></tr>
+      <tr><td><b>Zoom</b></td><td>Fokus masofasini oʻzgartirish</td><td>Diqqatni tortish, «sun’iy» his</td><td>Camera Options → Zoom</td></tr>
+      <tr><td><b>Dolly in/out</b></td><td>Obyektga yaqinlashish yoki uzoqlashish</td><td>Tabiiy yaqinlashish, keskinlik</td><td>Kamera Position (Z oʻqi)</td></tr>
+      <tr><td><b>Truck / Tracking</b></td><td>Yon tomonga siljish, obyekt bilan birga</td><td>Harakatga hamrohlik</td><td>Kamera Position (X oʻqi)</td></tr>
+      <tr><td><b>Pedestal</b></td><td>Vertikal koʻtarilish yoki tushish</td><td>Koʻtarilish, ochilish</td><td>Kamera Position (Y oʻqi)</td></tr>
+      <tr><td><b>Crane / Jib</b></td><td>Yoy boʻylab katta koʻtarilish</td><td>Epik ochilish yoki yakun</td><td>Null rigʻni aylantirish va koʻtarish</td></tr>
+      <tr><td><b>Orbit (Arc)</b></td><td>Obyekt atrofida aylanish</td><td>Obyektni har tomondan namoyish</td><td>Markazdagi null’ni Y boʻyicha aylantirish</td></tr>
+      <tr><td><b>Qoʻl kamerasi</b> (Handheld)</td><td>Titroq, nomuntazam harakat</td><td>Reallik, hujjatli film, vahima</td><td><code>wiggle()</code> ifodasi</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="m12-moves">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Kamera harakatlari simulyatori + yuqoridan koʻrinish</span></div>
+    <p class="w-desc">Harakatni tanlang va ▶ Ijro bosing. Chapda — kamera koʻradigan kadr, oʻngda — sahnaning yuqoridan koʻrinishi (kamera va uning koʻrish konusi). <b>Pan va Truck</b>ni solishtiring: oldingi ustunlar va orqadagi binolar bir-biriga nisbatan siljiyaptimi? Bu — parallaks.</p>
+    <div class="m12-row2"><canvas class="m12-cv" id="m12-moves-cv" width="400" height="225" aria-label="Kamera koʻrinishi"></canvas><canvas class="m12-cv" id="m12-moves-top" width="400" height="225" aria-label="Yuqoridan koʻrinish"></canvas></div>
+    <div class="seg" id="m12-moves-seg" style="margin:12px 0"><button type="button" class="on" data-m="pan">Pan</button><button type="button" data-m="tilt">Tilt</button><button type="button" data-m="roll">Roll</button><button type="button" data-m="zoom">Zoom</button><button type="button" data-m="dolly">Dolly</button><button type="button" data-m="truck">Truck</button><button type="button" data-m="ped">Pedestal</button><button type="button" data-m="crane">Crane</button><button type="button" data-m="orbit">Orbit</button><button type="button" data-m="hand">Handheld</button><button type="button" data-m="vertigo">Dolly zoom</button></div>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary sm" type="button" id="m12-moves-play">▶ Ijro</button><button class="btn sm" type="button" id="m12-moves-reset">↺ Reset</button><input type="range" id="m12-moves-t" min="0" max="1000" value="0" style="flex:1;min-width:140px" aria-label="Vaqt"></div>
+    <div class="m12-info" id="m12-moves-info" style="margin-top:10px"></div>
+  </div>
+
+  <div class="callout note"><span class="ct">Eslatma</span><p>Kamera harakati <b>sababsiz boʻlmasligi</b> kerak. Har bir harakatdan oldin oʻzingizga savol bering: «Bu harakat tomoshabinga nimani koʻrsatadi yoki qanday his beradi?» Sababsiz harakatlanuvchi kamera tomoshabinni charchatadi va diqqatni tarqatadi.</p></div>
+  <div class="callout info"><span class="ct">Qoʻshimcha: harakat «silliqligi»</span><p>Real kamera ogʻir — u birdan qoʻzgʻalmaydi va birdan toʻxtamaydi. Shuning uchun kamera kalit kadrlariga deyarli har doim <b>Easy Ease</b> (<kbd>F9</kbd>) beriladi va Graph Editor’da (<kbd>Shift</kbd>+<kbd>F3</kbd>) tezlik egri chizigʻi silliqlanadi. Chiziqli (linear) kamera harakati «robot» kabi koʻrinadi. Yana bir qoida: pan tezligi shunday boʻlsinki, kadrdagi obyekt ekranni kamida <b>5–7 soniyada</b> kesib oʻtsin — aks holda 24/25 fps da <b>strobing</b> (titroq, zinapoya effekti) seziladi.</p></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: kamera harakatlari"><script type="application/json">
+  [{"q":"Qaysi harakatda parallaks hosil boʻladi?","o":["Truck (yon tomonga siljish)","Pan","Tilt","Zoom"],"a":0,"e":"Faqat kamera fazoda siljiganda yaqin va uzoq obyektlar bir-biriga nisbatan siljiydi."},
+   {"q":"Zoom va Dolly orasidagi asosiy farq nima?","o":["Zoom’da kamera joyida qoladi, Dolly’da fazoda siljiydi","Ular bir xil","Zoom faqat 2D’da ishlaydi","Dolly fokus masofasini oʻzgartiradi"],"a":0,"e":"Zoom — optik kattalashtirish (perspektiva oʻzgarmaydi), Dolly — kamera joyini oʻzgartirish (perspektiva oʻzgaradi)."},
+   {"q":"Qoʻl kamerasi (handheld) After Effects’da qanday taqlid qilinadi?","o":["wiggle() ifodasi bilan","Zoom bilan","Point of Interest’ni oʻchirib","Orbit Camera Tool bilan"],"a":0,"e":"Masalan, Position’ga wiggle(2,15) — tasodifiy titroq."}]
+  </script></div>
+</section>
+<section class="sec" data-toc="Kompozitsiya" data-sub="12.3-mavzu">
+  <h2>Kadr kompozitsiyasi qoidalari va vizual ierarxiya</h2>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><b>Kompozitsiya</b> – kadr ichida elementlarni tomoshabin koʻzini kerakli tartibda yoʻnaltiradigan qilib joylashtirish san’ati. Animatsiyada kompozitsiya har bir kadrda oʻzgaradi, shuning uchun u faqat <b>statik</b> emas, balki <b>dinamik</b> ham boʻlishi kerak.</p></div>
+  <h3>Asosiy kompozitsiya qoidalari</h3>
+  <ol class="num-list">
+    <li><b>Uchdan bir qoidasi</b> – kadr ikki gorizontal va ikki vertikal chiziq bilan toʻqqiz qismga boʻlinadi; muhim obyektlar chiziqlarda yoki ularning kesishmalarida joylashadi, gorizont kadr oʻrtasida emas, yuqori yoki pastki uchdan birida boʻladi.</li>
+    <li><b>Oltin nisbat</b> – taxminan <b>1 : 1,618</b> nisbat; uchdan bir qoidasining nozikroq varianti, oltin spiral boʻylab kompozitsiya.</li>
+    <li><b>Yoʻnaltiruvchi chiziqlar</b> – yoʻllar, devorlar, nurlar tomoshabin koʻzini asosiy obyektga olib boradi.</li>
+    <li><b>Ramka ichida ramka</b> – eshik, deraza, arka orqali asosiy obyektni ajratib koʻrsatish.</li>
+    <li><b>Harakat yoʻnalishi uchun boʻsh joy</b> – personaj qaragan yoki harakatlanayotgan tomonda kadrda koʻproq boʻsh joy qoldiriladi («nafas olish joyi»).</li>
+    <li><b>Kontrast va ierarxiya</b> – eng yorugʻ, eng toʻq, eng rangli yoki eng keskin element birinchi boʻlib koʻzga tashlanadi.</li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Kompozitsiya qoidalari: uchdan bir toʻri, oltin spiral va yoʻnaltiruvchi chiziqlar">
+      <g>
+        <rect x="14" y="20" width="244" height="160" rx="8" fill="#CFE3F7"/><rect x="14" y="127" width="244" height="53" fill="#8CC48A"/>
+        <g stroke="#fff" stroke-width="2.5"><path d="M95 20v160M177 20v160M14 73h244M14 127h244"/></g>
+        <g transform="translate(177,73)"><circle r="11" fill="#F2C89E" stroke="#1B2A44" stroke-width="2.5"/><path d="M0 11 v42" stroke="#2F6FD8" stroke-width="12" stroke-linecap="round"/><path d="M-2 50 l-4 50 M3 50 l4 50" stroke="#1B2A44" stroke-width="6" stroke-linecap="round"/></g>
+        <circle class="m12-pulse" cx="177" cy="73" r="20" fill="none" stroke="#E0631A" stroke-width="2.5"/>
+        <rect x="14" y="20" width="244" height="160" rx="8" fill="none" stroke="#1B2A44" stroke-width="3"/>
+        <text x="136" y="212" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">Uchdan bir qoidasi</text>
+      </g>
+      <g>
+        <rect x="278" y="20" width="244" height="151" rx="8" fill="#FFF3DD"/>
+        <g fill="none" stroke="#E7B97A" stroke-width="1.2"><path d="M371.2 20v151M371.2 113.7h150.8M464.4 113.7v57.3M428 113.7v57.3M428 149.6h36.4"/></g>
+        <path id="m12-spiral" d="M278 171 A151 151 0 0 1 429 20 A93.2 93.2 0 0 1 522 113.2 A57.6 57.6 0 0 1 464.4 171 A35.6 35.6 0 0 1 428.8 135.4 A22 22 0 0 1 450.8 113.4 A13.6 13.6 0 0 1 464.4 127 A8.4 8.4 0 0 1 456 135.4" fill="none" stroke="#F28C28" stroke-width="3.5" stroke-linecap="round" class="m12-draw" stroke-dasharray="700" stroke-dashoffset="0"/>
+        <rect x="278" y="20" width="244" height="151" rx="8" fill="none" stroke="#1B2A44" stroke-width="3"/>
+        <text x="400" y="212" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">Oltin spiral (1 : 1,618)</text>
+      </g>
+      <g>
+        <rect x="542" y="20" width="244" height="160" rx="8" fill="#E2ECF8"/>
+        <path d="M600 180 L656 92 L672 92 L732 180z" fill="#8C93A6"/>
+        <path d="M542 92h244" stroke="#2E9E62" stroke-width="3"/>
+        <path d="M652 92v-24l12-12 12 12v24z" fill="#E04848"/>
+        <g stroke="#F28C28" stroke-width="2.5" stroke-dasharray="7 5" fill="none"><path d="M558 172 L648 100"/><path d="M772 172 L676 100"/></g>
+        <path d="M648 100 l-10 0 l6 -9z M676 100 l10 0 l-6 -9z" fill="#F28C28"/>
+        <rect x="542" y="20" width="244" height="160" rx="8" fill="none" stroke="#1B2A44" stroke-width="3"/>
+        <text x="664" y="212" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">Yoʻnaltiruvchi chiziqlar</text>
+      </g>
+      <text x="400" y="270" text-anchor="middle" class="svg-muted" font-size="14">Koʻz avval kesishmaga, spiral markaziga va chiziqlar uchrashgan nuqtaga boradi</text>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> Kompozitsiya qoidalari: uchdan bir toʻri, oltin spiral va yoʻnaltiruvchi chiziqlar</figcaption>
+  </figure>
+
+  <div class="widget" id="m12-comp">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Kompozitsiya toʻrlari: personaj va gorizontni sudrang</span></div>
+    <p class="w-desc">Toʻr turini tanlang (bir nechta yoqish mumkin). <b>Personajni</b> va <b>gorizont chizigʻini</b> sudrang. Pastdagi «kompozitsiya baholovchisi» qoidalarga qanchalik mos ekaningizni aytadi. Personaj qaragan tomonda boʻsh joy («nafas olish joyi») qoldirishni unutmang.</p>
+    <div class="demo"><div class="stage m12-stage">
+      <svg id="m12-comp-svg" class="thirds" viewBox="0 0 640 360" role="img" aria-label="Kompozitsiya maydoni">
+        <defs><linearGradient id="m12-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3F78"/><stop offset="1" stop-color="#F0A36B"/></linearGradient></defs>
+        <rect width="640" height="360" fill="url(#m12-sky)"/>
+        <circle id="m12-sun" cx="520" cy="200" r="26" fill="#FFE4A8" opacity=".95"/>
+        <g id="m12-ground"><rect x="0" y="240" width="640" height="200" fill="#3A4A3A"/><path d="M0 240 H640" stroke="#C9E0B0" stroke-width="2"/><rect x="0" y="228" width="640" height="24" fill="transparent" style="cursor:ns-resize"/></g>
+        <g id="m12-road"><path d="M250 360 L318 240 L322 240 L390 360z" fill="#6B6F7C" opacity=".85"/></g>
+        <g id="m12-hero" style="cursor:grab"><ellipse cx="0" cy="0" rx="20" ry="5" fill="#000" opacity=".3"/><path d="M-6 0 L-6 -38 M6 0 L6 -38" stroke="#1B2236" stroke-width="7" stroke-linecap="round"/><rect x="-12" y="-78" width="24" height="44" rx="10" fill="#E0631A"/><circle cx="0" cy="-92" r="13" fill="#F2C89E"/><path id="m12-nose" d="M10 -94 l7 3 l-7 3z" fill="#F2C89E"/><rect x="-30" y="-115" width="60" height="120" fill="transparent"/></g>
+        <g class="ov thirds" stroke="#fff" stroke-width="1.5" opacity=".85"><path d="M213.3 0v360M426.7 0v360M0 120h640M0 240h640"/><g fill="#fff"><circle cx="213.3" cy="120" r="4"/><circle cx="426.7" cy="120" r="4"/><circle cx="213.3" cy="240" r="4"/><circle cx="426.7" cy="240" r="4"/></g></g>
+        <g class="ov golden" stroke="#FFD166" stroke-width="1.5" opacity=".9"><path d="M244.5 0v360M395.5 0v360M0 137.5h640M0 222.5h640"/></g>
+        <g class="ov spiral" fill="none" stroke="#FFD166" stroke-width="2.5" opacity=".9"><path d="M0 360 A360 360 0 0 1 360 0 A222.5 222.5 0 0 1 582.5 222.5 A137.5 137.5 0 0 1 445 360 A85 85 0 0 1 360 275 A52.5 52.5 0 0 1 412.5 222.5 A32.5 32.5 0 0 1 445 255 A20 20 0 0 1 425 275" transform="scale(1.0,1) translate(0,0)"/></g>
+        <g class="ov diag" stroke="#7FE0FF" stroke-width="1.5" opacity=".85"><path d="M0 0L640 360M640 0L0 360M0 360L322 -1M640 0L318 361"/></g>
+        <g class="ov center" stroke="#FF7FA8" stroke-width="1.5" opacity=".85"><path d="M320 0v360M0 180h640"/><rect x="32" y="18" width="576" height="324" fill="none" stroke-dasharray="6 5"/></g>
+        <text x="10" y="350" fill="#fff" font-size="12" opacity=".7" id="m12-comp-xy">x 0 · y 0</text>
+      </svg></div>
+      <div class="controls">
+        <div class="m12-chks" id="m12-comp-ov">
+          <label class="m12-chk"><input type="checkbox" value="thirds" checked> Uchdan bir</label>
+          <label class="m12-chk"><input type="checkbox" value="golden"> Oltin toʻr (phi)</label>
+          <label class="m12-chk"><input type="checkbox" value="spiral"> Oltin spiral</label>
+          <label class="m12-chk"><input type="checkbox" value="diag"> Diagonallar</label>
+          <label class="m12-chk"><input type="checkbox" value="center"> Markaz + safe area</label>
+        </div>
+        <div class="seg" id="m12-comp-face"><button type="button" class="on" data-f="1">Oʻngga qaraydi →</button><button type="button" data-f="-1">← Chapga qaraydi</button></div>
+        <div class="row"><button class="btn sm" type="button" id="m12-comp-auto">✦ Qoidaga moslash</button><button class="btn sm" type="button" id="m12-comp-reset">↺ Reset</button></div>
+        <div class="m12-info" id="m12-comp-info"></div>
+      </div></div>
+  </div>
+  <div class="callout info"><span class="ct">Qoʻshimcha: vizual ierarxiya vositalari</span><p>Koʻz kadrda quyidagilarga birinchi boʻlib tortiladi: <b>yorugʻlik</b> (eng yorugʻ joy), <b>kontrast</b> (yorugʻ va toʻq chegarasi), <b>toʻyingan rang</b> (kulrang fonda qizil), <b>keskinlik</b> (fokusdagi obyekt — xira fonda), <b>harakat</b> (statik kadrdagi yagona harakatlanuvchi narsa), <b>inson yuzi va koʻzlar</b>, <b>matn</b>. Yaxshi kompozitsiyada bu vositalarning barchasi bitta asosiy obyektga «ishlaydi»; yomonida — bir-biri bilan raqobatlashadi.</p></div>
+  <p>Animatsiyada kompozitsiya qoidalari <b>staging (sahnalashtirish)</b> tamoyili bilan uzviy bogʻliq: har bir lahzada tomoshabin aniq <b>bitta asosiy narsaga</b> qarashi kerak. Agar kadrda bir vaqtning oʻzida bir nechta muhim harakat sodir boʻlsa, ular <b>navbatma-navbat</b> koʻrsatiladi yoki ikkinchi darajalisi <b>xiralashtiriladi, qoraytiriladi, kichraytiriladi</b>.</p>
+  <div class="w-tf" data-title="Tez tekshiruv: kompozitsiya"><script type="application/json">
+  [{"s":"Uchdan bir qoidasiga koʻra gorizontni kadr oʻrtasiga qoʻyish tavsiya etiladi.","a":false,"e":"Gorizont yuqori yoki pastki uchdan birida boʻladi: osmon muhim boʻlsa — pastki, yer muhim boʻlsa — yuqori chiziqda."},
+   {"s":"Oltin nisbat taxminan 1 : 1,618 ga teng.","a":true,"e":"φ ≈ 1,618 — oltin toʻr chiziqlari kadrni 0,382 / 0,618 nisbatda boʻladi, uchdan bir (0,333) ga yaqin."},
+   {"s":"Personaj oʻngga qarab yursa, kadrning chap tomonida koʻproq boʻsh joy qoldirish kerak.","a":false,"e":"Boʻsh joy («lead room») harakat yoki nigoh yoʻnalishida — ya’ni oʻng tomonda qoldiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Chuqurlik, parallaks, montaj" data-sub="12.4-mavzu">
+  <h2>Chuqurlik, parallaks va montaj qoidalari</h2>
+  <h3>Chuqurlikni yaratish usullari</h3>
+  <p>Ekran tekis boʻlsa-da, tomoshabin unda chuqurlikni his qilishi mumkin. Buning uchun bir nechta vizual signallar ishlatiladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">≡</div><h4>Qatlamlash</h4><p>Oldingi, oʻrta va orqa plan (foreground / midground / background).</p></div>
+    <div class="feature"><div class="ic">◢</div><h4>Oʻlcham perspektivasi</h4><p>Uzoqdagi obyektlar kichik koʻrinadi.</p></div>
+    <div class="feature"><div class="ic">☁</div><h4>Havo perspektivasi</h4><p>Uzoqdagi obyektlar xiraroq, koʻkishroq va past kontrastli.</p></div>
+    <div class="feature"><div class="ic">◐</div><h4>Qoplash (okklyuziya)</h4><p>Yaqin obyekt uzoqdagisini toʻsadi.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Maydon chuqurligi</h4><p>Fokus tashqarisidagi planlarning xiralashuvi.</p></div>
+    <div class="feature"><div class="ic">⇆</div><h4>Parallaks — eng muhimi</h4><p>Kamera siljiganda yaqin obyektlar uzoqdagilarga nisbatan tezroq siljiydi.</p></div>
+  </div>
+  <p><b>Parallaks</b> effektini 2D animatsiyada yaratish uchun fon bir necha qatlamga ajratiladi va kamera siljiganda har bir qatlam turli tezlikda harakatlanadi: <b>eng yaqin qatlam eng tez</b>, eng uzoq qatlam (osmon) deyarli qoʻzgʻalmaydi. Bu usul <b>Disney</b> studiyasining <b>1937-yilda</b> qoʻllay boshlagan <b>koʻp tekislikli kamera (multiplane camera)</b> gʻoyasiga borib taqaladi. After Effects’da u qatlamlarni 3D qilib, ularni Z oʻqi boʻyicha turli masofaga joylashtirish va kamerani siljitish orqali <b>avtomatik</b> ravishda hosil boʻladi.</p>
+  <div class="m12-formula">Ekrandagi siljish ≈ Δx · Zoom / z<small>z — qatlamning kameragacha masofasi: 2 marta uzoqroq qatlam 2 marta sekin siljiydi</small></div>
+
+  <div class="widget" id="m12-para">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Multiplane kamera: parallaks va havo perspektivasi</span></div>
+    <p class="w-desc">Beshta qatlam Z boʻyicha turli masofada. ▶ Ijro — kamera truck harakati qiladi. «Pan» rejimiga oʻtib solishtiring: qatlamlar bir xil tezlikda siljiydi — chuqurlik yoʻqoladi. Havo perspektivasi va DOF’ni yoqib-oʻchiring.</p>
+    <div class="demo"><div class="stage m12-stage"><canvas class="m12-cv" id="m12-para-cv" width="640" height="300" aria-label="Parallaks namoyishi"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m12-para-mode"><button type="button" class="on" data-m="truck">Truck (3D, parallaks)</button><button type="button" data-m="pan">Pan (2D tekis)</button></div>
+        <div class="ctrl"><label>Qatlamlar orasidagi chuqurlik <output id="m12-para-do">×1.0</output></label><input id="m12-para-d" type="range" min="0" max="200" value="100"></div>
+        <label class="m12-chk"><input type="checkbox" id="m12-para-air" checked> Havo perspektivasi</label>
+        <label class="m12-chk"><input type="checkbox" id="m12-para-dof"> Maydon chuqurligi (oldingi va uzoq planlar xira)</label>
+        <label class="m12-chk"><input type="checkbox" id="m12-para-lab"> Qatlam tezliklarini koʻrsatish</label>
+        <div class="row"><button class="btn primary sm" type="button" id="m12-para-play">▶ Ijro</button><button class="btn sm" type="button" id="m12-para-reset">↺ Reset</button></div>
+      </div></div>
+  </div>
+
+  <h3>Montaj qoidalari</h3>
+  <p>Bir nechta kameradan olingan kadrlar ketma-ket montaj qilinganda tomoshabin sahnada «adashib qolmasligi» kerak. Buning uchun asosiy qoidalar qoʻllaniladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">180°</div><h4>180 daraja qoidasi</h4><p>Dialogda personajlar orasidagi xayoliy chiziqni kamera kesib oʻtmaydi, aks holda ular ekranda <b>oʻrin almashgandek</b> tuyuladi.</p></div>
+    <div class="feature"><div class="ic">30°</div><h4>30 daraja qoidasi</h4><p>Bir obyektning ketma-ket kadrlari orasida kamera burchagi kamida <b>30°</b> ga oʻzgarishi kerak, aks holda «sakrash» (<b>jump cut</b>) seziladi.</p></div>
+    <div class="feature"><div class="ic">→</div><h4>Yoʻnalish uzluksizligi</h4><p>Chapdan oʻngga yugurayotgan personaj keyingi kadrda ham <b>shu yoʻnalishda</b> yugurishi kerak.</p></div>
+  </div>
+
+  <div class="widget" id="m12-axis">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">180° qoidasi: kamerani aylantirib koʻring</span></div>
+    <p class="w-desc">Yuqoridan koʻrinish: A (toʻq sariq) va B (koʻk) personajlar, ular orasidagi <b>harakat oʻqi</b> (180° chizigʻi). Ikkinchi kamerani (<b>2</b>) sudrang. Oʻngda — 1-kadr va 2-kadr ketma-ket montaj qilingandagi natija. Kamera chiziqni kesib oʻtsa, personajlar ekranda oʻrin almashadi va 30° dan kam farqda «jump cut» ogohlantirishi chiqadi.</p>
+    <div class="m12-row2"><canvas class="m12-cv" id="m12-axis-top" width="400" height="320" aria-label="Yuqoridan koʻrinish"></canvas><canvas class="m12-cv" id="m12-axis-shots" width="400" height="320" aria-label="Montaj natijasi"></canvas></div>
+    <div class="m12-info" id="m12-axis-info" style="margin-top:10px"></div>
+  </div>
+
+  <div class="callout info"><span class="ct">Iqtibos</span><p>«Kino – bu hayot, undan zerikarli joylari kesib tashlangan.» – <b>Alfred Xichkok</b>. Kamera va montaj aynan shu tanlov vositalaridir: ular tomoshabinga faqat kerakli narsani, kerakli paytda koʻrsatadi.</p></div>
+  <div class="callout note"><span class="ct">Qoʻshimcha montaj atamalari</span><p><b>Shot / reverse shot</b> — dialogda ikki personajni navbatma-navbat yelka ortidan koʻrsatish (180° qoidasi aynan shu uchun). <b>Eyeline match</b> — personaj qaragan yoʻnalish keyingi kadrda u koʻrayotgan narsaga mos kelishi. <b>Match cut</b> — shakl yoki harakat oʻxshashligi orqali ikki kadrni bogʻlash. <b>Cutaway</b> — asosiy harakatdan detalga qisqa chekinish; 180° chiziqni qonuniy «qayta oʻrnatish» uchun ham ishlatiladi (masalan, kamera chiziq ustidan oʻtayotgani koʻrsatilgan bitta harakatli kadr orqali).</p></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: chuqurlik va montaj"><script type="application/json">
+  [{"q":"Disney koʻp tekislikli kamerani (multiplane camera) qaysi yildan qoʻllay boshlagan?","o":["1937","1928","1958","1995"],"a":0,"e":"1937-yil — kitobdagi ma’lumot. 1958 — Xichkokning «Vertigo» filmi, 1995 — «Toy Story»."},
+   {"q":"Havo perspektivasida uzoqdagi obyektlar qanday koʻrinadi?","o":["Xiraroq, koʻkishroq, past kontrastli","Toʻyinganroq va keskinroq","Kattaroq","Qoraroq"],"a":0,"e":"Atmosferadagi zarralar yorugʻlikni sochadi — uzoq obyektlar «havoga botadi»."},
+   {"q":"Ketma-ket ikki kadrda kamera burchagi 10° ga oʻzgarsa, qaysi qoida buziladi?","o":["30 daraja qoidasi (jump cut)","180 daraja qoidasi","Uchdan bir qoidasi","Yoʻnalish uzluksizligi"],"a":0,"e":"Kamida 30° farq boʻlmasa, montaj «sakrash» boʻlib seziladi."}]
+  </script></div>
+</section>
+<section class="sec" data-toc="After Effects kamerasi" data-sub="12.5-mavzu">
+  <h2>After Effects’da kamera bilan ishlash: kamera turlari, rigʻlar va 3D Camera Tracker</h2>
+  <h3>Kamera yaratish va turlari</h3>
+  <p>Kamera <span class="menu">Layer → New → Camera</span> («Слой → Создать → Камера», <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) buyrugʻi bilan yaratiladi. <b>Camera Settings</b> oynasida <b>Type</b> parametri boʻyicha ikki tur tanlanadi:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>One-Node Camera (bir tugunli)</h4><p>Real kamera kabi, faqat <b>oʻz pozitsiyasi va burilishi</b> bilan boshqariladi. Pan/tilt’ni Rotation bilan qilish qulay, kamerani null’ga bogʻlab rig qurishda afzal.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Two-Node Camera (ikki tugunli)</h4><p>Qoʻshimcha <b>Point of Interest</b> (qiziqish nuqtasi) ga ega va <b>doim shu nuqtaga qaraydi</b>. Obyekt atrofida aylanish va «nigohni ushlab turish» uchun qulay.</p></div>
+  </div>
+  <p>Kamera sozlamalarida <b>Preset</b> (15–200 mm), <b>Zoom</b>, <b>Film Size</b>, <b>Angle of View</b>, <b>Focal Length</b>, <b>Depth of Field</b> parametrlari mavjud.</p>
+
+  <div class="w-hotspot" data-title="Camera Settings oynasi (AE CC 2018)">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Camera Settings dialog oynasi maketi">
+      <rect width="1000" height="600" rx="8" fill="#232323"/>
+      <rect width="1000" height="40" rx="8" fill="#323232"/><text x="22" y="26" fill="#E6E6E6" font-size="17" font-family="Segoe UI,sans-serif">Camera Settings</text>
+      <g font-family="Segoe UI,sans-serif" font-size="16" fill="#D0D0D0">
+        <text x="40" y="82">Type:</text><rect x="100" y="62" width="200" height="28" rx="3" fill="#2E2E2E" stroke="#555"/><text x="112" y="82" fill="#fff">Two-Node Camera</text><text x="282" y="82" fill="#aaa">▾</text>
+        <text x="340" y="82">Name:</text><rect x="400" y="62" width="200" height="28" rx="3" fill="#1A1A1A" stroke="#4A4A4A"/><text x="412" y="82" fill="#fff">Camera 1</text>
+        <text x="40" y="128">Preset:</text><rect x="110" y="108" width="190" height="28" rx="3" fill="#2E2E2E" stroke="#555"/><text x="122" y="128" fill="#fff">50mm</text><text x="282" y="128" fill="#aaa">▾</text>
+        <path d="M120 220 L500 150 L500 330 Z" fill="none" stroke="#666" stroke-width="2"/><path d="M500 150 L880 150 L880 330 L500 330" fill="none" stroke="#555"/>
+        <rect x="80" y="205" width="46" height="30" rx="4" fill="#666"/>
+        <path d="M120 220 L500 240" stroke="#4FA3FF" stroke-dasharray="5 4"/>
+        <text x="300" y="230" fill="#4FA3FF">Zoom: 2666.7 px</text>
+        <text x="610" y="245" fill="#bbb">Angle of View:</text><text x="740" y="245" fill="#4FA3FF">39.6 °</text>
+        <path d="M170 220 A50 50 0 0 0 166 206" fill="none" stroke="#4FA3FF"/>
+        <text x="620" y="190" fill="#bbb">Comp Size: 1920 px</text>
+        <rect x="40" y="350" width="22" height="22" rx="2" fill="#2E2E2E" stroke="#888"/><text x="72" y="367">Enable Depth of Field</text>
+        <text x="60" y="410">Focus Distance:</text><text x="200" y="410" fill="#4FA3FF">2666.7 px</text>
+        <rect x="320" y="394" width="20" height="20" rx="2" fill="#2E2E2E" stroke="#888"/><text x="348" y="410">Lock to Zoom</text>
+        <text x="60" y="446">Aperture:</text><text x="200" y="446" fill="#4FA3FF">150.0 px</text>
+        <text x="60" y="482">F-Stop:</text><text x="200" y="482" fill="#4FA3FF">(bogʻliq)</text>
+        <text x="60" y="518">Blur Level:</text><text x="200" y="518" fill="#4FA3FF">100 %</text>
+        <text x="560" y="410">Film Size:</text><text x="700" y="410" fill="#4FA3FF">36.00 mm</text>
+        <text x="560" y="446">Focal Length:</text><text x="700" y="446" fill="#4FA3FF">50.00 mm</text>
+        <text x="560" y="482">Units:</text><text x="700" y="482" fill="#fff">pixels ▾</text>
+        <text x="560" y="518">Measure Film Size:</text><text x="740" y="518" fill="#fff">Horizontally ▾</text>
+        <rect x="700" y="550" width="120" height="36" rx="18" fill="#2D7FF9"/><text x="760" y="574" text-anchor="middle" fill="#fff">OK</text>
+        <rect x="840" y="550" width="130" height="36" rx="18" fill="none" stroke="#888"/><text x="905" y="574" text-anchor="middle">Cancel</text>
+      </g>
+    </svg>
+    <script type="application/json">
+    [{"x":20,"y":13,"t":"Type","d":"One-Node yoki Two-Node Camera. Two-Node’da Point of Interest bor — kamera doim unga qaraydi."},
+     {"x":50,"y":13,"t":"Name","d":"Kamerani nomlang: «CAM_Umumiy», «CAM_Yaqin» — bir nechta kamera bilan ishlaganda muhim."},
+     {"x":20,"y":21,"t":"Preset","d":"Tayyor ob’ektivlar: 15, 20, 24, 28, 35, 50, 80, 135, 200 mm. Preset tanlansa Zoom, Angle of View va Focal Length birga oʻzgaradi."},
+     {"x":34,"y":38,"t":"Zoom","d":"Kameradan tasvir tekisligigacha masofa (px). Shu masofadagi qatlam 100 % oʻlchamda koʻrinadi. Zoom = W·f/s."},
+     {"x":74,"y":40,"t":"Angle of View","d":"Gorizontal koʻrish burchagi. FOV = 2·arctg(s/2f). 50 mm / 36 mm → ≈39,6°."},
+     {"x":5,"y":60,"t":"Enable Depth of Field","d":"Maydon chuqurligini yoqadi: fokus tekisligidan uzoqdagi qatlamlar xiralashadi."},
+     {"x":20,"y":68,"t":"Focus Distance","d":"Kameradan tiniq tekislikkacha masofa (px)."},
+     {"x":34,"y":68,"t":"Lock to Zoom","d":"Belgilansa, Focus Distance Zoom bilan birga oʻzgaradi (fokus doim tasvir tekisligida)."},
+     {"x":20,"y":74,"t":"Aperture / F-Stop","d":"Diafragma: Aperture katta (F-Stop kichik) — DOF sayoz, xiralik kuchli. Ikkalasi bogʻliq: biri oʻzgarsa, ikkinchisi avtomatik qayta hisoblanadi."},
+     {"x":20,"y":86,"t":"Blur Level","d":"Xiralik kuchi (%): 100 % — fizik hisobga mos; kamroq — badiiy yumshatish."},
+     {"x":70,"y":68,"t":"Film Size","d":"Virtual sensor oʻlchami, standart 36 mm (full frame). Kichraytirilsa — xuddi «crop» kamera kabi FOV torayadi."},
+     {"x":70,"y":74,"t":"Focal Length","d":"Fokus masofasi (mm). Kichik — keng burchak, kuchli perspektiva; katta — telefoto, siqilgan perspektiva."}]
+    </script>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Qoʻshimcha jadval. Ob’ektiv turlari va ularning «xarakteri» (36 mm sensor)</div>
+    <table><thead><tr><th>Fokus masofasi</th><th>Gorizontal FOV</th><th>Turi</th><th>Perspektiva va qoʻllanishi</th></tr></thead><tbody>
+      <tr><td>15–24 mm</td><td>≈100°–74°</td><td>Oʻta keng / keng</td><td>Masofalar choʻzilgan, yaqin obyektlar ulkan; makon, harakat, komik buzilish</td></tr>
+      <tr><td>28–35 mm</td><td>≈65°–54°</td><td>Keng (reportaj)</td><td>Tabiiy, ammo kengroq; koʻcha, hujjatli, «hamroh» kamera</td></tr>
+      <tr><td>50 mm</td><td>≈40°</td><td>Normal</td><td>Inson koʻziga yaqin perspektiva</td></tr>
+      <tr><td>80–135 mm</td><td>≈25°–15°</td><td>Portret / telefoto</td><td>Yuz nisbatlari xushyoqar, fon kattalashib «yaqinlashadi», DOF sayoz</td></tr>
+      <tr><td>200 mm +</td><td>≈10° va kam</td><td>Kuchli telefoto</td><td>Masofalar «siqiladi»: uzoqdagi bino personaj orqasida turgandek</td></tr>
+    </tbody></table></div>
+
+  <h3>Maydon chuqurligi (DOF) — diafragma va fokus</h3>
+  <p>Real ob’ektivda faqat bitta masofadagi tekislik mutlaqo tiniq; undan oldin va keyin tasvir asta xiralashadi. <b>Maydon chuqurligi</b> — «yetarlicha tiniq» koʻrinadigan oraliq. U uchta omilga bogʻliq: <b>diafragma</b> (f-son kichik → teshik katta → DOF sayoz), <b>fokus masofasi</b> (telefoto → DOF sayoz) va <b>fokusgacha masofa</b> (yaqin obyekt → DOF sayoz). Xiralik dogʻining oʻlchami (circle of confusion) quyidagicha baholanadi:</p>
+  <div class="m12-formula">c ≈ A · |d − d<sub>f</sub>| / d<small>A — Aperture (teshik diametri), d<sub>f</sub> — Focus Distance, d — obyekt masofasi</small></div>
+
+  <div class="widget" id="m12-dof">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Fokus va diafragma: rack focus simulyatori</span></div>
+    <p class="w-desc">Uchta qatlam turli masofada: gul (yaqin), personaj (oʻrta), bino (uzoq). Focus Distance’ni suring yoki qatlam ustiga bosing — fokus unga oʻtadi (rack focus). F-Stop’ni kichraytirsangiz, DOF sayozlashadi. Pastdagi grafik — har masofadagi xiralik.</p>
+    <div class="demo"><div class="stage m12-stage"><canvas class="m12-cv" id="m12-dof-cv" width="640" height="380" aria-label="DOF namoyishi"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Focus Distance <output id="m12-dof-fo">1200 px</output></label><input id="m12-dof-f" type="range" min="300" max="4000" value="1200"></div>
+        <div class="ctrl"><label>F-Stop <output id="m12-dof-ao">f/2.8</output></label><input id="m12-dof-a" type="range" min="0" max="7" value="2" step="1"></div>
+        <div class="ctrl"><label>Focal Length <output id="m12-dof-lo">50 mm</output></label><input id="m12-dof-l" type="range" min="24" max="135" value="50"></div>
+        <div class="seg" id="m12-dof-to"><button type="button" data-z="600">Gulga</button><button type="button" class="on" data-z="1200">Personajga</button><button type="button" data-z="3500">Binoga</button></div>
+        <div class="m12-info" id="m12-dof-info"></div>
+      </div></div>
+  </div>
+
+  <h3>Kamera bilan ishlash vositalari</h3>
+  <p>Tools panelidagi <b>Unified Camera Tool</b> (<kbd>C</kbd>) kamerani sichqoncha bilan boshqarish imkonini beradi: <b>chap tugma</b> – aylantirish (orbit), <b>oʻrta tugma</b> – siljitish (track XY), <b>oʻng tugma</b> – yaqinlashtirish (track Z). Shuningdek alohida <b>Orbit Camera Tool</b>, <b>Track XY Camera Tool</b> va <b>Track Z Camera Tool</b> vositalari mavjud (<kbd>C</kbd> ni qayta-qayta bosib almashtiriladi).</p>
+
+  <h3>Kamera rigʻi</h3>
+  <p>Murakkab kamera harakatlari uchun kamerani toʻgʻridan-toʻgʻri animatsiya qilish oʻrniga u <b>Null obyektlar rigʻiga</b> bogʻlanadi. Klassik rig ikki null’dan iborat: kamera <b>Tilt null’iga</b> bogʻlanadi (X Rotation – tilt), u esa oʻz navbatida <b>Pan/Position null’iga</b> bogʻlanadi (Y Rotation – pan, Position – siljish). Shunda har bir harakat turi alohida xossada, alohida egri chiziq bilan boshqariladi va ularni mustaqil ravishda tahrirlash mumkin boʻladi. <b>Orbit</b> harakati uchun esa null sahna markaziga qoʻyiladi va kamera unga bogʻlanib, null aylantiriladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 260" role="img" aria-label="Kamera rigʻi ierarxiyasi">
+      <g font-size="15">
+        <g id="m12-rig-a">
+          <rect x="30" y="40" width="200" height="70" rx="12" class="svg-surface svg-stroke" stroke-width="2"/><text x="130" y="70" text-anchor="middle" class="svg-text" font-weight="700">NULL_Pan</text><text x="130" y="92" text-anchor="middle" class="svg-muted" font-size="13">Y Rotation · Position</text>
+          <rect x="300" y="40" width="200" height="70" rx="12" class="svg-surface svg-stroke" stroke-width="2"/><text x="400" y="70" text-anchor="middle" class="svg-text" font-weight="700">NULL_Tilt</text><text x="400" y="92" text-anchor="middle" class="svg-muted" font-size="13">X Rotation</text>
+          <rect x="570" y="40" width="200" height="70" rx="12" style="fill:var(--accent)" opacity=".9"/><text x="670" y="70" text-anchor="middle" font-weight="700" fill="#fff">Camera (One-Node)</text><text x="670" y="92" text-anchor="middle" font-size="13" fill="#fff">Zoom · DOF</text>
+          <path d="M230 75 H296 M500 75 H566" style="stroke:var(--accent)" stroke-width="3"/>
+          <text x="263" y="66" text-anchor="middle" class="svg-muted" font-size="12">parent</text><text x="533" y="66" text-anchor="middle" class="svg-muted" font-size="12">parent</text>
+        </g>
+        <text x="400" y="150" text-anchor="middle" class="svg-text" font-weight="700">Orbit rig</text>
+        <circle cx="400" cy="210" r="10" style="fill:var(--accent)"/><text x="420" y="214" class="svg-muted" font-size="13">NULL_Orbit (markazda)</text>
+        <ellipse cx="400" cy="210" rx="170" ry="34" fill="none" class="svg-stroke" stroke-dasharray="5 5" stroke-width="1.5"/>
+        <g transform="translate(400,210)"><g class="m12-ox"><g class="m12-oy"><rect x="-16" y="-10" width="32" height="20" rx="4" class="svg-text" style="fill:currentColor"/><path d="M16 -6 L28 -12 L28 12 L16 6z" class="svg-text" style="fill:currentColor"/></g></g></g>
+      </g>
+    </svg>
+    <figcaption><b>Sxema.</b> Ikki null’li kamera rigʻi va orbit rig (kamera null atrofida aylanadi)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">12.3-jadval. After Effects kamerasining asosiy xossalari</div>
+    <table><thead><tr><th>Xossa</th><th>Vazifasi</th></tr></thead><tbody>
+      <tr><td><b>Point of Interest</b></td><td>Ikki tugunli kamera qaraydigan nuqta</td></tr>
+      <tr><td><b>Position</b></td><td>Kameraning 3D fazodagi joylashuvi</td></tr>
+      <tr><td><b>Orientation, X/Y/Z Rotation</b></td><td>Kameraning burilishi</td></tr>
+      <tr><td><b>Zoom</b></td><td>Kameradan tasvir tekisligigacha masofa (piksellarda); koʻrish burchagini belgilaydi</td></tr>
+      <tr><td><b>Depth of Field</b></td><td>Maydon chuqurligini yoqish</td></tr>
+      <tr><td><b>Focus Distance</b></td><td>Tiniq tasvir tekisligigacha masofa</td></tr>
+      <tr><td><b>Aperture, F-Stop</b></td><td>Diafragma; xiralik kuchini belgilaydi</td></tr>
+      <tr><td><b>Blur Level</b></td><td>Xiralik darajasi (%)</td></tr>
+      <tr><td><b>Iris Shape</b> va boshqalar</td><td>Fon xiraligi (bokeh) shakli</td></tr>
+    </tbody></table></div>
+  <div class="callout warn"><span class="ct">Muhim: Orientation va Rotation farqi</span><p><b>Orientation</b> — burchakni eng qisqa yoʻl bilan interpolatsiya qiladi (bir kalit kadrda uch oʻq birga); 360° dan ortiq aylanishni bilmaydi. <b>X/Y/Z Rotation</b> — har bir oʻq alohida va aylanishlar soni bilan (masalan, <code>2x +45°</code>). Kamera animatsiyasida <b>Rotation</b> ishlating — Graph Editor’da har bir harakatni alohida tahrirlash mumkin.</p></div>
+
+  <h3>3D Camera Tracker</h3>
+  <p><b>3D Camera Tracker</b> («3D-трекер камеры») effekti real video tasvirini tahlil qilib, uni suratga olgan haqiqiy kameraning harakatini qayta tiklaydi. Effekt videoni avtomatik tahlil qiladi, sahnada <b>kuzatuv nuqtalarini (track points)</b> belgilaydi; foydalanuvchi bir necha nuqtani tanlab, <b>Create Text and Camera</b>, <b>Create Solid and Camera</b> yoki <b>Create Null and Camera</b> buyrugʻini beradi. Natijada video harakatiga mos keluvchi 3D kamera va real sahnaga «yopishgan» matn yoki obyekt hosil boʻladi. Bu usul <b>matchmoving</b> deb ataladi va real video ustiga grafik elementlar qoʻshishda keng qoʻllaniladi.</p>
+  <div class="w-order" data-title="3D Camera Tracker bilan ishlash ketma-ketligi"><script type="application/json">
+  ["Video qatlamini tanlash","Animation → Track Camera (yoki Effect → Perspective → 3D Camera Tracker)","Fonda tahlil (Analyzing) va kamerani hal qilish (Solving camera) tugashini kutish","Track point’lardan 3 tasini tanlash (nishon tekisligi paydo boʻladi)","Oʻng tugma → Create Text and Camera / Create Solid and Camera / Create Null and Camera","Hosil boʻlgan 3D qatlamni tahrirlash va natijani tekshirish"]
+  </script></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>3D Camera Tracker eng yaxshi natijani kamera <b>siljigan</b> (dolly, truck), sahnada <b>yetarlicha kontrastli detal</b> boʻlgan va <b>kuchli harakat xiralashuvi boʻlmagan</b> videolarda beradi. Kamera faqat joyida burilgan (pan, tilt) videolarda <b>parallaks boʻlmagani</b> uchun 3D tahlil qiyinlashadi.</p></div>
+  <div class="callout info"><span class="ct">Zamonaviy vositalar</span><p>Matchmoving sanoatda <b>SynthEyes</b>, <b>3DEqualizer</b>, <b>PFTrack</b>, Blender’ning <b>Motion Tracking</b> moduli bilan qilinadi. Unreal Engine va zamonaviy virtual ishlab chiqarishda (masalan, «The Mandalorian» seriali) esa kamera harakati LED ekran oldida real vaqtda kuzatiladi — fon kameraga mos ravishda real vaqtda render qilinadi. AE’ning yangi versiyalarida (2024 va keyingi) <b>Advanced 3D</b> rendereri va 3D modellarni (masalan, GLB, OBJ) toʻgʻridan-toʻgʻri import qilish imkoniyati paydo boʻldi.</p></div>
+
+  <div class="w-kbd" data-title="Kamera tezkor tugmalari trenajyori"><script type="application/json">
+  [{"k":"Ctrl+Alt+Shift+C","d":"Yangi kamera (Layer → New → Camera)"},
+   {"k":"C","d":"Unified Camera Tool / kamera vositalarini almashtirish"},
+   {"k":"Ctrl+Alt+Shift+Y","d":"Yangi Null Object"},
+   {"k":"Ctrl+Shift+Y","d":"Tanlangan kamera sozlamalari (Camera Settings)"},
+   {"k":"F9","d":"Easy Ease (kalit kadrlarni silliqlash)"},
+   {"k":"Shift+F3","d":"Graph Editor’ni yoqish/oʻchirish"},
+   {"k":"Ctrl+Shift+Alt+\\","d":"Kamerani tanlangan qatlamlarga qaratish (Look at Selected Layers)"},
+   {"k":"F10 / F11 / F12","d":"Koʻrinishlar: Front / Custom View / Active Camera (tezkor almashtirish)"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-match" data-title="Harakat va After Effects xossasi"><script type="application/json">
+  [["Pan","Kamera Y Rotation yoki Point of Interest siljishi"],["Tilt","Kamera X Rotation"],["Roll","Kamera Z Rotation"],["Zoom","Camera Options → Zoom"],["Dolly","Kamera Position (Z oʻqi)"],["Truck","Kamera Position (X oʻqi)"],["Pedestal","Kamera Position (Y oʻqi)"],["Handheld","wiggle() ifodasi"]]
+  </script></div>
+  <div class="w-match" data-title="Plan / rakurs va uning vazifasi"><script type="application/json">
+  [["Umumiy plan","Joy va masshtabni tanishtirish"],["Oʻrta plan","Muloqot, imo-ishoralar"],["Yaqin plan","His-tuygʻu, reaksiya"],["Juda yaqin plan","Muhim detal, keskinlik"],["Pastdan rakurs","Qudrat, tahdid"],["Yuqoridan rakurs","Zaiflik, himoyasizlik"],["Dutch angle","Beqarorlik, xavotir"]]
+  </script></div>
+  <div class="w-order" data-title="Ikki null’li kamera rigʻini qurish"><script type="application/json">
+  ["One-Node kamera yaratish (Ctrl+Alt+Shift+C)","Ikkita Null yaratib NULL_Pan va NULL_Tilt deb nomlash","Barcha null va kamerani 3D qilish, joylashuvlarini moslash","Kamerani NULL_Tilt’ga parent qilish","NULL_Tilt’ni NULL_Pan’ga parent qilish","NULL_Pan Y Rotation va Position, NULL_Tilt X Rotation’ga kalit kadrlar qoʻyish","Easy Ease (F9) va Graph Editor’da egri chiziqlarni silliqlash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="Yakuniy test (12 savol)"><script type="application/json">
+  [{"q":"Kamerani nima uchun «tomoshabinning koʻzi» deyishadi?","o":["Tomoshabin sahnani faqat kamera koʻrsatgan nuqtai nazardan koʻradi","Kamera doim koʻz sathida turadi","Kamera inson koʻzi kabi 50 mm","Kamera rangni koʻz kabi idrok qiladi"],"a":0,"e":"Kamera joylashuvi, burchagi va harakati tomoshabin nimani va qanday his qilishini belgilaydi."},
+   {"q":"Dolly zoom (Vertigo effekti) qanday hosil qilinadi?","o":["Kamera uzoqlashadi va bir vaqtda zoom bilan kattalashtiradi","Kamera faqat zoom qiladi","Kamera obyekt atrofida aylanadi","Kamera Z Rotation bilan buriladi"],"a":0,"e":"Personaj oʻlchami saqlanadi, fon perspektivasi «choʻziladi». Xichkok, 1958."},
+   {"q":"Yelka ortidan (Over the Shoulder) plan asosan qayerda ishlatiladi?","o":["Dialog sahnalarida","Manzarani tanishtirishda","Detalni ta’kidlashda","Quvlash sahnasida"],"a":0,"e":"Bir personaj yelkasi ortidan ikkinchisi — shot/reverse shot montajining asosi."},
+   {"q":"Qush parvozi (Bird’s Eye) rakursi qanday effekt beradi?","o":["Xarita, reja, taqdir «koʻzi»","Qudrat va tahdid","Neytral idrok","Beqarorlik"],"a":0,"e":"Toʻliq yuqoridan olingan kadr."},
+   {"q":"After Effects’da Tilt qaysi xossa bilan bajariladi?","o":["X Rotation","Y Rotation","Z Rotation","Position Z"],"a":0,"e":"Tilt — vertikal burilish, X oʻqi atrofida."},
+   {"q":"36 mm sensor va 50 mm ob’ektivda gorizontal koʻrish burchagi taxminan qancha?","o":["≈40°","≈100°","≈10°","≈65°"],"a":0,"e":"FOV = 2·arctg(36/100) ≈ 39,6°."},
+   {"q":"Oltin nisbat qaysi qiymatga teng?","o":["≈ 1 : 1,618","1 : 3","1 : 2","1 : 1,414"],"a":0,"e":"φ ≈ 1,618; 1,414 — A qogʻoz formatlari nisbati (√2)."},
+   {"q":"Qaysi chuqurlik signalida uzoqdagi obyektlar koʻkishroq va past kontrastli boʻladi?","o":["Havo perspektivasi","Qoplash","Oʻlcham perspektivasi","Parallaks"],"a":0,"e":"Atmosfera yorugʻlikni sochishi natijasi."},
+   {"q":"180 daraja qoidasi buzilsa nima boʻladi?","o":["Personajlar ekranda oʻrin almashgandek tuyuladi","Jump cut seziladi","Kadr qiyshayadi","Parallaks yoʻqoladi"],"a":0,"e":"Kamera xayoliy chiziqni kesib oʻtsa, chap va oʻng almashadi."},
+   {"q":"Two-Node Camera’ning One-Node’dan farqi nima?","o":["Point of Interest’ga ega va doim unga qaraydi","Ikkita ob’ektivi bor","Faqat orthografik","DOF’ni qoʻllamaydi"],"a":0,"e":"Ikkinchi «tugun» — qiziqish nuqtasi."},
+   {"q":"Klassik kamera rigʻida kamera qaysi null’ga bevosita bogʻlanadi?","o":["Tilt null’iga (X Rotation)","Pan null’iga","Orbit null’iga","Hech qaysi"],"a":0,"e":"Kamera → Tilt null → Pan/Position null. Har bir harakat alohida xossada."},
+   {"q":"3D Camera Tracker qaysi videoda eng yomon ishlaydi?","o":["Kamera faqat joyida burilgan (pan) videoda","Kamera dolly bilan siljigan videoda","Kontrastli detalli sahnada","Harakat xiralashuvi kam videoda"],"a":0,"e":"Pan/tilt’da parallaks yoʻq — 3D tuzilishni tiklab boʻlmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Kamerani nima uchun «tomoshabinning koʻzi» deb atashadi?</summary><p>Chunki tomoshabin sahnani faqat kamera koʻrsatgan nuqtai nazardan koʻradi. Kamera qayerda turishi, qanday burchakdan qarashi, qachon va qanday harakatlanishi hikoyaning his-tuygʻusi va ma’nosini belgilaydi: pastdan olingan personaj qudratli, yuqoridan — himoyasiz; sekin yaqinlashuvchi kamera keskinlikni oshiradi, silkinuvchi kamera vahima beradi. Kompyuter animatsiyasi kinematografiya tilini meros qilib olib, unga real kamera bilan imkonsiz harakatlarni (devorlardan oʻtish, mikroskopdan kosmosgacha uzluksiz oʻtish) qoʻshgan.</p></details>
+    <details class="qa"><summary>2. Plan oʻlchamlarini sanang va har birining dramaturgik vazifasini tushuntiring.</summary><p><b>Umumiy plan</b> (EWS) — butun manzara, personaj juda kichik: joy va masshtabni tanishtiradi. <b>Uzoq plan</b> (WS/LS) — personaj toʻliq boʻyi bilan: harakat va muhit. <b>Oʻrta plan</b> (MS) — belidan yuqori: muloqot, imo-ishoralar. <b>Yaqin plan</b> (CU) — yuz: his-tuygʻu, reaksiya. <b>Juda yaqin plan</b> (ECU) — koʻz, lab, qoʻl yoki detal: muhim detalni ta’kidlash, keskinlik. <b>Yelka ortidan</b> (OTS) — bir personaj yelkasi ortidan ikkinchisi: dialog sahnalari.</p></details>
+    <details class="qa"><summary>3. Pastdan va yuqoridan olingan kadrlar personajni qanday koʻrsatadi?</summary><p><b>Pastdan (Low Angle)</b> — personaj ulkan, qudratli, ba’zan tahdidli koʻrinadi (qahramon, yovuz, gigant). <b>Yuqoridan (High Angle)</b> — kichik, zaif, himoyasiz (yutqazgan, yolgʻiz, bola). Ularning ekstremal holatlari — <b>Qush parvozi</b> (toʻliq yuqoridan: xarita, taqdir «koʻzi») va qoʻshimcha ravishda Worm’s Eye (yerdan tik yuqoriga). Neytral variant — <b>koʻz sathi</b>.</p></details>
+    <details class="qa"><summary>4. Pan va truck harakatlarining farqi nimada? Qaysi birida parallaks paydo boʻladi?</summary><p><b>Pan</b> — kamera joyida turib gorizontal buriladi (AE’da Y Rotation yoki Point of Interest siljishi). <b>Truck</b> — kamera fazoda yon tomonga siljiydi (Position X). Pan’da barcha obyektlar ekranda bir xil siljiydi — chuqurlik hissi yoʻq. <b>Parallaks faqat truck’da</b> (umuman, kamera fazoda siljiganda) paydo boʻladi: yaqin obyektlar tez, uzoqdagilari sekin siljiydi.</p></details>
+    <details class="qa"><summary>5. Zoom va dolly harakatlari bir-biridan qanday farq qiladi? Dolly zoom effekti qanday hosil qilinadi?</summary><p><b>Zoom</b> — kamera joyida qoladi, fokus masofasi (koʻrish burchagi) oʻzgaradi; tasvir shunchaki kattalashadi, perspektiva va obyektlarning oʻzaro nisbati oʻzgarmaydi — «sun’iy» his. <b>Dolly</b> — kamera obyektga fizik yaqinlashadi; yaqin obyektlar uzoqdagilarga qaraganda tezroq kattalashadi — tabiiy his. <b>Dolly zoom</b> — kamera obyektdan uzoqlashadi va bir vaqtda zoom bilan kattalashtiradi (yoki aksincha): personaj oʻlchami saqlanadi, fon «choʻziladi» yoki «siqiladi». Xichkok, «Vertigo», 1958. AE’da kamera Position (Z) va Zoom xossalari qarama-qarshi animatsiya qilinadi; aniq natija uchun Zoom = k · masofa bogʻliqligini saqlash kerak.</p></details>
+    <details class="qa"><summary>6. Uchdan bir qoidasi va yoʻnaltiruvchi chiziqlar kompozitsiyada qanday qoʻllaniladi?</summary><p><b>Uchdan bir</b>: kadr ikki gorizontal va ikki vertikal chiziq bilan 9 qismga boʻlinadi; muhim obyektlar chiziqlarda yoki kesishmalarida, gorizont esa yuqori yoki pastki uchdan birida joylashadi. Bu kadrni muvozanatli, lekin markaziy kompozitsiyadan jonliroq qiladi. <b>Yoʻnaltiruvchi chiziqlar</b> — yoʻllar, devorlar, nurlar, panjara — tomoshabin koʻzini asosiy obyektga olib boradi; ular odatda kesishma nuqtasida yoki asosiy obyektda tutashadi. AE’da Composition oynasidagi <b>Grid and Guide Options</b> tugmasidan «Proportional Grid» va «Title/Action Safe» yoqiladi.</p></details>
+    <details class="qa"><summary>7. Ekranda chuqurlik illyuziyasini yaratishning qanday usullari mavjud?</summary><p>Qatlamlash (oldingi, oʻrta va orqa plan), oʻlcham perspektivasi (uzoqdagi obyektlar kichik), havo perspektivasi (uzoqdagilar xiraroq, koʻkishroq, past kontrastli), qoplash (yaqin obyekt uzoqdagisini toʻsadi), maydon chuqurligi (fokus tashqarisidagi planlar xira) va eng muhimi — parallaks (kamera siljiganda yaqin qatlamlar tezroq siljiydi). 2D’da parallaks qatlamlarni turli tezlikda siljitish bilan (Disney multiplane kamerasi, 1937), AE’da — qatlamlarni 3D qilib Z boʻyicha joylashtirish va kamerani siljitish bilan avtomatik hosil boʻladi.</p></details>
+    <details class="qa"><summary>8. 180 daraja va 30 daraja montaj qoidalarini tushuntiring.</summary><p><b>180°</b>: dialogda personajlar orasidan xayoliy chiziq (harakat oʻqi) oʻtadi; barcha kameralar shu chiziqning bir tomonida turishi kerak. Chiziq kesib oʻtilsa, ketma-ket kadrlarda personajlar ekranda oʻrin almashgandek tuyuladi va tomoshabin adashadi. <b>30°</b>: bir obyektning ketma-ket ikki kadri orasida kamera burchagi kamida 30° ga oʻzgarishi kerak (yoki plan oʻlchami sezilarli oʻzgarishi); aks holda kadr «sakraydi» — jump cut. Bularga qoʻshimcha — harakat yoʻnalishining uzluksizligi: chapdan oʻngga yugurgan personaj keyingi kadrda ham shu yoʻnalishda yuguradi.</p></details>
+    <details class="qa"><summary>9. One-Node va Two-Node kameralarning farqi nimada? Kamera rigʻi nima uchun kerak?</summary><p><b>One-Node</b> — real kamera kabi, faqat Position va burilish (Orientation/Rotation) bilan boshqariladi. <b>Two-Node</b> — qoʻshimcha Point of Interest’ga ega va doim shu nuqtaga qaraydi; obyektni kadrda ushlab turish oson, lekin erkin burilish qiyinroq. <b>Rig</b> — kamerani Null’lar ierarxiyasiga bogʻlash: kamera → Tilt null (X Rotation) → Pan/Position null (Y Rotation, Position). Har bir harakat turi alohida xossada, alohida egri chiziq bilan boshqariladi va mustaqil tahrirlanadi. Orbit uchun null sahna markaziga qoʻyilib, kamera unga bogʻlanadi va null aylantiriladi.</p></details>
+    <details class="qa"><summary>10. 3D Camera Tracker effekti qanday vazifani bajaradi va qanday videolar uchun samarali?</summary><p>U real videoni tahlil qilib, uni suratga olgan haqiqiy kameraning 3D harakatini qayta tiklaydi (matchmoving): sahnada kuzatuv nuqtalarini belgilaydi, foydalanuvchi nuqtalarni tanlab <b>Create Text and Camera</b>, <b>Create Solid and Camera</b> yoki <b>Create Null and Camera</b> buyrugʻini beradi — natijada videoga «yopishgan» 3D obyekt va mos kamera hosil boʻladi. Eng samarali: kamera siljigan (dolly, truck), kontrastli detal koʻp, harakat xiralashuvi kuchli boʻlmagan videolar. Faqat pan/tilt videolarda parallaks yoʻqligi sababli 3D tahlil qiyinlashadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Mustaqil ta’lim</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>9</b> — «Virtual kamera, rakurs, fokus masofasi va sahna kompozitsiyasi asosida kadrlarni loyihalash» va <b>10</b> — «Pan, tilt, zoom, dolly va tracking usullaridan foydalanib kamera animatsiyasini yaratish».</p>
+  <ol class="num-list">
+    <li><b>Kadrlar tahlili.</b> Bitta animatsion filmdan (masalan, «Zumrad va Qimmat» yoki Pixar «Up») 10 ta kadrni skrinshot qilib, har biri uchun plan, rakurs, kamera harakati va kompozitsiya qoidasini jadvalga yozing.</li>
+    <li><b>Storyboard.</b> 8–12 kadrlik qisqa sahna (ikki personaj dialogi + bitta harakat) uchun storyboard chizing: 180° chizigʻini belgilang, har kadrda plan va harakatni yozing.</li>
+    <li><b>AE amaliyoti.</b> 5 qatlamli parallaks fon yasang (Z = 0…3000) va ikki null’li rig orqali truck → pedestal → dolly zoom ketma-ketligini 10 s ichida animatsiya qiling.</li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kamera = koʻz</b>Joylashuv, burchak va harakat — hikoyaning his-tuygʻusi.</div>
+    <div><b>Plan — masofa, rakurs — munosabat</b>Yaqin plan his beradi, umumiy plan makon; pastdan — qudrat, yuqoridan — zaiflik.</div>
+    <div><b>Burilish ≠ siljish</b>Pan/tilt/roll/zoom’da parallaks yoʻq; dolly/truck/pedestal/crane/orbit’da bor.</div>
+    <div><b>Optika formulasi</b>FOV = 2·arctg(s/2f), Zoom = W·f/s; DOF — diafragma, fokus masofasi va masofaga bogʻliq.</div>
+    <div><b>Kompozitsiya — yoʻnaltirish</b>Uchdan bir, oltin nisbat, yoʻnaltiruvchi chiziqlar, nafas olish joyi, kontrast ierarxiyasi.</div>
+    <div><b>Chuqurlik — signallar yigʻindisi</b>Qatlamlash, perspektiva, havo, qoplash, DOF va parallaks.</div>
+    <div><b>Montaj qoidalari</b>180°, 30° va yoʻnalish uzluksizligi tomoshabinni adashtirmaydi.</div>
+    <div><b>AE kamerasi</b>One-/Two-Node, null rig, Unified Camera Tool va 3D Camera Tracker (matchmoving).</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+  function cssv(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  function fit(cv, ratio){ var w=cv.clientWidth||cv.parentNode.clientWidth||600; var d=Math.min(window.devicePixelRatio||1,2); var h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*d); cv.height=Math.round(h*d); var c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:c,w:w,h:h}; }
+  function watch(el, cb){ if(!('IntersectionObserver' in window)){ cb(true); return; } new IntersectionObserver(function(es){ es.forEach(function(e){ cb(e.isIntersecting); }); },{threshold:0.05}).observe(el); }
+  function ptr(cv,e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  function segs(sel,cb){ var bs=document.querySelectorAll(sel+' button'); Array.prototype.forEach.call(bs,function(b){ b.addEventListener('click',function(){ Array.prototype.forEach.call(bs,function(x){x.classList.remove('on');}); b.classList.add('on'); cb(b); }); }); }
+  function hash(i){ var x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+  function noise(t){ var i=Math.floor(t), f=t-i, u=f*f*(3-2*f); return (hash(i)*(1-u)+hash(i+1)*u)*2-1; }
+  function fovOf(f){ return 2*Math.atan(18/f); } /* 36 mm sensor, gorizontal */
+
+  /* ================= Mini 3D dvigatel ================= */
+  function sub(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
+  function add(a,b){ return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]; }
+  function mul(a,s){ return [a[0]*s,a[1]*s,a[2]*s]; }
+  function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+  function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+  function norm(a){ var l=Math.sqrt(dot(a,a))||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+  function camBasis(cam){ var fw=norm(sub(cam.t,cam.p)), wu=Math.abs(fw[1])>0.98?[0,0,-1]:[0,1,0], rt=norm(cross(fw,wu)), up=cross(rt,fw), r=(cam.roll||0)*Math.PI/180, c=Math.cos(r), s=Math.sin(r); return {fw:fw, rt:add(mul(rt,c),mul(up,s)), up:add(mul(up,c),mul(rt,-s))}; }
+  function proj(B,cam,P,W,H){ var d=sub(P,cam.p), z=dot(d,B.fw); if(z<0.05) return null; var F=(W/2)/Math.tan(fovOf(cam.f)/2); return [W/2+dot(d,B.rt)/z*F, H/2-dot(d,B.up)/z*F, z, F]; }
+  function boxFaces(mn,mx){ var x0=mn[0],y0=mn[1],z0=mn[2],x1=mx[0],y1=mx[1],z1=mx[2];
+    return [[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]]]; }
+  var LDIR=norm([-0.5,0.8,0.6]);
+  function shade(hex,k){ var r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16); return 'rgb('+Math.round(clamp(r*k,0,255))+','+Math.round(clamp(g*k,0,255))+','+Math.round(clamp(b*k,0,255))+')'; }
+  function fogMix(col,z,fog){ if(!fog) return col; var m=col.match(/\d+/g).map(Number), t=clamp(z/fog,0,0.75); return 'rgb('+Math.round(lerp(m[0],176,t))+','+Math.round(lerp(m[1],196,t))+','+Math.round(lerp(m[2],228,t))+')'; }
+  /* sahna: qutilar va sferalar */
+  function person(x,z,face,shirt,id){ var s=face<0?-1:1, o=[];
+    o.push({k:'box',mn:[x-0.16,0,z-0.1],mx:[x-0.03,0.85,z+0.1],col:'#2A3350',id:id});
+    o.push({k:'box',mn:[x+0.03,0,z-0.1],mx:[x+0.16,0.85,z+0.1],col:'#2A3350',id:id});
+    o.push({k:'box',mn:[x-0.22,0.85,z-0.13],mx:[x+0.22,1.45,z+0.13],col:shirt,id:id});
+    o.push({k:'box',mn:[x-0.32,0.9,z-0.07],mx:[x-0.22,1.42,z+0.07],col:shirt,id:id});
+    o.push({k:'box',mn:[x+0.22,0.9,z-0.07],mx:[x+0.32,1.42,z+0.07],col:shirt,id:id});
+    o.push({k:'sph',c:[x,1.64,z],r:0.15,col:'#F2C89E',id:id});
+    o.push({k:'sph',c:[x,1.71,z-0.03*s],r:0.135,col:'#3A2418',id:id,hair:1,fd:[0,0,s]});
+    o.push({k:'sph',c:[x-0.05,1.66,z+0.135*s],r:0.022,col:'#1B1B24',id:id,fd:[0,0,s]});
+    o.push({k:'sph',c:[x+0.05,1.66,z+0.135*s],r:0.022,col:'#1B1B24',id:id,fd:[0,0,s]});
+    return o; }
+  function city(){ var o=[], cols=['#7A86A8','#8E9AB8','#6C7898','#9AA4C0','#5E6A8C'];
+    for(var i=0;i<14;i++){ var x=-36+i*5.4+hash(i)*2, w=2.4+hash(i+3)*2.2, h=5+hash(i+7)*14, z=-22-hash(i+11)*14; o.push({k:'box',mn:[x,0,z-2],mx:[x+w,h,z+w-2],col:cols[i%5],win:1}); }
+    for(var j=0;j<7;j++){ var tx=-11+j*3.7+hash(j+20), tz=-5-hash(j+30)*4; o.push({k:'box',mn:[tx-0.1,0,tz-0.1],mx:[tx+0.1,1.4,tz+0.1],col:'#6B4A2E'}); o.push({k:'sph',c:[tx,2.0,tz],r:0.8,col:'#3F8A4E'}); }
+    return o; }
+  function drawScene(c,W,H,cam,objs,opt){ opt=opt||{}; var B=camBasis(cam), sky=c.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#7FB2E5'); sky.addColorStop(1,'#CFE3F7'); c.fillStyle=sky; c.fillRect(0,0,W,H);
+    var F=(W/2)/Math.tan(fovOf(cam.f)/2);
+    poly3(c,B,cam,[[-400,0,-400],[400,0,-400],[400,0,400],[-400,0,400]],W,H,'#93B98A');
+    /* yer to'ri */
+    c.strokeStyle='rgba(60,90,60,.35)'; c.lineWidth=1;
+    for(var g=-40;g<=40;g+=2){ line3(c,B,cam,[g,0,-40],[g,0,40],W,H); line3(c,B,cam,[-40,0,g],[40,0,g],W,H); }
+    /* yo'l */
+    poly3(c,B,cam,[[-1.2,0.002,40],[1.2,0.002,40],[1.2,0.002,-40],[-1.2,0.002,-40]],W,H,'rgba(110,112,124,.55)');
+    /* primitivlar */
+    var list=[];
+    objs.forEach(function(o){ if(o.k==='box'){ boxFaces(o.mn,o.mx).forEach(function(f){ var n=f[4], ctr=mul(add(add(f[0],f[1]),add(f[2],f[3])),0.25); if(dot(n,sub(cam.p,ctr))<=0) return; var pts=[], ok=true, zs=0; for(var i=0;i<4;i++){ var p=proj(B,cam,f[i],W,H); if(!p){ok=false;break;} pts.push(p); zs+=p[2]; } if(!ok) return; var k=0.62+0.45*Math.max(0,dot(n,LDIR)); list.push({z:zs/4,t:'p',pts:pts,col:shade(o.col,k),win:o.win&&n[1]===0,o:o}); }); }
+      else { var p=proj(B,cam,o.c,W,H); if(!p) return; var back=o.fd && dot(o.fd,sub(cam.p,o.c))<0; if(back && o.r<0.03) return; var dz=dot(sub(o.c,cam.p),B.fw); list.push({z:dz-(o.hair?(back?0.3:0.01):0)+(o.r<0.03?-0.2:0),t:'s',p:p,r:o.r*p[3]/p[2],col:o.col,o:o,back:back}); } });
+    list.sort(function(a,b){ return b.z-a.z; });
+    list.forEach(function(it){ if(it.t==='p'){ c.fillStyle=fogMix(it.col,it.z,opt.fog||70); c.beginPath(); c.moveTo(it.pts[0][0],it.pts[0][1]); for(var i=1;i<4;i++) c.lineTo(it.pts[i][0],it.pts[i][1]); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.18)'; c.stroke();
+        if(it.win && it.z<80){ c.fillStyle='rgba(255,240,190,.35)'; var p0=it.pts; for(var a=0.15;a<0.9;a+=0.22) for(var b=0.15;b<0.95;b+=0.12){ var x=lerp(lerp(p0[0][0],p0[1][0],a),lerp(p0[3][0],p0[2][0],a),b), y=lerp(lerp(p0[0][1],p0[1][1],a),lerp(p0[3][1],p0[2][1],a),b); c.fillRect(x-1,y-1,2.2,2.2); } } }
+      else { if(it.r<0.4) { c.fillStyle=it.col; c.fillRect(it.p[0]-0.5,it.p[1]-0.5,1,1); return; } var gr=c.createRadialGradient(it.p[0]-it.r*.35,it.p[1]-it.r*.35,it.r*.1,it.p[0],it.p[1],it.r); gr.addColorStop(0,shade(it.col,1.18)); gr.addColorStop(1,shade(it.col,0.72)); c.fillStyle=it.o.hair?it.col:gr; c.beginPath(); if(it.o.hair && it.back){ c.arc(it.p[0],it.p[1]+it.r*0.12,it.r*1.1,0,7); } else if(it.o.hair){ c.arc(it.p[0],it.p[1],it.r,Math.PI*0.95+0,Math.PI*2.05); } else c.arc(it.p[0],it.p[1],it.r,0,7); c.fill(); } });
+  }
+  function line3(c,B,cam,a,b,W,H){ var da=dot(sub(a,cam.p),B.fw), db=dot(sub(b,cam.p),B.fw), n=0.1; if(da<n&&db<n) return; if(da<n){ var t=(n-da)/(db-da); a=add(a,mul(sub(b,a),t)); } else if(db<n){ var t2=(n-db)/(da-db); b=add(b,mul(sub(a,b),t2)); } var p=proj(B,cam,a,W,H), q=proj(B,cam,b,W,H); if(!p||!q) return; c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); c.stroke(); }
+  function poly3(c,B,cam,pts,W,H,col){ var n=0.1, out=[]; for(var i=0;i<pts.length;i++){ var a=pts[i], b=pts[(i+1)%pts.length], da=dot(sub(a,cam.p),B.fw), db=dot(sub(b,cam.p),B.fw); if(da>=n) out.push(a); if((da>=n)!==(db>=n)){ var t=(n-da)/(db-da); out.push(add(a,mul(sub(b,a),t))); } } if(out.length<3) return; c.fillStyle=col; c.beginPath(); out.forEach(function(p,i){ var q=proj(B,cam,p,W,H); if(i) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }); c.closePath(); c.fill(); }
+  function thirds(c,W,H){ c.save(); c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=1; c.beginPath(); c.moveTo(W/3,0); c.lineTo(W/3,H); c.moveTo(2*W/3,0); c.lineTo(2*W/3,H); c.moveTo(0,H/3); c.lineTo(W,H/3); c.moveTo(0,2*H/3); c.lineTo(W,2*H/3); c.stroke(); c.restore(); }
+  function hud(c,W,H,txt){ c.save(); c.fillStyle='rgba(0,0,0,.5)'; c.font='12px Segoe UI,sans-serif'; var w=c.measureText(txt).width+16; c.fillRect(8,8,w,22); c.fillStyle='#fff'; c.fillText(txt,16,23); c.strokeStyle='rgba(255,255,255,.5)'; var m=10,l=16; c.beginPath(); c.moveTo(m,H-m-l); c.lineTo(m,H-m); c.lineTo(m+l,H-m); c.moveTo(W-m-l,H-m); c.lineTo(W-m,H-m); c.lineTo(W-m,H-m-l); c.moveTo(W-m,m+l+24); c.lineTo(W-m,m+24); c.lineTo(W-m-l,m+24); c.stroke(); c.restore(); }
+
+  var HERO=person(0,0,1,'#E0631A','hero'), FRIEND=person(0.55,2.3,-1,'#2F6FD8','fr'), CITY=city();
+
+  /* ================= 1) Plan va rakurs galereyasi ================= */
+  (function(){
+    var cv=$('m12-shots-cv'); if(!cv) return;
+    var size='ws', ang='eye', F=$('m12-shots-f'), G=$('m12-shots-grid'), cur=null, tgt=null, anim=0, vis=false;
+    var SZ={ews:[30,1.0,'Umumiy plan (EWS): personaj — manzaradagi kichik nuqta. Joy va masshtab.'],ws:[2.5,0.95,'Uzoq plan (WS): toʻliq boʻy va atrof. Harakat va muhit.'],ms:[1.05,1.22,'Oʻrta plan (MS): belidan yuqori. Muloqot, imo-ishora.'],cu:[0.46,1.62,'Yaqin plan (CU): yuz. His-tuygʻu, reaksiya.'],ecu:[0.16,1.665,'Juda yaqin plan (ECU): koʻzlar. Detal, keskinlik.'],ots:[1.0,1.5,'Yelka ortidan (OTS): koʻk personaj yelkasi oldingi planda — dialog.']};
+    var AN={eye:[0,0,'Koʻz sathi: neytral, tomoshabin personaj bilan teng.'],low:[-28,0,'Pastdan: personaj ulkan, qudratli, ba’zan tahdidli.'],high:[32,0,'Yuqoridan: personaj kichik, zaif, himoyasiz.'],bird:[86,0,'Qush parvozi: xarita, reja, «taqdir koʻzi».'],dutch:[0,18,'Dutch angle (Z Rotation 18°): gorizont ogʻgan — beqarorlik, xavotir.']};
+    function target(){ var f=+F.value, hv=fovOf(f), vf=2*Math.atan(Math.tan(hv/2)*9/16), s=SZ[size], d=(s[0]/2)/Math.tan(vf/2), a=AN[ang], el=a[0]*Math.PI/180, az=(size==='ots'?0:16)*Math.PI/180, t=[0,s[1],0];
+      if(size==='ots'){ return {p:[0.95,1.78+Math.sin(el)*0.6,3.6],t:[-0.1,1.45,0],f:f,roll:a[1]}; }
+      if(size==='ews') t=[0,4,-8];
+      var p=[t[0]+Math.sin(az)*Math.cos(el)*d, t[1]+Math.sin(el)*d, t[2]+Math.cos(az)*Math.cos(el)*d]; if(p[1]<0.08){ p[1]=0.08; }
+      return {p:p,t:t,f:f,roll:a[1]}; }
+    function info(){ var f=+F.value; $('m12-shots-fo').textContent=f+' mm · FOV '+Math.round(fovOf(f)*180/Math.PI)+'°'; $('m12-shots-info').innerHTML='<b>'+SZ[size][2]+'</b><br>'+AN[ang][2]+(f<=24?' <br>Keng burchak: fon kichik va uzoq, perspektiva kuchli.':f>=100?' <br>Telefoto: fon katta va yaqin — masofalar «siqilgan».':''); }
+    function draw(){ var g=fit(cv,9/16), c=g.c, objs=HERO.concat(CITY); if(size==='ots') objs=objs.concat(FRIEND); drawScene(c,g.w,g.h,cur,objs); if(G.checked) thirds(c,g.w,g.h); var dist=Math.sqrt(dot(sub(cur.p,cur.t),sub(cur.p,cur.t))); hud(c,g.w,g.h,'Camera · '+Math.round(cur.f)+'mm · masofa '+dist.toFixed(1)+' m'); }
+    function go(instant){ tgt=target(); info(); if(!cur||instant||RM){ cur=tgt; draw(); return; } var from=cur, t0=performance.now();
+      function step(ts){ var k=ease(clamp((ts-t0)/700,0,1)); cur={p:[lerp(from.p[0],tgt.p[0],k),lerp(from.p[1],tgt.p[1],k),lerp(from.p[2],tgt.p[2],k)],t:[lerp(from.t[0],tgt.t[0],k),lerp(from.t[1],tgt.t[1],k),lerp(from.t[2],tgt.t[2],k)],f:lerp(from.f,tgt.f,k),roll:lerp(from.roll,tgt.roll,k)}; draw(); if(k<1&&vis) anim=requestAnimationFrame(step); else { cur=tgt; draw(); } }
+      cancelAnimationFrame(anim); anim=requestAnimationFrame(step); }
+    segs('#m12-shots-size',function(b){ size=b.dataset.s; go(); }); segs('#m12-shots-ang',function(b){ ang=b.dataset.a; go(); });
+    F.addEventListener('input',function(){ go(true); }); G.addEventListener('change',draw); window.addEventListener('resize',function(){ if(cur) draw(); });
+    watch(cv,function(v){ vis=v; }); go(true);
+  })();
+
+  /* ================= 2) Kamera harakatlari ================= */
+  (function(){
+    var cv=$('m12-moves-cv'), top=$('m12-moves-top'); if(!cv) return;
+    var mode='pan', t=0, playing=false, vis=false, last=0, T=$('m12-moves-t'), dir=1;
+    var cols=[]; for(var i=0;i<6;i++){ var x=-6+i*2.4; cols.push({k:'box',mn:[x-0.15,0,4.2],mx:[x+0.15,3.2,4.5],col:'#C9A26A'}); }
+    var objs=HERO.concat(CITY).concat(cols);
+    var base={p:[0,1.6,8],t:[0,1.3,0],f:35,roll:0};
+    var D={pan:'<b>Pan</b> (Y Rotation): kamera joyida burildi — ustunlar va binolar <b>birga</b> siljiydi, parallaks yoʻq.',tilt:'<b>Tilt</b> (X Rotation): pastdan yuqoriga — binolar balandligi ochiladi. Parallaks yoʻq.',roll:'<b>Roll</b> (Z Rotation): gorizont ogʻadi — beqarorlik.',zoom:'<b>Zoom</b>: kamera joyida, faqat FOV torayadi — hamma narsa bir xil kattalashadi, perspektiva oʻzgarmaydi.',dolly:'<b>Dolly in</b> (Position Z): ustunlar tez yonga «qochadi», binolar deyarli oʻzgarmaydi — tabiiy chuqurlik.',truck:'<b>Truck</b> (Position X): oldingi ustunlar tez, binolar sekin siljiydi — <b>parallaks</b>!',ped:'<b>Pedestal</b> (Position Y): kamera vertikal koʻtariladi, gorizont va obyektlar nisbati oʻzgaradi.',crane:'<b>Crane</b>: yoy boʻylab koʻtarilish — epik ochilish (null rigʻni aylantirish va koʻtarish).',orbit:'<b>Orbit</b>: markazdagi null Y boʻyicha aylanadi — personaj har tomondan, fon esa orqada «aylanadi».',hand:'<b>Handheld</b>: <code>wiggle(2,15)</code> — mayda tasodifiy titroq, hujjatli film hissi.',vertigo:'<b>Dolly zoom</b>: kamera uzoqlashadi, fokus masofasi esa ortadi (f = f₀·d/d₀) — personaj oʻlchami saqlanadi, fon «yaqinlashib» kattalashadi.'};
+    function camAt(t){ var e=ease(t), c={p:base.p.slice(),t:base.t.slice(),f:base.f,roll:0};
+      switch(mode){
+        case 'pan': var a=(-28+56*e)*Math.PI/180; c.t=[c.p[0]+Math.sin(a)*8,1.3,c.p[2]-Math.cos(a)*8]; break;
+        case 'tilt': var b=(-8+42*e)*Math.PI/180; c.t=[0,c.p[1]+Math.tan(b)*8,0]; break;
+        case 'roll': c.roll=Math.sin(e*Math.PI)*25; break;
+        case 'zoom': c.f=lerp(35,130,e); break;
+        case 'dolly': c.p[2]=lerp(8,2.6,e); break;
+        case 'truck': c.p[0]=lerp(-4,4,e); c.t[0]=c.p[0]; break;
+        case 'ped': c.p[1]=lerp(0.4,5.5,e); c.t[1]=lerp(0.6,2.4,e); break;
+        case 'crane': var an=lerp(0.05,1.1,e); c.p=[0,1.3+Math.sin(an)*9,Math.cos(an)*9+0.5]; c.t=[0,lerp(1.3,0.6,e),0]; c.f=lerp(35,28,e); break;
+        case 'orbit': var o=lerp(-0.2,2.2,e); c.p=[Math.sin(o)*7,1.6,Math.cos(o)*7]; c.t=[0,1.2,0]; break;
+        case 'hand': var tt=t*6; c.p=[noise(tt*2)*0.12,1.6+noise(tt*2+40)*0.08,8]; c.t=[noise(tt*2+80)*0.25,1.3+noise(tt*2+120)*0.2,0]; c.roll=noise(tt*2+160)*2; break;
+        case 'vertigo': var d=lerp(3,14,e); c.p=[0,1.5,d]; c.t=[0,1.3,0]; c.f=35*d/3; break; }
+      return c; }
+    function drawTop(cam){ var g=fit(top,9/16), c=g.c, w=g.w, h=g.h, sc=h/44, ox=w/2, oz=h*36/44;
+      function m(x,z){ return [ox+x*sc, oz+z*sc]; }
+      c.fillStyle='#16202c'; c.fillRect(0,0,w,h); c.strokeStyle='rgba(255,255,255,.06)'; for(var gx=-20;gx<=20;gx+=2){ var a=m(gx,-25), b=m(gx,25); c.beginPath(); c.moveTo(a[0],0); c.lineTo(b[0],h); c.stroke(); }
+      CITY.concat(cols).forEach(function(o){ if(o.k==='box'){ var a=m(o.mn[0],o.mn[2]), b=m(o.mx[0],o.mx[2]); c.fillStyle=o.col; c.globalAlpha=.75; c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]); c.globalAlpha=1; } else { var p=m(o.c[0],o.c[2]); c.fillStyle=o.col; c.beginPath(); c.arc(p[0],p[1],o.r*sc,0,7); c.fill(); } });
+      var hp=m(0,0); c.fillStyle='#E0631A'; c.beginPath(); c.arc(hp[0],hp[1],5,0,7); c.fill();
+      var cp=m(cam.p[0],cam.p[2]), fw=norm([cam.t[0]-cam.p[0],0,cam.t[2]-cam.p[2]]), an=Math.atan2(fw[2],fw[0]), half=fovOf(cam.f)/2, L=h*1.4;
+      c.fillStyle='rgba(255,193,69,.18)'; c.strokeStyle='rgba(255,193,69,.8)'; c.beginPath(); c.moveTo(cp[0],cp[1]); c.lineTo(cp[0]+Math.cos(an-half)*L,cp[1]+Math.sin(an-half)*L); c.lineTo(cp[0]+Math.cos(an+half)*L,cp[1]+Math.sin(an+half)*L); c.closePath(); c.fill(); c.stroke();
+      c.save(); c.translate(cp[0],cp[1]); c.rotate(an); c.fillStyle='#FFC145'; c.fillRect(-9,-6,14,12); c.beginPath(); c.moveTo(5,-4); c.lineTo(12,-8); c.lineTo(12,8); c.lineTo(5,4); c.fill(); c.restore();
+      c.fillStyle='#cfd6e6'; c.font='12px Segoe UI,sans-serif'; c.fillText('Yuqoridan · y = '+cam.p[1].toFixed(1)+' m',8,h-10); }
+    function draw(){ var cam=camAt(t), g=fit(cv,9/16); drawScene(g.c,g.w,g.h,cam,objs); hud(g.c,g.w,g.h,mode.toUpperCase()+' · '+Math.round(cam.f)+'mm'); drawTop(cam); T.value=Math.round(t*1000); }
+    function loop(ts){ if(!playing||!vis){ last=0; return; } if(last){ t+=dir*(ts-last)/3200; if(t>=1){ t=1; dir=-1; } if(t<=0){ t=0; dir=1; } } last=ts; draw(); requestAnimationFrame(loop); }
+    function play(on){ playing=on; $('m12-moves-play').textContent=on?'❚❚ Pauza':'▶ Ijro'; if(on&&vis) requestAnimationFrame(loop); }
+    $('m12-moves-play').onclick=function(){ play(!playing); }; $('m12-moves-reset').onclick=function(){ play(false); t=0; dir=1; draw(); };
+    T.addEventListener('input',function(){ play(false); t=T.value/1000; draw(); });
+    segs('#m12-moves-seg',function(b){ mode=b.dataset.m; t=0; dir=1; $('m12-moves-info').innerHTML=D[mode]; draw(); if(!RM) play(true); });
+    $('m12-moves-info').innerHTML=D[mode]; window.addEventListener('resize',draw); watch(cv,function(v){ vis=v; if(v&&playing) requestAnimationFrame(loop); }); draw();
+  })();
+
+  /* ================= 3) Kompozitsiya toʻrlari ================= */
+  (function(){
+    var svg=$('m12-comp-svg'); if(!svg) return; var hero=$('m12-hero'), ground=$('m12-ground'), road=$('m12-road'), sun=$('m12-sun');
+    var st={x:320,y:300,hz:180,face:1}, drag=null;
+    function pt(e){ var r=svg.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*360]; }
+    function apply(){ hero.setAttribute('transform','translate('+st.x+','+st.y+') scale('+st.face+',1)'); ground.setAttribute('transform','translate(0,'+(st.hz-240)+')'); road.setAttribute('transform','translate(0,'+(st.hz-240)+')'); sun.setAttribute('cy',st.hz-22); $('m12-comp-xy').textContent='x '+Math.round(st.x)+' · y '+Math.round(st.y)+' · gorizont '+Math.round(st.hz); score(); }
+    function score(){ var hx=st.x, hy=st.y-70, pts=[[213.3,120],[426.7,120],[213.3,240],[426.7,240]], best=1e9; pts.forEach(function(p){ best=Math.min(best,Math.hypot(hx-p[0],hy-p[1])); });
+      var lines=Math.min(Math.abs(hx-213.3),Math.abs(hx-426.7)); var hzd=Math.min(Math.abs(st.hz-120),Math.abs(st.hz-240)); var center=Math.abs(st.hz-180)<20;
+      var lead=(st.face>0? (640-hx)>hx : hx>(640-hx)); var msg=[], s=0;
+      if(best<30){ s+=40; msg.push('✓ Personaj uchdan bir <b>kesishmasida</b>'); } else if(lines<25){ s+=28; msg.push('✓ Personaj vertikal <b>uchdan bir chizigʻida</b>'); } else if(Math.abs(hx-320)<30){ s+=10; msg.push('• Personaj markazda — statik, rasmiy kompozitsiya'); } else msg.push('✗ Personaj toʻr chiziqlaridan uzoq');
+      if(hzd<18){ s+=30; msg.push('✓ Gorizont <b>'+(Math.abs(st.hz-120)<18?'yuqori':'pastki')+'</b> uchdan birida'); } else if(center){ msg.push('✗ Gorizont kadrni teng ikkiga boʻlyapti'); } else { s+=10; msg.push('• Gorizont toʻr chizigʻidan biroz chetda'); }
+      if(lead){ s+=30; msg.push('✓ Qarash yoʻnalishida <b>nafas olish joyi</b> bor'); } else msg.push('✗ Personaj kadr chetiga «qarab» qolgan — boʻsh joy orqada');
+      $('m12-comp-info').innerHTML='Baho: <b>'+s+' / 100</b><br>'+msg.join('<br>'); }
+    svg.addEventListener('pointerdown',function(e){ var p=pt(e); if(Math.abs(p[0]-st.x)<40 && p[1]>st.y-120 && p[1]<st.y+10) drag='h'; else if(Math.abs(p[1]-st.hz)<22) drag='z'; if(drag){ svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    svg.addEventListener('pointermove',function(e){ if(!drag) return; var p=pt(e); if(drag==='h'){ st.x=clamp(p[0],30,610); st.y=clamp(p[1]+40,130,355); } else st.hz=clamp(p[1],40,330); apply(); });
+    function up(){ drag=null; } svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+    Array.prototype.forEach.call(document.querySelectorAll('#m12-comp-ov input'),function(i){ i.addEventListener('change',function(){ svg.classList.toggle(i.value,i.checked); }); });
+    segs('#m12-comp-face',function(b){ st.face=+b.dataset.f; apply(); });
+    $('m12-comp-auto').onclick=function(){ var to={x:st.face>0?213.3:426.7,y:310,hz:120}, fr={x:st.x,y:st.y,hz:st.hz}, t0=performance.now(); function s(ts){ var k=RM?1:ease(clamp((ts-t0)/600,0,1)); st.x=lerp(fr.x,to.x,k); st.y=lerp(fr.y,to.y,k); st.hz=lerp(fr.hz,to.hz,k); apply(); if(k<1) requestAnimationFrame(s); } requestAnimationFrame(s); };
+    $('m12-comp-reset').onclick=function(){ st={x:320,y:300,hz:180,face:1}; document.querySelectorAll('#m12-comp-face button').forEach(function(b,i){ b.classList.toggle('on',i===0); }); apply(); };
+    apply();
+  })();
+
+  /* ================= 4) Multiplane parallaks ================= */
+  (function(){
+    var cv=$('m12-para-cv'); if(!cv) return; var mode='truck', x=0, playing=false, vis=false, last=0, t=0;
+    var D=$('m12-para-d'), AIR=$('m12-para-air'), DOF=$('m12-para-dof'), LAB=$('m12-para-lab');
+    var L=[{n:'Osmon',z:1e9},{n:'Togʻlar',z:4000,c:'#5B6E9A'},{n:'Shahar',z:1800,c:'#46557E'},{n:'Daraxtlar',z:800,c:'#2E5A3A'},{n:'Oldingi plan (oʻt)',z:260,c:'#1F3A22'}];
+    function lay(c,i,w,h,off){ var y0=h, k=L[i];
+      c.fillStyle=k.col; c.beginPath();
+      if(i===1){ c.moveTo(-w,h); for(var x=-w;x<=2*w;x+=20){ var j=Math.floor((x-off)/20); c.lineTo(x,h*0.42+Math.sin(j*0.21)*h*0.08+hash(j)*h*0.06+((x-off)%20)*0); } c.lineTo(2*w,h); c.fill(); }
+      else if(i===2){ var bw=34; for(var bx=-bw*3+(off%(bw)) - bw*2; bx<w+bw*3; bx+=bw){ var j2=Math.floor((bx-off)/bw); var hh=h*(0.15+hash(j2)*0.28); c.fillRect(bx,h*0.75-hh,bw-4,hh+h); if(k.win!==false){ c.save(); c.fillStyle='rgba(255,220,150,.35)'; for(var wy=h*0.75-hh+6;wy<h*0.72;wy+=10) for(var wx=bx+5;wx<bx+bw-8;wx+=8) if(hash(j2*7+wy+wx)>0.5) c.fillRect(wx,wy,3,4); c.restore(); } } }
+      else if(i===3){ var tw=60; for(var tx=-tw*3+(off%tw)-tw; tx<w+tw*3; tx+=tw){ var j3=Math.floor((tx-off)/tw); var th=h*(0.22+hash(j3+5)*0.12); c.fillStyle='#4A3424'; c.fillRect(tx+tw/2-3,h*0.85-th*0.5,6,th*0.5); c.fillStyle=k.col; c.beginPath(); c.arc(tx+tw/2,h*0.85-th*0.6,th*0.38,0,7); c.fill(); } c.fillRect(-10,h*0.84,w+20,h); }
+      else if(i===4){ var gw=90; for(var gx=-gw*3+(off%gw)-gw; gx<w+gw*3; gx+=gw){ var j4=Math.floor((gx-off)/gw); c.beginPath(); c.moveTo(gx,h); for(var b=0;b<7;b++){ c.lineTo(gx+b*13+6,h*(0.78+hash(j4*9+b)*0.08)); c.lineTo(gx+b*13+12,h); } c.fill(); } c.fillRect(-10,h*0.94,w+20,h); }
+    }
+    function draw(){ var g=fit(cv,0.47), c=g.c, w=g.w, h=g.h, depth=+D.value/100, zoom=900; $('m12-para-do').textContent='×'+depth.toFixed(1);
+      var sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#F7B979'); sky.addColorStop(0.7,'#F4D7B0'); sky.addColorStop(1,'#E8C9A8'); c.fillStyle=sky; c.fillRect(0,0,w,h);
+      c.fillStyle='#FFF2D2'; c.beginPath(); c.arc(w*0.7-(mode==='pan'?x*0.6:0),h*0.3,h*0.08,0,7); c.fill();
+      for(var i=1;i<L.length;i++){ var k=L[i], z= 260+(k.z-260)*depth, sp= mode==='truck' ? x*zoom/z : x*0.6; var off=-sp;
+        var col=k.c; if(AIR.checked){ var tt=clamp((k.z-260)/4200,0,1)*0.75; var m=[parseInt(col.substr(1,2),16),parseInt(col.substr(3,2),16),parseInt(col.substr(5,2),16)], s=[240,206,170]; col='rgb('+Math.round(lerp(m[0],s[0],tt))+','+Math.round(lerp(m[1],s[1],tt))+','+Math.round(lerp(m[2],s[2],tt))+')'; }
+        k.col=col; c.save(); var blur=DOF.checked?(i===4?6:i===1?3:i===2?1.5:0):0; if(blur && 'filter' in c) c.filter='blur('+blur+'px)'; lay(c,i,w,h,off); c.restore();
+        if(LAB.checked){ var v=mode==='truck'? (zoom/z):(0.6); c.fillStyle='rgba(0,0,0,.55)'; var ty=[0,h*0.36,h*0.5,h*0.64,h*0.88][i]; c.fillRect(8,ty-13,170,18); c.fillStyle='#fff'; c.font='12px Segoe UI,sans-serif'; c.fillText(k.n+': Z='+Math.round(z)+' → v='+v.toFixed(2)+'×',13,ty); } }
+      c.fillStyle='rgba(0,0,0,.45)'; c.fillRect(w-138,8,130,22); c.fillStyle='#fff'; c.font='12px Segoe UI,sans-serif'; c.fillText((mode==='truck'?'Truck':'Pan')+' · X = '+Math.round(x),w-130,23); }
+    function loop(ts){ if(!playing||!vis){ last=0; return; } if(last) t+=(ts-last)/1000; last=ts; x=Math.sin(t*0.7)*180; draw(); requestAnimationFrame(loop); }
+    function play(on){ playing=on; $('m12-para-play').textContent=on?'❚❚ Pauza':'▶ Ijro'; if(on&&vis) requestAnimationFrame(loop); }
+    $('m12-para-play').onclick=function(){ play(!playing); }; $('m12-para-reset').onclick=function(){ play(false); t=0; x=0; draw(); };
+    segs('#m12-para-mode',function(b){ mode=b.dataset.m; draw(); }); [D].forEach(function(i){ i.addEventListener('input',draw); }); [AIR,DOF,LAB].forEach(function(i){ i.addEventListener('change',draw); });
+    window.addEventListener('resize',draw); var started=false; watch(cv,function(v){ vis=v; if(v&&!started&&!RM){ started=true; play(true); } else if(v&&playing) requestAnimationFrame(loop); }); draw();
+  })();
+
+  /* ================= 5) 180° qoidasi ================= */
+  (function(){
+    var top=$('m12-axis-top'), sh=$('m12-axis-shots'); if(!top) return; var A=[-1,0], Bp=[1,0], c1=[0.3,2.6], c2=[-1.8,2.2], drag=false;
+    function m(p,w,h){ return [w/2+p[0]*w/8, h/2+p[1]*w/8]; }
+    function inv(q,w,h){ return [(q[0]-w/2)/(w/8),(q[1]-h/2)/(w/8)]; }
+    function shot(c,x0,y0,w,h,cam,label,bad){ c.save(); c.beginPath(); c.rect(x0,y0,w,h); c.clip(); c.fillStyle='#CFE3F7'; c.fillRect(x0,y0,w,h); c.fillStyle='#93B98A'; c.fillRect(x0,y0+h*0.62,w,h);
+      var mid=[0,0], fw=[mid[0]-cam[0],mid[1]-cam[1]], l=Math.hypot(fw[0],fw[1]); fw=[fw[0]/l,fw[1]/l]; var rt=[-fw[1],fw[0]]; /* top view: y pastga = oldinga */
+      var F=w*0.9;
+      [[A,'#E0631A','A'],[Bp,'#2F6FD8','B']].map(function(p){ var d=[p[0][0]-cam[0],p[0][1]-cam[1]], z=d[0]*fw[0]+d[1]*fw[1], x=(d[0]*rt[0]+d[1]*rt[1]); return {p:p,z:z,sx:x0+w/2+x/z*F/2}; }).sort(function(a,b){return b.z-a.z;}).forEach(function(o){ if(o.z<0.2) return; var s=h*0.9/o.z, cx=o.sx, by=y0+h*0.62+s*0.15; c.fillStyle=o.p[1]; c.fillRect(cx-s*0.12,by-s*0.55,s*0.24,s*0.45); c.fillStyle='#F2C89E'; c.beginPath(); c.arc(cx,by-s*0.66,s*0.11,0,7); c.fill(); c.fillStyle='#fff'; c.font='700 '+Math.round(Math.max(11,s*0.14))+'px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText(o.p[2],cx,by-s*0.3); });
+      c.restore(); c.strokeStyle=bad?'#FF6B7A':'rgba(255,255,255,.35)'; c.lineWidth=bad?3:1; c.strokeRect(x0+1,y0+1,w-2,h-2); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(x0+6,y0+6,62,20); c.fillStyle='#fff'; c.font='12px Segoe UI,sans-serif'; c.textAlign='left'; c.fillText(label,x0+12,y0+20); }
+    function side(p){ return Math.sign(p[1]-0.000001); }
+    function draw(){ var g=fit(top,0.8), c=g.c, w=g.w, h=g.h; c.fillStyle='#14161f'; c.fillRect(0,0,w,h);
+      var s1=side(c1), s2=side(c2), cross=s1!==s2; c.fillStyle=cross?'rgba(255,107,122,.10)':'rgba(61,220,151,.08)'; var a=m([-8,0],w,h); c.fillRect(0,a[1],w,h-a[1]);
+      c.strokeStyle='#FFC145'; c.setLineDash([8,6]); c.lineWidth=2; c.beginPath(); c.moveTo(0,a[1]); c.lineTo(w,a[1]); c.stroke(); c.setLineDash([]); c.fillStyle='#FFC145'; c.font='12px Segoe UI,sans-serif'; c.fillText('harakat oʻqi (180° chizigʻi)',8,a[1]-6);
+      [[A,'#E0631A','A'],[Bp,'#2F6FD8','B']].forEach(function(p){ var q=m(p[0],w,h); c.fillStyle=p[1]; c.beginPath(); c.arc(q[0],q[1],12,0,7); c.fill(); c.fillStyle='#fff'; c.font='700 12px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText(p[2],q[0],q[1]+4); c.textAlign='left'; });
+      [[c1,'1','#cfd6e6'],[c2,'2','#FFC145']].forEach(function(k){ var q=m(k[0],w,h), an=Math.atan2(-k[0][1],-k[0][0]); c.save(); c.translate(q[0],q[1]); c.rotate(an); c.fillStyle='rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(0,0); c.lineTo(80,-34); c.lineTo(80,34); c.fill(); c.fillStyle=k[2]; c.fillRect(-12,-8,18,16); c.beginPath(); c.moveTo(6,-5); c.lineTo(14,-10); c.lineTo(14,10); c.lineTo(6,5); c.fill(); c.restore(); c.fillStyle='#111'; c.font='700 11px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText(k[1],q[0]-3,q[1]+4); c.textAlign='left'; });
+      var a1=Math.atan2(c1[1],c1[0]), a2=Math.atan2(c2[1],c2[0]), dA=Math.abs(((a1-a2)*180/Math.PI+540)%360-180), jump=!cross&&dA<30;
+      var g2=fit(sh,0.8), cc=g2.c, W=g2.w, H=g2.h, fh=(H-18)/2; cc.fillStyle='#0d1220'; cc.fillRect(0,0,W,H); shot(cc,0,0,W,fh,c1,'1-kadr',false); shot(cc,0,fh+18,W,fh,c2,'2-kadr',cross||jump); cc.fillStyle='#9aa0b8'; cc.font='12px Segoe UI,sans-serif'; cc.textAlign='center'; cc.fillText('▼ montaj (cut) ▼',W/2,fh+13);
+      $('m12-axis-info').innerHTML= cross? '<b style="color:var(--bad)">✗ 180° qoidasi buzildi!</b> 2-kamera chiziqni kesib oʻtdi — A va B ekranda oʻrin almashdi, tomoshabin adashadi.' : jump? '<b style="color:var(--warn)">⚠ Jump cut:</b> kameralar orasidagi burchak faqat '+Math.round(dA)+'° (< 30°) — montaj «sakrash» boʻlib seziladi.' : '<b style="color:var(--ok)">✓ Toʻgʻri:</b> ikkala kamera chiziqning bir tomonida, burchak farqi '+Math.round(dA)+'° — A doim chapda, B doim oʻngda.'; }
+    top.style.touchAction='none'; top.style.cursor='grab';
+    top.addEventListener('pointerdown',function(e){ var p=ptr(top,e), q=m(c2,top.clientWidth,top.clientHeight); if(Math.hypot(p[0]-q[0],p[1]-q[1])<30){ drag=true; top.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    top.addEventListener('pointermove',function(e){ if(!drag) return; var p=inv(ptr(top,e),top.clientWidth,top.clientHeight); var l=Math.hypot(p[0],p[1]); if(l<1.6){ p=[p[0]/l*1.6,p[1]/l*1.6]; } c2=[clamp(p[0],-3.8,3.8),clamp(p[1],-3,3)]; draw(); });
+    top.addEventListener('pointerup',function(){ drag=false; }); window.addEventListener('resize',draw); draw();
+  })();
+
+  /* ================= 6) DOF / rack focus ================= */
+  (function(){
+    var cv=$('m12-dof-cv'); if(!cv) return; var Fd=$('m12-dof-f'), Ap=$('m12-dof-a'), Fl=$('m12-dof-l'), stops=[1.4,2,2.8,4,5.6,8,11,16], anim=0;
+    var objs=[{n:'Bino',z:3500},{n:'Personaj',z:1200},{n:'Gul',z:600}];
+    function blur(z){ var f=+Fl.value, N=stops[+Ap.value], df=+Fd.value; return Math.min(26, 28*f*f/N*Math.abs(z-df)/(z*df)*(1/ (f/50)) ); }
+    function draw(){ var g=fit(cv,0.6), c=g.c, w=g.w, h=g.h, f=+Fl.value, N=stops[+Ap.value], df=+Fd.value, sc=f/50, gh=h*0.24, sh=h-gh-8;
+      $('m12-dof-fo').textContent=df+' px'; $('m12-dof-ao').textContent='f/'+N; $('m12-dof-lo').textContent=f+' mm';
+      c.save(); c.beginPath(); c.rect(0,0,w,sh); c.clip();
+      var sky=c.createLinearGradient(0,0,0,sh); sky.addColorStop(0,'#86B6E8'); sky.addColorStop(1,'#E2EEF9'); c.fillStyle=sky; c.fillRect(0,0,w,sh);
+      objs.forEach(function(o,i){ var b=blur(o.z), k=sc*1200/o.z; c.save(); if('filter' in c) c.filter='blur('+b.toFixed(1)+'px)';
+        if(i===0){ c.fillStyle='#8C97B5'; var bw=w*0.8*k, bh=sh*2.1*k; c.fillRect(w*0.62-bw/2,sh*0.82-bh,bw,bh+sh); c.fillStyle='#FFE9B0'; for(var yy=0;yy<7;yy++) for(var xx=0;xx<4;xx++) c.fillRect(w*0.62-bw/2+bw*(0.12+xx*0.21),sh*0.82-bh+bh*(0.08+yy*0.12),bw*0.1,bh*0.06); c.fillStyle='#9CC09A'; c.fillRect(0,sh*0.8,w,sh); }
+        if(i===1){ var s=sh*0.62*k, cx=w*0.38, by=sh*0.86; c.fillStyle='#2A3350'; c.fillRect(cx-s*0.08,by-s*0.42,s*0.07,s*0.42); c.fillRect(cx+s*0.01,by-s*0.42,s*0.07,s*0.42); c.fillStyle='#E0631A'; c.fillRect(cx-s*0.13,by-s*0.78,s*0.26,s*0.38); c.fillStyle='#F2C89E'; c.beginPath(); c.arc(cx,by-s*0.88,s*0.1,0,7); c.fill(); c.fillStyle='#1B1B24'; c.beginPath(); c.arc(cx-s*0.035,by-s*0.89,s*0.012,0,7); c.arc(cx+s*0.035,by-s*0.89,s*0.012,0,7); c.fill(); }
+        if(i===2){ var r=sh*0.11*k, fx=w*0.14, fy=sh*0.95; c.strokeStyle='#2E7A3A'; c.lineWidth=Math.max(3,r*0.15); c.beginPath(); c.moveTo(fx,sh+20); c.quadraticCurveTo(fx+r*0.4,fy-r,fx,fy-r*2.2); c.stroke(); for(var p=0;p<6;p++){ var a=p/6*Math.PI*2; c.fillStyle='#FF5E8A'; c.beginPath(); c.ellipse(fx+Math.cos(a)*r*0.55,fy-r*2.2+Math.sin(a)*r*0.55,r*0.42,r*0.24,a,0,7); c.fill(); } c.fillStyle='#FFD34D'; c.beginPath(); c.arc(fx,fy-r*2.2,r*0.3,0,7); c.fill(); }
+        c.restore(); });
+      c.restore();
+      /* grafik */
+      var gx=40, gw=w-52, gy=sh+8; c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(0,sh,w,h-sh); c.strokeStyle='#FFC145'; c.lineWidth=2; c.beginPath();
+      for(var x=0;x<=gw;x+=2){ var z=300+x/gw*3700, b=blur(z), y=gy+gh-4-b/26*(gh-12); if(x) c.lineTo(gx+x,y); else c.moveTo(gx+x,y);} c.stroke();
+      var fxp=gx+(df-300)/3700*gw; c.strokeStyle='#3DDC97'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(fxp,gy); c.lineTo(fxp,gy+gh); c.stroke(); c.setLineDash([]);
+      c.font='11px Segoe UI,sans-serif'; c.fillStyle='#cfd6e6'; c.fillText('xiralik',4,gy+12); objs.forEach(function(o){ var ox=gx+(o.z-300)/3700*gw; c.fillStyle='#fff'; c.beginPath(); c.arc(ox,gy+gh-4-blur(o.z)/26*(gh-12),4,0,7); c.fill(); c.fillText(o.n,ox+6,gy+gh-8); });
+      var near=null, far=null; for(var z2=300;z2<=6000;z2+=10){ if(blur(z2)<1.2){ if(near===null) near=z2; far=z2; } }
+      $('m12-dof-info').innerHTML='Tiniq oraliq (DOF) ≈ <b>'+(near||'—')+' – '+(far>=5990?'∞':far||'—')+' px</b>. '+(N<=2.8?'Ochiq diafragma — sayoz DOF, fon kuchli xira (portret, kino).':N>=8?'Yopiq diafragma — chuqur DOF, deyarli hammasi tiniq (manzara).':'Oʻrtacha DOF.')+(f>=100?' Telefoto DOF’ni yanada sayozlashtiradi.':''); }
+    function rack(to){ var from=+Fd.value, t0=performance.now(); cancelAnimationFrame(anim); function s(ts){ var k=RM?1:ease(clamp((ts-t0)/900,0,1)); Fd.value=Math.round(lerp(from,to,k)); draw(); if(k<1) anim=requestAnimationFrame(s); } anim=requestAnimationFrame(s); }
+    [Fd,Ap,Fl].forEach(function(i){ i.addEventListener('input',draw); });
+    segs('#m12-dof-to',function(b){ rack(+b.dataset.z); });
+    cv.addEventListener('click',function(e){ var p=ptr(cv,e), w=cv.clientWidth; var to= p[0]<w*0.24?600 : p[0]<w*0.5?1200 : 3500; document.querySelectorAll('#m12-dof-to button').forEach(function(b){ b.classList.toggle('on',+b.dataset.z===to); }); rack(to); });
+    window.addEventListener('resize',draw); draw();
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="11_Suyuqlik_mato_va_yumshoq_jismlar_animatsiyasi_asoslari.html"><small>← Oldingi dars</small><b>11-ma’ruza. Suyuqlik, mato va yumshoq jismlar animatsiyasi asoslari</b></a><a class="next" href="13_Rendering_jarayoni_animatsion_sahnani_yakuniy_tasvirga_aylan.html"><small>Keyingi dars →</small><b>13-ma’ruza. Rendering jarayoni: animatsion sahnani yakuniy tasvirga aylantirish bosqichlari</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

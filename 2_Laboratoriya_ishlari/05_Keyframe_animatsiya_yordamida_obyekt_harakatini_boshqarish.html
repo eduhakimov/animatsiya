@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-laboratoriya ishi. Keyframe animatsiya yordamida obyekt harakatini boshqarish — Kompyuter animatsiyasi</title>
+<meta name="description" content="Keyframe — animatorning eng kuchli quroli. Bu ishda kalit kadrlarni tanlash, choʻzish, nusxalash va teskari aylantirishni, Parent ierarxiyasi bilan avtomobil yasashni va Motion Sketch, Wiggler, Smoother bilan «tirik» pashsha uchishini yaratishni oʻrganasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L05", "kind": "lab", "num": 5, "prog": "ae", "title": "Keyframe animatsiya yordamida obyekt harakatini boshqarish", "lead": "Keyframe — animatorning eng kuchli quroli. Bu ishda kalit kadrlarni tanlash, choʻzish, nusxalash va teskari aylantirishni, Parent ierarxiyasi bilan avtomobil yasashni va Motion Sketch, Wiggler, Smoother bilan «tirik» pashsha uchishini yaratishni oʻrganasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["Keyframe’larni yaratish, tanlash, nusxalash, siljitish va aniq qiymat kiritish usullarini qoʻllay olasiz", "Bir nechta keyframe’ni Alt bilan proporsional choʻzib harakat tezligini boshqara olasiz va Time-Reverse Keyframes’dan foydalana olasiz", "Parent ierarxiyasi orqali asosiy va ikkilamchi harakatni ajratib, murakkab harakat (avtomobil va gʻildiraklar) yarata olasiz", "Gʻildirak aylanishini masofa bilan mos keltirish uchun hisob-kitob qila olasiz (aylana uzunligi = 2πr)", "Motion Sketch, Wiggler va Smoother panellari hamda wiggle() ifodasi bilan ishlay olasiz"], "plan": ["Keyframe’lar bilan ishlash: yaratish, tanlash, nusxalash va siljitish", "Murakkab harakat: bir nechta xossani muvofiqlashtirish va ierarxiya", "Keyframe yordamchi vositalari: Motion Sketch, Wiggler va Smoother"], "equipment": "– Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi)<br>– Adobe After Effects CC 2018 (15.1) dasturi<br>– Ish papkasi: «Lab05_Familiya»", "file": "05_Keyframe_animatsiya_yordamida_obyekt_harakatini_boshqarish.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Laboratoriya ishi / 5-laboratoriya ishi</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Laboratoriya ishi · Adobe After Effects</span>
+  <h1>Keyframe animatsiya yordamida obyekt harakatini boshqarish</h1>
+  <p class="lead">Keyframe — animatorning eng kuchli quroli. Bu ishda kalit kadrlarni tanlash, choʻzish, nusxalash va teskari aylantirishni, Parent ierarxiyasi bilan avtomobil yasashni va Motion Sketch, Wiggler, Smoother bilan «tirik» pashsha uchishini yaratishni oʻrganasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>5-laboratoriya ishi</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">05</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>Keyframe’larni yaratish, tanlash, nusxalash, siljitish va aniq qiymat kiritish usullarini qoʻllay olasiz</li><li>Bir nechta keyframe’ni Alt bilan proporsional choʻzib harakat tezligini boshqara olasiz va Time-Reverse Keyframes’dan foydalana olasiz</li><li>Parent ierarxiyasi orqali asosiy va ikkilamchi harakatni ajratib, murakkab harakat (avtomobil va gʻildiraklar) yarata olasiz</li><li>Gʻildirak aylanishini masofa bilan mos keltirish uchun hisob-kitob qila olasiz (aylana uzunligi = 2πr)</li><li>Motion Sketch, Wiggler va Smoother panellari hamda wiggle() ifodasi bilan ishlay olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Keyframe’lar bilan ishlash: yaratish, tanlash, nusxalash va siljitish</li><li>Murakkab harakat: bir nechta xossani muvofiqlashtirish va ierarxiya</li><li>Keyframe yordamchi vositalari: Motion Sketch, Wiggler va Smoother</li></ol></div></div><div class="callout note"><span class="ct">Kerakli jihozlar va dasturlar</span><p>– Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi)<br>– Adobe After Effects CC 2018 (15.1) dasturi<br>– Ish papkasi: «Lab05_Familiya»</p></div></section>
+<style>
+#l05-ke .stage,#l05-car .stage,#l05-ms .stage,#l05-wg .stage{display:block;place-items:stretch;padding:10px}
+.l05-svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.l05-ro{font:600 .82rem var(--f-mono);color:var(--text-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 12px;margin-top:8px}
+.l05-ro b{color:var(--accent)}
+.l05-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.l05-chk{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--text-2);cursor:pointer}
+.l05-code{position:relative;margin:12px 0;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden}
+.l05-code pre{margin:0;padding:14px 16px;font:500 .86rem/1.6 var(--f-mono);color:var(--text);white-space:pre;overflow:auto}
+.l05-code .cm{color:var(--muted)}
+.l05-code .kw{color:var(--accent)}
+.l05-code button{position:absolute;top:8px;right:8px}
+#l05-ms canvas,#l05-wg canvas{width:100%;height:auto;display:block;border-radius:12px;touch-action:none}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kalit kadrlar bilan professional ishlash atamalari. Kartani bosing — orqasida taʼrif.</p>
+  <div class="w-flip" data-title="12 ta tayanch atama"><script type="application/json">
+  [
+   {"t":"Kalit kadr (Keyframe)","d":"Xossaning muayyan vaqtdagi qiymati. Timeline’da romb; tanlangani koʻk rangda boʻladi."},
+   {"t":"Add/Remove Keyframe","d":"Xossa chap tomonidagi romb belgisi: qiymatni oʻzgartirmasdan joriy vaqtga keyframe qoʻyadi yoki olib tashlaydi. Yorliq: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>/<kbd>S</kbd>/<kbd>R</kbd>/<kbd>T</kbd>/<kbd>A</kbd>."},
+   {"t":"U va UU","d":"<kbd>U</kbd> — keyframe’li xossalarni, <kbd>U</kbd><kbd>U</kbd> (ikki marta tez) — standartdan oʻzgartirilgan barcha xossalarni koʻrsatadi."},
+   {"t":"Proporsional choʻzish","d":"Bir nechta keyframe tanlanib, <kbd>Alt</kbd> bilan chetki keyframe sudralsa, hammasi bir xil nisbatda choʻziladi/qisqaradi."},
+   {"t":"Time-Reverse Keyframes","d":"<span class=\"menu\">Animation → Keyframe Assistant → Time-Reverse Keyframes</span>: tanlangan keyframe’lar tartibini teskari qiladi."},
+   {"t":"Ota qatlam (Parent)","d":"Farzand qatlam otaning Position, Scale va Rotation’ini meros qiladi. Parent ustuni yoki pick whip orqali bogʻlanadi."},
+   {"t":"Null Object","d":"Koʻrinmaydigan yordamchi qatlam (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>) — ierarxiyada «boshqaruv tutqichi» sifatida ishlatiladi."},
+   {"t":"Asosiy va ikkilamchi harakat","d":"Asosiy (primary) — butun obyekt siljishi (avtomobil), ikkilamchi (secondary) — qismlarning oʻz harakati (gʻildirak aylanishi)."},
+   {"t":"Motion Sketch («Набросок движения»)","d":"Sichqoncha harakatini real vaqtda yozib olib Position keyframe’lariga aylantiradi. <span class=\"menu\">Window → Motion Sketch</span>."},
+   {"t":"Wiggler («Колебание»)","d":"Tanlangan ikki keyframe orasiga tasodifiy tebranuvchi keyframe’lar qoʻshadi. Frequency — soniyadagi tebranish, Magnitude — amplituda."},
+   {"t":"Smoother («Сглаживание»)","d":"Koʻp keyframe’li egri chiziqni silliqlab, ortiqcha keyframe’larni kamaytiradi. Tolerance — silliqlash darajasi."},
+   {"t":"Ifoda (Expression)","d":"Xossaga yoziladigan JavaScript formulasi (<kbd>Alt</kbd> + sekundomer). Masalan <code>wiggle(20,30)</code> — doimiy tebranish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Keyframe’lar bilan ishlash" data-sub="1-reja · Nazariy maʼlumot">
+  <h2>Keyframe’lar bilan ishlash: yaratish, tanlash, nusxalash va siljitish</h2>
+  <p class="lead-p">Keyframe’lar bilan ishlashda bir nechta qulay usullar mavjud. Bir nechta keyframe’ni sichqoncha bilan <b>ramka chizib</b> yoki <kbd>Shift</kbd> bosib tanlash mumkin. Tanlangan keyframe’lar <kbd>Alt</kbd> bosib chetidan tortilsa, ular <b>proporsional</b> ravishda choʻziladi yoki qisqaradi – bu harakatni umumiy tezlashtirish yoki sekinlashtirishning eng tez yoʻli. Keyframe’lar <kbd>Ctrl</kbd>+<kbd>C</kbd> va <kbd>Ctrl</kbd>+<kbd>V</kbd> bilan boshqa vaqtga yoki boshqa qatlamga nusxalanadi.</p>
+
+  <div class="table-wrap"><div class="cap">5.1-jadval. Keyframe’lar bilan ishlash usullari</div>
+  <table><thead><tr><th>Amal</th><th>Bajarish usuli</th></tr></thead><tbody>
+    <tr><td>Keyframe qoʻshish (qiymat oʻzgarmasdan)</td><td>Xossa yonidagi romb belgisi (Add/Remove keyframe) yoki <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>/<kbd>S</kbd>/<kbd>R</kbd>/<kbd>T</kbd></td></tr>
+    <tr><td>Barcha keyframe’larni koʻrsatish</td><td>Qatlamni tanlab <kbd>U</kbd></td></tr>
+    <tr><td>Oʻzgartirilgan xossalarni koʻrsatish</td><td><kbd>U</kbd> tugmasini ikki marta tez bosish (UU)</td></tr>
+    <tr><td>Keyframe’lar orasida oʻtish</td><td><kbd>J</kbd> (oldingi), <kbd>K</kbd> (keyingi)</td></tr>
+    <tr><td>Vaqtni proporsional choʻzish</td><td>Bir nechta keyframe’ni tanlab, <kbd>Alt</kbd> bilan chetini sudrash</td></tr>
+    <tr><td>Teskari tartib</td><td>Keyframe’larni tanlab <span class="menu">Animation → Keyframe Assistant → Time-Reverse Keyframes</span></td></tr>
+    <tr><td>Keyframe qiymatini aniq kiritish</td><td>Keyframe ustida ikki marta bosish</td></tr>
+    <tr><td><span class="svg-muted">(qoʻshimcha)</span> Keyframe’ni 1 / 10 kadrga surish</td><td><kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> va <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd></td></tr>
+    <tr><td><span class="svg-muted">(qoʻshimcha)</span> Xossaning barcha keyframe’larini tanlash</td><td>Xossa nomini bosish</td></tr>
+    <tr><td><span class="svg-muted">(qoʻshimcha)</span> Sudrashda CTI ga «yopishtirish»</td><td><kbd>Shift</kbd> bosib sudrash (snapping)</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Nusxalash qoidasi: keyframe’lar <b>CTI turgan joydan</b> boshlab qoʻyiladi va <b>tanlangan qatlam</b>ga (va, agar tanlangan boʻlsa, tanlangan xossaga) tushadi. Position keyframe’larini boshqa qatlamning Anchor Point’iga ham nusxalash mumkin — ikkalasi ham ikki oʻlchamli (X, Y) qiymat.</p></div>
+
+  <div class="widget" id="l05-ke">
+    <div class="w-head"><span class="w-badge">Simulyator</span><span class="w-title">Keyframe muharriri: ramka bilan tanlash, Alt bilan choʻzish, nusxa va teskari</span></div>
+    <p class="w-desc">Topshiriq 5.1: yashil kvadrat 0, 1, 2, 3 s da ekranning toʻrt burchagida (25 fps, 6 s). Timeline’da ramka chizib keyframe’larni tanlang (yoki «Hammasini tanlash»), oxirgisini sudrang: <b>Alt</b> rejimida hammasi proporsional choʻziladi, oddiy rejimda — faqat tanlanganlar suriladi. «Ctrl+C → 3:05 → Ctrl+V» va «Time-Reverse» tugmalari 4-qadamni bajaradi.</p>
+    <div class="demo"><div class="stage">
+      <svg class="l05-svg" id="l05-ke-view" viewBox="0 0 1920 1080" role="img" aria-label="Kompozitsiya">
+        <rect width="1920" height="1080" fill="#1E1F26"/>
+        <path id="l05-ke-path" fill="none" stroke="#5C6070" stroke-width="5" stroke-dasharray="4 14"/>
+        <g id="l05-ke-dots"></g>
+        <rect id="l05-ke-sq" x="-75" y="-75" width="150" height="150" fill="#2BB673"/>
+        <text id="l05-ke-tc" x="840" y="560" fill="#9AA0B5" font-size="64" font-family="Consolas,monospace">0:00:00:00</text>
+      </svg>
+      <svg class="l05-svg" id="l05-ke-tl" viewBox="0 0 1000 120" role="img" aria-label="Timeline" style="margin-top:8px"></svg>
+      <div class="l05-ro" id="l05-ke-ro"></div>
+    </div><div class="controls">
+      <div class="l05-row"><button class="btn sm primary" type="button" data-k="play">▶ Space</button><button class="btn sm" type="button" data-k="J">J</button><button class="btn sm" type="button" data-k="K">K</button></div>
+      <div class="ctrl"><label>Sudrash rejimi</label><div class="seg" id="l05-ke-mode"><button class="on" type="button">Oddiy (surish)</button><button type="button">Alt (proporsional)</button></div></div>
+      <div class="l05-row"><button class="btn sm" type="button" data-k="all">Hammasini tanlash</button><button class="btn sm" type="button" data-k="to2">Alt: oxirgisi → 2 s</button><button class="btn sm" type="button" data-k="to5">Alt: oxirgisi → 5 s</button></div>
+      <div class="l05-row"><button class="btn sm" type="button" data-k="copy">Ctrl+C → 3:05 → Ctrl+V</button><button class="btn sm" type="button" data-k="rev">Time-Reverse Keyframes</button></div>
+      <div class="l05-row"><button class="btn sm" type="button" data-k="del">Delete (tanlanganlar)</button><button class="btn sm" type="button" data-k="reset">↺ Reset</button></div>
+      <div class="card" id="l05-ke-msg" style="font-size:.9rem;padding:12px 14px">Ramka chizing yoki rombni bosing (Shift bilan — qoʻshib tanlash).</div>
+    </div></div>
+  </div>
+<script>
+(function(){
+  var root=document.getElementById('l05-ke'); if(!root) return;
+  var q=function(id){return document.getElementById(id);}, tl=q('l05-ke-tl');
+  var FPS=25, END=150, VIEW=175, X0=110, X1=990, Y=72, K, cur=0, alt=false, playing=false, raf=null, last=0;
+  var C=[[300,250],[1620,250],[1620,830],[300,830]];
+  function def(){ K=C.map(function(c,i){return {f:i*25,v:c.slice(),s:false};}); }
+  def();
+  function fx(f){ return X0+(X1-X0)*f/VIEW; }
+  function fOf(x){ return Math.round((x-X0)/(X1-X0)*VIEW); }
+  function tc(f){ return '0:00:0'+Math.floor(f/FPS)+':'+('0'+(f%FPS)).slice(-2); }
+  function sort(){ K.sort(function(a,b){return a.f-b.f;}); }
+  function val(f){ if(!K.length) return [960,540]; if(f<=K[0].f) return K[0].v; var L=K[K.length-1]; if(f>=L.f) return L.v; for(var i=0;i<K.length-1;i++){ var a=K[i],b=K[i+1]; if(f>=a.f&&f<=b.f){ var u=(f-a.f)/((b.f-a.f)||1); return [a.v[0]+(b.v[0]-a.v[0])*u,a.v[1]+(b.v[1]-a.v[1])*u]; } } }
+  var box=null;
+  function draw(){
+    var h='<rect width="1000" height="120" fill="#232323"/><rect width="1000" height="30" fill="#2B2B2B"/>';
+    h+='<rect x="'+fx(END)+'" y="30" width="'+(X1-fx(END))+'" height="90" fill="#151515"/><text x="'+(fx(END)+4)+'" y="112" fill="#777" font-size="11" font-family="Segoe UI,sans-serif">kompozitsiyadan tashqari</text>';
+    for(var f=0;f<=VIEW;f+=5){ var x=fx(f),big=f%25===0; h+='<path d="M'+x+' '+(big?8:20)+'V30" stroke="#777"/>'; if(big) h+='<text x="'+(x+3)+'" y="18" fill="#AAA" font-size="12" font-family="Segoe UI,sans-serif">'+(f/25)+'s</text>'; }
+    h+='<rect x="0" y="'+(Y-18)+'" width="'+(X0-6)+'" height="36" fill="#2F2F2F"/><text x="8" y="'+(Y+5)+'" fill="#DDD" font-size="13" font-family="Segoe UI,sans-serif">⏱ Position</text>';
+    for(var i=0;i<K.length-1;i++) h+='<path d="M'+fx(K[i].f)+' '+Y+'H'+fx(K[i+1].f)+'" stroke="#4E6A8C" stroke-width="3"/>';
+    K.forEach(function(k,i){ var x=fx(k.f); h+='<path data-i="'+i+'" d="M'+(x-10)+' '+Y+'l10 -12 10 12 -10 12z" fill="'+(k.s?'#58A6FF':'#F2DE6B')+'" stroke="#111" stroke-width="1.5" style="cursor:ew-resize"/>'; });
+    if(box) h+='<rect x="'+Math.min(box.a,box.b)+'" y="40" width="'+Math.abs(box.b-box.a)+'" height="64" fill="rgba(88,166,255,.15)" stroke="#58A6FF" stroke-dasharray="4 3"/>';
+    var cx=fx(cur); h+='<path d="M'+cx+' 0V120" stroke="#2D8CEB" stroke-width="2.5"/><path d="M'+(cx-7)+' 0h14v9l-7 7-7-7z" fill="#2D8CEB"/>';
+    tl.innerHTML=h;
+    var p=val(cur); q('l05-ke-sq').setAttribute('transform','translate('+p[0]+' '+p[1]+')'); q('l05-ke-tc').textContent=tc(cur);
+    var d='', dots=''; K.forEach(function(k,i){ d+=(i?'L':'M')+k.v[0]+' '+k.v[1]; dots+='<rect x="'+(k.v[0]-14)+'" y="'+(k.v[1]-14)+'" width="28" height="28" fill="'+(k.s?'#58A6FF':'#F2DE6B')+'"/>'; });
+    q('l05-ke-path').setAttribute('d',d); q('l05-ke-dots').innerHTML=dots;
+    var sel=K.filter(function(k){return k.s;}); var span=K.length?(K[K.length-1].f-K[0].f):0, dist=0; for(var j=0;j<K.length-1;j++) dist+=Math.hypot(K[j+1].v[0]-K[j].v[0],K[j+1].v[1]-K[j].v[1]);
+    q('l05-ke-ro').innerHTML='<span>CTI: <b>'+tc(cur)+'</b></span><span>Keyframe’lar: <b>'+K.length+'</b> (tanlangan '+sel.length+')</span><span>Harakat davomiyligi: <b>'+(span/FPS).toFixed(2)+' s</b></span><span>Oʻrtacha tezlik: <b>'+(span?Math.round(dist/(span/FPS)):0)+' px/s</b></span>';
+  }
+  function msg(t){ q('l05-ke-msg').innerHTML=t; }
+  function stretchTo(target){ var sel=K.filter(function(k){return k.s;}); if(sel.length<2){ K.forEach(function(k){k.s=true;}); sel=K; }
+    var a=sel[0].f, b=sel[sel.length-1].f, r=(target-a)/((b-a)||1); sel.forEach(function(k){ k.f=Math.round(a+(k.f-a)*r); }); sort(); }
+  function act(a){
+    if(a==='play'){ if(playing) stop(); else { playing=true; last=0; root.querySelector('[data-k=play]').textContent='⏸ Pauza'; raf=requestAnimationFrame(loop);} return; }
+    stop();
+    if(a==='J'){ var p=K.filter(function(k){return k.f<cur;}); if(p.length) cur=p[p.length-1].f; }
+    else if(a==='K'){ var n=K.filter(function(k){return k.f>cur;}); if(n.length) cur=n[0].f; }
+    else if(a==='all'){ K.forEach(function(k){k.s=true;}); msg('4 ta keyframe tanlandi (xossa nomini bosish ham shunday qiladi).'); }
+    else if(a==='to2'){ stretchTo(50); msg('Alt bilan oxirgisi 2 s ga tortildi: 3 s → 2 s. Masofa oʻzgarmadi, vaqt kamaydi — tezlik <b>1,5 baravar</b> oshdi.'); }
+    else if(a==='to5'){ stretchTo(125); msg('Oxirgisi 5 s ga tortildi: oraliqlar proporsional choʻzildi (har biri 1,67 s) — harakat sekinlashdi.'); }
+    else if(a==='copy'){ var src=K.filter(function(k){return k.s;}); if(!src.length) src=K.slice(); var a0=src[0].f, off=80-a0; var cp=src.map(function(k){return {f:k.f+off,v:k.v.slice(),s:true};}); K.forEach(function(k){k.s=false;}); K=K.filter(function(k){ return !cp.some(function(c){return c.f===k.f;}); }).concat(cp); sort(); cur=80;
+      msg('Nusxa <b>3:05</b> (80-kadr) dan qoʻyildi va tanlangan holda qoldi. '+(cp[cp.length-1].f>END?'Diqqat: oxirgi nusxa '+tc(cp[cp.length-1].f)+' da — kompozitsiya oxiridan ('+tc(END)+') tashqarida! ':'')+'Endi «Time-Reverse» bosing.'); }
+    else if(a==='rev'){ var sel=K.filter(function(k){return k.s;}); if(sel.length<2){ msg('Avval kamida 2 ta keyframe tanlang.'); } else { var vals=sel.map(function(k){return k.v;}).reverse(); sel.forEach(function(k,i){ k.v=vals[i]; }); msg('Time-Reverse: tanlangan keyframe’lar <b>vaqtlari joyida qoldi, qiymatlari teskari tartibga</b> oʻtdi — kvadrat orqaga qaytadi.'); } }
+    else if(a==='del'){ K=K.filter(function(k){return !k.s;}); msg('Tanlangan keyframe’lar oʻchirildi.'); }
+    else if(a==='reset'){ def(); cur=0; msg('Asl holat: 0, 1, 2, 3 s.'); }
+    draw();
+  }
+  Array.prototype.forEach.call(root.querySelectorAll('[data-k]'),function(b){ b.onclick=function(){ act(b.dataset.k); }; });
+  var mb=q('l05-ke-mode').querySelectorAll('button'); Array.prototype.forEach.call(mb,function(b,i){ b.onclick=function(){ Array.prototype.forEach.call(mb,function(x){x.classList.remove('on');}); b.classList.add('on'); alt=!!i; }; });
+  function pt(e){ var p=tl.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(tl.getScreenCTM().inverse()); }
+  var drag=null;
+  tl.addEventListener('pointerdown',function(e){ var p=pt(e), t=e.target; tl.setPointerCapture(e.pointerId); stop();
+    if(t.dataset&&t.dataset.i!=null){ var k=K[+t.dataset.i]; if(e.shiftKey) k.s=!k.s; else if(!k.s){ K.forEach(function(x){x.s=false;}); k.s=true; }
+      var sel=K.filter(function(x){return x.s;}); drag={t:'kf',f0:fOf(p.x),orig:sel.map(function(x){return x.f;}),grab:k,a:sel[0].f,b:sel[sel.length-1].f}; }
+    else if(p.y<30){ drag={t:'cti'}; cur=Math.max(0,Math.min(END,fOf(p.x))); }
+    else { if(!e.shiftKey) K.forEach(function(x){x.s=false;}); drag={t:'box'}; box={a:p.x,b:p.x}; }
+    draw(); });
+  tl.addEventListener('pointermove',function(e){ if(!drag) return; var p=pt(e), f=fOf(p.x);
+    if(drag.t==='cti') cur=Math.max(0,Math.min(END,f));
+    else if(drag.t==='box'){ box.b=p.x; var lo=Math.min(box.a,box.b), hi=Math.max(box.a,box.b); K.forEach(function(k){ var x=fx(k.f); if(x>=lo&&x<=hi) k.s=true; else if(!e.shiftKey) k.s=false; }); }
+    else { var sel=K.filter(function(x){return x.s;}), d=f-drag.f0;
+      if(alt&&sel.length>1&&(drag.grab===sel[sel.length-1]||drag.grab===sel[0])){ var anchor=drag.grab===sel[0]?drag.b:drag.a, from=drag.grab===sel[0]?drag.a:drag.b, to=Math.max(0,Math.min(VIEW,from+d)); var r=(to-anchor)/((from-anchor)||1); if(r>0.05) sel.forEach(function(k,i){ k.f=Math.round(anchor+(drag.orig[i]-anchor)*r); }); }
+      else { var mn=Math.min.apply(null,drag.orig); d=Math.max(-mn,d); sel.forEach(function(k,i){ k.f=drag.orig[i]+d; }); } sort(); }
+    draw(); });
+  ['pointerup','pointercancel'].forEach(function(t){ tl.addEventListener(t,function(){ if(drag&&drag.t==='kf'){ var sel=K.filter(function(x){return x.s;}); if(sel.length) msg((alt&&sel.length>1?'Proporsional choʻzildi':'Surildi')+': '+sel.map(function(k){return tc(k.f);}).join(', ')); } drag=null; box=null; draw(); }); });
+  function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; var b=root.querySelector('[data-k=play]'); if(b) b.textContent='▶ Space'; }
+  function loop(t){ if(!playing) return; if(document.hidden){stop();return;} if(!last) last=t; if(t-last>=1000/FPS){ last=t; cur=(cur+1)%(END+1); draw(); } raf=requestAnimationFrame(loop); }
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)stop();});}).observe(root);
+  draw();
+})();
+</script>
+</section>
+
+<section class="sec" data-toc="Topshiriq 5.1" data-sub="Namunaviy topshiriq · 1-reja">
+  <h2>Laboratoriya topshirigʻi 5.1 — Keyframe’larni tahrirlash mashqi</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 5.1 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Obyekt</div>
+      <p>«Lab05_Familiya» papkasi va <code>Lab05_Familiya.aep</code> loyihasini yarating. <kbd>Ctrl</kbd>+<kbd>N</kbd>: «Keyframe», <b>1920×1080, 25 fps, 0:00:06:00</b>. Tanlovsiz Rectangle Tool (<kbd>Q</kbd>) bilan <kbd>Shift</kbd> bosib <b>yashil kvadrat</b> chizing; <span class="menu">Contents → Rectangle 1 → Rectangle Path 1 → Size</span> = <b>150, 150</b>. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> — Anchor markazga.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Harakat</div>
+      <p><kbd>P</kbd> bilan Position’ni oching. <b>0 s</b> da kvadratni chap yuqori burchakka qoʻying (masalan 300, 250) va sekundomerni yoqing. <b>1 s</b> — oʻng yuqori (1620, 250), <b>2 s</b> — oʻng past (1620, 830), <b>3 s</b> — chap past (300, 830). Har safar avval CTI ni suring, keyin qiymatni kiriting.</p>
+      <p>Aniq kiritish: keyframe ustida ikki marta bosing — <b>Position</b> oynasi ochiladi, X va Y ni yozing.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Tezlikni oʻzgartirish</div>
+      <p>Barcha 4 keyframe’ni tanlang (xossa nomi «Position» ni bosing yoki ramka chizing). <kbd>Alt</kbd> bosib turib <b>oxirgi</b> keyframe’ni <b>2-soniyaga</b> torting — harakat tezlashadi (3 s → 2 s). Preview qiling. Keyin xuddi shunday <b>5-soniyaga</b> torting — sekinlashadi.</p>
+      <p>Diqqat: <kbd>Alt</kbd> sichqoncha tugmasini bosgandan <i>keyin</i> bosilsa ham ishlaydi; muhimi — qoʻyib yuborguncha ushlab turish.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Teskari harakat</div>
+      <p>Oxirgi keyframe’ni yana <b>3-soniyaga</b> qaytaring (Alt bilan). 4 ta keyframe’ni tanlab <kbd>Ctrl</kbd>+<kbd>C</kbd>. CTI ni <b>3:05</b> ga qoʻying (joriy vaqtga <code>305</code> yozing) va <kbd>Ctrl</kbd>+<kbd>V</kbd>. Nusxalar tanlangan holda qoladi — darhol <span class="menu">Animation → Keyframe Assistant → Time-Reverse Keyframes</span>.</p>
+      <p>Natija: 3 s gacha kvadrat soat strelkasi boʻyicha aylanib chiqadi, 3:05 dan boshlab teskari yoʻl bilan <b>orqaga qaytadi</b>. (Oxirgi nusxa 6:05 ga tushadi va kompozitsiyadan biroz chiqadi — 6 s da kvadrat deyarli boshlangʻich nuqtada boʻladi; xohlasangiz Duration’ni 0:00:06:06 qiling.)</p></div></li>
+  </ol>
+  <div class="w-kbd" data-title="Keyframe tezkor tugmalari"><script type="application/json">
+  [{"k":"U","d":"Keyframe’li xossalarni koʻrsatish"},{"k":"UU","d":"Oʻzgartirilgan barcha xossalarni koʻrsatish"},{"k":"J","d":"Oldingi keyframe’ga oʻtish"},{"k":"K","d":"Keyingi keyframe’ga oʻtish"},{"k":"Alt+Shift+P","d":"Position’ga keyframe qoʻyish (qiymat oʻzgarmasdan)"},{"k":"Alt+Shift+R","d":"Rotation’ga keyframe qoʻyish"},{"k":"Alt+Shift+S","d":"Scale’ga keyframe qoʻyish"},{"k":"Alt+Shift+T","d":"Opacity’ga keyframe qoʻyish"},{"k":"Alt+→","d":"Tanlangan keyframe’ni 1 kadr oldinga surish"},{"k":"F9","d":"Easy Ease (silliq kirish-chiqish)"},{"k":"Ctrl+Alt+Shift+Y","d":"Yangi Null Object"},{"k":"Ctrl+Alt+Home","d":"Anchor Point’ni markazga"}]
+  </script></div>
+  <div class="w-tf" data-title="Tez tekshiruv: keyframe tahriri"><script type="application/json">
+  [{"s":"Keyframe’lar orasidagi vaqtni 2 baravar qisqartirsangiz, masofa oʻzgarmasa tezlik 2 baravar oshadi.","a":true,"e":"Tezlik = masofa / vaqt."},
+   {"s":"Time-Reverse Keyframes keyframe’larni vaqt shkalasida boshqa joyga koʻchiradi.","a":false,"e":"Vaqtlar joyida qoladi, faqat qiymatlar tartibi teskari boʻladi."},
+   {"s":"<kbd>U</kbd><kbd>U</kbd> keyframe’i boʻlmagan, lekin qiymati oʻzgartirilgan xossalarni ham koʻrsatadi.","a":true,"e":"UU — standartdan farqli barcha xossalar (masalan, Scale 50%, effektlar, niqoblar)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Murakkab harakat va ierarxiya" data-sub="2-reja · Nazariy maʼlumot">
+  <h2>Murakkab harakat: bir nechta xossani muvofiqlashtirish va ierarxiya</h2>
+  <p class="lead-p">Tabiiy harakat koʻpincha bir vaqtning oʻzida bir nechta xossaning oʻzgarishidan iborat: avtomobil siljiydi va gʻildiraklari aylanadi, qush uchadi va qanotlarini qoqadi. Bunday harakatlarni yaratishda <b>ierarxiya (Parent)</b> qoʻl keladi: asosiy harakat ota qatlamda, ikkilamchi harakat esa farzand qatlamlarda animatsiya qilinadi. Shu tariqa har bir harakat mustaqil va oson tahrirlanadi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⤵</div><h4>Nima meros boʻladi</h4><p>Farzand otaning <b>Position, Scale, Rotation</b> (va Anchor Point taʼsirini) oladi. <b>Opacity meros boʻlmaydi</b> — ota shaffof boʻlsa ham farzand koʻrinadi.</p></div>
+    <div class="feature"><div class="ic">⌖</div><h4>Koordinatalar</h4><p>Bogʻlangandan keyin farzand Position’i <b>ota koordinatalarida</b> koʻrsatiladi (ota Anchor Point’iga nisbatan). Shuning uchun qiymatlar «sakrab» oʻzgargandek koʻrinadi — bu normal.</p></div>
+    <div class="feature"><div class="ic">⎔</div><h4>Pick whip va Shift</h4><p>Parent ustunidagi spiral belgini ota qatlamga sudrash. <kbd>Shift</kbd> bilan sudralsa, farzand otaning joyiga «sakrab» keladi (Position nolga tenglashadi).</p></div>
+  </div>
+
+  <figure class="fig" id="l05-fig1">
+    <svg viewBox="0 0 800 420" role="img" aria-label="Ierarxik animatsiya: korpus va gʻildiraklar">
+      <rect x="10" y="10" width="780" height="120" rx="12" fill="#2B2D33"/>
+      <g font-family="Segoe UI,sans-serif" font-size="15" fill="#EEE"><text x="30" y="44">Korpus</text><text x="30" y="84">Gʻildirak_old</text><text x="30" y="116">Gʻildirak_orqa</text></g>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><rect x="160" y="26" width="130" height="26" rx="8" fill="#45474F"/><text x="225" y="44" text-anchor="middle" fill="#F2DE6B">Parent: None</text>
+        <rect x="160" y="66" width="130" height="26" rx="8" fill="#45474F"/><text x="225" y="84" text-anchor="middle" fill="#F2DE6B">Parent: Korpus</text>
+        <rect x="160" y="98" width="130" height="26" rx="8" fill="#45474F"/><text x="225" y="116" text-anchor="middle" fill="#F2DE6B">Parent: Korpus</text></g>
+      <g fill="#F2DE6B"><path d="M320 39 l8 -10 8 10 -8 10z"/><path d="M752 39 l8 -10 8 10 -8 10z"/><path d="M320 79 l8 -10 8 10 -8 10z"/><path d="M752 79 l8 -10 8 10 -8 10z"/><path d="M320 111 l8 -10 8 10 -8 10z"/><path d="M752 111 l8 -10 8 10 -8 10z"/></g>
+      <path d="M150 180 H640" class="svg-stroke" stroke-width="3"/><path d="M640 172 l14 8 -14 8z" class="svg-text"/>
+      <text x="400" y="168" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">Korpus: Position</text>
+      <path d="M10 380 H790" class="svg-stroke" stroke-width="3"/>
+      <g id="l05-fig1-car">
+        <path d="M60 300 q0 -20 20 -20 h160 q20 0 20 20 v28 q0 14 -14 14 h-172 q-14 0 -14 -14z" fill="#E5484D"/>
+        <path d="M100 280 l28 -40 h70 l28 40z" fill="#E5484D"/><path d="M116 278 l20 -30 h56 l20 30z" fill="#CFE6FF"/>
+        <g class="l05-wh" transform="translate(100 342)"><circle r="34" fill="#1F2A44"/><circle r="14" fill="#C0C6D2"/><path d="M0 0 L0 -30" stroke="#fff" stroke-width="4"/></g>
+        <g class="l05-wh" transform="translate(222 342)"><circle r="34" fill="#1F2A44"/><circle r="14" fill="#C0C6D2"/><path d="M0 0 L0 -30" stroke="#fff" stroke-width="4"/></g>
+      </g>
+      <path d="M650 360 a50 26 0 0 1 100 0" fill="none" stroke="#F08A24" stroke-width="3"/><path d="M750 360 l-8 -10 M750 360 l6 -11" stroke="#F08A24" stroke-width="3"/><text x="790" y="410" text-anchor="end" fill="#F08A24" font-size="17" font-weight="700" font-family="Segoe UI,sans-serif">Gʻildirak: Rotation</text>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Ierarxik animatsiya: avtomobil korpusi siljiydi, gʻildiraklar unga bogʻlangan holda aylanadi. <button class="btn sm" type="button" id="l05-fig1-b">▶ Ijro</button></figcaption>
+  </figure>
+  <script>
+  (function(){ var b=document.getElementById('l05-fig1-b'); if(!b) return; var car=document.getElementById('l05-fig1-car'), wh=car.querySelectorAll('.l05-wh'), raf=null,t0=0;
+    function f(T){ var u=(T%3)/3, x=-60+620*u; car.setAttribute('transform','translate('+x+' 0)'); var ang=(620*u)/(2*Math.PI*34)*360; wh[0].setAttribute('transform','translate(100 342) rotate('+ang+')'); wh[1].setAttribute('transform','translate(222 342) rotate('+ang+')'); }
+    function stop(){ if(raf)cancelAnimationFrame(raf); raf=null; b.textContent='▶ Ijro'; }
+    function loop(t){ if(document.hidden){stop();return;} if(!t0)t0=t; f((t-t0)/1000); raf=requestAnimationFrame(loop); }
+    b.onclick=function(){ if(raf){stop();return;} t0=0; b.textContent='⏸ Toʻxtatish'; raf=requestAnimationFrame(loop); }; f(0.9);
+  })();
+  </script>
+
+  <h3>Gʻildirak aylanishini masofa bilan moslash (qoʻshimcha maʼlumot)</h3>
+  <p>Gʻildirak sirpanmasdan (yer ustida «buksovka»siz) dumalashi uchun bir aylanishda bosib oʻtadigan yoʻl uning aylana uzunligiga teng boʻlishi kerak: <code>L = 2πr</code>. Demak, kerakli aylanishlar soni: <code>n = masofa ÷ (2π·r)</code>, burchak esa <code>θ = masofa ÷ r</code> (radianda) yoki <code>θ° = masofa ÷ (2πr) × 360</code>.</p>
+  <div class="callout info"><span class="ct">Misol: kitobdagi qiymatlar</span><p>Korpus X = −300 dan 2200 gacha — <b>2500 px</b>. Gʻildirak radiusi 70 px boʻlsa: 2π·70 ≈ 440 px → 2500 ÷ 440 ≈ <b>5,7 aylanish</b>. Kitobdagi <b>6x+0°</b> deyarli mos (≈ 2640 px yoʻlga toʻgʻri keladi, sezilmas darajada sirpanadi). Radius 100 px boʻlsa: 2500 ÷ 628 ≈ <b>4 aylanish</b> kerak — 6 marta aylansa, gʻildirak «buksovka» qilayotgandek koʻrinadi. Shuning uchun kitob «mos boʻlmasa aylanishlar sonini oʻzgartiring» deydi.</p></div>
+
+  <div class="widget" id="l05-car">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Parent ierarxiyasi: avtomobil, gʻildiraklar va Null Object</span></div>
+    <p class="w-desc">Topshiriq 5.2 modeli (4 s, X: −300 → 2200). Parent’ni yoqib-oʻchiring: bogʻlanmagan gʻildiraklar joyida aylanib qoladi. Radius va aylanishlar sonini oʻzgartirib, «sirpanish» koʻrsatkichini 0 ga yaqinlashtiring. «Null → Korpus» yoqilsa, butun mashinani koʻtarib-tushiruvchi (masalan, kameraga moslash) yordamchi ota paydo boʻladi.</p>
+    <div class="demo"><div class="stage">
+      <svg class="l05-svg" id="l05-car-svg" viewBox="-400 0 2720 900" role="img" aria-label="Avtomobil sahnasi"></svg>
+      <div class="l05-ro" id="l05-car-ro"></div>
+    </div><div class="controls">
+      <div class="l05-row"><button class="btn sm primary" type="button" id="l05-car-play">▶ Ijro</button><button class="btn sm" type="button" id="l05-car-reset">↺ Reset</button></div>
+      <div class="ctrl"><label>Vaqt <output id="l05-car-to">0:00:00:00</output></label><input id="l05-car-t" type="range" min="0" max="100" value="0"></div>
+      <label class="l05-chk"><input type="checkbox" id="l05-car-par" checked> Gʻildiraklar Parent: Korpus</label>
+      <label class="l05-chk"><input type="checkbox" id="l05-car-null"> Null 1 → Korpus’ning otasi (Y tebranishi + 0,8 Scale)</label>
+      <label class="l05-chk"><input type="checkbox" id="l05-car-op"> Korpus Opacity = 30% (meros boʻladimi?)</label>
+      <div class="ctrl"><label>Gʻildirak radiusi <output id="l05-car-ro2">70 px</output></label><input id="l05-car-r" type="range" min="40" max="140" value="70"></div>
+      <div class="ctrl"><label>Rotation 4 s da <output id="l05-car-no">6x+0°</output></label><input id="l05-car-n" type="range" min="0" max="12" step="0.5" value="6"></div>
+      <button class="btn sm" type="button" id="l05-car-auto">Toʻgʻri aylanishni hisoblash (2πr)</button>
+    </div></div>
+  </div>
+<script>
+(function(){
+  var svg=document.getElementById('l05-car-svg'); if(!svg) return;
+  var q=function(id){return document.getElementById(id);};
+  var T=0, par=true, nul=false, op=false, R=70, N=6, playing=false, raf=null, t0=0;
+  function tc(t){ var f=Math.round(t*25); return '0:00:0'+Math.floor(f/25)+':'+('0'+f%25).slice(-2); }
+  function wheel(x,y,ang){ return '<g transform="translate('+x+' '+y+') rotate('+ang+')"><circle r="'+R+'" fill="#1F2A44" stroke="#0E1424" stroke-width="6"/><circle r="'+(R*.42)+'" fill="#C0C6D2"/><path d="M0 0V'+(-R*.9)+'" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle r="8" fill="#1F2A44"/></g>'; }
+  function draw(){
+    var u=T/4, bx=-300+2500*u, by=600; var ang=N*360*u;
+    var nY=nul?Math.sin(T*Math.PI*2)*40-60:0, nS=nul?0.8:1, nX=960;
+    function W(lx,ly){ return [nX+(lx-nX)*nS, by+nY+(ly-by)*nS]; }
+    var h='<rect x="-400" y="0" width="2720" height="900" fill="#1E1F26"/><rect x="0" y="0" width="1920" height="900" fill="#262833"/>';
+    h+='<path d="M-400 '+(by+R+60)+'H2320" stroke="#5C6070" stroke-width="8"/>';
+    for(var i=-400;i<2320;i+=160) h+='<path d="M'+i+' '+(by+R+90)+'h80" stroke="#3A3D52" stroke-width="10"/>';
+    h+='<text x="20" y="60" fill="#9AA0B5" font-size="44" font-family="Consolas,monospace">'+tc(T)+'</text><text x="1900" y="60" text-anchor="end" fill="#6B7085" font-size="30" font-family="Segoe UI,sans-serif">kompozitsiya 1920 px</text>';
+    var g='<g transform="translate('+nX+' '+(by+nY)+') scale('+nS+') translate('+(-nX)+' '+(-by)+')">';
+    var body='<g transform="translate('+bx+' '+by+')" opacity="'+(op?.3:1)+'"><path d="M-240 -40 q0 -50 50 -50 h380 q50 0 50 50 v70 q0 30 -30 30 h-420 q-30 0 -30 -30z" fill="#E5484D"/><path d="M-130 -90 l60 -100 h170 l60 100z" fill="#E5484D"/><path d="M-100 -95 l45 -75 h130 l45 75z" fill="#CFE6FF"/><circle cx="0" cy="0" r="10" fill="none" stroke="#FFC145" stroke-width="4"/></g>';
+    var wy=by+60;
+    var wheels = par ? (wheel(bx-140,wy,ang)+wheel(bx+140,wy,ang)) : '';
+    h+=g+body+wheels+'</g>';
+    if(!par) h+=wheel(-300-140,wy,ang)+wheel(-300+140,wy,ang);
+    if(nul){ h+='<g transform="translate('+nX+' '+(by+nY)+')"><rect x="-40" y="-40" width="80" height="80" fill="none" stroke="#C9A0FF" stroke-width="5"/><path d="M-55 0H55M0-55V55" stroke="#C9A0FF" stroke-width="4"/><text x="50" y="-50" fill="#C9A0FF" font-size="30" font-family="Segoe UI,sans-serif">Null 1</text></g>'; }
+    svg.innerHTML=h;
+    var ideal=2500/(2*Math.PI*R), slip=Math.round((N-ideal)*2*Math.PI*R);
+    q('l05-car-ro').innerHTML='<span>Korpus X: <b>'+Math.round(bx)+'</b></span><span>Gʻildirak: <b>'+Math.floor(ang/360)+'x+'+(ang%360).toFixed(0)+'°</b></span><span>Kerakli: <b>'+ideal.toFixed(2)+' aylanish</b></span><span>Sirpanish: <b style="color:'+(Math.abs(slip)<120?'var(--ok)':'var(--bad)')+'">'+(slip>0?'+':'')+slip+' px</b></span>';
+    q('l05-car-to').textContent=tc(T); q('l05-car-t').value=Math.round(T/4*100);
+  }
+  q('l05-car-t').oninput=function(){ stop(); T=this.value/100*4; draw(); };
+  q('l05-car-par').onchange=function(){ par=this.checked; draw(); };
+  q('l05-car-null').onchange=function(){ nul=this.checked; draw(); };
+  q('l05-car-op').onchange=function(){ op=this.checked; draw(); };
+  q('l05-car-r').oninput=function(){ R=+this.value; q('l05-car-ro2').textContent=R+' px'; draw(); };
+  q('l05-car-n').oninput=function(){ N=+this.value; var w=Math.floor(N), d=Math.round((N-w)*360); q('l05-car-no').textContent=w+'x+'+d+'°'; draw(); };
+  q('l05-car-auto').onclick=function(){ N=2500/(2*Math.PI*R); var w=Math.floor(N), d=Math.round((N-w)*360); q('l05-car-n').value=N; q('l05-car-no').textContent=w+'x+'+d+'°'; draw(); window.KG&&KG.toast('n = 2500 ÷ (2π·'+R+') = '+N.toFixed(2)+' → '+w+'x+'+d+'°'); };
+  q('l05-car-reset').onclick=function(){ stop(); T=0; par=true; nul=false; op=false; R=70; N=6; q('l05-car-par').checked=true; q('l05-car-null').checked=false; q('l05-car-op').checked=false; q('l05-car-r').value=70; q('l05-car-ro2').textContent='70 px'; q('l05-car-n').value=6; q('l05-car-no').textContent='6x+0°'; draw(); };
+  function stop(){ if(raf)cancelAnimationFrame(raf); raf=null; q('l05-car-play').textContent='▶ Ijro'; }
+  function loop(t){ if(document.hidden){stop();return;} if(!t0)t0=t; T=((t-t0)/1000)%4; draw(); raf=requestAnimationFrame(loop); }
+  q('l05-car-play').onclick=function(){ if(raf){stop();return;} t0=0; q('l05-car-play').textContent='⏸ Pauza'; raf=requestAnimationFrame(loop); };
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)stop();});}).observe(svg);
+  T=1.2; draw();
+})();
+</script>
+
+  <div class="callout tip"><span class="ct">Sanoatda: Null Object bilan rig</span><p>Professional motion-dizaynda bevosita korpusni emas, koʻrinmas <b>Null Object</b>ni animatsiya qilishadi: <code>Null «Car_CTRL»</code> → Korpus → Gʻildiraklar. Shunda mashinani butunlay boshqa joyga koʻchirish, kattalashtirish yoki sakratish uchun faqat Null’ni oʻzgartirish kifoya, ichki animatsiya buzilmaydi. Bu 3D dasturlardagi (Maya, Blender) «controller» va «rig» tushunchasining 2D shakli — 11–13-mavzulardagi personaj riggingʻining birinchi qadami.</p></div>
+  <p>Gʻildiraklarni avtomatik aylantirish uchun Rotation’ga quyidagi ifodani yozish ham mumkin (<kbd>Alt</kbd> + sekundomer). U korpus qancha yursa, gʻildirakni shuncha buradi — keyframe kerak emas:</p>
+  <div class="l05-code"><button class="btn sm" type="button" data-copy="l05-ex1">Nusxa olish</button><pre id="l05-ex1"><span class="cm">// Gʻildirak qatlamining Rotation xossasi uchun ifoda</span>
+<span class="kw">var</span> r = 70;                                 <span class="cm">// gʻildirak radiusi, px</span>
+<span class="kw">var</span> x = thisComp.layer(<span class="kw">"Korpus"</span>).transform.position[0];
+<span class="kw">var</span> x0 = thisComp.layer(<span class="kw">"Korpus"</span>).transform.position.valueAtTime(0)[0];
+radiansToDegrees((x - x0) / r);           <span class="cm">// θ = masofa / r  (radian → gradus)</span></pre></div>
+</section>
+
+<section class="sec" data-toc="Topshiriq 5.2" data-sub="Namunaviy topshiriq · 2-reja">
+  <h2>Laboratoriya topshirigʻi 5.2 — Avtomobil harakatini yaratish</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 5.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Qismlarni chizish</div>
+      <p>Yangi kompozitsiya «Avtomobil» (1920×1080, 25 fps, 5 s). Shape Layer’lar bilan: <b>korpus</b> — Rounded Rectangle (qizil) + ustida trapetsiya yoki kichik toʻrtburchak <b>oyna</b> (och koʻk; Pen Tool yoki Rectangle, ikkalasi bitta qatlamda boʻlishi mumkin). Ikkita <b>gʻildirak</b>: tanlovsiz Ellipse (<kbd>Shift</kbd>, qora), ichida <b>chiziq</b> (Pen Tool bilan markazdan chetga oq Stroke — aylanishni koʻrish uchun). Har bir gʻildirak — alohida qatlam.</p>
+      <p>Qatlamlarni nomlang: <b>Korpus</b>, <b>Gʻildirak_old</b>, <b>Gʻildirak_orqa</b>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Anchor Point</div>
+      <p>Har bir gʻildirak uchun <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> bilan tayanch nuqtani markazga keltiring. Tekshirish: <kbd>R</kbd> bilan Rotation’ni sudrab koʻring — gʻildirak joyida aylanishi kerak. Korpus uchun ham shunday qiling.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Ierarxiya</div>
+      <p>Timeline’da Parent ustuni koʻrinmasa: ustun sarlavhasida oʻng tugma → <span class="menu">Columns → Parent</span> (<kbd>Shift</kbd>+<kbd>F4</kbd>). Ikkala gʻildirakning Parent roʻyxatidan <b>«Korpus»</b>ni tanlang (yoki pick whip’ni Korpus qatlamiga sudrang). Ikkala gʻildirakni birga tanlab, bittasining pick whip’ini sudrasangiz — ikkalasi birga bogʻlanadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Asosiy harakat</div>
+      <p>Korpusda <kbd>P</kbd>. <b>0 s</b> da X = <b>−300</b> (ekrandan chapda), sekundomer. <b>4 s</b> da X = <b>2200</b> (ekrandan oʻngda). Y oʻzgarmasin. Preview: gʻildiraklar korpus bilan birga yuradi, lekin aylanmaydi — «sirpanayotgan» mashina.</p>
+      <p class="svg-muted">Maslahat: Position’ni X va Y ga ajratish mumkin — Position ustida oʻng tugma → <b>Separate Dimensions</b>. Shunda faqat X Position’ni animatsiya qilasiz.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Gʻildiraklar</div>
+      <p>Har bir gʻildirakda <kbd>R</kbd>: <b>0 s</b> da 0°, <b>4 s</b> da <b>6x+0°</b>. (Ikkalasini tanlab birga ham qilish mumkin.) Preview qiling va harakat hamda aylanish mosligini baholang; mos boʻlmasa aylanishlar sonini oʻzgartiring — yuqoridagi formula: <code>n = 2500 ÷ (2π·r)</code>. Gʻildirak radiusini <span class="menu">Contents → Ellipse Path 1 → Size</span> ÷ 2 dan oling.</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Motion Sketch, Wiggler, Smoother" data-sub="3-reja · Nazariy maʼlumot">
+  <h2>Keyframe yordamchi vositalari: Motion Sketch, Wiggler va Smoother</h2>
+  <p class="lead-p">After Effects’da keyframe yaratishni tezlashtiruvchi uchta yordamchi panel mavjud. <b>Motion Sketch</b> («Набросок движения») sichqoncha harakatini real vaqtda yozib olib, uni Position keyframe’lariga aylantiradi. <b>Wiggler</b> («Колебание») tanlangan ikki keyframe orasiga tasodifiy tebranuvchi keyframe’lar qoʻshadi. <b>Smoother</b> («Сглаживание») esa juda koʻp keyframe’li egri chiziqni silliqlab, ortiqcha keyframe’larni kamaytiradi. Ular <span class="menu">Window</span> menyusidan ochiladi.</p>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Keyframe yordamchi panellari</div>
+  <table><thead><tr><th>Panel</th><th>Asosiy parametrlar</th><th>Qoʻllanilishi</th></tr></thead><tbody>
+    <tr><td>Motion Sketch</td><td>Capture speed (%), Smoothing, Show Wireframe</td><td>Pashshaning uchishi, qoʻlda chizilgan traektoriya</td></tr>
+    <tr><td>Wiggler</td><td>Apply To (Spatial/Temporal), Noise Type, Frequency, Magnitude</td><td>Titrash, tebranish, «tirik» harakat</td></tr>
+    <tr><td>Smoother</td><td>Tolerance (silliqlash darajasi)</td><td>Motion Sketch natijasini tozalash</td></tr>
+  </tbody></table></div>
+  <div class="grid c3">
+    <div class="card"><h4>Motion Sketch parametrlari</h4><ul class="clean"><li><b>Capture speed</b> — 100% = real tezlik; 200% — yozilgan harakat 2 baravar tez ijro etiladi.</li><li><b>Smoothing</b> — yozish paytidagi silliqlash (0–100).</li><li><b>Show Wireframe / Background</b> — yozish paytida qatlam konturi va kadr fonini koʻrsatish.</li><li>Yozuv <b>Work Area</b> davomida (yoki tugma qoʻyib yuborilguncha) davom etadi.</li></ul></div>
+    <div class="card"><h4>Wiggler parametrlari</h4><ul class="clean"><li><b>Apply To</b>: Spatial Path — fazodagi yoʻlga, Temporal Graph — vaqt grafigiga (Rotation, Opacity kabi bir oʻlchamli xossalar uchun).</li><li><b>Noise Type</b>: Smooth — yumshoq, Jagged — keskin.</li><li><b>Dimension</b>: One/All Independently/All the Same.</li><li><b>Frequency</b> — soniyadagi tebranishlar; <b>Magnitude</b> — eng katta ogʻish (xossa birligida).</li></ul></div>
+    <div class="card"><h4>Smoother parametrlari</h4><ul class="clean"><li><b>Apply To</b>: Spatial Path / Temporal Graph.</li><li><b>Tolerance</b> — qanchalik «qoʻpol» soddalashtirish: qiymat kattaroq → keyframe’lar kamroq, egri silliqroq, lekin aslidan uzoqroq.</li><li>Kamida 3 ta keyframe tanlangan boʻlishi kerak.</li></ul></div>
+  </div>
+
+  <div class="widget" id="l05-ms">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Motion Sketch + Smoother: pashsha uchishini chizing</span></div>
+    <p class="w-desc">«Start Capture»ni bosing, soʻng maydonda sichqoncha (yoki barmoq) bilan bosib turib pashsha yoʻlini chizing — qoʻyib yuborganda yozuv tugaydi. Har bir kadr (25 fps) bitta keyframe boʻladi. Keyin Tolerance’ni tanlab «Apply» bosing — Smoother (Ramer–Douglas–Peucker algoritmiga oʻxshash usul) ortiqcha keyframe’larni olib tashlaydi. «Ijro» — yozilgan harakatni pashsha bilan takrorlaydi.</p>
+    <div class="demo"><div class="stage">
+      <canvas id="l05-ms-cv" width="800" height="450"></canvas>
+      <div class="l05-ro" id="l05-ms-ro"></div>
+    </div><div class="controls">
+      <div class="l05-row"><button class="btn sm primary" type="button" id="l05-ms-cap">● Start Capture</button><button class="btn sm" type="button" id="l05-ms-play">▶ Ijro</button><button class="btn sm" type="button" id="l05-ms-demo">Namuna yoʻl</button></div>
+      <div class="ctrl"><label>Capture speed <output id="l05-ms-so">100%</output></label><input id="l05-ms-s" type="range" min="25" max="400" step="25" value="100"></div>
+      <div class="ctrl"><label>Smoother · Tolerance <output id="l05-ms-to">5</output></label><input id="l05-ms-t" type="range" min="0" max="40" value="5"></div>
+      <div class="l05-row"><button class="btn sm" type="button" id="l05-ms-apply">Apply (Smoother)</button><button class="btn sm" type="button" id="l05-ms-undo">Ctrl+Z</button></div>
+      <label class="l05-chk"><input type="checkbox" id="l05-ms-wing" checked> Qanot: Rotation wiggle(20, 30)</label>
+      <div class="card" id="l05-ms-msg" style="font-size:.9rem;padding:12px 14px">Yozuv kutilmoqda…</div>
+    </div></div>
+  </div>
+<script>
+(function(){
+  var cv=document.getElementById('l05-ms-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+  var q=function(id){return document.getElementById(id);};
+  var raw=[], kf=[], hist=[], cap=false, drawing=false, speed=1, tol=5, wing=true, playing=false, raf=null, t0=0, tPlay=0, lastSample=0;
+  function size(){ var d=window.devicePixelRatio||1, w=cv.clientWidth||800; cv.width=Math.round(w*d); cv.height=Math.round(w*9/16*d); render(); }
+  function S(){ return cv.width/800; }
+  function rdp(pts,eps){ if(pts.length<3) return pts.slice(); var dmax=0,idx=0,a=pts[0],b=pts[pts.length-1];
+    for(var i=1;i<pts.length-1;i++){ var p=pts[i], dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1, d=Math.abs(dy*p.x-dx*p.y+b.x*a.y-b.y*a.x)/L; if(d>dmax){dmax=d;idx=i;} }
+    if(dmax>eps){ var l=rdp(pts.slice(0,idx+1),eps), r=rdp(pts.slice(idx),eps); return l.slice(0,-1).concat(r); } return [a,b]; }
+  function posAt(t){ if(!kf.length) return null; if(t<=kf[0].t) return kf[0]; var L=kf[kf.length-1]; if(t>=L.t) return L;
+    for(var i=0;i<kf.length-1;i++){ var a=kf[i],b=kf[i+1]; if(t>=a.t&&t<=b.t){ var u=(t-a.t)/((b.t-a.t)||1);
+      var p0=kf[Math.max(0,i-1)], p3=kf[Math.min(kf.length-1,i+2)], u2=u*u,u3=u2*u; // Catmull-Rom (Auto Bezier taqlidi)
+      function cr(k){ return 0.5*((2*a[k])+(-p0[k]+b[k])*u+(2*p0[k]-5*a[k]+4*b[k]-p3[k])*u2+(-p0[k]+3*a[k]-3*b[k]+p3[k])*u3); }
+      return {x:cr('x'),y:cr('y')}; } } }
+  function noise(t,seed){ var i=Math.floor(t), f=t-i; function h(n){ var x=Math.sin((n+seed)*127.1)*43758.5453; return (x-Math.floor(x))*2-1; } var s=f*f*(3-2*f); return h(i)*(1-s)+h(i+1)*s; }
+  function fly(x,y,t,ang){ var s=S(); ctx.save(); ctx.translate(x,y); ctx.rotate(ang||0);
+    var w=wing?noise(t*20,3)*30:0; ctx.fillStyle='rgba(200,220,255,.55)';
+    ctx.save(); ctx.rotate((-35+w)*Math.PI/180); ctx.beginPath(); ctx.ellipse(-4*s,-12*s,6*s,13*s,0,0,7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.rotate((35-w)*Math.PI/180); ctx.beginPath(); ctx.ellipse(-4*s,12*s,6*s,13*s,0,0,7); ctx.fill(); ctx.restore();
+    ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(0,0,8*s,0,7); ctx.fill(); ctx.fillStyle='#C33'; ctx.beginPath(); ctx.arc(7*s,0,3.5*s,0,7); ctx.fill(); ctx.restore(); }
+  function render(){ var s=S(), W=cv.width, H=cv.height; ctx.fillStyle='#EDEFF4'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,0,0,.06)'; ctx.lineWidth=1; for(var x=0;x<W;x+=40*s){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();} for(var y=0;y<H;y+=40*s){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    if(raw.length>1){ ctx.strokeStyle='rgba(229,72,77,.35)'; ctx.lineWidth=2*s; ctx.beginPath(); raw.forEach(function(p,i){ i?ctx.lineTo(p.x*s,p.y*s):ctx.moveTo(p.x*s,p.y*s); }); ctx.stroke(); }
+    if(kf.length>1){ ctx.strokeStyle='#5B5FE0'; ctx.lineWidth=2.5*s; ctx.beginPath(); var T=kf[kf.length-1].t; for(var t=0;t<=T;t+=0.01){ var p=posAt(t); t?ctx.lineTo(p.x*s,p.y*s):ctx.moveTo(p.x*s,p.y*s);} ctx.stroke();
+      ctx.fillStyle='#F2B807'; kf.forEach(function(k){ ctx.fillRect(k.x*s-4*s,k.y*s-4*s,8*s,8*s); }); }
+    var p=null; if(playing||tPlay>0) p=posAt(tPlay); else if(kf.length) p=kf[kf.length-1];
+    if(drawing&&raw.length) p=raw[raw.length-1];
+    if(p){ var p2=posAt(tPlay+0.02)||p; fly(p.x*s,p.y*s,tPlay||performance.now()/1000,Math.atan2(p2.y-p.y,p2.x-p.x)); }
+    if(cap&&!drawing){ ctx.fillStyle='rgba(229,72,77,.9)'; ctx.font=(18*s)+'px Segoe UI,sans-serif'; ctx.fillText('● Capture: bosib turib chizing',16*s,30*s); }
+    q('l05-ms-ro').innerHTML='<span>Yozilgan kadrlar: <b>'+raw.length+'</b></span><span>Keyframe’lar: <b>'+kf.length+'</b></span><span>Davomiylik: <b>'+(kf.length?kf[kf.length-1].t.toFixed(2):'0')+' s</b></span><span>Capture speed: <b>'+Math.round(speed*100)+'%</b></span>';
+  }
+  function pt(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*800, y:(e.clientY-r.top)/r.height*450}; }
+  cv.addEventListener('pointerdown',function(e){ if(!cap) return; stop(); cv.setPointerCapture(e.pointerId); drawing=true; raw=[]; var p=pt(e); p.t=0; raw.push(p); t0=performance.now(); lastSample=0; render(); });
+  cv.addEventListener('pointermove',function(e){ if(!drawing) return; var el=(performance.now()-t0)/1000; if(el-lastSample>=0.04||true){ var p=pt(e); p.t=el; var L=raw[raw.length-1]; if(el-L.t>=0.04){ raw.push(p); lastSample=el; render(); } } });
+  function end(){ if(!drawing) return; drawing=false; cap=false; q('l05-ms-cap').textContent='● Start Capture';
+    kf=raw.map(function(p){return {x:p.x,y:p.y,t:p.t/speed};}); hist=[]; msg('Yozuv tugadi: <b>'+kf.length+'</b> ta Position keyframe (har kadrga bittadan). Endi Smoother’ni qoʻllang.'); render(); }
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  function msg(t){ q('l05-ms-msg').innerHTML=t; }
+  q('l05-ms-cap').onclick=function(){ stop(); cap=!cap; this.textContent=cap?'■ Bekor qilish':'● Start Capture'; msg(cap?'Maydonda bosib turib chizing…':'Bekor qilindi.'); render(); };
+  q('l05-ms-s').oninput=function(){ speed=this.value/100; q('l05-ms-so').textContent=this.value+'%'; if(raw.length&&kf.length===raw.length){ kf=raw.map(function(p){return {x:p.x,y:p.y,t:p.t/speed};}); } render(); };
+  q('l05-ms-t').oninput=function(){ tol=+this.value; q('l05-ms-to').textContent=tol; };
+  q('l05-ms-apply').onclick=function(){ if(kf.length<3){ msg('Smoother uchun kamida 3 ta keyframe kerak.'); return; } hist.push(kf.slice()); var n0=kf.length; kf=rdp(kf,Math.max(0.5,tol*2.5)); msg('Smoother (Tolerance '+tol+'): '+n0+' → <b>'+kf.length+'</b> keyframe. Koʻk egri — yangi yoʻl, och qizil — asl yozuv.'); render(); };
+  q('l05-ms-undo').onclick=function(){ if(hist.length){ kf=hist.pop(); msg('Bekor qilindi: '+kf.length+' keyframe.'); render(); } };
+  q('l05-ms-wing').onchange=function(){ wing=this.checked; render(); };
+  q('l05-ms-demo').onclick=function(){ stop(); raw=[]; for(var i=0;i<=100;i++){ var t=i/25; raw.push({x:80+640*(i/100)+Math.sin(i*.31)*40+Math.sin(i*1.7)*8, y:225+Math.sin(i*.12)*120+Math.cos(i*.53)*40+Math.sin(i*2.3)*7, t:t}); } kf=raw.map(function(p){return {x:p.x,y:p.y,t:p.t/speed};}); hist=[]; msg('Namuna yozuv: 101 ta keyframe (4 s × 25 fps). «Apply» bilan silliqlang.'); render(); };
+  function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; q('l05-ms-play').textContent='▶ Ijro'; }
+  function loop(t){ if(!playing) return; if(document.hidden){stop();return;} if(!t0)t0=t; var T=kf[kf.length-1].t; tPlay=((t-t0)/1000)%(T+0.6); if(tPlay>T) tPlay=T; render(); raf=requestAnimationFrame(loop); }
+  q('l05-ms-play').onclick=function(){ if(playing){stop();return;} if(kf.length<2){ msg('Avval harakatni yozing yoki «Namuna yoʻl»ni bosing.'); return; } playing=true; t0=0; this.textContent='⏸ Pauza'; raf=requestAnimationFrame(loop); };
+  if('ResizeObserver' in window) new ResizeObserver(size).observe(cv); else window.addEventListener('resize',size);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)stop();});}).observe(cv);
+  size();
+})();
+</script>
+
+  <div class="callout note"><span class="ct">Eslatma</span><p>Wiggler ishlashi uchun avval xossada <b>kamida ikkita keyframe tanlangan</b> boʻlishi kerak. Doimiy tebranish uchun Wiggler oʻrniga <code>wiggle()</code> ifodasidan foydalanish qulayroq – uni keyinchalik oʻzgartirish oson.</p></div>
+
+  <h3>Wiggler va wiggle(): keyframe’lar yoki formula</h3>
+  <div class="grid c2">
+    <div class="card"><h4>Wiggler paneli</h4><p>Natija — <b>haqiqiy keyframe’lar</b> (masalan, 4 s × 20 Hz ≈ 80 ta). Ularni qoʻlda tahrirlash mumkin, lekin chastotani oʻzgartirish uchun hammasini oʻchirib qaytadan qoʻllash kerak. Faqat tanlangan ikki keyframe oraligʻida ishlaydi.</p></div>
+    <div class="card"><h4>wiggle(freq, amp) ifodasi</h4><p>Keyframe yaratmaydi — har kadrda qiymatni formula bilan hisoblaydi. Butun qatlam davomida ishlaydi, sonlarni oʻzgartirish bir soniya. <kbd>Alt</kbd> + sekundomerni bosib, maydonga <code>wiggle(20,30)</code> yoziladi. Toʻliq sintaksis: <code>wiggle(freq, amp, octaves=1, amp_mult=.5, t=time)</code>.</p></div>
+  </div>
+
+  <div class="widget" id="l05-wg">
+    <div class="w-head"><span class="w-badge">Expression simulyatori</span><span class="w-title">wiggle(), loopOut() va time — formulani tanlang, natijani koʻring</span></div>
+    <p class="w-desc">Pastdagi grafik — xossa qiymatining vaqt boʻyicha oʻzgarishi (Graph Editor kabi), yuqorida — qatlamdagi natija. wiggle uchun Frequency/Magnitude/Octaves, loopOut uchun tur tanlang (loopOut uchun asosiy keyframe’lar 0–1 s oraligʻida: Rotation 0° → 90°; och binafsha soha — keyframe oraligʻi, undan keyingisi — ifoda natijasi).</p>
+    <div class="demo"><div class="stage">
+      <canvas id="l05-wg-cv" width="800" height="460"></canvas>
+      <div class="l05-ro" id="l05-wg-ro"></div>
+    </div><div class="controls">
+      <div class="ctrl"><label>Ifoda</label><select id="l05-wg-ex"><option value="w">wiggle(freq, amp) — Rotation</option><option value="wp">wiggle(freq, amp) — Position</option><option value="lc">loopOut("cycle")</option><option value="lp">loopOut("pingpong")</option><option value="lo">loopOut("offset")</option><option value="lcn">loopOut("continue")</option><option value="t">time * 120</option></select></div>
+      <div class="ctrl" data-for="w"><label>Frequency (Hz) <output id="l05-wg-fo">20</output></label><input id="l05-wg-f" type="range" min="0.5" max="30" step="0.5" value="20"></div>
+      <div class="ctrl" data-for="w"><label>Magnitude <output id="l05-wg-ao">30</output></label><input id="l05-wg-a" type="range" min="0" max="90" value="30"></div>
+      <div class="ctrl" data-for="w"><label>Octaves <output id="l05-wg-oo">1</output></label><input id="l05-wg-o" type="range" min="1" max="5" value="1"></div>
+      <div class="l05-row"><button class="btn sm primary" type="button" id="l05-wg-play">▶ Ijro</button><button class="btn sm" type="button" id="l05-wg-seed">Seed (seedRandom)</button></div>
+      <div class="l05-code" style="margin:0"><button class="btn sm" type="button" data-copy="l05-wg-code">Nusxa olish</button><pre id="l05-wg-code">wiggle(20, 30)</pre></div>
+      <p id="l05-wg-exp" style="margin:0;font-size:.9rem;color:var(--text-2)"></p>
+    </div></div>
+  </div>
+<script>
+(function(){
+  var cv=document.getElementById('l05-wg-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+  var q=function(id){return document.getElementById(id);};
+  var ex='w', F=20, A=30, O=1, seed=1, T=0, playing=false, raf=null, t0=0, DUR=4;
+  var EXP={w:'Rotation qiymati asl qiymat (0°) atrofida soniyasiga ~freq marta tasodifiy, lekin silliq (Perlin-shovqin) tebranadi; amp — eng katta ogʻish (gradus). Pashsha qanoti uchun: wiggle(20, 30).',
+    wp:'Position uchun amp piksellarda: har ikki oʻq (X, Y) mustaqil tebranadi — qoʻlda ushlangan kamera, titrash effekti.',
+    lc:'Oxirgi keyframe’dan keyin animatsiyani boshidan takrorlaydi (0→90, 0→90…). Gʻildirak, soat strelkasi, yurish sikli uchun.',
+    lp:'Oldinga-orqaga takrorlaydi (0→90→0→90…). Mayatnik, nafas olish, tebranuvchi chiroq uchun.',
+    lo:'Har siklda oxirgi qiymatdan davom etadi (0→90, 90→180…). Zinapoyadan chiqish, «qadam-baqadam» aylanish.',
+    lcn:'Oxirgi keyframe tezligini saqlab, cheksiz davom ettiradi (toʻgʻri chiziq). Ekrandan chiqib ketayotgan obyekt.',
+    t:'time — joriy vaqt soniyada. time*120 → soniyasiga 120° tekis aylanish, hech qanday keyframe’siz.'};
+  var CODE={w:'wiggle('+F+', '+A+')',wp:'wiggle(2, 40)',lc:'loopOut("cycle")',lp:'loopOut("pingpong")',lo:'loopOut("offset")',lcn:'loopOut("continue")',t:'time * 120'};
+  function hash(n){ var x=Math.sin(n*127.1+seed*311.7)*43758.5453; return (x-Math.floor(x))*2-1; }
+  function vn(t,ch){ var i=Math.floor(t), f=t-i, s=f*f*(3-2*f); return hash(i+ch*1000)*(1-s)+hash(i+1+ch*1000)*s; }
+  function wig(t,ch,freq,amp){ var v=0,a=1,fr=freq,tot=0; for(var o=0;o<O;o++){ v+=vn(t*fr+o*17.3,ch)*a; tot+=a; a*=.5; fr*=2; } return v/(O>1?tot/1.4:1)*amp; }
+  function base(t){ var u=Math.max(0,Math.min(1,t)); return 90*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2); }
+  function val(t,ch){ if(ex==='w') return wig(t,0,F,A); if(ex==='wp') return wig(t,ch||0,2,40);
+    if(ex==='t') return t*120;
+    if(ex==='lcn') return t<=1? 90*t : 90+(t-1)*90;
+    if(t<=1) return base(t);
+    var c=Math.floor(t), f=t-c;
+    if(ex==='lc') return base(f); if(ex==='lp') return c%2? base(1-f):base(f); if(ex==='lo') return c*90+base(f); return 0; }
+  function size(){ var d=window.devicePixelRatio||1, w=cv.clientWidth||800; cv.width=Math.round(w*d); cv.height=Math.round(w*460/800*d); draw(); }
+  function draw(){ var W=cv.width,H=cv.height,s=W/800; ctx.fillStyle='#1E1F26'; ctx.fillRect(0,0,W,H);
+    var top=230*s; ctx.fillStyle='#262833'; ctx.fillRect(0,0,W,top);
+    // object
+    var v=val(T,0), cx=W/2, cy=top/2;
+    ctx.save();
+    if(ex==='wp'){ ctx.translate(cx+v*s, cy+val(T,1)*s); }
+    else if(ex==='lcn'||ex==='lc'||ex==='lo'||ex==='lp'){ ctx.translate(cx,cy); ctx.rotate(v*Math.PI/180); }
+    else { ctx.translate(cx,cy); ctx.rotate(v*Math.PI/180); }
+    if(ex==='w'){ ctx.fillStyle='rgba(200,220,255,.75)'; ctx.beginPath(); ctx.ellipse(0,-50*s,22*s,52*s,0,0,7); ctx.fill(); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(0,0,10*s,0,7); ctx.fill(); }
+    else if(ex==='wp'){ ctx.strokeStyle='#F5C542'; ctx.lineWidth=4*s; ctx.strokeRect(-70*s,-45*s,140*s,90*s); ctx.fillStyle='#F5C542'; ctx.font=(18*s)+'px Segoe UI'; ctx.textAlign='center'; ctx.fillText('KAMERA',0,7*s); }
+    else { ctx.fillStyle='#3B82F6'; ctx.fillRect(-45*s,-45*s,90*s,90*s); ctx.fillStyle='#fff'; ctx.fillRect(-4*s,-45*s,8*s,40*s); }
+    ctx.restore();
+    if(ex==='lcn'){ ctx.fillStyle='#9AA0B5'; ctx.font=(14*s)+'px Segoe UI'; ctx.fillText('continue: oxirgi keyframe’dagi tezlik (90°/s, Linear) saqlanib davom etadi',12*s,top-12*s); }
+    // graph
+    var gx=40*s, gw=W-60*s, gy=top+20*s, gh=H-top-50*s;
+    var vals=[], mn=1e9, mx=-1e9; for(var i=0;i<=400;i++){ var t=DUR*i/400, y=val(t,0); vals.push(y); mn=Math.min(mn,y); mx=Math.max(mx,y); } if(mx-mn<1){ mx+=1; mn-=1; }
+    var pad=(mx-mn)*.1; mn-=pad; mx+=pad;
+    ctx.strokeStyle='#33364A'; ctx.lineWidth=1; for(var k=0;k<=DUR;k++){ var x=gx+gw*k/DUR; ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x,gy+gh); ctx.stroke(); ctx.fillStyle='#8A8FA8'; ctx.font=(12*s)+'px Consolas'; ctx.fillText(k+'s',x+3*s,gy+gh+16*s); }
+    if(mn<0&&mx>0){ var zy=gy+gh*(mx-0)/(mx-mn); ctx.strokeStyle='#4A4E66'; ctx.beginPath(); ctx.moveTo(gx,zy); ctx.lineTo(gx+gw,zy); ctx.stroke(); }
+    if(ex!=='w'&&ex!=='wp'&&ex!=='t'){ ctx.fillStyle='rgba(153,153,255,.12)'; ctx.fillRect(gx,gy,gw/DUR,gh); ctx.fillStyle='#F2DE6B'; [0,1].forEach(function(k){ var x=gx+gw*k/DUR, y=gy+gh*(mx-val(k,0))/(mx-mn); ctx.beginPath(); ctx.moveTo(x,y-7*s); ctx.lineTo(x+7*s,y); ctx.lineTo(x,y+7*s); ctx.lineTo(x-7*s,y); ctx.fill(); }); }
+    ctx.strokeStyle='#9999FF'; ctx.lineWidth=2.5*s; ctx.beginPath(); vals.forEach(function(y,i){ var x=gx+gw*i/400, yy=gy+gh*(mx-y)/(mx-mn); i?ctx.lineTo(x,yy):ctx.moveTo(x,yy); }); ctx.stroke();
+    var cxp=gx+gw*(T%DUR)/DUR; ctx.strokeStyle='#2D8CEB'; ctx.lineWidth=2*s; ctx.beginPath(); ctx.moveTo(cxp,gy); ctx.lineTo(cxp,gy+gh); ctx.stroke();
+    ctx.fillStyle='#8A8FA8'; ctx.font=(12*s)+'px Consolas'; ctx.fillText(mx.toFixed(0),4*s,gy+10*s); ctx.fillText(mn.toFixed(0),4*s,gy+gh);
+    q('l05-wg-ro').innerHTML='<span>time: <b>'+(T%DUR).toFixed(2)+' s</b></span><span>Qiymat: <b>'+v.toFixed(1)+(ex==='wp'?' px':'°')+'</b></span><span>Ifoda: <b>'+CODE[ex].replace(/</g,'&lt;')+'</b></span>';
+  }
+  function upd(){ CODE.w='wiggle('+F+', '+A+(O>1?', '+O:'')+')'; var c=CODE[ex]; if(ex==='w'&&seed>1) c='seedRandom('+seed+', true);\n'+c; q('l05-wg-code').textContent=c; q('l05-wg-exp').textContent=EXP[ex];
+    Array.prototype.forEach.call(document.querySelectorAll('#l05-wg [data-for=w]'),function(d){ d.style.display=(ex==='w')?'':'none'; }); draw(); }
+  q('l05-wg-ex').onchange=function(){ ex=this.value; upd(); };
+  q('l05-wg-f').oninput=function(){ F=+this.value; q('l05-wg-fo').textContent=F; upd(); };
+  q('l05-wg-a').oninput=function(){ A=+this.value; q('l05-wg-ao').textContent=A; upd(); };
+  q('l05-wg-o').oninput=function(){ O=+this.value; q('l05-wg-oo').textContent=O; upd(); };
+  q('l05-wg-seed').onclick=function(){ seed++; upd(); };
+  function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; q('l05-wg-play').textContent='▶ Ijro'; }
+  function loop(t){ if(!playing) return; if(document.hidden){stop();return;} if(!t0)t0=t-T*1000; T=((t-t0)/1000)%DUR; draw(); raf=requestAnimationFrame(loop); }
+  q('l05-wg-play').onclick=function(){ if(playing){stop();return;} playing=true; t0=0; this.textContent='⏸ Pauza'; raf=requestAnimationFrame(loop); };
+  if('ResizeObserver' in window) new ResizeObserver(size).observe(cv); else window.addEventListener('resize',size);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)stop();});}).observe(cv);
+  upd(); size();
+})();
+(function(){ Array.prototype.forEach.call(document.querySelectorAll('[data-copy^="l05-"]'),function(b){ b.addEventListener('click',function(){ var el=document.getElementById(b.dataset.copy); if(!el) return; var t=el.textContent;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ window.KG&&KG.toast('Nusxa olindi'); }).catch(function(){}); } }catch(e){} }); }); })();
+</script>
+
+  <div class="table-wrap"><div class="cap">5.3-jadval. Asosiy ifodalar (qoʻshimcha maʼlumot; keyingi ishlarda kengaytiriladi)</div>
+  <table><thead><tr><th>Ifoda</th><th>Natija</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>wiggle(f, a)</code></td><td>Soniyasiga f marta, a amplitudali tasodifiy silliq tebranish</td><td>Qanot, titroq, kamera silkinishi</td></tr>
+    <tr><td><code>loopOut("cycle")</code></td><td>Keyframe’lar oraligʻini cheksiz takrorlash</td><td>Gʻildirak, yurish sikli</td></tr>
+    <tr><td><code>loopOut("pingpong")</code></td><td>Oldinga-orqaga takrorlash</td><td>Mayatnik, nafas</td></tr>
+    <tr><td><code>loopOut("offset")</code></td><td>Har siklda qiymatni qoʻshib borish</td><td>Zinapoyaga chiqish</td></tr>
+    <tr><td><code>time * n</code></td><td>Vaqtga proporsional oʻzgarish (soniyasiga n)</td><td>Doimiy aylanish</td></tr>
+    <tr><td><code>seedRandom(n, true)</code></td><td>wiggle/random uchun boshqa (lekin barqaror) tasodif</td><td>Bir xil ikki pashsha turlicha uchsin</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Topshiriq 5.3" data-sub="Namunaviy topshiriq · 3-reja">
+  <h2>Laboratoriya topshirigʻi 5.3 — Motion Sketch va Smoother yordamida pashsha uchishini yaratish</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 5.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Obyekt</div>
+      <p>Yangi kompozitsiya «Pashsha» (1920×1080, 25 fps, 5 s, och fon). Kichik <b>qora aylana</b> (pashsha, ~40 px) yarating, nomlang va <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>. <span class="menu">Window → Motion Sketch</span> panelini oching.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Harakatni yozish</div>
+      <p>Pashsha qatlamini tanlang, CTI ni <b>0</b> ga qoʻying. Motion Sketch’da <b>Capture speed = 100%</b>, Show: Wireframe belgilangan. <b>Start Capture</b> tugmasini bosing va Composition panelida sichqonchani <b>bosib turgan holda</b> «pashsha» uchishini chizing (aylanmalar, toʻsatdan burilishlar). Tugmani qoʻyib yuborganda yozuv tugaydi.</p>
+      <p>Natija: <kbd>P</kbd> bosing — Position’da har kadrga bittadan juda koʻp keyframe paydo boʻladi (5 s × 25 = 125 tagacha).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Silliqlash</div>
+      <p>Position nomini bosib barcha keyframe’larni tanlang. <span class="menu">Window → Smoother</span>: Apply To — <b>Spatial Path</b>, <b>Tolerance = 5</b>, <b>Apply</b>. Keyframe’lar soni kamayganini kuzating (masalan 120 → 20–30). Harakat silliqlashadi, qoʻl titrashi yoʻqoladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Tebranish</div>
+      <p><b>Qanot</b> sifatida kichik och-kulrang ellips chizing, Anchor Point’ini qanot asosiga (pashsha tanasiga tegib turgan uchiga) qoʻying (<kbd>Y</kbd>). Uni pashshaga <b>Parent</b> orqali bogʻlang.</p>
+      <p>Qanotda <kbd>R</kbd>: 0 s va 5 s da Rotation’ga keyframe qoʻying (qiymati bir xil — masalan 0°; <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). Ikkalasini tanlab <span class="menu">Window → Wiggler</span>: Apply To — <b>Temporal Graph</b>, Noise Type — Smooth, <b>Frequency 20</b>, <b>Magnitude 30</b> → Apply. Preview qiling. Ikkinchi qanot uchun ham takrorlang (yoki <kbd>Ctrl</kbd>+<kbd>D</kbd> va Scale X = −100%).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Muqobil: ifoda va render</div>
+      <p>Nusxa qanotda keyframe’larni oʻchirib, Rotation sekundomerini <kbd>Alt</kbd> bilan bosing va <code>wiggle(20,30)</code> yozing — natijani Wiggler bilan solishtiring. <kbd>Ctrl</kbd>+<kbd>M</kbd> → QuickTime/AVI → <code>05_Render/Pashsha.mov</code>. Shuningdek «Keyframe» va «Avtomobil» kompozitsiyalarini ham render qiling.</p></div></li>
+  </ol>
+  <h3>Kutilgan natija (jonli namuna)</h3>
+  <figure class="fig" id="l05-res">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Pashsha uchishi namunasi">
+      <rect x="10" y="10" width="780" height="280" rx="14" fill="#EDEFF4"/>
+      <path id="l05-res-path" fill="none" stroke="#5B5FE0" stroke-width="2" stroke-dasharray="3 6" opacity=".6"/>
+      <g id="l05-res-fly"><ellipse id="l05-res-w1" cx="-3" cy="-10" rx="5" ry="11" fill="rgba(120,150,200,.6)"/><ellipse id="l05-res-w2" cx="-3" cy="10" rx="5" ry="11" fill="rgba(120,150,200,.6)"/><circle r="8" fill="#111"/><circle cx="7" r="3.5" fill="#C33"/></g>
+    </svg>
+    <figcaption><b>5.2-sxema.</b> Topshiriq 5.3 natijasi: silliqlangan yoʻl (Smoother) va wiggle bilan qoqilayotgan qanotlar. <button class="btn sm" type="button" id="l05-res-b">▶ Ijro</button></figcaption>
+  </figure>
+  <script>
+  (function(){ var b=document.getElementById('l05-res-b'); if(!b) return; var fly=document.getElementById('l05-res-fly'), w1=document.getElementById('l05-res-w1'), w2=document.getElementById('l05-res-w2'), raf=null, t0=0;
+    function P(t){ return {x:400+300*Math.sin(t*0.9)*Math.cos(t*0.37), y:150+90*Math.sin(t*1.7+1)*Math.cos(t*0.5)}; }
+    var d=''; for(var i=0;i<=300;i++){ var p=P(i/300*14); d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1); } document.getElementById('l05-res-path').setAttribute('d',d);
+    function f(t){ var p=P(t), q=P(t+.03), a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI, w=Math.sin(t*20*Math.PI*2*.5)*30; fly.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+a+')'); w1.setAttribute('transform','rotate('+(-w)+' 0 0)'); w2.setAttribute('transform','rotate('+w+' 0 0)'); }
+    function stop(){ if(raf)cancelAnimationFrame(raf); raf=null; b.textContent='▶ Ijro'; }
+    function loop(t){ if(document.hidden){stop();return;} if(!t0)t0=t; f((t-t0)/1000); raf=requestAnimationFrame(loop); }
+    b.onclick=function(){ if(raf){stop();return;} t0=0; b.textContent='⏸ Toʻxtatish'; raf=requestAnimationFrame(loop); }; f(2);
+  })();
+  </script>
+</section>
+</section>
+
+<section class="sec" data-toc="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Sinov ishlari</h2>
+  <p class="lead-p">Quyidagi 10 ta sinovni «Keyframe», «Avtomobil» va «Pashsha» kompozitsiyalarida (nusxalarida) bajaring. Avval bashorat qiling, keyin tekshiring va izohni oʻqing.</p>
+  <div class="w-trials" data-title="Keyframe, Parent va yordamchi panellar boʻyicha 10 ta sinov"><script type="application/json">
+  [
+   {"t":"Alt bilan choʻzish va oddiy surish","time":"3 daq",
+    "task":"<ol><li>«Keyframe» qatlamida 4 ta Position keyframe’ini tanlang.</li><li>Oxirgisini <b>Alt’siz</b> 2 s ga suring. <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li><li>Endi <kbd>Alt</kbd> bilan xuddi shunday qiling.</li></ol>",
+    "observe":"Keyframe’lar orasidagi masofalar Timeline’da.",
+    "predict":{"q":"Alt’siz sudrasangiz nima boʻladi?","o":["Hammasi proporsional qisqaradi","Barcha tanlangan keyframe’lar birga 1 s chapga suriladi, oraliqlar oʻzgarmaydi","Faqat oxirgisi joyida qoladi"],"a":1},
+    "result":"Alt’siz — butun guruh birga suriladi (0, 1, 2, 3 → −1, 0, 1, 2 emas, 0 dan oldinga oʻtolmaydi), oraliqlar 1 s boʻlib qoladi. Alt bilan — 0, 0:17, 1:08, 2:00 ga proporsional qisqaradi.",
+    "why":"Alt — «vaqtni choʻzish» (time-stretch) modifikatori: birinchi tanlangan keyframe yakor boʻlib qoladi, qolganlari masofaga mutanosib suriladi. Oddiy sudrash esa tanlovni bir butun sifatida koʻchiradi. Bu harakat ritmini saqlagan holda umumiy tezlikni oʻzgartirishning eng tez yoʻli."},
+   {"t":"Tezlik hisobi: 3 s → 2 s → 5 s","time":"3 daq",
+    "task":"<ol><li>Info panelini oching (<kbd>Ctrl</kbd>+<kbd>2</kbd>). Kvadrat yuqori tomonni (1320 px) qancha vaqtda bosib oʻtishini kuzating.</li><li>Alt bilan oxirgi keyframe’ni 2 s, keyin 5 s ga torting.</li></ol>",
+    "observe":"Har holatda bir tomon uchun vaqt.",
+    "predict":{"q":"5 s ga choʻzilganda bir tomonni bosib oʻtish vaqti?","o":["1 s","≈ 1,67 s","5 s"],"a":1},
+    "result":"3 s da — 1 s/tomon (1320 px/s); 2 s da — ≈ 0,67 s (1980 px/s); 5 s da — ≈ 1,67 s (792 px/s).",
+    "why":"Proporsional choʻzishda har bir oraliq bir xil koeffitsiyentga koʻpayadi: 5/3 ≈ 1,67. Tezlik = masofa / vaqt, shuning uchun tezlik 3/5 = 0,6 marta kamayadi. Bu ritm (timing) va tezlik orasidagi teskari bogʻliqlikni koʻrsatadi."},
+   {"t":"Time-Reverse’ni nusxasiz qoʻllash (xato ataylab)","time":"2 daq",
+    "task":"<ol><li>Asl 4 ta keyframe’ni (nusxa olmasdan) tanlab Time-Reverse Keyframes bering.</li><li>Preview qiling.</li></ol>",
+    "observe":"Harakat yoʻnalishi va boshlanish nuqtasi.",
+    "predict":{"q":"Asl keyframe’lar teskari qilinsa…","o":["Kvadrat avval oldinga, keyin orqaga yuradi","Kvadrat chap pastdan boshlab teskari yoʻl bilan yuradi — oldinga harakat yoʻqoladi","Keyframe’lar 3 s dan 0 s gacha joylashadi"],"a":1},
+    "result":"Kvadrat 0 s da chap pastki burchakdan boshlab soat strelkasiga qarshi yuradi; asl «oldinga» harakat yoʻqoladi.",
+    "why":"Time-Reverse keyframe’larni koʻpaytirmaydi — mavjudlarini teskari aylantiradi. «Borib-qaytish» uchun avval nusxa (Ctrl+C/V), keyin faqat nusxani teskari qilish kerak. Bu topshiriq 5.1 dagi qadamlar tartibi nima uchun muhimligini koʻrsatadi."},
+   {"t":"Nusxalashda CTI va tanlangan qatlam","time":"3 daq",
+    "task":"<ol><li>Kvadratning Position keyframe’larini nusxalang.</li><li>Yangi aylana chizing, CTI ni 1 s ga qoʻying, aylanani (xossani emas, qatlamni) tanlab <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li></ol>",
+    "observe":"Aylananing keyframe’lari qaysi vaqtdan boshlandi va qaysi xossaga tushdi.",
+    "predict":{"q":"Keyframe’lar qayerga qoʻyiladi?","o":["Aylananing Position’iga, 1 s dan boshlab","Aylananing Position’iga, 0 s dan boshlab (asl vaqtda)","Kvadratga qaytib qoʻyiladi"],"a":0},
+    "result":"Aylana Position’iga 1 s, 2 s, 3 s, 4 s da keyframe’lar tushadi; aylana kvadrat bilan bir xil yoʻldan 1 s kechikib yuradi.",
+    "why":"Qoʻyish har doim CTI dan boshlanadi va nusxalangan xossa nomi boʻyicha tanlangan qatlamga tushadi. Kechikish bilan nusxalash — «ergashuvchi» (follow-through) va «toʻlqin» effektlarining eng sodda usuli."},
+   {"t":"Parent qilmasdan avtomobil","time":"3 daq",
+    "task":"<ol><li>«Avtomobil» nusxasida gʻildiraklarning Parent’ini <b>None</b> qiling.</li><li>Preview qiling.</li></ol>",
+    "observe":"Gʻildiraklar qayerda qoladi.",
+    "predict":{"q":"Parent oʻchirilsa gʻildiraklar…","o":["korpus bilan birga yuradi","oʻz joyida aylanib qoladi, korpus esa uzoqlashadi","umuman koʻrinmaydi"],"a":1},
+    "result":"Korpus ekrandan oʻtib ketadi, gʻildiraklar boshlangʻich joyida «havoda» aylanib qoladi.",
+    "why":"Gʻildiraklarning oʻz Position’i animatsiya qilinmagan — ular korpusga faqat Parent orqali «osilgan». Parent boʻlmasa, har bir gʻildirakka korpus bilan bir xil Position keyframe’larini qoʻlda nusxalash kerak boʻlardi va keyingi har bir oʻzgarish 3 joyda tahrirlanardi. Ierarxiya — asosiy va ikkilamchi harakatni ajratish."},
+   {"t":"Parent: Opacity meros boʻladimi?","time":"2 daq",
+    "task":"<ol><li>Korpusning Opacity’sini 20% qiling (<kbd>T</kbd>).</li><li>Gʻildiraklarga qarang. Keyin Korpus Scale = 50% qiling.</li></ol>",
+    "observe":"Gʻildiraklarning shaffofligi va oʻlchami.",
+    "predict":{"q":"Korpus Opacity 20% boʻlsa, gʻildiraklar…","o":["ham 20% shaffof boʻladi","toʻliq koʻrinishda qoladi (Opacity meros boʻlmaydi)","yoʻqoladi"],"a":1},
+    "result":"Gʻildiraklar toʻliq koʻrinadi; Scale 50% boʻlganda esa ular ham kichrayadi va korpusga yaqinlashadi.",
+    "why":"Parent faqat geometrik transformatsiyani (Position, Scale, Rotation) meros qiladi; Opacity, effektlar va ranglar meros boʻlmaydi. Hammasini birga yoʻqotish uchun qatlamlarni Pre-compose qilib, prekompozitsiyaning Opacity’sini oʻzgartirish yoki farzand Opacity’siga ifoda bilan bogʻlash kerak."},
+   {"t":"Aylanishlar sonini moslash","time":"4 daq",
+    "task":"<ol><li>Gʻildirak radiusini aniqlang (Size ÷ 2).</li><li><code>n = 2500 ÷ (2π·r)</code> ni hisoblang va 4 s dagi Rotation’ga kiriting (masalan 5x+250°).</li><li>Kadrma-kadr (<kbd>Page Down</kbd>) koʻrib, gʻildirakdagi chiziq uchi yerga nisbatan sirpanadimi — tekshiring.</li></ol>",
+    "observe":"Yerga tegib turgan nuqtaning harakati.",
+    "predict":{"q":"Radius 100 px, aylanish 6x+0° boʻlsa gʻildirak…","o":["ideal dumalaydi","yerga nisbatan «buksovka» qiladi — kerakligidan tez aylanadi","sekin aylanib sirpanadi"],"a":1},
+    "result":"r = 100 da kerakli ≈ 3,98 aylanish; 6 aylanish — 50% ortiq: gʻildirak «buksovka» qilayotgandek koʻrinadi.",
+    "why":"Dumalashda yerga tegib turgan nuqtaning tezligi nolga teng boʻlishi kerak: v = ω·r. Burchak θ = s/r (radianda). Koʻproq aylanish — buksovka (oʻrnida gaz bergan mashina), kamroq — tormozlab sirpanish. Yuqoridagi simulyatorda «sirpanish» koʻrsatkichi aynan shuni hisoblaydi.",
+    "more":"Rotation’ga ifoda yozing: radiansToDegrees((x − x0)/r) — mashina tezligini oʻzgartirsangiz ham gʻildirak doim mos aylanadi."},
+   {"t":"Motion Sketch: Capture speed","time":"3 daq",
+    "task":"<ol><li>Pashsha nusxasida Motion Sketch’ni <b>Capture speed = 200%</b> bilan yozing (taxminan 4 s chizing).</li><li>Keyin 50% bilan yozing va natijalarni solishtiring.</li></ol>",
+    "observe":"Oxirgi keyframe qaysi vaqtda va harakat tezligi.",
+    "predict":{"q":"200% da 4 s chizilgan harakat Timeline’da qancha joy egallaydi?","o":["8 s","4 s","2 s"],"a":2},
+    "result":"200% — ~2 s (harakat 2 baravar tez), 50% — ~8 s (2 baravar sekin, Work Area’dan chiqsa yozuv kesiladi).",
+    "why":"Capture speed — yozilgan real vaqt va kompozitsiya vaqti nisbati. 200% «tezlashtirilgan plyonka» kabi: qoʻl sekin va aniq harakat qiladi, natija esa tez va jonli. Pashsha kabi tez obyektlar uchun 150–200% qulay."},
+   {"t":"Smoother Tolerance: 1 va 30","time":"3 daq",
+    "task":"<ol><li>Motion Sketch natijasining nusxasini oling.</li><li>Birinchisiga Tolerance 1, ikkinchisiga 30 bilan Smoother qoʻllang.</li><li>Keyframe’lar sonini va yoʻl shaklini solishtiring.</li></ol>",
+    "observe":"Keyframe’lar soni va yoʻlning aslga oʻxshashligi.",
+    "predict":{"q":"Tolerance 30 da nima boʻladi?","o":["Keyframe’lar juda kamayadi, yoʻl soddalashib aslidan uzoqlashadi","Keyframe’lar koʻpayadi","Hech narsa oʻzgarmaydi"],"a":0},
+    "result":"Tolerance 1 — keyframe’lar biroz kamayadi, shakl deyarli bir xil; 30 — bir necha keyframe qoladi, mayda aylanmalar yoʻqolib, yoʻl umumiy egriga aylanadi.",
+    "why":"Tolerance — asl egridan ruxsat etilgan ogʻish: qiymat qancha katta boʻlsa, shuncha koʻp nuqta «ortiqcha» deb tashlanadi. Bu tasvirdagi vektor soddalashtirish (Douglas–Peucker algoritmi) bilan bir xil gʻoya. Kitobdagi Tolerance = 5 — tozalik va aniqlik orasidagi muvozanat."},
+   {"t":"Wiggler va wiggle(): bitta keyframe bilan (xato ataylab)","time":"4 daq",
+    "task":"<ol><li>Qanot Rotation’ida faqat <b>bitta</b> keyframe tanlab Wiggler’ni qoʻllashga urining.</li><li>Keyin ikki keyframe bilan qoʻllang (F 20, M 30) va keyframe’lar sonini sanang.</li><li>Nusxa qanotga <code>wiggle(20,30)</code> yozing va Frequency’ni 5 ga oʻzgartiring.</li></ol>",
+    "observe":"Wiggler Apply tugmasi holati va keyframe’lar soni; ifodani tahrirlash qulayligi.",
+    "predict":{"q":"Bitta keyframe tanlangan holda Wiggler…","o":["butun qatlam boʻylab tebranish yaratadi","ishlamaydi — Apply faol emas, kamida 2 ta keyframe kerak","bitta tasodifiy keyframe qoʻshadi"],"a":1},
+    "result":"Bitta keyframe bilan Apply ishlamaydi. Ikkita keyframe bilan 5 s × 20 Hz ≈ 100 ta keyframe hosil boʻladi. Ifodada esa keyframe yoʻq, chastotani oʻzgartirish — bitta raqamni tahrirlash.",
+    "why":"Wiggler tebranishni ikki keyframe <b>oraligʻiga</b> «qoʻshadi», shuning uchun chegaralar kerak. wiggle() esa har kadrda Perlin-shovqin asosida qiymat hisoblaydi — doimiy, oson tahrirlanadigan va loyiha faylini yengil qoldiradi. Kitob eslatmasi: doimiy tebranish uchun ifoda qulayroq. Yuqoridagi simulyatorda Frequency va Magnitude’ni oʻzgartirib grafikni kuzating."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Koʻp uchraydigan xatolar</h2>
+  <div class="dodont">
+    <div class="do"><h4>Toʻgʻri</h4><ul>
+      <li>Avval Anchor Point’ni markazlash, keyin Parent va animatsiya.</li>
+      <li>Parent’ni animatsiyadan <b>oldin</b> bogʻlash.</li>
+      <li>Nusxalashda avval CTI va kerakli qatlamni tanlash.</li>
+      <li>Borib-qaytish uchun nusxani teskari qilish.</li>
+      <li>Aylanishlar sonini 2πr bilan hisoblash.</li>
+      <li>Doimiy tebranish uchun <code>wiggle()</code>.</li>
+    </ul></div>
+    <div class="dont"><h4>Notoʻgʻri</h4><ul>
+      <li>Gʻildirak markazdan tashqarida aylanadi — «ekssentrik» tebranadi.</li>
+      <li>Animatsiyadan keyin Parent — farzand keyframe’lari ota koordinatasiga oʻtib, kutilmagan joyga sakraydi.</li>
+      <li>Keyframe’lar boshqa qatlamga yoki 0 s ga tushib qoladi.</li>
+      <li>Asl keyframe’larni teskari qilib «oldinga» harakatni yoʻqotish.</li>
+      <li>«Koʻzga taxminan» 6x — gʻildirak sirpanadi.</li>
+      <li>100 ta Wiggler keyframe’ini qoʻlda tahrirlashga urinish.</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">Keng tarqalgan xato</span><p><b>Xato:</b> Motion Sketch hech narsa yozmayapti. <b>Sabab:</b> qatlam tanlanmagan, yoki CTI Work Area oxirida turibdi, yoki Start Capture bosilgandan keyin sichqoncha Composition panelidan tashqarida bosildi. <b>Tuzatish:</b> qatlamni tanlang, CTI ni 0 ga qoʻying (<kbd>Home</kbd>), Start Capture’dan keyin aynan Composition paneli ichida bosib chizing.</p></div>
+</section>
+
+<section class="sec" data-toc="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual topshiriq</h2>
+  <p>Variantingiz boʻyicha kamida <b>3 qatlamli ierarxiya</b> (Parent yoki Null), <b>asosiy + ikkilamchi harakat</b>, keyframe’larni <b>Alt bilan choʻzish yoki Time-Reverse</b>, va <b>bitta yordamchi vosita</b> (Motion Sketch, Wiggler yoki Smoother) yoki <code>wiggle()</code>/<code>loopOut()</code> ifodasi ishlatilgan 5–8 soniyalik animatsiya yarating.</p>
+  <div class="w-variant" data-title="Individual topshiriq variantlari"><script type="application/json">
+  ["Velosiped: rama siljiydi, ikki gʻildirak va pedallar aylanadi","Uchayotgan qush: tana Motion Sketch yoʻlida, qanotlar wiggle/loopOut bilan","Shamol tegirmoni: minora Scale bilan paydo boʻladi, parraklar loopOut(\"cycle\") bilan aylanadi","Poyezd: lokomotiv va 2 vagon — vagonlar lokomotivga Parent, gʻildiraklar aylanadi","Asalari gul atrofida: Motion Sketch + Smoother, qanotlar Wiggler","Soat: Null markazda, soat va minut strelkalari mos tezlikda","Arava va ot (sodda shakllar): arava otga Parent, gʻildiraklar 2πr boʻyicha","Kapalak: qanotlar Scale X bilan qoqiladi, tana yoy boʻylab","Robot qoʻli: yelka → tirsak → panja zanjiri (3 darajali Parent)","Quyosh tizimi: Yer Quyoshga, Oy Yerga Parent (orbital aylanish)","Avtobus bekatda toʻxtab, eshigi ochilib-yopiladi (Time-Reverse)","Vertolyot: korpus Motion Sketch, parrak time*1440 bilan aylanadi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>Baholash mezonlari</h2>
+  <ul class="checklist">
+    <li data-pts="1">«Keyframe» kompozitsiyasi: 150 px yashil kvadrat, 4 ta Position keyframe toʻrt burchakda (0–3 s)</li>
+    <li data-pts="1">Alt bilan proporsional choʻzish (2 s va 5 s) sinab koʻrilgan</li>
+    <li data-pts="1">3:05 dan nusxa + Time-Reverse — kvadrat orqaga qaytadi</li>
+    <li data-pts="1">Avtomobil qismlari alohida, nomlangan qatlamlar; gʻildirak Anchor’lari markazda</li>
+    <li data-pts="1.5">Gʻildiraklar Korpus’ga Parent qilingan; Korpus X: −300 → 2200 (0–4 s)</li>
+    <li data-pts="1">Gʻildirak aylanishi masofaga mos (sirpanish sezilmaydi)</li>
+    <li data-pts="1.5">Pashsha: Motion Sketch bilan yozilgan, Smoother (Tolerance 5) qoʻllangan</li>
+    <li data-pts="1">Qanot pashshaga Parent qilingan va Wiggler (F 20, M 30) yoki wiggle() bilan tebranadi</li>
+    <li data-pts="1">Uchala kompozitsiya 05_Render ga render qilingan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Faylni saqlash va topshirish</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab05_Familiya/Lab05_Familiya.aep</code> — «Keyframe», «Avtomobil», «Pashsha» va individual variant kompozitsiyalari. Har biri aniq nomlangan.</p></div>
+    <div class="feature"><div class="ic">MOV</div><h4>Render</h4><p><code>05_Render/Keyframe.mov</code>, <code>Avtomobil.mov</code>, <code>Pashsha.mov</code>, <code>Lab05_Familiya_V№.mov</code> (QuickTime yoki AVI).</p></div>
+    <div class="feature"><div class="ic">ZIP</div><h4>Topshirish</h4><p><span class="menu">File → Dependencies → Collect Files…</span> → ZIP. Ifoda ishlatgan boʻlsangiz, matnini qisqa izoh bilan <code>ifodalar.txt</code> ga yozing.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Bir nechta keyframe’ni vaqt boʻyicha proporsional qanday choʻzish mumkin?</summary><p>Keyframe’larni ramka chizib yoki <kbd>Shift</kbd> bilan (yoki xossa nomini bosib) tanlash, soʻng <kbd>Alt</kbd> tugmasini bosib turib birinchi yoki oxirgi keyframe’ni sudrash kerak. Qarama-qarshi chetdagi keyframe joyida qoladi, qolganlari mutanosib suriladi — harakat ritmi saqlangan holda umumiy tezlashadi (qisqartirilsa) yoki sekinlashadi (choʻzilsa).</p></details>
+    <details class="qa"><summary>2. U va UU yorliqlarining farqi nimada?</summary><p><kbd>U</kbd> — qatlamning faqat <b>keyframe’li</b> (animatsiya qilingan) xossalarini ochadi. <kbd>U</kbd><kbd>U</kbd> (ikki marta tez) — standart qiymatidan <b>oʻzgartirilgan barcha</b> xossalarni, shu jumladan keyframe’siz oʻzgarishlar, effektlar, niqoblar va ifodalarni koʻrsatadi. Birinchisi animatsiyani tahrirlash, ikkinchisi qatlamdagi barcha oʻzgarishlarni tekshirish uchun.</p></details>
+    <details class="qa"><summary>3. Avtomobil animatsiyasida Parent bogʻlanishining afzalligi nimada?</summary><p>Asosiy harakat (korpus Position) faqat ota qatlamda, ikkilamchi harakat (gʻildiraklar Rotation) farzand qatlamlarda animatsiya qilinadi. Gʻildiraklar korpusga avtomatik ergashadi, shuning uchun Position keyframe’larini uch marta takrorlash shart emas; korpus yoʻlini oʻzgartirsangiz, gʻildiraklar oʻz-oʻzidan moslashadi. Har bir harakat mustaqil va oson tahrirlanadi.</p></details>
+    <details class="qa"><summary>4. Motion Sketch, Wiggler va Smoother panellarining vazifalarini tushuntiring.</summary><p><b>Motion Sketch</b> («Набросок движения») — sichqoncha harakatini real vaqtda yozib Position keyframe’lariga aylantiradi (Capture speed, Smoothing, Show Wireframe). <b>Wiggler</b> («Колебание») — tanlangan ikki keyframe orasiga tasodifiy tebranuvchi keyframe’lar qoʻshadi (Apply To, Noise Type, Frequency, Magnitude). <b>Smoother</b> («Сглаживание») — koʻp keyframe’li egrini silliqlab ortiqcha keyframe’larni kamaytiradi (Tolerance). Hammasi <span class="menu">Window</span> menyusidan ochiladi.</p></details>
+    <details class="qa"><summary>5. Time-Reverse Keyframes buyrugʻi qanday holatlarda qoʻllaniladi?</summary><p>Harakatni teskari takrorlash kerak boʻlganda: obyekt borib-qaytishi (eshik ochilib-yopilishi, kvadratning orqaga qaytishi), paydo boʻlish animatsiyasini yoʻqolishga aylantirish, «rewind» effekti. Odatda keyframe’lar avval nusxalanadi (Ctrl+C → yangi vaqt → Ctrl+V), soʻng faqat nusxa tanlanib <span class="menu">Animation → Keyframe Assistant → Time-Reverse Keyframes</span> beriladi — vaqtlar joyida qoladi, qiymatlar tartibi teskari boʻladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Oʻzini tekshirish" data-sub="Test">
+  <h2>Oʻzini tekshirish</h2>
+  <div class="w-quiz" data-title="10 savollik test"><script type="application/json">
+  [
+   {"q":"Tanlangan keyframe’larni proporsional choʻzish uchun qaysi tugma bosib turiladi?","o":["<kbd>Alt</kbd>","<kbd>Shift</kbd>","<kbd>Ctrl</kbd>","<kbd>Tab</kbd>"],"a":0,"e":"Alt + chetki keyframe’ni sudrash."},
+   {"q":"Qiymatni oʻzgartirmasdan Rotation’ga keyframe qoʻyish yorligʻi?","o":["<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>","<kbd>Shift</kbd>+<kbd>R</kbd>","<kbd>Ctrl</kbd>+<kbd>R</kbd>","<kbd>R</kbd>"],"a":0,"e":"Shift+R — Rotation’ni ochiq xossalarga qoʻshadi; Ctrl+R — chizgʻichlar."},
+   {"q":"UU nimani koʻrsatadi?","o":["Standartdan oʻzgartirilgan barcha xossalarni","Faqat keyframe’li xossalarni","Faqat effektlarni","Hamma qatlamlarni"],"a":0,"e":"U — keyframe’li, UU — oʻzgartirilgan barcha xossalar."},
+   {"q":"Time-Reverse Keyframes qayerda joylashgan?","o":["Animation → Keyframe Assistant","Layer → Transform","Window → Wiggler","Edit → Preferences"],"a":0,"e":"Sequence Layers, Easy Ease ham shu menyuda."},
+   {"q":"Parent orqali farzand qatlamga qaysi xossa meros boʻlmaydi?","o":["Opacity","Position","Rotation","Scale"],"a":0,"e":"Faqat geometrik transformatsiyalar meros boʻladi."},
+   {"q":"Radiusi 80 px gʻildirak 1005 px yoʻlda sirpanmasdan necha marta aylanadi?","o":["≈ 2 marta","≈ 12,5 marta","≈ 4 marta","≈ 1 marta"],"a":0,"e":"2π·80 ≈ 502,7 px; 1005 ÷ 502,7 ≈ 2."},
+   {"q":"Motion Sketch nimani yaratadi?","o":["Sichqoncha harakatidan Position keyframe’larini","Rotation tebranishini","Yangi shakl qatlamini","Masklar yoʻlini"],"a":0,"e":"Real vaqtdagi sichqoncha harakati → Position keyframe’lari."},
+   {"q":"Wiggler ishlashi uchun nima shart?","o":["Xossada kamida ikki keyframe tanlangan boʻlishi","Qatlam 3D boʻlishi","Ifoda yozilgan boʻlishi","Motion Sketch ishlatilgan boʻlishi"],"a":0,"e":"Kitob eslatmasi: kamida ikki keyframe tanlanadi."},
+   {"q":"Smoother’da Tolerance oshirilsa…","o":["Keyframe’lar kamroq, egri silliqroq boʻladi","Keyframe’lar koʻpayadi","Harakat tezlashadi","Tebranish kuchayadi"],"a":0,"e":"Tolerance — ruxsat etilgan ogʻish; katta qiymat koʻproq soddalashtiradi."},
+   {"q":"<code>wiggle(20, 30)</code> qanot Rotation’ida nimani bildiradi?","o":["Soniyasiga ~20 marta, ±30° gacha tebranish","20° ga 30 marta burilish","20 s davomida 30 marta","30 Hz, 20° amplituda"],"a":0,"e":"Birinchi argument — chastota (Hz), ikkinchisi — amplituda (xossa birligida)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil taʼlim" data-sub="Fan dasturi · 3- va 11-mavzu">
+  <h2>Mustaqil taʼlim</h2>
+  <p>Fan dasturidagi mavzular: <b>«Kadrlar ketma-ketligi, keyframe va timeline asosida sodda animatsion harakatni ishlab chiqish»</b> hamda <b>«Personaj modelini animatsiyaga tayyorlash, obyekt qismlarini tartiblash va iyerarxik bogʻlanishlarni shakllantirish»</b> (har biri 6 soat, kichik guruhda).</p>
+  <ol class="num-list">
+    <li><b>Ierarxik «qoʻgʻirchoq».</b> Shakl qatlamlaridan sodda personaj (tana, bosh, 2 qoʻl — yelka va bilak, 2 oyoq) yasang. Anchor Point’larni boʻgʻimlarga qoʻyib, Parent zanjiri tuzing (bilak → yelka → tana → Null) va 4 soniyalik qoʻl silkitish animatsiyasini yarating.</li>
+    <li><b>Vosita taqqoslash.</b> Bir xil «tebranuvchi barg» harakatini uch usulda yarating: qoʻlda keyframe, Wiggler, <code>wiggle()</code>. Vaqt sarfi, keyframe soni va tahrirlash qulayligini jadvalda solishtiring.</li>
+    <li><b>Zamonaviy vositalar.</b> Xuddi shu avtomobil ierarxiyasini Blender’da (Object → Parent) yoki Rive’da (bone/group) takrorlab, After Effects’dagi Parent bilan farq va oʻxshashliklarni yozing.</li>
+  </ol>
+  <div class="takeaways">
+    <div><b>Tanlash → Alt → choʻzish</b>Ritmni saqlab umumiy tezlikni oʻzgartirish.</div>
+    <div><b>Nusxa + Time-Reverse</b>Borib-qaytish: avval nusxa (CTI dan qoʻyiladi), keyin teskari.</div>
+    <div><b>Parent = asosiy + ikkilamchi</b>Ota — Position, farzand — oʻz harakati; Opacity meros boʻlmaydi.</div>
+    <div><b>θ = s / r</b>Gʻildirak aylanishlari = masofa ÷ 2πr — sirpanishsiz dumalash.</div>
+    <div><b>Motion Sketch → Smoother</b>Qoʻl harakati yoziladi, ortiqcha keyframe’lar tozalanadi.</div>
+    <div><b>Wiggler yoki wiggle()</b>Keyframe’lar yoki formula — doimiy tebranish uchun ifoda qulay.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="04_Kadrlar_ketma_ketligi_va_vaqt_chizigi_asosida_sodda_animatsi.html"><small>← Oldingi dars</small><b>4-laboratoriya. Kadrlar ketma-ketligi va vaqt chizigʻi asosida sodda animatsion harakat hosil qilish</b></a><a class="next" href="06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html"><small>Keyingi dars →</small><b>6-laboratoriya. Interpolatsiya va easing usullari orqali harakat silliqligini ta’minlash</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

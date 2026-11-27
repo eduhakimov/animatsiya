@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-laboratoriya ishi. Kompyuter animatsiyasi dasturiy muhitlari bilan tanishish va ishchi interfeysni sozlash — Kompyuter animatsiyasi</title>
+<meta name="description" content="Animatorning birinchi ishi — ustaxonani tartibga keltirish. Bu laboratoriyada After Effects CC 2018 ni xavfsiz sozlaysiz, oʻzingizning «Animatsiya» ishchi maydoningizni yaratasiz va loyihani professional papka tuzilmasida tashkil etasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L01", "kind": "lab", "num": 1, "prog": "ae", "title": "Kompyuter animatsiyasi dasturiy muhitlari bilan tanishish va ishchi interfeysni sozlash", "lead": "Animatorning birinchi ishi — ustaxonani tartibga keltirish. Bu laboratoriyada After Effects CC 2018 ni xavfsiz sozlaysiz, oʻzingizning «Animatsiya» ishchi maydoningizni yaratasiz va loyihani professional papka tuzilmasida tashkil etasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["After Effects CC 2018 ning tizim talablari va asosiy Preferences sozlamalarini (Auto-Save, Memory, Disk Cache, Levels of Undo) oʻrnata olasiz", "ish muhiti panellarini qayta joylashtirib, shaxsiy Workspace’ni saqlay va tiklay olasiz", "eng koʻp ishlatiladigan klaviatura yorliqlarini qoʻllay olasiz", "01_Manbalar / 02_Loyiha / 03_Render tuzilmasida loyiha yaratib, fayllarni import qila va Project panelida tartiblay olasiz", ".aep fayl faqat havolalarni saqlashini tushuntirib, yoʻqolgan fayllarni topa olasiz", "videodan uning parametrlariga mos kompozitsiya yarata olasiz"], "plan": ["After Effects CC 2018 ni oʻrnatish talablari va dastlabki sozlamalar", "Ish muhiti panellari va ishchi maydonlarni (workspace) sozlash", "Loyiha yaratish, fayllarni import qilish va loyihani tartiblash"], "equipment": "Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; mashq uchun 3–5 ta rasm (JPG/PNG) va bitta qisqa video fayl (MP4); ish papkasi: «Lab01_Familiya».", "file": "01_Kompyuter_animatsiyasi_dasturiy_muhitlari_bilan_tanishish_va.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Laboratoriya ishi / 1-laboratoriya ishi</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Laboratoriya ishi · Adobe After Effects</span>
+  <h1>Kompyuter animatsiyasi dasturiy muhitlari bilan tanishish va ishchi interfeysni sozlash</h1>
+  <p class="lead">Animatorning birinchi ishi — ustaxonani tartibga keltirish. Bu laboratoriyada After Effects CC 2018 ni xavfsiz sozlaysiz, oʻzingizning «Animatsiya» ishchi maydoningizni yaratasiz va loyihani professional papka tuzilmasida tashkil etasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>1-laboratoriya ishi</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">01</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>After Effects CC 2018 ning tizim talablari va asosiy Preferences sozlamalarini (Auto-Save, Memory, Disk Cache, Levels of Undo) oʻrnata olasiz</li><li>ish muhiti panellarini qayta joylashtirib, shaxsiy Workspace’ni saqlay va tiklay olasiz</li><li>eng koʻp ishlatiladigan klaviatura yorliqlarini qoʻllay olasiz</li><li>01_Manbalar / 02_Loyiha / 03_Render tuzilmasida loyiha yaratib, fayllarni import qila va Project panelida tartiblay olasiz</li><li>.aep fayl faqat havolalarni saqlashini tushuntirib, yoʻqolgan fayllarni topa olasiz</li><li>videodan uning parametrlariga mos kompozitsiya yarata olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>After Effects CC 2018 ni oʻrnatish talablari va dastlabki sozlamalar</li><li>Ish muhiti panellari va ishchi maydonlarni (workspace) sozlash</li><li>Loyiha yaratish, fayllarni import qilish va loyihani tartiblash</li></ol></div></div><div class="callout note"><span class="ct">Kerakli jihozlar va dasturlar</span><p>Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; mashq uchun 3–5 ta rasm (JPG/PNG) va bitta qisqa video fayl (MP4); ish papkasi: «Lab01_Familiya».</p></div></section>
+<style>
+  .l01-cv{display:block;width:100%}
+  #l01-ws .stage,#l01-pref .stage,#l01-proj .stage{place-items:stretch;min-height:0;background:var(--bg-2);padding:10px}
+  .l01-read{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.92rem;color:var(--text-2)}
+  .l01-read b{color:var(--text)}
+  .l01-pill{display:inline-block;padding:2px 9px;border-radius:99px;font:700 .78rem var(--f-mono);background:rgba(var(--accent-rgb),.15);color:var(--accent)}
+  /* Workspace simulyatori */
+  #l01-ws-app{position:relative;width:100%;aspect-ratio:16/10;background:#1E1E1E;border-radius:10px;overflow:hidden;font:12px "Segoe UI",sans-serif;color:#CFCFCF;user-select:none}
+  #l01-ws-app .mb{position:absolute;left:0;right:0;top:0;height:6%;background:#2B2B2B;display:flex;align-items:center;gap:2.2%;padding:0 2%;font-size:clamp(8px,1.4vw,12px);white-space:nowrap;overflow:hidden}
+  #l01-ws-app .mb .wsn{margin-left:auto;color:#9999FF;font-weight:700}
+  #l01-ws-app .pn{position:absolute;background:#232323;border:1px solid #3A3A3A;border-radius:3px;overflow:hidden;transition:left .45s,top .45s,width .45s,height .45s,opacity .3s}
+  #l01-ws-app .pn .hd{height:18px;background:#2B2B2B;padding:0 6px;display:flex;align-items:center;gap:6px;font-size:clamp(8px,1.2vw,11px);white-space:nowrap;cursor:pointer}
+  #l01-ws-app .pn .hd .x{margin-left:auto;opacity:.7}
+  #l01-ws-app .pn .bd{position:absolute;inset:18px 0 0 0;display:grid;place-items:center;font-size:clamp(8px,1.3vw,12px);color:#8A8A8A;text-align:center;padding:4px}
+  #l01-ws-app .pn.comp .bd{background:#161616}
+  #l01-ws-app .pn.comp .bd i{display:block;width:62%;aspect-ratio:16/9;background:linear-gradient(135deg,#4A6EA5,#7B5CFF);border-radius:2px}
+  #l01-ws-app .pn.tl .bd{place-items:stretch;padding:6px}
+  #l01-ws-app .pn.tl .bd .rw{height:14%;margin:2px 0;border-radius:2px;background:#2A2A2A;position:relative}
+  #l01-ws-app .pn.tl .bd .rw b{position:absolute;left:38%;right:2%;top:20%;bottom:20%;border-radius:2px;opacity:.7}
+  #l01-ws-app .pn.hid{opacity:0;pointer-events:none}
+  #l01-ws-app .pn.max{left:.5%!important;top:6.5%!important;width:99%!important;height:93%!important;z-index:5}
+  #l01-ws-app .pn.sel{outline:2px solid #FFC145;outline-offset:-2px}
+  #l01-ws-app .split{position:absolute;height:8px;cursor:ns-resize;z-index:4;touch-action:none}
+  #l01-ws-app .split::after{content:"";position:absolute;left:40%;right:40%;top:3px;height:2px;border-radius:2px;background:#9999FF;opacity:.8}
+  /* Project paneli */
+  #l01-proj-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  @media (max-width:560px){#l01-proj-box{grid-template-columns:1fr}}
+  #l01-proj-box .col{background:#232323;border:1px solid #3A3A3A;border-radius:8px;padding:8px;color:#D0D0D0;font:12.5px "Segoe UI",sans-serif;min-width:0}
+  #l01-proj-box .col h5{margin:0 0 6px;font:600 12px "Segoe UI",sans-serif;color:#E6E6E6;background:#2B2B2B;padding:4px 6px;border-radius:4px}
+  #l01-proj-box .it{padding:5px 7px;margin:3px 0;border-radius:5px;background:#2D2D2D;cursor:pointer;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #l01-proj-box .it.on{outline:2px solid #9999FF}
+  #l01-proj-box .it.miss{color:#FF8A8A}
+  #l01-proj-box .bin{border:1px dashed #555;border-radius:6px;padding:4px 6px;margin:6px 0;min-height:34px;cursor:pointer}
+  #l01-proj-box .bin.hl{border-color:#9999FF;background:rgba(153,153,255,.08)}
+  #l01-proj-box .bin>span{font-weight:600;color:#E6E6E6}
+  #l01-name-out li{margin:.25em 0}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Ishning maqsadi: After Effects CC 2018 dasturining ish muhiti, asosiy panellari va sozlamalari bilan tanishish, shaxsiy ishchi maydonni yaratish hamda loyihani toʻgʻri tashkil etish koʻnikmalarini shakllantirish.</p>
+  <div class="w-flip" data-title="12 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Workspace («Рабочая среда»)","d":"Panellarning tayyor joylashuvi. <span class=\"menu\">Window → Workspace</span>: Default, Standard, Animation, Effects, Motion Tracking, Paint, Text va boshqalar."},
+   {"t":"Panel","d":"Interfeysning mustaqil oynachasi (Project, Composition, Timeline…). Sarlavhasidan sudrab boshqa joyga qoʻyish, guruhlash, yopish mumkin."},
+   {"t":"Preferences («Установки»)","d":"Dasturning global sozlamalari: <span class=\"menu\">Edit → Preferences</span>. Avtosaqlash, xotira, kesh, interfeys yorqinligi shu yerda."},
+   {"t":"Auto-Save («Автосохранение»)","d":"Loyihani belgilangan vaqtda avtomatik nusxalash. Tavsiya: har 10 daqiqada, 5 ta versiya."},
+   {"t":"Disk Cache","d":"Preview uchun hisoblangan kadrlar saqlanadigan diskdagi papka. Tez diskda (SSD) 20 GB va undan koʻp."},
+   {"t":"Levels of Undo","d":"Ctrl+Z bilan necha qadam orqaga qaytish mumkinligi (CC 2018 da 1–99, tavsiya 32–99)."},
+   {"t":"Loyiha (.aep)","d":"After Effects loyiha fayli. Import qilingan media faylni <b>ichiga olmaydi</b> — faqat diskdagi joyiga havola saqlaydi."},
+   {"t":"Import","d":"Tashqi faylni loyihaga ulash: <span class=\"menu\">File → Import → File</span> (<kbd>Ctrl</kbd>+<kbd>I</kbd>)."},
+   {"t":"Footage","d":"Import qilingan har qanday media element (rasm, video, audio) — Project panelidagi manba."},
+   {"t":"Kompozitsiya (Composition)","d":"Qatlamlar joylashadigan, oʻz oʻlchami, davomiyligi va kadr chastotasiga ega ish maydoni (<kbd>Ctrl</kbd>+<kbd>N</kbd>)."},
+   {"t":"Missing Footage","d":"Asl fayli koʻchirilgan yoki oʻchirilgan media. Loyihada rangli chiziqlar (color bars) bilan koʻrinadi. <i>Qoʻshimcha atama.</i>"},
+   {"t":"Collect Files","d":"<span class=\"menu\">File → Dependencies → Collect Files</span> — loyiha va barcha ishlatilgan fayllarni bitta papkaga yigʻish (topshirish uchun). <i>Qoʻshimcha atama.</i>"}
+  ]
+  </script></div>
+</section>
+
+
+<section class="sec" data-toc="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Qisqacha nazariy ma’lumot</h2>
+  <p class="lead-p">Animatsiya dasturi — bu «raqamli ustaxona». Asboblar qayerda turgani, ish stoli qanchalik tartibli va xavfsizlik (avtosaqlash) qanchalik ishonchli ekani butun kurs davomida sizning tezligingizni belgilaydi.</p>
+
+  <h3>Kompyuter animatsiyasi dasturiy muhitlari</h3>
+  <p>Fan dasturiga koʻra bu ishda «animatsiya yaratishga moʻljallangan dasturiy muhitning interfeysi, asosiy menyulari, panellari, viewport, timeline va obyektlarni boshqarish vositalari» bilan tanishamiz. Har qanday animatsiya dasturi — 2D yoki 3D boʻlishidan qat’i nazar — bir xil «skelet»ga ega:</p>
+  <div class="table-wrap"><div class="cap">Qoʻshimcha jadval. Turli dasturlarda bir xil vazifali interfeys elementlari</div>
+  <table><thead><tr><th>Vazifa</th><th>After Effects</th><th>Blender</th><th>Maya</th><th>Adobe Animate / Toon Boom</th></tr></thead><tbody>
+   <tr><td>Kadrni koʻrish maydoni (viewport)</td><td>Composition</td><td>3D Viewport</td><td>Viewport (Persp/Top/Front/Side)</td><td>Stage / Camera View</td></tr>
+   <tr><td>Vaqt chizigʻi</td><td>Timeline</td><td>Timeline, Dope Sheet</td><td>Time Slider</td><td>Timeline / Xsheet</td></tr>
+   <tr><td>Manbalar roʻyxati</td><td>Project</td><td>Outliner, File Browser</td><td>Outliner</td><td>Library</td></tr>
+   <tr><td>Tanlangan obyekt xossalari</td><td>Timeline xossalari, Effect Controls</td><td>Properties</td><td>Attribute Editor, Channel Box</td><td>Properties / Tool Properties</td></tr>
+   <tr><td>Harakat egri chiziqlari</td><td>Graph Editor</td><td>Graph Editor</td><td>Graph Editor</td><td>Motion Editor / Function Editor</td></tr>
+   <tr><td>Tayyor joylashuvlar</td><td>Workspace</td><td>Workspaces (Layout, Animation…)</td><td>Workspaces</td><td>Workspace</td></tr>
+  </tbody></table></div>
+  <p>Shuning uchun bitta dasturning interfeys mantiqini chuqur oʻzlashtirsangiz, boshqasiga oʻtish oson boʻladi. Kursimizda asosiy dastur — <strong>Adobe After Effects CC 2018</strong>.</p>
+
+  <h3>1-reja. After Effects CC 2018 ni oʻrnatish talablari va dastlabki sozlamalar</h3>
+  <p>After Effects — <b>resurs talab qiluvchi dastur</b>. Uning barqaror ishlashi uchun operativ xotira, protsessor va diskdagi boʻsh joy muhim. CC 2018 versiyasi <b>64 bitli Windows 7 SP1 yoki Windows 10</b> va <b>macOS</b> tizimlarida ishlaydi. Dastur birinchi marta ishga tushirilganda bir qator sozlamalarni oʻzgartirish keyingi ishni ancha qulay qiladi.</p>
+  <div class="grid c4">
+    <div class="feature"><div class="ic">RAM</div><h4>Operativ xotira</h4><p>Kamida 8 GB, qulay ishlash uchun 16 GB. Preview kadrlari aynan RAM’da saqlanadi — xotira qancha koʻp boʻlsa, shuncha uzun preview.</p></div>
+    <div class="feature"><div class="ic">CPU</div><h4>Protsessor</h4><p>Koʻp yadroli 64 bitli protsessor. Render va effektlar hisob-kitobi asosan CPU zimmasida.</p></div>
+    <div class="feature"><div class="ic">GPU</div><h4>Videokarta</h4><p>Diskret videokarta tavsiya etiladi: ayrim effektlar va Cinema 4D renderer GPU tezlatishdan foydalanadi.</p></div>
+    <div class="feature"><div class="ic">SSD</div><h4>Disk</h4><p>Disk keshi uchun tez SSD diskda 20 GB va undan koʻp boʻsh joy.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">1.1-jadval. After Effects CC 2018 uchun tavsiya etilgan dastlabki sozlamalar</div>
+  <table><thead><tr><th>Sozlama</th><th>Menyu yoʻli</th><th>Tavsiya etilgan qiymat</th><th>Nima uchun? <i>(izoh)</i></th></tr></thead><tbody>
+   <tr><td><b>Avtomatik saqlash</b></td><td><span class="menu">Edit → Preferences → Auto-Save</span></td><td>Har 10 daqiqada, 5 ta nusxa</td><td>Dastur «qulasa», koʻpi bilan 10 daqiqalik ish yoʻqoladi; 5 ta versiya — xato saqlangan holatdan oldingisiga qaytish imkoni.</td></tr>
+   <tr><td><b>Xotira</b></td><td><span class="menu">Edit → Preferences → Memory</span></td><td>Boshqa dasturlar uchun 3–4 GB qoldirish</td><td>Qolgan RAM Adobe dasturlariga (AE, Premiere, Media Encoder) umumiy ajratiladi.</td></tr>
+   <tr><td><b>Disk keshi</b></td><td><span class="menu">Edit → Preferences → Media &amp; Disk Cache</span></td><td>Tez diskda (SSD) 20 GB va undan koʻp</td><td>Bir marta hisoblangan kadrlar diskda saqlanadi va qayta hisoblanmaydi.</td></tr>
+   <tr><td><b>Interfeys yorqinligi</b></td><td><span class="menu">Edit → Preferences → Appearance</span></td><td>Koʻzga qulay darajada</td><td>Toʻq interfeys ranglarni toʻgʻri baholashga xalaqit bermaydi va koʻzni kamroq charchatadi.</td></tr>
+   <tr><td><b>Bekor qilish soni</b></td><td><span class="menu">Edit → Preferences → General → Levels of Undo</span></td><td>32–99</td><td>Koʻproq qadam — koʻproq xotira; animatsiyada 32 dan kam boʻlmagani ma’qul.</td></tr>
+   <tr><td><b>Vaqtni koʻrsatish</b></td><td><span class="menu">File → Project Settings → Time Display Style</span></td><td>Timecode yoki Frames</td><td>Animatsiyada kadrlar (Frames) koʻrinishi koʻpincha qulayroq (2-ma’ruza).</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Rus tilidagi interfeysda menyu nomlari: <b>Edit</b> – «Редактирование», <b>Preferences</b> – «Установки», <b>File</b> – «Файл», <b>Project Settings</b> – «Настройки проекта». Darslikda nomlar inglizcha, qavs ichida ruscha berilgan.</p></div>
+
+  <div class="widget" id="l01-pref">
+    <div class="w-head"><span class="w-badge">Simulyator</span><span class="w-title">Preferences: xotira va avtosaqlash kalkulyatori</span></div>
+    <p class="w-desc">Kompyuteringiz xotirasini tanlang va «RAM reserved for other applications» qiymatini suring — After Effects uchun qancha xotira qolishi va 1920×1080 kompozitsiyaning taxminan necha kadri RAM preview’ga sigʻishini koʻrasiz. Pastda — avtosaqlash sozlamasi xavfi.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l01-cv" id="l01-pref-cv" aria-label="Xotira taqsimoti diagrammasi"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l01-pref-ram"><button type="button" data-r="8" class="on">8 GB</button><button type="button" data-r="16">16 GB</button><button type="button" data-r="32">32 GB</button></div>
+        <div class="ctrl"><label>RAM reserved for other applications <output id="l01-pref-res-o">3 GB</output></label><input id="l01-pref-res" type="range" min="1" max="7" step="0.5" value="3"></div>
+        <div class="ctrl"><label>Rang chuqurligi (Project Settings) <output id="l01-pref-bpc-o">8 bpc</output></label><input id="l01-pref-bpc" type="range" min="0" max="2" step="1" value="0"></div>
+        <div class="ctrl"><label>Auto-Save: Save Every <output id="l01-pref-as-o">10 daq</output></label><input id="l01-pref-as" type="range" min="1" max="60" step="1" value="10"></div>
+        <div class="row"><button class="btn sm" type="button" data-act="reset">↺ Tavsiya etilgan qiymatlar</button></div>
+        <div class="l01-read" id="l01-pref-read">—</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-pref'), cv=document.getElementById('l01-pref-cv'), ctx=cv.getContext('2d');
+    var res=document.getElementById('l01-pref-res'), bpc=document.getElementById('l01-pref-bpc'), as=document.getElementById('l01-pref-as'), read=document.getElementById('l01-pref-read');
+    var RAM=8, W=0, H=0, OS=2.2;
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth-20||600;H=200;cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function draw(){ if(!W) return; var r=+res.value; res.max=Math.max(2,RAM-2); if(r>+res.max){r=+res.max;res.value=r;}
+      var ae=Math.max(0,RAM-r), bits=[8,16,32][+bpc.value], bpf=1920*1080*4*bits/8, frames=Math.floor(ae*1024*1024*1024*.85/bpf);
+      document.getElementById('l01-pref-res-o').textContent=String(r).replace('.',',')+' GB'; document.getElementById('l01-pref-bpc-o').textContent=bits+' bpc'; document.getElementById('l01-pref-as-o').textContent=as.value+' daq';
+      var tx=css('--text'), mu=css('--muted'), ac=css('--accent')||'#9999FF';
+      ctx.clearRect(0,0,W,H); var x0=10, bw=W-20, y=46, h=46;
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI, sans-serif'; ctx.textAlign='left'; ctx.fillText('Jami operativ xotira: '+RAM+' GB',x0,26);
+      var wO=bw*r/RAM, wA=bw-wO;
+      ctx.fillStyle='#6B7085'; ctx.fillRect(x0,y,wO,h); ctx.fillStyle=ac; ctx.fillRect(x0+wO,y,wA,h);
+      ctx.fillStyle='#fff'; ctx.font='700 13px Segoe UI, sans-serif'; ctx.textAlign='center';
+      function lab(t1,t2,cx,w){ var t=t1+': '+t2; ctx.font='700 13px Segoe UI, sans-serif'; if(ctx.measureText(t).width>w-8) t=t2; if(ctx.measureText(t).width<w-4) ctx.fillText(t,cx,y+28); }
+      lab('Boshqa dasturlar + OS',String(r).replace('.',',')+' GB',x0+wO/2,wO); lab('Adobe (AE)',String(ae).replace('.',',')+' GB',x0+wO+wA/2,wA);
+      // preview length bar
+      var fps=25, sec=frames/fps; ctx.textAlign='left'; ctx.fillStyle=tx; ctx.font='700 14px Segoe UI, sans-serif';
+      ctx.fillText('RAM preview ≈ '+frames+' kadr ≈ '+sec.toFixed(1).replace('.',',')+' s',x0,y+h+34); ctx.font='12px Segoe UI, sans-serif'; ctx.fillStyle=mu; ctx.textAlign='right'; ctx.fillText('1920×1080 · 25 fps · '+bits+' bpc',x0+bw,y+h+34); ctx.textAlign='left';
+      var maxS=40, wl=Math.min(1,sec/maxS)*bw; ctx.fillStyle='rgba(127,127,127,.2)'; ctx.fillRect(x0,y+h+46,bw,14); ctx.fillStyle=sec<5?'#FF6B7A':(sec<12?'#FFC145':'#3DDC97'); ctx.fillRect(x0,y+h+46,wl,14);
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI, sans-serif'; ctx.fillText('0 s',x0,y+h+76); ctx.textAlign='right'; ctx.fillText(maxS+' s',x0+bw,y+h+76);
+      var warn='';
+      if(r<2.5) warn='<b style="color:var(--bad)">Diqqat:</b> boshqa dasturlarga juda kam qoldi — Windows va brauzer sekinlashadi, tizim «qotishi» mumkin. ';
+      else if(RAM-r<4) warn='<b style="color:var(--warn)">Ogohlantirish:</b> AE uchun 4 GB dan kam qoldi — preview juda qisqa boʻladi; sifatni Half/Quarter ga tushiring. ';
+      else warn='<b style="color:var(--ok)">Muvozanat yaxshi.</b> ';
+      var a=+as.value; read.innerHTML=warn+'Bir kadr (1920×1080, '+bits+' bpc) ≈ <span class="l01-pill">'+(bpf/1048576).toFixed(1).replace('.',',')+' MB</span>. 16/32 bpc har kadr hajmini 2/4 baravar oshiradi.<br>Auto-Save har <b>'+a+' daqiqada</b>: kutilmagan yopilishda eng koʻpi bilan ~'+a+' daqiqalik ish yoʻqoladi'+(a>15?' — <b>bu juda koʻp</b>, tavsiya 10 daqiqa.':(a<3?' — juda tez-tez saqlash ishni boʻlib-boʻlib «qotiradi».':'.'));
+    }
+    root.querySelectorAll('#l01-pref-ram button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#l01-pref-ram button').forEach(function(x){x.classList.toggle('on',x===b);}); RAM=+b.dataset.r; res.max=Math.max(2,RAM-2); res.value=Math.min(+res.value,RAM<=8?3:4); draw(); }; });
+    [res,bpc,as].forEach(function(e){e.oninput=draw;});
+    root.querySelector('[data-act=reset]').onclick=function(){ res.value=RAM<=8?3:4; bpc.value=0; as.value=10; draw(); };
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    rs();
+  })();
+  </script>
+
+  <h3>2-reja. Ish muhiti panellari va ishchi maydonlar (workspace)</h3>
+  <p>After Effects interfeysi <strong>panellardan</strong> tashkil topgan. Panellarni sudrab, guruhlab, kattalashtirib, yopib oʻzingizga qulay ish muhitini yaratishingiz mumkin. Panellarning tayyor joylashuvi <strong>Workspace («Рабочая среда»)</strong> deb ataladi va <span class="menu">Window → Workspace</span> menyusidan tanlanadi: <b>Default, Standard, Animation, Effects, Motion Tracking, Paint, Text</b> va boshqalar.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⇄</div><h4>Panelni koʻchirish</h4><p>Sarlavhasidan (yorligʻidan) ushlab sudrang. Boshqa panel ustida <b>markaziy</b> zona — guruhga qoʻshish (yorliq boʻlib), <b>chekka</b> zonalar — yoniga joylashtirish (dock).</p></div>
+    <div class="feature"><div class="ic">↕</div><h4>Oʻlchamni oʻzgartirish</h4><p>Ikki panel orasidagi chegarani sudrang — biri kattalashadi, boshqasi kichrayadi.</p></div>
+    <div class="feature"><div class="ic">`</div><h4>Toʻliq ekran</h4><p>Kursor ostidagi panelni <kbd>`</kbd> (tilda tugmasi) bilan butun oynaga kengaytirish; yana bosilsa — qaytadi.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Panelni sudrayotganda <kbd>Ctrl</kbd> ni bosib tursangiz, u <b>alohida suzuvchi oyna</b> (floating) boʻlib ajraladi — ikkinchi monitorga chiqarish uchun qulay. Yopilgan panelni qaytarish: <span class="menu">Window</span> menyusidan nomini tanlang.</p></div>
+
+  <div class="widget" id="l01-ws">
+    <div class="w-head"><span class="w-badge">Simulyator</span><span class="w-title">Workspace laboratoriyasi</span></div>
+    <p class="w-desc">Tayyor maydonlarni almashtiring va panellar qanday koʻchishini kuzating. Keyin <b>topshiriq 1.2</b>ni shu yerda «mashq» qiling: Info va Audioʻni yoping (panel sarlavhasidagi ✕), Effects &amp; Presets’ni oʻngga — Preview ostiga koʻchiring, Timeline chegarasini (binafsha chiziq) yuqoriga suring, soʻng «Save as New Workspace» va «Reset to Saved Layout»ni sinang. Panel sarlavhasini bosib <kbd>`</kbd> tugmasi (yoki ⛶) bilan kattalashtiring.</p>
+    <div class="demo">
+      <div class="stage"><div id="l01-ws-app" role="application" aria-label="After Effects ish muhiti simulyatori"></div></div>
+      <div class="controls">
+        <div class="seg" id="l01-ws-pre"><button type="button" data-w="Default">Default</button><button type="button" data-w="Standard" class="on">Standard</button><button type="button" data-w="Animation">Animation</button><button type="button" data-w="Effects">Effects</button></div>
+        <div class="row">
+          <button class="btn sm" type="button" data-act="ep">Effects &amp; Presets → Preview ostiga</button>
+          <button class="btn sm" type="button" data-act="max">⛶ Tanlangan panel (`)</button>
+          <button class="btn sm primary" type="button" data-act="save">💾 Save as New Workspace</button>
+          <button class="btn sm" type="button" data-act="mess">🌀 Aralashtirish</button>
+          <button class="btn sm" type="button" data-act="restore">↺ Reset to Saved Layout</button>
+        </div>
+        <div class="l01-read" id="l01-ws-read">Standard workspace tanlangan.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-ws'), app=document.getElementById('l01-ws-app'), read=document.getElementById('l01-ws-read');
+    var NAMES={tools:'Tools',proj:'Project',comp:'Composition: Comp 1',prev:'Preview',info:'Info',audio:'Audio',fx:'Effects & Presets',ec:'Effect Controls',tl:'Timeline: Comp 1',chr:'Character',algn:'Align'};
+    // layouts: [left%,top%,w%,h%] ; null = hidden
+    var L={
+      Default:{tools:[.5,6.5,99,5],proj:[.5,12,24,48],comp:[25,12,50,48],info:[75.5,12,24,10],audio:[75.5,22.5,24,9],prev:[75.5,32,24,12],fx:[75.5,44.5,24,15.5],tl:[.5,60.5,99,39],ec:null,chr:null,algn:null},
+      Standard:{tools:[.5,6.5,99,5],proj:[.5,12,22,52],comp:[23,12,54,52],info:[77.5,12,22,9],audio:[77.5,21.5,22,8],prev:[77.5,30,22,12],fx:[77.5,42.5,22,21.5],tl:[.5,64.5,99,35],ec:null,chr:null,algn:null},
+      Animation:{tools:[.5,6.5,99,5],proj:[.5,12,18,40],ec:[.5,52.5,18,47],comp:[19,12,58,48],prev:[77.5,12,22,14],fx:[77.5,26.5,22,24],info:[77.5,51,22,9],algn:[77.5,60.5,22,8],audio:null,chr:null,tl:[19,60.5,58,39]},
+      Effects:{tools:[.5,6.5,99,5],proj:[.5,12,18,24],ec:[.5,36.5,18,30],comp:[19,12,58,55],fx:[77.5,12,22,42],prev:[77.5,54.5,22,12.5],info:null,audio:null,chr:null,algn:null,tl:[.5,67.5,99,32]}
+    };
+    var cur=null, wsName='Standard', saved=null, savedName=null, sel='comp', panes={};
+    app.innerHTML='<div class="mb"><span>File</span><span>Edit</span><span>Composition</span><span>Layer</span><span>Effect</span><span>Animation</span><span>View</span><span>Window</span><span>Help</span><span class="wsn" id="l01-ws-name">Standard</span></div>';
+    Object.keys(NAMES).forEach(function(k){ var d=document.createElement('div'); d.className='pn '+k; d.innerHTML='<div class="hd"><span>'+NAMES[k]+' ≡</span><span class="x" title="Yopish">✕</span></div><div class="bd"></div>'; app.appendChild(d); panes[k]=d;
+      var bd=d.querySelector('.bd');
+      if(k==='comp') bd.innerHTML='<i></i>'; else if(k==='tl') bd.innerHTML='<div class="rw"><b style="background:#6E6EB8"></b></div><div class="rw"><b style="background:#B8806E"></b></div><div class="rw"><b style="background:#6E9E80"></b></div>';
+      else if(k==='tools') bd.innerHTML='➤ ✋ 🔍 ⟲ ▣ ◻ ✒ T'; else bd.textContent=NAMES[k];
+      d.querySelector('.hd').onclick=function(e){ if(e.target.classList.contains('x')){ cur[k]=null; render(); say('<b>'+NAMES[k]+'</b> yopildi. Qaytarish: <span class="menu">Window → '+NAMES[k].split(':')[0]+'</span>.'); return; } sel=k; render(); };
+    });
+    var sp=document.createElement('div'); sp.className='split'; sp.title='Timeline chegarasini suring'; app.appendChild(sp);
+    function clone(o){return JSON.parse(JSON.stringify(o));}
+    function say(h){read.innerHTML=h;}
+    function render(){ Object.keys(panes).forEach(function(k){ var r=cur[k], d=panes[k]; d.classList.toggle('hid',!r); d.classList.toggle('sel',k===sel); if(r){d.style.left=r[0]+'%';d.style.top=r[1]+'%';d.style.width=r[2]+'%';d.style.height=r[3]+'%';} });
+      var t=cur.tl; if(t){ sp.style.display='block'; sp.style.left=t[0]+'%'; sp.style.width=t[2]+'%'; sp.style.top='calc('+t[1]+'% - 6px)'; } else sp.style.display='none';
+      document.getElementById('l01-ws-name').textContent=wsName; }
+    function load(n){ cur=clone(L[n]); wsName=n; Object.keys(panes).forEach(function(k){panes[k].classList.remove('max');}); render(); }
+    root.querySelectorAll('#l01-ws-pre button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#l01-ws-pre button').forEach(function(x){x.classList.toggle('on',x===b);}); load(b.dataset.w); say('<span class="menu">Window → Workspace → '+b.dataset.w+'</span> — panellar joylashuvi oʻzgardi. '+(b.dataset.w==='Animation'?'Animation maydonida <b>Effect Controls</b> chap tomonda, <b>Timeline</b> esa Composition ostida — keyframe bilan ishlashga qulay.':'')); }; });
+    // splitter drag
+    var dragY=null;
+    sp.addEventListener('pointerdown',function(e){ dragY=e.clientY; sp.setPointerCapture(e.pointerId); });
+    sp.addEventListener('pointermove',function(e){ if(dragY===null) return; var R=app.getBoundingClientRect(), y=(e.clientY-R.top)/R.height*100; y=Math.max(30,Math.min(85,y)); var old=cur.tl[1], dy=y-old;
+      Object.keys(cur).forEach(function(k){ var r=cur[k]; if(!r||k==='tl'||k==='tools') return; if(Math.abs(r[1]+r[3]-(old-.5))<1.2 && r[1]<old){ r[3]=Math.max(4,r[3]+dy); } });
+      cur.tl[3]=cur.tl[3]-dy; cur.tl[1]=y; render(); });
+    sp.addEventListener('pointerup',function(){ if(dragY!==null){ say('Timeline balandligi <span class="l01-pill">'+Math.round(cur.tl[3])+'%</span>. Koʻp qatlamli animatsiyada Timeline’ni balandroq qilish qulay.'); } dragY=null; });
+    root.querySelector('[data-act=ep]').onclick=function(){ if(!cur.prev){ say('Avval Preview paneli koʻrinishi kerak: <span class="menu">Window → Preview</span>.'); cur.prev=[77.5,12,22,14]; }
+      var p=cur.prev; cur.fx=[p[0],p[1]+p[3]+.5,p[2],Math.max(10,(cur.tl?cur.tl[1]:100)-(p[1]+p[3]+1))];
+      Object.keys(cur).forEach(function(k){ if(k!=='fx'&&k!=='prev'&&cur[k]&&Math.abs(cur[k][0]-p[0])<1&&cur[k][1]>p[1]+p[3]-1&&cur[k][1]<cur.fx[1]+cur.fx[3]) cur[k]=null; });
+      render(); say('Effects &amp; Presets sarlavhasidan ushlab, Preview panelining <b>pastki</b> chekka zonasiga tashlandi (dock). Oʻsha ustundagi boshqa panellar joy boʻshatish uchun yopildi.'); };
+    root.querySelector('[data-act=max]').onclick=function(){ var d=panes[sel]; if(!cur[sel]) return; var m=d.classList.toggle('max'); say(m?'<kbd>`</kbd> — <b>'+NAMES[sel]+'</b> butun oynaga kengaytirildi. Yana <kbd>`</kbd> — qaytadi.':'Panel avvalgi oʻlchamiga qaytdi.'); };
+    root.querySelector('[data-act=save]').onclick=function(){ saved=clone(cur); savedName='Animatsiya_Familiya'; wsName=savedName; render(); say('<span class="menu">Window → Workspace → Save as New Workspace</span> → «Animatsiya_Familiya» saqlandi. Endi u Workspace roʻyxatida turadi.'); };
+    root.querySelector('[data-act=mess]').onclick=function(){ Object.keys(cur).forEach(function(k){ if(cur[k]&&k!=='tools'){ cur[k]=[Math.random()*55,8+Math.random()*50,20+Math.random()*30,15+Math.random()*25]; } }); render(); say('Panellar aralashib ketdi! Endi «Reset to Saved Layout» bilan tiklang.'); };
+    root.querySelector('[data-act=restore]').onclick=function(){ if(!saved){ load(wsName in L?wsName:'Standard'); say('Hali shaxsiy maydon saqlanmagan — joriy tayyor maydon (<b>'+wsName+'</b>) asl holiga qaytarildi.'); return; } cur=clone(saved); wsName=savedName; Object.keys(panes).forEach(function(k){panes[k].classList.remove('max');}); render(); say('<span class="menu">Window → Workspace → Reset «Animatsiya_Familiya» to Saved Layout</span> — panellar saqlangan holatga qaytdi ✓'); };
+    document.addEventListener('keydown',function(e){ if(e.key==='`' && root.contains(document.activeElement)){ root.querySelector('[data-act=max]').click(); } });
+    load('Standard');
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">1.2-jadval. Ish jarayonida eng koʻp ishlatiladigan klaviatura yorliqlari</div>
+  <table><thead><tr><th>Yorliq</th><th>Vazifasi</th></tr></thead><tbody>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Yangi kompozitsiya</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Fayl import qilish</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Kompozitsiya sozlamalari</td></tr>
+   <tr><td><kbd>Space</kbd> (probel)</td><td>Preview (koʻrib chiqish)</td></tr>
+   <tr><td><kbd>`</kbd> (tilda tugmasi)</td><td>Kursor ostidagi panelni toʻliq ekranga kengaytirish</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Saqlash / Boshqa nom bilan saqlash</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Amalni bekor qilish</td></tr>
+   <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Kompozitsiya boshiga / oxiriga oʻtish</td></tr>
+   <tr><td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td><td>Bir kadr orqaga / oldinga</td></tr>
+  </tbody></table></div>
+
+  <div class="w-hotspot" data-title="1.1-rasm. After Effects CC 2018 ish muhiti: Animation workspace va qayta joylashtirilgan panellar" data-desc="Bu maket — topshiriq 1.2 bajarilgandan keyingi kutilgan natija. Raqamli nuqtalarni bosing.">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Animation workspace maketi">
+      <rect width="1000" height="600" fill="#1E1E1E"/>
+      <rect width="1000" height="28" fill="#2B2B2B"/>
+      <g fill="#C8C8C8" font-size="13" font-family="Segoe UI,sans-serif"><text x="14" y="19">File</text><text x="52" y="19">Edit</text><text x="92" y="19">Composition</text><text x="182" y="19">Layer</text><text x="230" y="19">Effect</text><text x="282" y="19">Animation</text><text x="358" y="19">View</text><text x="402" y="19">Window</text><text x="462" y="19">Help</text></g>
+      <rect x="0" y="28" width="1000" height="32" fill="#262626"/>
+      <g fill="#BDBDBD" font-size="15" font-family="Segoe UI,sans-serif"><text x="14" y="50">➤  ✋  🔍  ⟲  ▣  ◻  ✒  T  ✎  ⌂  ✱</text></g>
+      <rect x="770" y="34" width="222" height="22" rx="4" fill="#9999FF"/><text x="780" y="50" fill="#0B0D14" font-size="12" font-weight="700" font-family="Segoe UI,sans-serif">Workspace: Animatsiya_Familiya ▾</text>
+      <rect x="4" y="64" width="190" height="170" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="64" width="190" height="20" fill="#2B2B2B"/><text x="10" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Project ≡</text>
+      <g fill="#BDBDBD" font-size="11" font-family="Segoe UI,sans-serif"><text x="12" y="104">▸ 📁 Rasmlar</text><text x="12" y="122">▸ 📁 Video</text><text x="12" y="140">▸ 📁 Kompozitsiyalar</text></g>
+      <rect x="4" y="238" width="190" height="130" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="238" width="190" height="20" fill="#2B2B2B"/><text x="10" y="253" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Effect Controls ≡</text>
+      <rect x="198" y="64" width="560" height="304" fill="#1A1A1A" stroke="#3A3A3A"/><rect x="198" y="64" width="560" height="20" fill="#2B2B2B"/><text x="204" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Composition: Comp 1 ≡</text>
+      <rect x="290" y="104" width="376" height="212" fill="#4A6EA5"/><text x="478" y="216" text-anchor="middle" fill="#fff" font-size="16" font-family="Segoe UI,sans-serif">kadr</text>
+      <rect x="762" y="64" width="234" height="110" fill="#232323" stroke="#3A3A3A"/><rect x="762" y="64" width="234" height="20" fill="#2B2B2B"/><text x="768" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Preview ≡</text>
+      <g fill="#BDBDBD" font-size="18" font-family="Segoe UI,sans-serif"><text x="800" y="124">⏮  ◀  ▶  ▶|  ⏭</text></g>
+      <rect x="762" y="178" width="234" height="190" fill="#232323" stroke="#9999FF" stroke-width="2"/><rect x="762" y="178" width="234" height="20" fill="#2B2B2B"/><text x="768" y="193" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Effects &amp; Presets ≡</text>
+      <g fill="#BDBDBD" font-size="11" font-family="Segoe UI,sans-serif"><text x="770" y="222">▸ * Animation Presets</text><text x="770" y="240">▸ Blur &amp; Sharpen</text><text x="770" y="258">▸ Distort</text><text x="770" y="276">▸ Generate</text></g>
+      <rect x="4" y="372" width="992" height="224" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="372" width="992" height="20" fill="#2B2B2B"/><text x="10" y="387" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Comp 1 ≡ (Timeline)</text>
+      <rect x="400" y="368" width="200" height="6" rx="3" fill="#9999FF"/>
+      <g font-size="11" font-family="Segoe UI,sans-serif" fill="#DDD"><rect x="10" y="410" width="330" height="26" fill="#2A2A2A"/><text x="18" y="427">👁 1  T  Matn</text><rect x="10" y="440" width="330" height="26" fill="#2A2A2A"/><text x="18" y="457">👁 2  ★  Shakl</text><rect x="10" y="470" width="330" height="26" fill="#2A2A2A"/><text x="18" y="487">👁 3  ▭  Fon</text></g>
+      <rect x="350" y="412" width="640" height="22" fill="#5D72A0"/><rect x="350" y="442" width="640" height="22" fill="#8E6E5E"/><rect x="350" y="472" width="640" height="22" fill="#6A8A6C"/>
+      <g fill="#F2E26B"><path d="M400 415l8 8-8 8-8-8z"/><path d="M620 415l8 8-8 8-8-8z"/><path d="M480 445l8 8-8 8-8-8z"/><path d="M860 475l8 8-8 8-8-8z"/></g>
+      <line x1="560" y1="400" x2="560" y2="590" stroke="#52B6FF" stroke-width="2"/>
+    </svg>
+    <script type="application/json">
+    [{"x":88,"y":7.5,"t":"Workspace nomi","d":"Joriy ishchi maydon. Roʻyxatdan tayyor yoki saqlangan maydonni tanlash mumkin. <span class=\"menu\">Window → Workspace → Save as New Workspace</span>."},
+     {"x":12,"y":7.5,"t":"Tools paneli","d":"Asboblar paneli; oʻng tomonida CC 2018 da workspace tugmalari ham joylashadi."},
+     {"x":10,"y":22,"t":"Project paneli","d":"Rasmlar, Video, Kompozitsiyalar papkalari bilan tartiblangan (topshiriq 1.3)."},
+     {"x":10,"y":50,"t":"Effect Controls","d":"Animation workspace’da chap pastda — tanlangan qatlam effektlari parametrlari."},
+     {"x":48,"y":30,"t":"Composition paneli","d":"Asosiy koʻrish maydoni (viewport). <kbd>`</kbd> bilan toʻliq ekranga kengayadi."},
+     {"x":88,"y":20,"t":"Preview paneli","d":"Ijro sozlamalari; Info va Audio yopilgach u yolgʻiz qoldi."},
+     {"x":88,"y":45,"t":"Effects &amp; Presets — yangi joy","d":"Topshiriq 1.2: sarlavhasidan sudrab Preview ostiga joylandi."},
+     {"x":50,"y":61.5,"t":"Kattalashtirilgan Timeline chegarasi","d":"Composition va Timeline orasidagi chegara yuqoriga surilgan — qatlamlar koʻproq koʻrinadi."},
+     {"x":20,"y":76,"t":"Timeline — qatlamlar","d":"Qatlamlar roʻyxati va ularning keyframe’lari. Keyingi barcha ishlarning markazi."}]
+    </script>
+  </div>
+
+  <h3>3-reja. Loyiha yaratish, fayllarni import qilish va loyihani tartiblash</h3>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Loyiha (<b>.aep</b> fayl) <b>faqat havolalarni saqlaydi</b>: rasm, video va tovush fayllari loyiha ichiga koʻchirilmaydi, ular diskdagi asl joyidan oʻqiladi. Shu sababli loyiha papkasini boshidanoq tartibli tashkil etish juda muhim.</p></div>
+  <p>Professional amaliyotda quyidagi tuzilma tavsiya etiladi: <b>01_Manbalar</b> (rasm, video, audio), <b>02_Loyiha</b> (.aep fayllar), <b>03_Render</b> (natijalar). Raqamli prefiks (01_, 02_) papkalarni har doim bir xil tartibda koʻrsatadi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Loyiha papkalari tuzilmasi va havolalar">
+      <defs><marker id="l01-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="15" font-family="Cascadia Code,Consolas,monospace">
+        <rect x="30" y="20" width="320" height="260" rx="14" class="svg-surface svg-stroke"/>
+        <text x="50" y="52" class="svg-text" font-weight="700">📁 Lab01_Familiya</text>
+        <text x="74" y="88" class="svg-text">📁 01_Manbalar</text><text x="104" y="114" class="svg-muted">🖼 fon.jpg</text><text x="104" y="138" class="svg-muted">🖼 logo.png</text><text x="104" y="162" class="svg-muted">🎞 kadr.mp4</text>
+        <text x="74" y="198" class="svg-text">📁 02_Loyiha</text><text x="104" y="222" class="svg-text" style="fill:var(--accent)">◆ Lab01_Familiya.aep</text>
+        <text x="74" y="258" class="svg-text">📁 03_Render</text>
+      </g>
+      <rect x="470" y="60" width="300" height="180" rx="14" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="470" y="60" width="300" height="26" rx="6" fill="#2B2B2B"/><text x="482" y="78" fill="#E6E6E6" font-size="14" font-family="Segoe UI,sans-serif">Project (.aep ichida)</text>
+      <g fill="#C8C8C8" font-size="14" font-family="Segoe UI,sans-serif"><text x="490" y="114">fon.jpg  → havola</text><text x="490" y="140">logo.png → havola</text><text x="490" y="166">kadr.mp4 → havola</text><text x="490" y="200" fill="#9999FF">Comp 1 (kompozitsiya)</text></g>
+      <path d="M480 110 C 380 110, 330 110, 252 110" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <path d="M480 136 C 380 136, 330 136, 252 134" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <path d="M480 162 C 380 162, 330 162, 252 158" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <text x="620" y="270" text-anchor="middle" font-size="14" class="svg-muted">.aep ichida fayl yoʻq — faqat yoʻl (path)</text>
+    </svg>
+    <figcaption><b>Sxema.</b> Tavsiya etilgan papka tuzilmasi: .aep loyiha media fayllarga havola orqali bogʻlangan</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Fayl va papka nomlarida oʻzbekcha maxsus belgilar (<b>oʻ, gʻ</b>), <b>boʻsh joy</b> va <b>kirill harflaridan</b> foydalanmang. Ba’zi kodeklar va plaginlar bunday yoʻllarni notoʻgʻri oʻqiydi. Masalan, «Lab 01 Oʻquv» oʻrniga «Lab01_Oquv» deb nomlang.</p></div>
+
+  <div class="widget" id="l01-name">
+    <div class="w-head"><span class="w-badge">Tekshirgich</span><span class="w-title">Fayl nomi «xavfsiz»mi?</span></div>
+    <p class="w-desc">Fayl yoki papka nomini yozing — tekshirgich muammoli belgilarni koʻrsatadi va xavfsiz variantni taklif qiladi.</p>
+    <div class="row"><input class="inp" id="l01-name-in" style="flex:1;min-width:0" value="Lab 01 Oʻquv – Ахмедов (yakuniy).aep" aria-label="Fayl nomi"><button class="btn sm primary" type="button" id="l01-name-go">Tekshirish</button></div>
+    <div class="l01-read" style="margin-top:12px"><ul class="clean" id="l01-name-out" style="margin:0"></ul></div>
+  </div>
+  <script>
+  (function(){
+    var inp=document.getElementById('l01-name-in'), out=document.getElementById('l01-name-out');
+    var CYR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya','ў':'o','қ':'q','ғ':'g','ҳ':'h'};
+    function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function go(){ var v=inp.value, p=[];
+      if(/\s/.test(v)) p.push('<b>Boʻsh joy</b> bor — buyruq qatori va ba’zi plaginlar yoʻlni ikkiga boʻlib oʻqiydi.');
+      if(/[ʻʼ‘’'`]/.test(v)) p.push('<b>Tutuq/oʻ, gʻ belgilari</b> (ʻ ’ \') bor — kodeklar va skriptlar ularni notoʻgʻri oʻqishi mumkin.');
+      if(/[Ѐ-ӿ]/.test(v)) p.push('<b>Kirill harflari</b> bor — eski kodek/plaginlar Unicode yoʻllarni oʻqiy olmasligi mumkin.');
+      if(/[–—()«»,;!#%&@+=\[\]{}]/.test(v)) p.push('<b>Maxsus belgilar</b> (tire «–», qavs, vergul…) bor — ularni tag chiziq bilan almashtiring.');
+      if(v.length>60) p.push('Nom juda <b>uzun</b> ('+v.length+' belgi) — Windows’da umumiy yoʻl uzunligi cheklangan (an’anaviy chegara 260 belgi).');
+      var safe=v.toLowerCase().split('').map(function(c){return CYR[c]!==undefined?CYR[c]:c;}).join('');
+      safe=v.split('').map(function(c){var l=c.toLowerCase(); if(CYR[l]!==undefined){var r=CYR[l]; return c!==l&&r?r[0].toUpperCase()+r.slice(1):r;} return c;}).join('');
+      safe=safe.replace(/[ʻʼ‘’'`]/g,'').replace(/[–—()«»,;!#%&@+=\[\]{}]/g,'_').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/_\./g,'.').replace(/^_|_$/g,'');
+      out.innerHTML=(p.length?p.map(function(x){return '<li>✕ '+x+'</li>';}).join(''):'<li style="color:var(--ok)">✓ Nom xavfsiz.</li>')+'<li>Taklif: <code>'+esc(safe)+'</code></li>'; }
+    document.getElementById('l01-name-go').onclick=go; inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();}); go();
+  })();
+  </script>
+
+  <div class="widget" id="l01-proj">
+    <div class="w-head"><span class="w-badge">Simulyator</span><span class="w-title">Project panelini tartiblash va «Missing Footage»</span></div>
+    <p class="w-desc">Chapdagi import qilingan faylni bosing, soʻng oʻngdagi mos papkani bosing — fayl papkaga «sudraladi». Hammasini joylagach, video ustida «Create a new Composition» ni sinang. Keyin <b>«Diskda faylni koʻchirish»</b> tugmasi bilan .aep havolasi uzilganda nima boʻlishini koʻring va <b>Replace Footage</b> bilan tuzating.</p>
+    <div class="demo">
+      <div class="stage"><div id="l01-proj-box"></div></div>
+      <div class="controls">
+        <div class="row"><button class="btn sm" type="button" data-act="comp">▣ Create a new Composition (videoʻdan)</button><button class="btn sm" type="button" data-act="move">⚠ Diskda faylni koʻchirish</button><button class="btn sm" type="button" data-act="fix">⇆ Replace Footage (Ctrl+H)</button><button class="btn sm" type="button" data-act="reset">↺ Qayta</button></div>
+        <div class="l01-read" id="l01-proj-read">Faylni tanlang.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-proj'), box=document.getElementById('l01-proj-box'), read=document.getElementById('l01-proj-read');
+    var files, bins, sel, comp, missing;
+    var KIND={'jpg':'Rasmlar','png':'Rasmlar','mp4':'Video'};
+    function init(){ files=[{n:'fon.jpg',ic:'🖼'},{n:'logo.png',ic:'🖼'},{n:'gul.jpg',ic:'🖼'},{n:'kadr.mp4',ic:'🎞'}]; bins={'Rasmlar':[],'Video':[],'Kompozitsiyalar':[]}; sel=null; comp=false; missing=false; render(); read.innerHTML='Faylni tanlang, soʻng papkani bosing.'; }
+    function it(f,where){ return '<div class="it'+(sel===f.n?' on':'')+(missing&&f.n==='kadr.mp4'?' miss':'')+'" data-f="'+f.n+'" data-w="'+where+'">'+(missing&&f.n==='kadr.mp4'?'▦':f.ic)+' '+f.n+(missing&&f.n==='kadr.mp4'?' (Missing)':'')+'</div>'; }
+    function render(){ var h='<div class="col"><h5>Project — joylanmagan</h5>'+files.map(function(f){return it(f,'root');}).join('')+(comp&&!bins['Kompozitsiyalar'].length?'<div class="it" data-f="kadr" data-w="root">▣ kadr (comp)</div>':'')+'</div><div class="col"><h5>Papkalar</h5>';
+      Object.keys(bins).forEach(function(b){ h+='<div class="bin" data-b="'+b+'"><span>📁 '+b+'</span>'+bins[b].map(function(f){return it(f,b);}).join('')+'</div>'; });
+      h+='</div>'; box.innerHTML=h;
+      box.querySelectorAll('.it').forEach(function(e){ e.onclick=function(ev){ ev.stopPropagation(); sel=e.dataset.f; render(); read.innerHTML='Tanlandi: <b>'+sel+'</b>. Endi papkani bosing.'; }; });
+      box.querySelectorAll('.bin').forEach(function(e){ e.onclick=function(){ if(!sel){read.innerHTML='Avval faylni tanlang.';return;} var b=e.dataset.b, f=null;
+        files=files.filter(function(x){ if(x.n===sel){f=x;return false;} return true;}); Object.keys(bins).forEach(function(k){ bins[k]=bins[k].filter(function(x){ if(x.n===sel){f=x;return false;} return true;}); });
+        if(sel==='kadr'){ f={n:'kadr',ic:'▣'}; }
+        if(!f){return;} bins[b].push(f); var ext=f.n.split('.').pop(), ok=(f.n==='kadr'&&b==='Kompozitsiyalar')||KIND[ext]===b; sel=null; render();
+        read.innerHTML=ok?'✓ <b>'+f.n+'</b> → 📁 '+b+'. '+(files.length===0?'<b>Barcha fayllar tartiblandi!</b>':''):'✕ <b>'+f.n+'</b> «'+b+'» papkasiga mos emas — qayta tanlab, toʻgʻri papkaga oʻtkazing.'; }; });
+    }
+    root.querySelector('[data-act=comp]').onclick=function(){ if(comp){read.innerHTML='Kompozitsiya allaqachon yaratilgan.';return;} comp=true; render(); read.innerHTML='Video Project panelidagi <b>Create a new Composition</b> belgisiga tashlandi → <b>«kadr»</b> nomli kompozitsiya yaratildi: oʻlcham, kadr chastotasi va davomiyligi videodan olinadi (masalan 1920×1080, 25 fps, 0:00:12:00). Uni 📁 Kompozitsiyalar ga joylang.'; };
+    root.querySelector('[data-act=move]').onclick=function(){ missing=true; render(); read.innerHTML='<b style="color:var(--bad)">Missing Footage!</b> kadr.mp4 Explorer’da boshqa papkaga koʻchirildi. .aep faqat eski yoʻlni biladi — fayl kursiv/qizil, kompozitsiyada esa <b>rangli chiziqlar (color bars)</b> chiqadi. Ochilishda AE «1 file is missing» ogohlantirishini beradi.'; };
+    root.querySelector('[data-act=fix]').onclick=function(){ if(!missing){read.innerHTML='Hozir yoʻqolgan fayl yoʻq.';return;} missing=false; render(); read.innerHTML='✓ Fayl ustida <span class="menu">File → Replace Footage → File</span> (<kbd>Ctrl</kbd>+<kbd>H</kbd>) yoki Project’da ikki marta bosib, yangi joydagi faylni koʻrsatdingiz — havola tiklandi. AE shu papkadagi boshqa yoʻqolgan fayllarni ham avtomatik topadi.'; };
+    root.querySelector('[data-act=reset]').onclick=init;
+    init();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Project panelida fayl ustida oʻng tugmani bosib <b>Reveal in Explorer</b> buyrugʻini tanlasangiz, uning diskdagi joylashuvi ochiladi. Bu yoʻqolgan fayllarni topishda juda qoʻl keladi.</p></div>
+  <div class="callout tip"><span class="ct">Sanoatda</span><p>Studiyalarda loyiha tuzilmasi qat’iy standart: masalan <code>PRJ_Mijoz_Rolik/01_Manbalar/…</code>, versiyalar <code>_v001, _v002</code> deb nomlanadi va hech qachon «yakuniy_yakuniy2.aep» kabi nomlar ishlatilmaydi. Loyihani boshqa kompyuterga topshirishdan oldin <span class="menu">File → Dependencies → Collect Files</span> buyrugʻi bilan barcha ishlatilgan fayllar bitta papkaga yigʻiladi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv"><script type="application/json">
+  [{"s":".aep fayl import qilingan rasm va videolarni oʻz ichiga koʻchirib saqlaydi.","a":false,"e":"Faqat havolalar (yoʻllar) saqlanadi; media asl joyidan oʻqiladi."},
+   {"s":"Panelni toʻliq ekranga kengaytirish uchun kursorni uning ustiga olib borib <kbd>`</kbd> tugmasi bosiladi.","a":true,"e":"Tilda tugmasi; qayta bosilsa — avvalgi holatga qaytadi."},
+   {"s":"Auto-Save sozlamasi <span class=\"menu\">File → Project Settings</span> oynasida joylashgan.","a":false,"e":"Toʻgʻri yoʻl: Edit → Preferences → Auto-Save. Project Settings’da esa Time Display Style bor."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-toc="Namunaviy topshiriq" data-sub="Bosqichma-bosqich">
+  <h2>Namunaviy topshiriq</h2>
+  <p class="lead-p">Uchta laboratoriya topshirigʻini ketma-ket bajaring. Har bir qadamni tugatgach, chap tomondagi raqamni bosib belgilang — progress saqlanadi.</p>
+  <div class="timer" data-min="25" data-label="Namunaviy topshiriq uchun"></div>
+
+  <h3>Laboratoriya topshirigʻi 1.1. Dasturning dastlabki sozlamalarini oʻrnatish</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Dasturni ishga tushirish</div><p>After Effects CC 2018 ni oching. Boshlangʻich oynani (<b>Start Screen</b>) yoping yoki <b>New Project</b> tugmasini bosing. Ekranda boʻsh loyiha — Project, Composition va Timeline panellari paydo boʻladi.</p><p style="color:var(--text-2);font-size:.92rem">Agar Start Screen har safar xalaqit bersa: <span class="menu">Edit → Preferences → General</span> → «Show Start Screen» belgisini olib tashlang.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Avtomatik saqlashni yoqish</div><p><span class="menu">Edit → Preferences → Auto-Save</span> («Редактирование → Установки → Автосохранение») oynasida <b>«Automatically Save Projects»</b> belgisini qoʻying, <b>Save Every = 10 Minutes</b>, <b>Maximum Project Versions = 5</b> qilib belgilang. Avtosaqlangan nusxalar loyiha yonidagi <code>Adobe After Effects Auto-Save</code> papkasiga yoziladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Xotirani sozlash</div><p><span class="menu">Edit → Preferences → Memory</span> («Память») boʻlimida <b>«RAM reserved for other applications»</b> qiymatini kompyuteringiz xotirasiga mos ravishda belgilang: 8 GB li kompyuterda ~3 GB, 16 GB da 3–4 GB. Oyna pastida «RAM available for: After Effects, Premiere Pro…» qiymati oʻzgarganini kuzating (yuqoridagi kalkulyator bilan solishtiring).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Disk keshini sozlash</div><p><span class="menu">Edit → Preferences → Media &amp; Disk Cache</span> boʻlimida <b>Disk Cache</b> uchun <b>Choose Folder…</b> tugmasi bilan eng tez diskdagi (SSD) papkani tanlang (masalan <code>D:\AE_Cache</code>) va <b>Maximum Disk Cache Size</b> ni kamida <b>20 GB</b> qiling. Ixtiyoriy: <span class="menu">General → Levels of Undo</span> = 32–99, <span class="menu">Appearance</span> — yorqinlik slayderi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Natijani qayd etish</div><p>Oʻrnatilgan sozlamalarni daftaringizga <b>jadval koʻrinishida</b> yozib qoʻying: «Sozlama — menyu yoʻli — qiymat» (1.1-jadval namunasida). Bu jadval keyingi darslarda boshqa kompyuterda ishlaganda ham kerak boʻladi.</p></div></li>
+  </ol>
+
+  <h3>Laboratoriya topshirigʻi 1.2. Shaxsiy ishchi maydon yaratish</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Tayyor muhitni tanlash</div><p><span class="menu">Window → Workspace → Animation</span> («Окно → Рабочая среда → Анимация») buyrugʻini tanlang va panellar joylashuvi qanday oʻzgarganini kuzating: Effect Controls chap tomonga, Preview va Effects &amp; Presets oʻngga joylashadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Panellarni qayta joylashtirish</div><p><b>Effects &amp; Presets</b> panelini <b>sarlavhasidan</b> ushlab oʻng tomonga, <b>Preview paneli ostiga</b> sudrab qoʻying: sichqoncha Preview’ning pastki chekkasiga kelganda binafsha «trapetsiya» zona yonadi — shunda qoʻyib yuboring. <b>Info</b> va <b>Audio</b> panellarini yoping (sarlavhadagi ≡ menyusi → <b>Close Panel</b>).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Timeline’ni kattalashtirish</div><p>Timeline va Composition panellari orasidagi chegarani (kursor ↕ koʻrinishiga oʻtadi) yuqoriga sudrab, <b>Timeline balandligini oshiring</b>. Animatsiyada qatlamlar va keyframe’lar koʻp boʻladi, shuning uchun Timeline ekranning kamida 35–40% ini egallagani qulay.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Muhitni saqlash</div><p><span class="menu">Window → Workspace → Save as New Workspace</span> buyrugʻi bilan <b>«Animatsiya_Familiya»</b> nomi bilan saqlang (Familiya oʻrniga oʻz familiyangiz, lotincha, boʻsh joysiz).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Qayta tiklashni sinash</div><p>Panellarni ataylab aralashtirib yuboring (bir nechtasini yoping, boshqasini suring), soʻng <span class="menu">Window → Workspace → Reset «Animatsiya_Familiya» to Saved Layout</span> bilan tiklang. Panellar saqlangan holatiga qaytishi kerak.</p></div></li>
+  </ol>
+
+  <h3>Laboratoriya topshirigʻi 1.3. Loyiha yaratish va fayllarni import qilish</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Papkalar tuzilmasini yaratish</div><p>Ish diskida <b>«Lab01_Familiya»</b> papkasini va uning ichida <b>01_Manbalar</b>, <b>02_Loyiha</b>, <b>03_Render</b> papkalarini yarating. Rasm va videolarni <b>01_Manbalar</b> ga koʻchiring (fayl nomlarini ham xavfsiz qiling — yuqoridagi tekshirgich).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Import qilish</div><p><span class="menu">File → Import → File</span> («Файл → Импорт → Файл», <kbd>Ctrl</kbd>+<kbd>I</kbd>) orqali barcha fayllarni import qiling. Bir nechta faylni <kbd>Ctrl</kbd> bilan tanlash mumkin. Muqobil: Project panelining boʻsh joyida <b>ikki marta bosish</b> yoki fayllarni Explorer’dan sudrab tashlash.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Project panelida tartib</div><p>Project panelining pastidagi <b>papka belgisi</b> (Create a new Folder) bilan <b>«Rasmlar»</b>, <b>«Video»</b>, <b>«Kompozitsiyalar»</b> papkalarini yarating va fayllarni ularga sudrab joylang. Papkani qayta nomlash — tanlab <kbd>Enter</kbd>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Kompozitsiya yaratish</div><p>Videoni Project panelining pastidagi <b>«Create a new Composition»</b> belgisiga sudrab qoʻying — video parametrlariga mos (oʻlcham, kadr chastotasi, davomiylik) kompozitsiya avtomatik yaratiladi. <kbd>Ctrl</kbd>+<kbd>K</kbd> bilan parametrlarni tekshiring va kompozitsiyani «Kompozitsiyalar» papkasiga oʻtkazing.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Saqlash</div><p><span class="menu">File → Save As</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) orqali loyihani <b>02_Loyiha</b> papkasiga <b>«Lab01_Familiya.aep»</b> nomi bilan saqlang. Tekshiring: Explorer’da .aep fayl hajmi kichik (bir necha yuz KB) — chunki media ichida emas.</p></div></li>
+  </ol>
+
+  <div class="w-kbd" data-title="1.2-jadval yorliqlari trenajyori"><script type="application/json">
+  [{"k":"Ctrl+N","d":"Yangi kompozitsiya"},{"k":"Ctrl+I","d":"Fayl import qilish"},{"k":"Ctrl+K","d":"Kompozitsiya sozlamalari"},{"k":"Space","d":"Preview (koʻrib chiqish)"},{"k":"`","d":"Kursor ostidagi panelni toʻliq ekranga kengaytirish"},{"k":"Ctrl+S","d":"Saqlash"},{"k":"Ctrl+Shift+S","d":"Boshqa nom bilan saqlash"},{"k":"Ctrl+Z","d":"Amalni bekor qilish"},{"k":"Home / End","d":"Kompozitsiya boshiga / oxiriga oʻtish"},{"k":"Page Up / Page Down","d":"Bir kadr orqaga / oldinga"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Sinov ishlari</h2>
+  <p class="lead-p">Quyidagi 10 ta sinovni After Effects’da ketma-ket bajaring. Har birida avval natijani taxmin qiling, keyin tekshiring va izoh bilan solishtiring. Bu sinovlar sozlamalar va interfeys «nima uchun» shunday ishlashini his qilishingiz uchun.</p>
+  <div class="w-trials" data-title="Ish muhiti va loyiha bilan 10 ta sinov"><script type="application/json">
+  [
+   {"t":"Panelni <kbd>`</kbd> bilan toʻliq ekranga chiqaring","time":"2 daq",
+    "task":"<ol><li>Sichqonchani Composition paneli ustiga olib boring (bosmasdan).</li><li><kbd>`</kbd> (tilda) tugmasini bosing.</li><li>Endi kursorni Timeline ustiga oʻtkazib, yana <kbd>`</kbd> ni bosing.</li></ol>",
+    "observe":"Qaysi panel kengaydi — tanlangan (faol) panelmi yoki kursor ostidagimi?",
+    "predict":{"q":"Ikkinchi bosishda nima boʻladi?","o":["Composition kichrayadi, Timeline esa kengayadi","Timeline kursor ostida boʻlsa ham, faqat Composition kichrayadi","Hech narsa oʻzgarmaydi"],"a":1},
+    "result":"Birinchi <kbd>`</kbd> Composition’ni kengaytiradi. Kengaygan panel butun oynani egallagani uchun kursor yana Composition ustida qoladi — ikkinchi <kbd>`</kbd> uni avvalgi oʻlchamga qaytaradi. Timeline’ni kengaytirish uchun undan keyin kursorni Timeline’ga olib borib uchinchi marta bosish kerak.",
+    "why":"<kbd>`</kbd> buyrugʻi <b>kursor ostidagi</b> panelga ta’sir qiladi (sichqoncha bosilgan panelga emas). Toʻliq ekran — vaqtinchalik holat; panellar joylashuvi (workspace) oʻzgarmaydi. Kichik monitorda keyframe’larni tahrirlashda juda qulay.",
+    "more":"<kbd>Shift</kbd>+<kbd>`</kbd> ni ham sinang: AE CC 2018 da u panelni sarlavhasiz, butun ekranga chiqaradi."},
+   {"t":"Workspace’ni almashtirib, oʻzgarishlar saqlanishini tekshiring","time":"3 daq",
+    "task":"<ol><li><span class=\"menu\">Window → Workspace → Standard</span> ni tanlang.</li><li>Info panelini yoping.</li><li><span class=\"menu\">Window → Workspace → Animation</span> ga oʻting, soʻng yana Standard’ga qayting.</li></ol>",
+    "observe":"Standard’ga qaytganda Info paneli bormi?",
+    "predict":{"q":"Standard’ga qaytganda Info paneli…","o":["Qaytib keladi — workspace asl holatda yuklanadi","Yopiqligicha qoladi — AE oxirgi oʻzgarishni eslab qoladi","Dastur xato beradi"],"a":1},
+    "result":"Info yopiqligicha qoladi: AE har bir workspace’dagi oʻzgarishlarni avtomatik eslab qoladi.",
+    "why":"After Effects workspace’ga kiritilgan oʻzgarishlarni u bilan birga «yodda» saqlaydi. Asl holatni tiklash uchun maxsus buyruq bor: <span class=\"menu\">Window → Workspace → Reset «Standard» to Saved Layout</span>. Shuning uchun shaxsiy maydonni <b>Save as New Workspace</b> bilan alohida saqlash — xavfsiz «nuqta» yaratish demakdir.",
+    "more":"Reset buyrugʻini bajarib, Info qaytib kelganini tekshiring."},
+   {"t":"Panelni guruhga va chetga qoʻyish farqi","time":"3 daq",
+    "task":"<ol><li>Effects &amp; Presets panelini sarlavhasidan ushlab Project paneli <b>markaziga</b> olib boring va qoʻyib yuboring.</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> ishlamasa, qayta sudrab endi Project’ning <b>pastki chekka</b> zonasiga tashlang.</li></ol>",
+    "observe":"Ikki holatda panel qanday joylashdi?",
+    "predict":{"q":"Markazga tashlanganda nima boʻladi?","o":["Panel Project bilan bitta guruhga yorliq (tab) boʻlib qoʻshiladi","Project panelini butunlay almashtiradi","Alohida suzuvchi oyna boʻladi"],"a":0},
+    "result":"Markaz zonasi — panel Project bilan bitta ramkada yorliq boʻlib turadi (bir vaqtda faqat bittasi koʻrinadi). Chekka zona — panel alohida joy olib, Project ostiga «dock» qilinadi.",
+    "why":"Sudrash paytida binafsha belgi chiqadi: <b>toʻrtburchak (markaz)</b> — guruhlash, <b>trapetsiya (chekka)</b> — yoniga joylashtirish. Panel oʻzgarishlari <kbd>Ctrl</kbd>+<kbd>Z</kbd> bilan bekor qilinmaydi, chunki ular loyiha emas, interfeys holati.",
+    "more":"<kbd>Ctrl</kbd> ni bosib turib sudrang — panel alohida suzuvchi oynaga ajraladi."},
+   {"t":"Auto-Save’ni sinab koʻring","time":"5 daq",
+    "task":"<ol><li><span class=\"menu\">Edit → Preferences → Auto-Save</span> da Save Every = <b>1 Minute</b> qiling (faqat sinov uchun).</li><li>Loyihani saqlang, bitta qatlam qoʻshing va 1–2 daqiqa kuting.</li><li>Explorer’da loyiha papkasini oching.</li></ol>",
+    "observe":"Qanday yangi papka va fayllar paydo boʻldi?",
+    "predict":{"q":"Avtosaqlangan nusxa qayerda boʻladi?","o":["Asl .aep faylning ustiga yoziladi","Loyiha yonida «Adobe After Effects Auto-Save» papkasida alohida nusxa paydo boʻladi","Faqat Windows’ning Temp papkasida"],"a":1},
+    "result":"Loyiha yonida <code>Adobe After Effects Auto-Save</code> papkasi va unda <code>Lab01_Familiya auto-save 1.aep</code> kabi nusxalar paydo boʻladi.",
+    "why":"Avtosaqlash asl faylga tegmaydi — alohida raqamlangan nusxalar yaratadi va «Maximum Project Versions» soniga yetganda eng eskisini almashtiradi. Bu xatoni saqlab qoʻygan boʻlsangiz ham oldingi holatga qaytish imkonini beradi. Sinovdan keyin qiymatni yana <b>10 daqiqa</b>ga qaytaring.",
+    "more":"Avtosaqlash faqat loyihada <b>saqlanmagan oʻzgarish</b> boʻlsagina ishlaydi — oʻzgarishsiz kutib koʻring."},
+   {"t":"Xotira sozlamasining ta’siri","time":"4 daq",
+    "task":"<ol><li>Video bilan kompozitsiyani oching va <kbd>Space</kbd> bilan preview qiling — Timeline’dagi yashil chiziq qancha uzunlikka yetishini belgilang.</li><li><span class=\"menu\">Edit → Preferences → Memory</span> da «RAM reserved for other applications» ni maksimal qiling, preview’ni qaytaring (<span class=\"menu\">Edit → Purge → All Memory &amp; Disk Cache</span> dan keyin).</li></ol>",
+    "observe":"Yashil chiziq (RAM’da keshlangan kadrlar) uzunligi qanday oʻzgardi?",
+    "predict":{"q":"Boshqa dasturlarga koʻproq RAM qoldirsak, preview…","o":["Qisqaroq boʻladi — AE’ga kamroq kadr sigʻadi","Uzunroq boʻladi","Oʻzgarmaydi"],"a":0},
+    "result":"Keshlanadigan kadrlar soni kamayadi: preview qisqaroq boʻladi yoki uzun kompozitsiyada oxirigacha yetmaydi.",
+    "why":"RAM preview kadrlari operativ xotirada saqlanadi. 1920×1080, 8 bpc kadr ≈ 8 MB; 4 GB ≈ 450–500 kadr. AE’ga qancha kam RAM qolsa, shuncha kam kadr sigʻadi. Shuning uchun muvozanat: boshqa dasturlarga 3–4 GB, qolgani AE’ga.",
+    "more":"Composition panelidagi Resolution’ni <b>Half</b> qiling — kadr hajmi 4 baravar kamayadi, preview qariyb 4 baravar uzayadi."},
+   {"t":"Levels of Undo chegarasini sezing","time":"3 daq",
+    "task":"<ol><li><span class=\"menu\">Edit → Preferences → General → Levels of Undo</span> ni <b>5</b> qiling.</li><li>Biror qatlamni 8 marta har xil joyga suring.</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> ni 8 marta bosing.</li></ol>",
+    "observe":"Qatlam boshlangʻich joyiga qaytdimi?",
+    "predict":{"q":"8 marta Ctrl+Z dan keyin qatlam…","o":["Boshlangʻich joyiga qaytadi","Faqat 5 qadam orqaga qaytadi va toʻxtaydi","Kompozitsiyadan oʻchib ketadi"],"a":1},
+    "result":"Faqat oxirgi 5 ta amal bekor qilinadi; undan oldingilarga qaytish imkoni yoʻq (Edit menyusida «Can't Undo»).",
+    "why":"Har bir Undo darajasi xotirada oldingi holatni saqlaydi. Kam qiymat xotirani tejaydi, lekin xatoni tuzatish imkonini cheklaydi. Animatsiyada keyframe’lar bilan koʻp mayda amallar qilinadi — shuning uchun 32–99 tavsiya etiladi. Sinovdan soʻng qiymatni 32+ ga qaytaring.",
+    "more":"<span class=\"menu\">File → Revert</span> — oxirgi saqlangan holatga qaytishning boshqa yoʻli."},
+   {"t":"Time Display Style: Timecode ↔ Frames","time":"3 daq",
+    "task":"<ol><li>25 fps kompozitsiyada vaqt indikatorini 2 soniya 10-kadrga qoʻying.</li><li>Timeline chap yuqorisidagi joriy vaqt yozuvini <kbd>Ctrl</kbd> bosib turib bosing.</li><li>Soʻng <span class=\"menu\">File → Project Settings</span> («Настройки проекта») da Time Display Style ni oʻzgartiring.</li></ol>",
+    "observe":"Yozuv qanday koʻrinishga oʻtdi va qaysi raqam?",
+    "predict":{"q":"0:00:02:10 (25 fps) kadrlar koʻrinishida qancha?","o":["210","60","50"],"a":1},
+    "result":"<b>00060</b> — chunki 2 s × 25 + 10 = 60-kadr (sanoq 0 dan).",
+    "why":"Taymkod — soat:daqiqa:soniya:kadr; Frames — kompozitsiya boshidan butun kadr raqami. Formula: <code>kadr = soniya × fps + kadr_qoldiq</code>. Animatorlar koʻpincha Frames rejimida ishlaydi, chunki timing kadrlarda oʻylanadi (2-ma’ruza).",
+    "more":"Xuddi shu vaqt 24 fps kompozitsiyada qancha boʻladi? (2×24+10 = 58)"},
+   {"t":"«Missing Footage»ni ataylab hosil qiling","time":"4 daq",
+    "task":"<ol><li>Loyihani saqlang va After Effects’ni yoping.</li><li>Explorer’da 01_Manbalar dagi bitta rasmni boshqa nom bilan qayta nomlang.</li><li>Loyihani qayta oching.</li></ol>",
+    "observe":"Ochilishda qanday xabar chiqadi, Project va Composition’da rasm qanday koʻrinadi?",
+    "predict":{"q":"Qayta nomlangan rasm loyihada…","o":["Avtomatik yangi nom bilan topiladi","Rangli chiziqlar (color bars) bilan «Missing» boʻlib koʻrinadi","Loyihadan butunlay oʻchib ketadi"],"a":1},
+    "result":"«…file is missing» ogohlantirishi chiqadi; Project’da fayl nomi kursivda, kompozitsiyada esa rangli test chiziqlari koʻrinadi. Qatlam, uning animatsiyasi va effektlari esa saqlanib qoladi.",
+    "why":".aep faqat yoʻlni saqlaydi — yoʻl oʻzgardi, havola uzildi. Tuzatish: fayl ustida <span class=\"menu\">File → Replace Footage → File</span> (<kbd>Ctrl</kbd>+<kbd>H</kbd>) yoki ikki marta bosib, yangi faylni koʻrsatish. Barcha yoʻqolganlarni topish: Project qidiruv maydonida «Missing Footage» ni tanlash.",
+    "more":"Faylni asl nomiga qaytaring va <span class=\"menu\">File → Reload Footage</span> ni sinang."},
+   {"t":"Videodan kompozitsiya — parametrlarni solishtiring","time":"3 daq",
+    "task":"<ol><li>Video faylni tanlab, Project panelidagi ma’lumot qismida uning oʻlcham, fps va davomiyligini yozib oling.</li><li>Videoni <b>Create a new Composition</b> belgisiga sudrang.</li><li><kbd>Ctrl</kbd>+<kbd>K</kbd> bilan yangi kompozitsiya sozlamalarini oching.</li></ol>",
+    "observe":"Composition Settings’dagi Width/Height, Frame Rate, Duration video ma’lumotlari bilan mosmi?",
+    "predict":{"q":"Kompozitsiya parametrlari…","o":["Standart 1920×1080, 30 fps boʻladi","Videoning oʻzidagi oʻlcham, kadr chastotasi va davomiylikka teng boʻladi","Oxirgi ishlatilgan kompozitsiyadan olinadi"],"a":1},
+    "result":"Kompozitsiya video bilan bir xil oʻlcham, fps va davomiylikka ega; nomi ham video nomi bilan bir xil.",
+    "why":"Sudrash usuli manba parametrlarini avtomatik oladi — qoʻlda <kbd>Ctrl</kbd>+<kbd>N</kbd> bilan yaratishda esa oxirgi ishlatilgan qiymatlar taklif qilinadi va video bilan mos kelmasligi mumkin (masalan 25 fps video 30 fps kompozitsiyada — kadrlar takrorlanadi yoki tashlanadi).",
+    "more":"Rasmni ham shu belgiga sudrang: kompozitsiya rasm oʻlchamida, davomiyligi esa Preferences’dagi still footage qiymatiga teng boʻladi."},
+   {"t":".aep fayl hajmini tekshiring — media ichidami?","time":"2 daq",
+    "task":"<ol><li>Explorer’da 01_Manbalar papkasining umumiy hajmini koʻring.</li><li>02_Loyiha dagi Lab01_Familiya.aep hajmini koʻring.</li></ol>",
+    "observe":"Ikkalasini solishtiring.",
+    "predict":{"q":".aep hajmi qanday boʻladi?","o":["Media papkasi hajmiga teng yoki undan katta","Bir necha yuz KB atrofida — juda kichik","Aynan 0 bayt"],"a":1},
+    "result":".aep bir necha oʻn-yuz KB; media esa oʻnlab-yuzlab MB.",
+    "why":"Loyiha fayli — bu «retsept»: qaysi fayl qayerda, qaysi qatlam qanday animatsiya qilingan. Media «ingredientlar» diskda alohida turadi. Shuning uchun loyihani topshirishda faqat .aep ni emas, butun <b>Lab01_Familiya</b> papkasini (yoki <span class=\"menu\">File → Dependencies → Collect Files</span> natijasini) berish kerak.",
+    "more":"Collect Files’ni sinab, natijadagi papka tuzilmasini oʻrganing."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xatolar" data-sub="Koʻp uchraydigan xatolar">
+  <h2>Koʻp uchraydigan xatolar</h2>
+  <div class="callout bad"><span class="ct">Xato → sabab → tuzatish</span><p><b>Loyiha boshqa kompyuterda ochilganda hamma rasm «rangli chiziq».</b> Sabab: faqat .aep olib kelingan, media esa eski kompyuterda qolgan. Tuzatish: butun loyiha papkasini koʻchiring yoki <span class="menu">File → Dependencies → Collect Files</span>.</p></div>
+  <div class="callout bad"><span class="ct">Xato → sabab → tuzatish</span><p><b>Panel «yoʻqolib qoldi» (masalan, Timeline).</b> Sabab: tasodifan yopilgan yoki boshqa guruhga tushib qolgan. Tuzatish: <span class="menu">Window → Timeline</span> yoki <span class="menu">Window → Workspace → Reset … to Saved Layout</span>.</p></div>
+  <div class="callout bad"><span class="ct">Xato → sabab → tuzatish</span><p><b>Dastur qotdi, 1 soatlik ish yoʻqoldi.</b> Sabab: Auto-Save oʻchirilgan yoki 60 daqiqaga qoʻyilgan. Tuzatish: Auto-Save — 10 daqiqa; har muhim bosqichdan keyin <kbd>Ctrl</kbd>+<kbd>S</kbd> va versiyali saqlash (<span class="menu">File → Increment and Save</span>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p></div>
+  <div class="callout bad"><span class="ct">Xato → sabab → tuzatish</span><p><b>Render yoki plagin «fayl topilmadi» deydi, garchi fayl joyida boʻlsa ham.</b> Sabab: yoʻlda kirill, «oʻ/gʻ», boʻsh joy. Tuzatish: papka va fayllarni lotincha, tag chiziq bilan qayta nomlab, Replace Footage qiling.</p></div>
+  <div class="dodont">
+    <div class="do"><h4>Toʻgʻri</h4><ul><li>01_Manbalar / 02_Loyiha / 03_Render tuzilmasi</li><li>Lab01_Familiya.aep, _v01, _v02 versiyalar</li><li>Disk keshi SSD’da, 20+ GB</li><li>Project panelida papkalar: Rasmlar, Video, Kompozitsiyalar</li></ul></div>
+    <div class="dont"><h4>Notoʻgʻri</h4><ul><li>Hamma fayl «Ish stoli»da aralash</li><li>«yangi loyiha (2) yakuniy.aep»</li><li>Disk keshi toʻlib qolgan C: diskda</li><li>Project panelida 40 ta fayl tartibsiz roʻyxatda</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual topshiriq</h2>
+  <p>Jurnaldagi tartib raqamingizni kiriting va variantingiz boʻyicha <b>shaxsiy workspace</b> va <b>loyiha tuzilmasini</b> tayyorlang. Har bir variantda: (1) koʻrsatilgan tayyor workspace asosida oʻz maydoningizni yarating va «Variant№_Familiya» nomi bilan saqlang; (2) mavzuga mos 5 ta rasm va 1 ta video bilan 01/02/03 tuzilmasidagi loyiha yarating; (3) Project panelida kamida 3 ta papka boʻlsin.</p>
+  <div class="w-variant" data-title="Individual topshiriq variantlari"><script type="application/json">
+  ["Animation workspace asosida; mavzu — «Andijon bogʻlari» (gul va daraxt rasmlari)","Standard workspace; Timeline ekranning 50% ini egallasin; mavzu — «Milliy naqshlar»","Effects workspace; Effects &amp; Presets oʻng tomonda butun balandlikda; mavzu — «Kosmos»","Animation workspace; Info/Audio yopiq, Align ochiq; mavzu — «Sport»","Default workspace; Project va Effect Controls bitta guruhda; mavzu — «Oʻzbek oshxonasi»","Standard workspace; Composition ikkinchi suzuvchi oynada; mavzu — «Shahar transporti»","Animation workspace; Character va Paragraph panellari qoʻshilgan; mavzu — «Kitob mutolaasi»","Motion Tracking workspace asosida; mavzu — «Avtomobillar»","Paint workspace asosida; mavzu — «Tabiat fasllari»","Text workspace asosida; mavzu — «Universitet hayoti»","Standard workspace; Preview paneli Composition ostida; mavzu — «Hayvonot olami»","Animation workspace; Timeline toʻliq kenglikda, Composition markazda; mavzu — «Ilm-fan va texnika»"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash" data-sub="Mezonlar">
+  <h2>Baholash mezonlari</h2>
+  <p>Oʻz ishingizni quyidagi mezonlar boʻyicha tekshiring (jami 10 ball):</p>
+  <ul class="checklist">
+    <li data-pts="2">Auto-Save (10 daqiqa, 5 versiya), Memory, Disk Cache (SSD, 20+ GB) va Levels of Undo sozlangan; sozlamalar jadvali daftarda</li>
+    <li data-pts="2">Shaxsiy workspace «Animatsiya_Familiya» (yoki variant boʻyicha) saqlangan; Effects &amp; Presets Preview ostida, Info/Audio yopiq, Timeline kattalashtirilgan</li>
+    <li data-pts="1">Reset … to Saved Layout bilan tiklash oʻqituvchi oldida koʻrsatildi</li>
+    <li data-pts="2">Diskda Lab01_Familiya / 01_Manbalar / 02_Loyiha / 03_Render tuzilmasi; nomlarda boʻsh joy, kirill va oʻ/gʻ yoʻq</li>
+    <li data-pts="1">Project panelida Rasmlar, Video, Kompozitsiyalar papkalari; fayllar toʻgʻri joylangan</li>
+    <li data-pts="1">Videodan mos parametrli kompozitsiya yaratilgan (Ctrl+K bilan tekshirilgan)</li>
+    <li data-pts="1">Loyiha 02_Loyiha papkasida Lab01_Familiya.aep nomi bilan saqlangan; nazorat savollariga ogʻzaki javob</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Saqlash va topshirish" data-sub="Formatlar">
+  <h2>Faylni saqlash va topshirish</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">.aep</div><h4>Loyiha</h4><p><code>02_Loyiha/Lab01_Familiya.aep</code>. Versiyalar: <code>Lab01_Familiya_v01.aep</code>, <code>_v02</code>… (<span class="menu">File → Increment and Save</span>).</p></div>
+    <div class="feature"><div class="ic">📁</div><h4>Butun papka</h4><p>Topshirish uchun <b>Lab01_Familiya</b> papkasini ZIP qiling yoki <span class="menu">File → Dependencies → Collect Files</span> natijasini bering — aks holda media yoʻqoladi.</p></div>
+    <div class="feature"><div class="ic">.png</div><h4>Skrinshot</h4><p>Shaxsiy workspace skrinshoti (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) — <code>03_Render/Lab01_workspace.png</code>. Sozlamalar jadvali (daftar yoki .docx).</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Workspace sozlamalari loyiha fayliga emas, <b>kompyuterdagi foydalanuvchi profiliga</b> saqlanadi. Boshqa kompyuterda ishlasangiz, uni qaytadan yaratishingiz kerak boʻladi — shuning uchun qadamlar ketma-ketligini yodda tuting.</p></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. After Effects CC 2018 da avtomatik saqlash qanday yoqiladi?</summary><p><span class="menu">Edit → Preferences → Auto-Save</span> («Редактирование → Установки → Автосохранение») oynasida «Automatically Save Projects» belgisini qoʻyib, Save Every = 10 Minutes va Maximum Project Versions = 5 qilib belgilanadi. Nusxalar loyiha yonidagi «Adobe After Effects Auto-Save» papkasiga alohida fayl sifatida yoziladi.</p></details>
+    <details class="qa"><summary>2. Workspace nima va shaxsiy ishchi maydon qanday saqlanadi?</summary><p>Workspace («Рабочая среда») — panellarning tayyor joylashuvi (Default, Standard, Animation, Effects, Motion Tracking, Paint, Text…), <span class="menu">Window → Workspace</span> dan tanlanadi. Panellarni sudrab, yopib, oʻlchamini oʻzgartirib qulay holatga keltirilgach, <span class="menu">Window → Workspace → Save as New Workspace</span> bilan nom berib saqlanadi; buzilsa <span class="menu">Reset «nomi» to Saved Layout</span> bilan tiklanadi.</p></details>
+    <details class="qa"><summary>3. Loyiha fayli (.aep) import qilingan fayllarni oʻz ichida saqlaydimi? Javobingizni izohlang.</summary><p>Yoʻq. .aep faqat havolalarni (fayllarning diskdagi yoʻlini), kompozitsiyalar, qatlamlar, keyframe va effekt sozlamalarini saqlaydi. Rasm, video va tovush asl joyidan oʻqiladi. Shuning uchun fayl koʻchirilsa yoki qayta nomlansa, «Missing Footage» (rangli chiziqlar) paydo boʻladi va loyihani boshqa kompyuterga butun papka bilan (yoki Collect Files orqali) koʻchirish kerak.</p></details>
+    <details class="qa"><summary>4. Loyiha papkalarini tashkil etish uchun qanday tuzilma tavsiya etiladi?</summary><p>Asosiy papka (masalan «Lab01_Familiya») ichida: <b>01_Manbalar</b> (rasm, video, audio), <b>02_Loyiha</b> (.aep fayllar), <b>03_Render</b> (natijalar). Nomlarda oʻ/gʻ, boʻsh joy va kirill harflari ishlatilmaydi. Project panelining ichida ham «Rasmlar», «Video», «Kompozitsiyalar» papkalari yaratiladi.</p></details>
+    <details class="qa"><summary>5. Videodan uning parametrlariga mos kompozitsiya qanday yaratiladi?</summary><p>Video faylni Project panelining pastidagi «Create a new Composition» belgisiga sudrab qoʻyiladi (yoki fayl ustida oʻng tugma → New Comp from Selection). Kompozitsiya video bilan bir xil oʻlcham, kadr chastotasi va davomiylikda avtomatik yaratiladi; <kbd>Ctrl</kbd>+<kbd>K</kbd> bilan tekshiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Oʻzini tekshirish" data-sub="Test">
+  <h2>Oʻzini tekshirish</h2>
+  <div class="w-quiz" data-title="1-laboratoriya: oʻzini tekshirish (10 savol)"><script type="application/json">
+  [{"q":"Avtomatik saqlash qayerda yoqiladi?","o":["<span class=\"menu\">Edit → Preferences → Auto-Save</span>","<span class=\"menu\">File → Project Settings</span>","<span class=\"menu\">Window → Workspace</span>","<span class=\"menu\">Composition → Composition Settings</span>"],"a":0,"e":"Tavsiya: har 10 daqiqada, 5 ta versiya."},
+   {"q":"Disk keshi uchun tavsiya etilgan joy va hajm?","o":["Tez diskda (SSD) 20 GB va undan koʻp","Fleshkada 2 GB","Tarmoq diskida 1 GB","Kesh kerak emas"],"a":0,"e":"Edit → Preferences → Media &amp; Disk Cache."},
+   {"q":"Levels of Undo uchun tavsiya etilgan qiymat?","o":["32–99","1–5","200 dan koʻp","0"],"a":0,"e":"Edit → Preferences → General → Levels of Undo."},
+   {"q":"Kursor ostidagi panelni toʻliq ekranga kengaytirish tugmasi?","o":["<kbd>`</kbd> (tilda)","<kbd>Ctrl</kbd>+<kbd>K</kbd>","<kbd>F11</kbd>","<kbd>Tab</kbd>"],"a":0,"e":"Qayta bosilsa, panel avvalgi oʻlchamiga qaytadi."},
+   {"q":"Shaxsiy ishchi maydon qanday saqlanadi?","o":["<span class=\"menu\">Window → Workspace → Save as New Workspace</span>","<span class=\"menu\">File → Save As</span>","<span class=\"menu\">Edit → Preferences → Appearance</span>","Avtomatik, hech narsa qilish shart emas"],"a":0,"e":"Keyin Reset … to Saved Layout bilan tiklanadi."},
+   {"q":"<kbd>Ctrl</kbd>+<kbd>K</kbd> nimani ochadi?","o":["Kompozitsiya sozlamalari","Import oynasi","Yangi kompozitsiya","Render Queue"],"a":0,"e":"Ctrl+N — yangi kompozitsiya, Ctrl+I — import."},
+   {"q":".aep loyiha fayli media haqida nimani saqlaydi?","o":["Faqat havola — diskdagi yoʻlini","Faylning toʻliq nusxasini","Faylning siqilgan nusxasini","Hech narsani"],"a":0,"e":"Shuning uchun fayl koʻchirilsa, Missing Footage paydo boʻladi."},
+   {"q":"Tavsiya etilgan papka tuzilmasi?","o":["01_Manbalar, 02_Loyiha, 03_Render","Ish stoli, Yuklamalar","Rasmlar, Hujjatlar","Bitta papka — hammasi aralash"],"a":0,"e":"Raqam prefikslari tartibni saqlaydi."},
+   {"q":"Qaysi nom xavfsiz?","o":["Lab01_Oquv","Lab 01 Oʻquv","Лаб01_Оқув","Lab–01 (Oʻquv)"],"a":0,"e":"Boʻsh joy, oʻ/gʻ, kirill va maxsus belgilar yoʻq."},
+   {"q":"Bir kadr oldinga / orqaga oʻtish tugmalari?","o":["<kbd>Page Down</kbd> / <kbd>Page Up</kbd>","<kbd>Home</kbd> / <kbd>End</kbd>","<kbd>Space</kbd>","<kbd>Ctrl</kbd>+<kbd>Z</kbd>"],"a":0,"e":"Home/End — kompozitsiya boshiga/oxiriga."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Mustaqil ta’lim</h2>
+  <p>Fan dasturining <b>1-mustaqil ta’lim mavzusi</b> («Kompyuter animatsiyasining shakllanishi, rivojlanish bosqichlari va zamonaviy qoʻllanilish yoʻnalishlari») va «dasturiy muhitlar» mavzusi bilan bogʻliq topshiriq:</p>
+  <ol class="num-list">
+    <li><b>Ikki dastur interfeysini taqqoslang.</b> Bepul Blender (yoki OpenToonz/Krita) dasturini oʻrnating; After Effects bilan solishtirib, «viewport, timeline, xossalar paneli, manbalar roʻyxati, workspace» elementlari jadvalini skrinshotlar bilan tuzing (yuqoridagi qoʻshimcha jadval namunasida).</li>
+    <li><b>Shaxsiy «cheat sheet».</b> 1.2-jadvaldagi va oʻzingiz topgan yana 10 ta AE yorligʻidan bir sahifalik plakat tayyorlang (A4, PDF).</li>
+    <li><b>Kompyuter auditi.</b> Uydagi yoki auditoriyadagi kompyuter xususiyatlarini (RAM, CPU, GPU, disk turi) aniqlab, 1.1-jadval asosida ushbu kompyuter uchun optimal Preferences qiymatlarini asoslab yozing.</li>
+  </ol>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><span class="ph"></span><a class="next" href="02_Animatsion_loyiha_yaratish_sahna_obyekt_kamera_va_yoruglik_e.html"><small>Keyingi dars →</small><b>2-laboratoriya. Animatsion loyiha yaratish: sahna, obyekt, kamera va yorugʻlik elementlarini joylashtirish</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

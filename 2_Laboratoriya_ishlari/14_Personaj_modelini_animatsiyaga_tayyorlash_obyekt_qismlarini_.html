@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14-laboratoriya ishi. Personaj modelini animatsiyaga tayyorlash: obyekt qismlarini tartiblash va bogʻlash — Kompyuter animatsiyasi</title>
+<meta name="description" content="Yaxshi animatsiya yaxshi tayyorlangan personajdan boshlanadi. Bu ishda cut-out personajni qatlamlarga ajratasiz, nomlarni standartlashtirasiz, har bir qismning tayanch nuqtasini boʻgʻimga qoʻyasiz va «Personaj_Boshqaruv» null’idan boshlanadigan toʻliq Parent ierarxiyasini qurasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ch">
+<script type="application/json" id="lesson-meta">{"id": "L14", "kind": "lab", "num": 14, "prog": "ch", "title": "Personaj modelini animatsiyaga tayyorlash: obyekt qismlarini tartiblash va bogʻlash", "lead": "Yaxshi animatsiya yaxshi tayyorlangan personajdan boshlanadi. Bu ishda cut-out personajni qatlamlarga ajratasiz, nomlarni standartlashtirasiz, har bir qismning tayanch nuqtasini boʻgʻimga qoʻyasiz va «Personaj_Boshqaruv» null’idan boshlanadigan toʻliq Parent ierarxiyasini qurasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["cut-out personajni harakatlanuvchi qismlarga toʻgʻri ajrata va boʻgʻimlarda zaxira qoldira olasiz", "qatlam nomlarini standart (probelsiz, lotin) shaklda nomlay olasiz", "PSD faylni «Composition – Retain Layer Sizes» rejimida import qila olasiz", "Pan Behind Tool bilan Anchor Point’ni boʻgʻim markaziga aniq joylashtira olasiz", "Parent ierarxiyasini biologik skelet mantiqida qurib, Null kontrollerga bogʻlay olasiz", "Rotation 0° / Scale 100% qoidasining sababini tushuntira va xatolarni tuzata olasiz"], "plan": ["Personaj faylini qatlamlarga ajratish va import qilish", "Tayanch nuqtalarni (Anchor Point) boʻgʻimlarga joylashtirish", "Ota-ona bogʻlanishlari (Parent) ierarxiyasini qurish va tekshirish"], "equipment": "Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; Adobe Photoshop yoki Illustrator; personaj eskizi yoki tayyor qatlamli PSD/AI fayli; ish papkasi: «Lab14_Familiya».", "file": "14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ch</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Laboratoriya ishi / 14-laboratoriya ishi</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Laboratoriya ishi · Personaj va rigging</span>
+  <h1>Personaj modelini animatsiyaga tayyorlash: obyekt qismlarini tartiblash va bogʻlash</h1>
+  <p class="lead">Yaxshi animatsiya yaxshi tayyorlangan personajdan boshlanadi. Bu ishda cut-out personajni qatlamlarga ajratasiz, nomlarni standartlashtirasiz, har bir qismning tayanch nuqtasini boʻgʻimga qoʻyasiz va «Personaj_Boshqaruv» null’idan boshlanadigan toʻliq Parent ierarxiyasini qurasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>14-laboratoriya ishi</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Personaj va rigging</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">14</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>cut-out personajni harakatlanuvchi qismlarga toʻgʻri ajrata va boʻgʻimlarda zaxira qoldira olasiz</li><li>qatlam nomlarini standart (probelsiz, lotin) shaklda nomlay olasiz</li><li>PSD faylni «Composition – Retain Layer Sizes» rejimida import qila olasiz</li><li>Pan Behind Tool bilan Anchor Point’ni boʻgʻim markaziga aniq joylashtira olasiz</li><li>Parent ierarxiyasini biologik skelet mantiqida qurib, Null kontrollerga bogʻlay olasiz</li><li>Rotation 0° / Scale 100% qoidasining sababini tushuntira va xatolarni tuzata olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Personaj faylini qatlamlarga ajratish va import qilish</li><li>Tayanch nuqtalarni (Anchor Point) boʻgʻimlarga joylashtirish</li><li>Ota-ona bogʻlanishlari (Parent) ierarxiyasini qurish va tekshirish</li></ol></div></div><div class="callout note"><span class="ct">Kerakli jihozlar va dasturlar</span><p>Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; Adobe Photoshop yoki Illustrator; personaj eskizi yoki tayyor qatlamli PSD/AI fayli; ish papkasi: «Lab14_Familiya».</p></div></section>
+<style>
+.l14-cv{display:block;width:100%;touch-action:none;border-radius:14px}
+.l14-stage{place-items:stretch!important;padding:0}
+.l14-note{font-size:.86rem;color:var(--text-2);margin:0}
+#l14-hier .hl{display:grid;gap:5px;max-height:340px;overflow:auto;padding-right:4px}
+#l14-hier .hr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px;align-items:center;font-size:.84rem;padding:4px 6px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+#l14-hier .hr.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+#l14-hier .hr.err{border-color:var(--bad)}
+#l14-hier .hr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-mono);font-size:.8rem}
+#l14-hier .hr select{font-size:.8rem;padding:3px 4px;min-width:0;width:100%}
+#l14-name .nl{display:grid;gap:6px;margin-top:10px}
+#l14-name .nl div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.88rem}
+#l14-name .nl code{font-size:.82rem}
+#l14-name .ok{color:var(--ok)} #l14-name .bad{color:var(--bad)}
+.l14-code{position:relative;margin:14px 0}
+.l14-code pre{margin:0;padding:16px 18px;border-radius:14px;background:#14161E;border:1px solid var(--line);overflow:auto;font:.84rem/1.55 var(--f-mono);color:#E6E8F0}
+.l14-code pre .c{color:#7D8399}
+.l14-code button{position:absolute;top:8px;right:8px}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Cut-out animatsiya","d":"Personaj alohida qismlardan (qogʻoz qirqmalari kabi) tuzilib, qismlar boʻgʻimlar atrofida aylantirib harakatlantiriladigan usul."},
+   {"t":"Anchor Point (tayanch nuqta)","d":"Qatlam aylanadigan va masshtablanadigan markaz. Cut-out’da — boʻgʻim markazi. Xossani ochish: <kbd>A</kbd>."},
+   {"t":"Pan Behind Tool","d":"Anchor Point’ni qatlam tasvirini siljitmasdan koʻchirish asbobi (Position avtomatik moslashadi). Tugma: <kbd>Y</kbd>."},
+   {"t":"Parent & Link","d":"Farzand qatlamni ota qatlamga bogʻlash: ota siljisa/aylansa, farzand ergashadi. Timeline’dagi Parent ustuni, spiral belgisi (pick whip)."},
+   {"t":"Ierarxiya","d":"Ota–farzand bogʻlanishlarining daraxti: panja → bilak → yelka → tana → Null."},
+   {"t":"Null Object","d":"Render qilinmaydigan boʻsh qatlam; boshqaruvchi (controller) va ota sifatida ishlatiladi. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>"},
+   {"t":"Root nuqtasi","d":"Butun personaj ierarxiyasining ildizi — odatda tos (umurtqaning pastki nuqtasi)."},
+   {"t":"Zaxira (overlap)","d":"Boʻgʻimda qismlarning bir-biri ostiga 15–20 px kirib turishi; aylanganda tirqish ochilmasligi uchun."},
+   {"t":"Retain Layer Sizes","d":"PSD import rejimi: har bir qatlam faqat oʻz tasviri oʻlchamida (kanvas emas) import qilinadi, Anchor Point — tasvir markazida."},
+   {"t":"Nomlash standarti","d":"Qatlam nomlari: lotin harflari, probelsiz, pastki chiziq bilan; tartib: Qism_tomon_boʻlak (Qol_old_bilak)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Qisqacha nazariy ma’lumot</h2>
+  <p class="lead-p"><b>Ishning maqsadi.</b> Cut-out animatsiya uchun personajni toʻgʻri qatlamlarga ajratish, After Effects’ga import qilish, har bir qismning tayanch nuqtasini boʻgʻimga joylashtirish va toʻliq ota-ona ierarxiyasini qurib, uni animatsiyaga tayyorlash.</p>
+
+  <h3>1. Personaj faylini qatlamlarga ajratish</h3>
+  <p>Cut-out personaj sifati uning <strong>manba faylidan</strong> boshlanadi. Personaj yon (profil) yoki 3/4 koʻrinishda chiziladi va har bir harakatlanuvchi qism alohida qatlamga ajratiladi. Boʻgʻimlarda qismlar bir-birining ostiga kirib turishi uchun <strong>zaxira</strong> qoldiriladi: masalan, bilakning yuqori uchi aylana shaklida chizilib, yelka qatlami ostiga kiradi.</p>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Personaj qatlamlarining tavsiya etilgan roʻyxati va tartibi (yuqoridan pastga)</div>
+  <table><thead><tr><th>№</th><th>Qatlam nomi</th><th>Izoh</th></tr></thead><tbody>
+   <tr><td>1</td><td><code>Qol_old_panja</code>, <code>Qol_old_bilak</code>, <code>Qol_old_yelka</code></td><td>Kameraga yaqin qoʻl – tana oldida</td></tr>
+   <tr><td>2</td><td><code>Bosh</code> (ichida: <code>Kozlar</code>, <code>Qoshlar</code>, <code>Ogiz</code>)</td><td>Yuz elementlari alohida boʻlsa – alohida qatlamlar</td></tr>
+   <tr><td>3</td><td><code>Boyin</code></td><td>Bosh ostida</td></tr>
+   <tr><td>4</td><td><code>Tana</code></td><td>Asosiy qatlam</td></tr>
+   <tr><td>5</td><td><code>Oyoq_old_panja</code>, <code>Oyoq_old_boldir</code>, <code>Oyoq_old_son</code></td><td>Yaqin oyoq</td></tr>
+   <tr><td>6</td><td><code>Oyoq_orqa_...</code>, <code>Qol_orqa_...</code></td><td>Uzoq oyoq va qoʻl – tana ortida, biroz toʻqroq rangda</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Nima uchun uzoq qoʻl-oyoq toʻqroq?</span><p>Bu — havo perspektivasi va chuqurlik belgisi: kameradan uzoqdagi qismlar biroz toʻqroq (yoki xiraroq) boʻlsa, ikki qoʻl yoki ikki oyoq bir-birining ustidan oʻtganda tomoshabin qaysi biri oldinda ekanini darhol ajratadi. Professional cut-out rigʻlarda (Toon Boom Harmony, Moho) ham shu qoida qoʻllanadi.</p></div>
+
+  <h4>Qatlam nomlarini standartlashtirish</h4>
+  <p>Fan dasturida alohida ta’kidlangan talab — <strong>obyekt nomlarini standartlashtirish</strong>. Ifodalar (expressions), Duik kabi skriptlar va jamoaviy ish qatlam nomlariga tayanadi. Qoida oddiy: <b>lotin harflari, probelsiz, oʻzbekcha maxsus belgilarsiz</b> (oʻ, gʻ, ʻ, ’ oʻrniga o, g), qismlar pastki chiziq bilan, tartib doim bir xil — <code>Qism_tomon_boʻlak</code>. Shunda roʻyxat alifbo boʻyicha ham mantiqiy guruhlanadi.</p>
+
+  <div class="widget" id="l14-name">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Qatlam nomi tekshirgich</span></div>
+    <p class="w-desc">Qatlam nomini yozing — dastur xatolarni koʻrsatadi va standart nomni taklif qiladi. Tayyor misollarni bosib koʻring.</p>
+    <div class="row"><input class="inp" id="l14-name-in" value="Qoʻl old bilak" maxlength="40" style="flex:1;min-width:0"><button class="btn sm primary" type="button" id="l14-name-b">Tekshirish</button></div>
+    <div class="row" style="margin-top:8px;gap:6px" id="l14-name-ex"><button class="btn sm" type="button">Layer 12</button><button class="btn sm" type="button">Bosh </button><button class="btn sm" type="button">oyoq-old-son</button><button class="btn sm" type="button">Ogʻiz</button><button class="btn sm" type="button">Oyoq_old_boldir</button></div>
+    <div class="nl" id="l14-name-out"></div>
+  </div>
+
+  <h3>2. Tayanch nuqtalar (Anchor Point) va boʻgʻimlar</h3>
+  <p>Har bir qism <strong>oʻz boʻgʻimi atrofida</strong> aylanishi kerak: yelka – yelka boʻgʻimi, bilak – tirsak, panja – bilak boʻgʻimi, bosh – boʻyin asosi. Buning uchun <b>Pan Behind Tool</b> (<kbd>Y</kbd>) bilan Anchor Point boʻgʻim markaziga koʻchiriladi. Tekshirish usuli oddiy: qismni Rotation bilan aylantirganda u qoʻshni qismdan <b>ajralib ketmasligi</b> kerak.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 450" role="img" aria-label="Personaj qismlari va ularning tayanch nuqtalari, tirsak kattalashtirilgan">
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M230 172 L198 228 L166 266" stroke="#5c6a86" stroke-width="22"/>
+        <path d="M234 300 L224 360 L222 424" stroke="#5c6a86" stroke-width="26"/>
+        <path d="M250 150 L250 290" stroke="#3177E0" stroke-width="58"/>
+        <path d="M250 148 L282 216 L264 285" stroke="#1d2640" stroke-width="22"/>
+        <path d="M250 280 L262 352 L268 424" stroke="#1d2640" stroke-width="26"/>
+      </g>
+      <circle cx="250" cy="88" r="42" fill="#F2C9A0" stroke="#1d2233" stroke-width="3"/>
+      <g fill="#E04848" stroke="#fff" stroke-width="2">
+        <circle cx="250" cy="130" r="9"/><circle cx="250" cy="150" r="9"/><circle cx="282" cy="216" r="9"/><circle cx="264" cy="285" r="9"/><circle cx="250" cy="280" r="9"/><circle cx="262" cy="352" r="9"/><circle cx="268" cy="424" r="9"/>
+      </g>
+      <g font-size="17" font-weight="700" fill="#E04848">
+        <text x="120" y="122">Boʻyin</text><text x="300" y="148">Yelka</text><text x="314" y="220">Tirsak</text><text x="292" y="296">Bilak</text><text x="150" y="284">Tos (root)</text><text x="294" y="356">Tizza</text><text x="294" y="428">Toʻpiq</text>
+      </g>
+      <g stroke="#E04848" stroke-width="1.5"><path d="M176 118 L241 128"/><path d="M296 144 L259 150"/><path d="M310 216 L291 216"/><path d="M290 290 L273 286"/><path d="M232 280 L241 280"/><path d="M290 352 L271 352"/><path d="M290 424 L277 424"/></g>
+      <!-- zoom -->
+      <g transform="translate(590,215)">
+        <circle r="150" class="svg-surface" stroke="#8a93a8" stroke-width="3"/>
+        <text y="-170" text-anchor="middle" font-size="18" font-weight="700" class="svg-text">Tirsak (kattalashtirilgan)</text>
+        <path d="M-110 -40 L0 0" stroke="#4a6fa8" stroke-width="56" stroke-linecap="round"/>
+        <g id="l14-fz"><path d="M0 0 L60 90" stroke="#5E83C0" stroke-width="50" stroke-linecap="round" opacity=".92"/></g>
+        <circle r="30" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+        <circle r="9" fill="#E04848" stroke="#fff" stroke-width="2"/>
+        <path d="M44 54 A70 70 0 0 0 66 26" style="stroke:var(--accent)" stroke-width="4" fill="none"/>
+        <text y="182" text-anchor="middle" font-size="15" class="svg-muted">qismlar 15–20 px ustma-ust kiradi</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Personaj qismlari va ularning tayanch nuqtalari (boʻgʻimlar) joylashuvi</figcaption>
+  </figure>
+
+  <div class="widget" id="l14-anc">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Anchor Point: notoʻgʻri va toʻgʻri joylashuv</span></div>
+    <p class="w-desc">Bilak qatlamining Anchor Point’ini (qizil nishon) sichqoncha bilan suring yoki tugmalardan birini tanlang, soʻng Rotation slayderini ±45° ga aylantiring. Tirsakda tirqish paydo boʻlsa — anchor notoʻgʻri. «Zaxira» oʻchirilsa, hatto toʻgʻri anchor’da ham tirqish koʻrinishini kuzating.</p>
+    <div class="demo"><div class="stage l14-stage"><canvas class="l14-cv" id="l14-anc-cv"></canvas></div>
+    <div class="controls">
+      <div class="seg" id="l14-anc-pre"><button type="button" data-k="c">Qatlam markazi (default)</button><button type="button" data-k="e" class="on">Tirsak (toʻgʻri)</button><button type="button" data-k="w">Bilak uchi</button></div>
+      <div class="ctrl"><label>Bilak · Rotation <output id="l14-anc-ro">0°</output></label><input id="l14-anc-r" type="range" min="-90" max="90" value="0"></div>
+      <div class="ctrl"><label>Boʻgʻimdagi zaxira (overlap) <output id="l14-anc-oo">18 px</output></label><input id="l14-anc-o" type="range" min="0" max="24" value="18"></div>
+      <div class="row"><button class="btn sm primary" type="button" id="l14-anc-p">▶ ±45° sinov</button><button class="btn sm" type="button" id="l14-anc-x">↺ Reset</button></div>
+      <p class="l14-note" id="l14-anc-txt"></p>
+    </div></div>
+  </div>
+
+  <h3>3. Ota-ona (Parent) ierarxiyasi</h3>
+  <p>Ierarxiya <strong>biologik skelet mantiqi</strong> boʻyicha quriladi: panja → bilak → yelka → tana; oyoq panjasi → boldir → son → tana; yuz elementlari → bosh → boʻyin → tana. Tana esa butun personajni boshqaruvchi Null (masalan, «Personaj_Boshqaruv») ga bogʻlanadi. Natijada tana siljiganda butun personaj siljiydi, yelka aylanganda butun qoʻl aylanadi.</p>
+  <div class="grid c2">
+  <div class="table-wrap"><div class="cap">14.2-jadval. Parent ierarxiyasi</div>
+  <table><thead><tr><th>Farzand qatlam</th><th>Ota qatlam</th></tr></thead><tbody>
+   <tr><td>Panja</td><td>Bilak</td></tr><tr><td>Bilak</td><td>Yelka</td></tr><tr><td>Yelka</td><td>Tana</td></tr>
+   <tr><td>Oyoq panjasi</td><td>Boldir</td></tr><tr><td>Boldir</td><td>Son</td></tr><tr><td>Son</td><td>Tana</td></tr>
+   <tr><td>Koʻzlar, qoshlar, ogʻiz</td><td>Bosh</td></tr><tr><td>Bosh</td><td>Boʻyin</td></tr><tr><td>Boʻyin</td><td>Tana</td></tr>
+   <tr><td>Tana</td><td>Personaj_Boshqaruv (Null)</td></tr>
+  </tbody></table></div>
+  <figure class="fig" style="margin:0">
+    <svg viewBox="0 0 400 420" role="img" aria-label="Parent ierarxiyasi daraxti">
+      <g stroke="#8a93a8" stroke-width="2" fill="none">
+        <path d="M200 46 V84"/><path d="M200 112 L70 156 M200 112 L200 156 M200 112 L330 156"/>
+        <path d="M70 184 V226 M70 254 V296 M70 324 V366"/>
+        <path d="M200 184 V226 M200 254 V296"/>
+        <path d="M330 184 V226 M330 254 V296 M330 324 V366"/>
+      </g>
+      <g font-size="13" font-weight="700" text-anchor="middle">
+        <rect x="120" y="18" width="160" height="30" rx="8" fill="#E04848"/><text x="200" y="38" fill="#fff">Personaj_Boshqaruv</text>
+        <rect x="150" y="84" width="100" height="30" rx="8" style="fill:var(--accent)"/><text x="200" y="104" fill="#14161E">Tana (root)</text>
+        <rect x="20" y="156" width="100" height="28" rx="8" fill="#3177E0"/><text x="70" y="175" fill="#fff">Yelka</text>
+        <rect x="20" y="226" width="100" height="28" rx="8" fill="#3177E0"/><text x="70" y="245" fill="#fff">Bilak</text>
+        <rect x="20" y="296" width="100" height="28" rx="8" fill="#3177E0"/><text x="70" y="315" fill="#fff">Panja</text>
+        <rect x="150" y="156" width="100" height="28" rx="8" fill="#F5C342"/><text x="200" y="175" fill="#1d2233">Boʻyin</text>
+        <rect x="150" y="226" width="100" height="28" rx="8" fill="#F5C342"/><text x="200" y="245" fill="#1d2233">Bosh</text>
+        <rect x="140" y="296" width="120" height="28" rx="8" fill="#F5C342"/><text x="200" y="315" fill="#1d2233">Koʻz, qosh, ogʻiz</text>
+        <rect x="280" y="156" width="100" height="28" rx="8" fill="#2EA86E"/><text x="330" y="175" fill="#fff">Son</text>
+        <rect x="280" y="226" width="100" height="28" rx="8" fill="#2EA86E"/><text x="330" y="245" fill="#fff">Boldir</text>
+        <rect x="280" y="296" width="100" height="28" rx="8" fill="#2EA86E"/><text x="330" y="315" fill="#fff">Oyoq panjasi</text>
+      </g>
+      <text x="200" y="400" text-anchor="middle" font-size="13" class="svg-muted">Strelka yoʻnalishi: ota → farzand (har bir qoʻl/oyoq uchun takrorlanadi)</text>
+    </svg>
+    <figcaption><b>14.2-rasm.</b> Ierarxiya daraxti (qoʻshimcha sxema)</figcaption>
+  </figure>
+  </div>
+
+  <div class="callout note"><span class="ct">Eslatma</span><p>Parent bogʻlanishini oʻrnatishdan oldin barcha qatlamlarning <b>Rotation qiymati 0°</b> va <b>Scale 100%</b> boʻlishi kerak. Aks holda farzand qatlam bogʻlangan zahoti siljib yoki burilib ketishi mumkin.</p></div>
+  <div class="callout def"><span class="ct">Bu qoida qayerdan keladi? (qoʻshimcha)</span><p>Parent’dan keyin farzandning Position, Rotation va Scale qiymatlari <b>ota koordinatalar tizimida</b> hisoblanadi: <code>Dunyo = Ota_transformatsiyasi × Farzand_lokal</code>. Bogʻlash paytida AE farzandni joyida qoldirish uchun uning qiymatlarini qayta hisoblaydi — masalan, ota Scale 80% boʻlsa, farzand Scale 125% boʻlib qoladi, ota 20° burilgan boʻlsa, farzand −20° oladi. Keyinchalik otani 100% / 0° ga qaytarsangiz, farzand <b>«sakrab»</b> kattalashadi yoki buriladi. Shu sababli rig doim «toza» (0° / 100%) holatda quriladi — buni quyidagi namoyishda koʻring.</p></div>
+
+  <div class="widget" id="l14-pz">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Nima uchun avval 0° va 100%?</span></div>
+    <p class="w-desc">1) Yelka (ota) qatlamiga Scale va Rotation bering. 2) «Bogʻlash» bilan bilakni yelkaga Parent qiling — bilakning qiymatlari qanday oʻzgarganiga qarang. 3) «Otani tozalash» bilan yelkani 0° / 100% ga qaytaring — bilak «sakraydi».</p>
+    <div class="demo"><div class="stage l14-stage"><canvas class="l14-cv" id="l14-pz-cv"></canvas></div>
+    <div class="controls">
+      <div class="ctrl"><label>Yelka · Scale <output id="l14-pz-so">80%</output></label><input id="l14-pz-s" type="range" min="50" max="150" value="80"></div>
+      <div class="ctrl"><label>Yelka · Rotation <output id="l14-pz-ro">20°</output></label><input id="l14-pz-r" type="range" min="-60" max="60" value="20"></div>
+      <div class="row"><button class="btn sm primary" type="button" id="l14-pz-b">🔗 Bogʻlash</button><button class="btn sm" type="button" id="l14-pz-c">Otani tozalash</button><button class="btn sm" type="button" id="l14-pz-x">↺ Reset</button></div>
+      <div class="table-wrap" style="margin:0"><table><thead><tr><th>Bilak</th><th>Parent</th><th>Rotation</th><th>Scale</th></tr></thead><tbody><tr><td>qiymat</td><td id="l14-pz-tp">None</td><td id="l14-pz-tr">0°</td><td id="l14-pz-ts">100%</td></tr></tbody></table></div>
+      <p class="l14-note" id="l14-pz-txt"></p>
+    </div></div>
+  </div>
+
+  <div class="widget" id="l14-hier">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Ierarxiya konstruktori: Parent ustuni simulyatori</span></div>
+    <p class="w-desc">Har bir qatlamning Parent’ini roʻyxatdan tanlang (AE’dagi Parent ustuni kabi). Qatorni bosib qatlamni tanlang va Rotation’ni aylantiring — farzandlari ergashishini koʻring. Null (qizil kvadrat)ni sahnada sudrang. «Tekshirish» xatolarni koʻrsatadi; «Salom pozasi» — kutilgan natija animatsiyasi.</p>
+    <div class="demo"><div class="stage l14-stage"><canvas class="l14-cv" id="l14-hier-cv"></canvas></div>
+    <div class="controls">
+      <div class="hl" id="l14-hier-list"></div>
+      <div class="ctrl"><label>Tanlangan: <b id="l14-hier-sn">Qol_old_yelka</b> · Rotation <output id="l14-hier-ro">0°</output></label><input id="l14-hier-r" type="range" min="-180" max="180" value="0"></div>
+      <div class="row"><button class="btn sm" type="button" id="l14-hier-auto">✔ Jadval boʻyicha bogʻlash</button><button class="btn sm" type="button" id="l14-hier-chk">🔍 Tekshirish</button></div>
+      <div class="row"><button class="btn sm primary" type="button" id="l14-hier-p">▶ Salom pozasi</button><button class="btn sm" type="button" id="l14-hier-x">↺ Reset (None)</button></div>
+      <p class="l14-note" id="l14-hier-txt"></p>
+    </div></div>
+  </div>
+</section>
+<section class="sec" data-toc="AE interfeysi" data-sub="Oynalar va tugmalar">
+  <h2>Ishda kerak boʻladigan oynalar va tugmalar</h2>
+  <div class="w-hotspot" data-title="Timeline: Parent ustuni va Pan Behind Tool (AE CC 2018)">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="After Effects Timeline va asboblar paneli">
+      <rect width="1000" height="560" fill="#1E1E1E"/>
+      <rect width="1000" height="26" fill="#2B2B2B"/><text x="12" y="18" fill="#BDBDBD" font-size="13" font-family="Segoe UI,sans-serif">File  Edit  Composition  Layer  Effect  Animation  View  Window  Help</text>
+      <rect y="26" width="1000" height="40" fill="#2B2B2B"/>
+      <g font-family="Segoe UI,sans-serif" font-size="15" fill="#cfcfcf"><text x="16" y="52">⌂  ➤  ✋  🔍  ⟲</text></g>
+      <rect x="128" y="32" width="30" height="28" rx="4" fill="#3A3A3A" stroke="#2D8CEB"/><text x="135" y="52" font-size="15" fill="#fff" font-family="Segoe UI,sans-serif">⊕</text>
+      <g font-family="Segoe UI,sans-serif" font-size="15" fill="#cfcfcf"><text x="170" y="52">▭  ✒  T  ✎  ⌫  ✿  📌</text></g>
+      <rect x="10" y="74" width="300" height="250" fill="#232323"/><text x="20" y="94" fill="#ddd" font-size="13" font-family="Segoe UI,sans-serif">Project</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#bbb"><rect x="20" y="104" width="280" height="22" fill="#2D2D2D"/><text x="28" y="120">🎞 Personaj</text><rect x="20" y="128" width="280" height="22" fill="#2D2D2D"/><text x="28" y="144">📁 Personaj Layers</text><rect x="20" y="152" width="280" height="22" fill="#2D2D2D"/><text x="28" y="168">🎞 Personaj_Tayyor</text></g>
+      <rect x="320" y="74" width="670" height="250" fill="#191919"/>
+      <rect x="440" y="88" width="430" height="222" fill="#5C6B7F"/>
+      <g stroke-linecap="round" fill="none"><path d="M650 140 L650 240" stroke="#3177E0" stroke-width="44"/><path d="M650 140 L690 190 L676 238" stroke="#1d2640" stroke-width="16"/><path d="M640 236 L636 300 M660 236 L668 300" stroke="#30405f" stroke-width="18"/></g>
+      <circle cx="650" cy="112" r="26" fill="#F2C9A0" stroke="#1d2233" stroke-width="2"/>
+      <g stroke="#fff" stroke-width="1.5"><circle cx="690" cy="190" r="8" fill="none"/><path d="M680 190 h20 M690 180 v20"/></g>
+      <rect y="332" width="1000" height="228" fill="#232323"/>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#9a9a9a"><text x="16" y="352">#   Layer Name</text><text x="330" y="352">Parent &amp; Link</text></g>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#d8d8d8">
+        <rect x="0" y="360" width="600" height="24" fill="#2A2A2A"/><text x="16" y="377">1   ☐ Personaj_Boshqaruv</text><text x="350" y="377">◎  None ▾</text>
+        <rect x="0" y="386" width="600" height="24" fill="#2F3B52"/><text x="16" y="403">2   Qol_old_panja</text><text x="350" y="403">◎  3. Qol_old_bilak ▾</text>
+        <rect x="0" y="412" width="600" height="24" fill="#2A2A2A"/><text x="16" y="429">3   Qol_old_bilak</text><text x="350" y="429">◎  4. Qol_old_yelka ▾</text>
+        <rect x="0" y="438" width="600" height="24" fill="#2A2A2A"/><text x="16" y="455">4   Qol_old_yelka</text><text x="350" y="455">◎  6. Tana ▾</text>
+        <rect x="0" y="464" width="600" height="24" fill="#2A2A2A"/><text x="16" y="481">5   Bosh</text><text x="350" y="481">◎  None ▾</text>
+        <rect x="0" y="490" width="600" height="24" fill="#2A2A2A"/><text x="16" y="507">6   Tana</text><text x="350" y="507">◎  1. Personaj_Boshqaruv ▾</text>
+        <text x="40" y="540" fill="#9a9a9a">▾ Transform:  Anchor Point 12,8   Position 690,190   Scale 100%   Rotation 0x+0,0°</text>
+      </g>
+      <rect x="600" y="340" width="400" height="220" fill="#1F1F1F"/><rect x="760" y="340" width="1" height="220" fill="#2D8CEB"/>
+    </svg>
+    <script type="application/json">
+    [{"x":14.3,"y":8.2,"t":"Pan Behind (Anchor Point) Tool — Y","d":"Anchor Point’ni tasvirni siljitmasdan koʻchiradi. Tanlangan qatlam ustida nishon belgisini boʻgʻim markaziga suring."},
+     {"x":69,"y":34,"t":"Anchor Point nishoni","d":"Qatlam aylanish markazi. Bu yerda — tirsak boʻgʻimida (toʻgʻri)."},
+     {"x":16,"y":24,"t":"Import natijasi","d":"Composition – Retain Layer Sizes: alohida kompozitsiya (Personaj) va qatlamlar papkasi (Personaj Layers)."},
+     {"x":16,"y":29,"t":"Personaj_Tayyor","d":"Rig qilinmagan asl holat nusxasi (Ctrl+D) — keyingi laboratoriyalar uchun."},
+     {"x":35,"y":66,"t":"Parent & Link ustuni","d":"Spiral (pick whip) ni ota qatlamga sudrang yoki ochiluvchi roʻyxatdan tanlang. Ustun koʻrinmasa: Timeline sarlavhasida oʻng tugma → Columns → Parent & Link (Shift+F4)."},
+     {"x":40,"y":86,"t":"Xato: Bosh → None","d":"Bosh hech kimga bogʻlanmagan — tana siljiganda bosh joyida qoladi. Toʻgʻrisi: Bosh → Boyin."},
+     {"x":9,"y":64.5,"t":"Null Object","d":"Personaj_Boshqaruv — render qilinmaydi, butun personajni siljitadi. Layer → New → Null Object."},
+     {"x":40,"y":96.5,"t":"Transform xossalari","d":"Parent’dan oldin: Rotation 0°, Scale 100%. A — Anchor Point, P — Position, S — Scale, R — Rotation."}]
+    </script>
+  </div>
+  <div class="w-kbd" data-title="Laboratoriya tugmalari trenajyori"><script type="application/json">
+  [{"k":"Y","d":"Pan Behind (Anchor Point) Tool"},{"k":"Ctrl+I","d":"Fayl import qilish"},{"k":"A","d":"Anchor Point xossasini ochish"},{"k":"R","d":"Rotation xossasini ochish"},{"k":"S","d":"Scale xossasini ochish"},{"k":"P","d":"Position xossasini ochish"},{"k":"Ctrl+Alt+Shift+Y","d":"Yangi Null Object"},{"k":"Shift+F4","d":"Parent ustunini koʻrsatish/yashirish"},{"k":"Ctrl+D","d":"Qatlam yoki kompozitsiya nusxasi"},{"k":"Ctrl+Alt+Home","d":"Anchor Point’ni qatlam markaziga qaytarish"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Namunaviy topshiriq" data-sub="Bosqichma-bosqich">
+  <h2>Namunaviy topshiriq</h2>
+  <div class="timer" data-min="45" data-label="Namunaviy topshiriq uchun"></div>
+
+  <h3>Topshiriq 14.1. Personaj faylini tayyorlash va import</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Ish papkasini yarating</div><p>Diskda <b>«Lab14_Familiya»</b> papkasini oching; ichida <code>PSD</code>, <code>AE</code>, <code>Render</code> kichik papkalari boʻlsin. Barcha fayllar shu yerda saqlansa, loyiha boshqa kompyuterda ham «Missing footage» xatosiz ochiladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Chizish yoki tayyorlash</div><p>Photoshop’da (yoki Illustrator’da) personajni <b>14.1-jadvaldagi</b> qismlarga ajrating — har bir harakatlanuvchi qism alohida qatlam. Personaj profil yoki 3/4 rakursda. Qatlam nomlarida <b>probel va oʻzbekcha maxsus belgilar</b> (oʻ, gʻ, ʻ) ishlatmang: <code>Qol_old_bilak</code> ✔, <code>Qoʻl old bilak</code> ✘.</p><p>Uzoqdagi qoʻl va oyoq (<code>_orqa_</code>) qatlamlarini biroz toʻqroq rangga boʻyang va tana ostiga joylang.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Zaxiralarni tekshirish</div><p>Har bir boʻgʻimda qismlar <b>15–20 px</b> ustma-ust kirib turganini tekshiring. Masalan, bilakning yuqori uchini aylana shaklida chizib, yelka qatlami ostiga kiriting. Tekshirish usuli: Photoshop’da bilak qatlamini <kbd>Ctrl</kbd>+<kbd>T</kbd> bilan tirsak atrofida 45° buring — tirqish koʻrinmasligi kerak, keyin <kbd>Esc</kbd>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Saqlash</div><p>Faylni <span class="menu">File → Save As</span> orqali <b>«Personaj.psd»</b> nomi bilan <code>PSD</code> papkasiga saqlang. Qatlamlarni birlashtirmang (Flatten qilmang), qatlam effektlari boʻlsa — ular AE’da ham saqlanadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">After Effects’ga import</div><p>After Effects’da <span class="menu">File → Import → File…</span> («Файл → Импорт → Файл») yoki <kbd>Ctrl</kbd>+<kbd>I</kbd>. «Personaj.psd» ni tanlang va oynada <b>Import As: Composition – Retain Layer Sizes</b> («Композиция – сохранить размеры слоев») ni belgilang → <b>Import</b>. Keyingi dialogda <i>Editable Layer Styles</i> qoldiring → <b>OK</b>.</p><p>Project panelida <b>Personaj</b> kompozitsiyasi va <b>Personaj Layers</b> papkasi paydo boʻladi. Kompozitsiyani ikki marta bosib oching va qatlamlar tartibi 14.1-jadvaldagidek ekanini tekshiring.</p></div></li>
+  </ol>
+  <div class="dodont"><div class="do"><h4>Retain Layer Sizes</h4><ul><li>Har bir qatlam faqat oʻz tasviri oʻlchamida.</li><li>Anchor Point — qism markazida (boʻgʻimga yaqin).</li><li>Boʻgʻimga koʻchirish oson.</li></ul></div><div class="dont"><h4>Footage / Merged / Document Size</h4><ul><li>Footage: bitta tekis tasvir — qismlar yoʻq.</li><li>Composition (Document Size): har qatlam butun kanvas oʻlchamida, Anchor Point — kanvas markazida, boʻgʻimdan uzoqda.</li></ul></div></div>
+
+  <h3>Topshiriq 14.2. Tayanch nuqtalarni joylashtirish</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Kattalashtirish va Pan Behind Tool</div><p>Composition oynasini <b>200–400%</b> ga kattalashtiring (<kbd>.</kbd> / <kbd>,</kbd> yoki pastdagi Magnification menyusi). <kbd>Y</kbd> tugmasini bosing — <b>Pan Behind (Anchor Point) Tool</b> («Инструмент ’Перемещение назад’») tanlanadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Har bir qatlamning Anchor Point’ini boʻgʻimga suring</div><p>Qatlamni tanlang (Timeline’da yoki sahnada) va nishon belgisini boʻgʻim markaziga suring: <code>Qol_old_yelka</code> → yelka boʻgʻimi, <code>Qol_old_bilak</code> → tirsak, <code>Qol_old_panja</code> → bilak boʻgʻimi, <code>Bosh</code> → boʻyin asosi, <code>Boyin</code> → yelka chizigʻi, <code>Oyoq_old_son</code> → chanoq-son boʻgʻimi, <code>Oyoq_old_boldir</code> → tizza, <code>Oyoq_old_panja</code> → toʻpiq. Yuz elementlari (koʻz, qosh, ogʻiz) uchun — ularning oʻz markazi.</p><p>Pan Behind Tool Anchor Point bilan birga Position’ni ham moslab oʻzgartiradi, shuning uchun tasvir joyidan qimirlamaydi. Agar <kbd>A</kbd> bilan Anchor Point qiymatini qoʻlda yozsangiz — tasvir siljiydi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Tekshirish: ±45°</div><p>Har bir qatlamda <kbd>R</kbd> bosib Rotation’ni <b>+45°</b>, keyin <b>−45°</b> ga oʻzgartiring. Qism boʻgʻim atrofida toʻgʻri aylanishi, qoʻshni qismdan ajralib ketmasligi va tirqish ochilmasligi kerak. Soʻng qiymatni <b>0°</b> ga qaytaring. (Yuqoridagi «Anchor Point» namoyishida buni brauzerda sinab koʻrdingiz.)</p></div></li>
+    <li><div class="st-card"><div class="st-title">Tana markazi — root</div><p><code>Tana</code> qatlamining Anchor Point’ini <b>tos qismiga</b> (umurtqaning pastki nuqtasi) qoʻying — bu personajning <b>«root»</b> nuqtasi boʻladi. Tana egilganda u tos atrofida aylanadi, xuddi tirik odamdagidek.</p></div></li>
+  </ol>
+
+  <h3>Topshiriq 14.3. Ierarxiyani qurish va sinash</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Transformatsiyalarni tekshirish</div><p>Barcha qatlamlarni tanlang (<kbd>Ctrl</kbd>+<kbd>A</kbd>), <kbd>R</kbd> keyin <kbd>Shift</kbd>+<kbd>S</kbd> — Rotation va Scale bir vaqtda ochiladi. Hammasida <b>Rotation 0°</b>, <b>Scale 100%</b> ekanini tekshiring (yoki quyidagi skriptni ishga tushiring).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Bogʻlash (pick whip)</div><p>Parent ustuni koʻrinmasa — <kbd>Shift</kbd>+<kbd>F4</kbd>. <b>14.2-jadvaldagi tartibda</b> har bir farzand qatlamning Parent ustunidagi <b>spiral belgisini</b> ota qatlamga sudrang (pick whip) yoki ochiluvchi roʻyxatdan tanlang. Pastdan yuqoriga ishlang: avval panja → bilak, bilak → yelka, yelka → tana; keyin oyoqlar; keyin yuz → bosh → boʻyin → tana.</p><p>Bir nechta qatlamni (masalan, koʻz, qosh, ogʻiz) birga tanlab, bittasining spiralini Bosh’ga sudrasangiz — hammasi bir vaqtda bogʻlanadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Boshqaruv null’i</div><p><span class="menu">Layer → New → Null Object</span> («Слой → Создать → Пустой объект»), <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. Null’ni <b>tos nuqtasiga</b> qoʻying (uning Anchor Point’i yuqori chap burchakda — Position bilan tosga moslang), <kbd>Enter</kbd> bosib nomini <b>«Personaj_Boshqaruv»</b> qiling va <code>Tana</code>ni unga bogʻlang. Null’ga yorliq rangi bering (masalan, qizil) — kontrollerlar koʻzga tashlanib tursin.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Sinov pozasi</div><p><b>Faqat Rotation</b> xossalari bilan personajni <b>salomlashish</b> pozasiga keltiring: yelkani koʻtaring (≈ −120°…−140°), bilakni buking (≈ −30°…−50°), panjani biroz qayiring, boshni biroz egang (≈ 8–12°). Soʻng <code>Personaj_Boshqaruv</code>ni siljiting — butun personaj birga yurishi kerak. Natija pastdagi «Ierarxiya konstruktori»dagi «Salom pozasi»ga oʻxshashi kerak.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Saqlash</div><p>Rigʻlanmagan asl holatni <b>«Personaj_Tayyor»</b> kompozitsiyasi sifatida nusxalab saqlang: Project panelida kompozitsiyani tanlab <kbd>Ctrl</kbd>+<kbd>D</kbd>, nomini oʻzgartiring. Sinov pozasidagi Rotation qiymatlarini «Personaj_Tayyor»da 0° ga qaytaring — u keyingi ishlarda (15–17-laboratoriyalar) ishlatiladi. Loyihani <span class="menu">File → Save As</span> → <code>AE/Lab14_Familiya.aep</code>.</p></div></li>
+  </ol>
+
+  <h3>Yordamchi skript: transformatsiya va nomlarni tekshirish</h3>
+  <p>Quyidagi ExtendScript faol kompozitsiyadagi har bir qatlamni tekshiradi va Rotation ≠ 0°, Scale ≠ 100% yoki nomida probel/apostrof boʻlgan qatlamlarni roʻyxatlaydi. Faylni <code>Tekshir.jsx</code> nomi bilan saqlab, <span class="menu">File → Scripts → Run Script File…</span> («Файл → Сценарии → Запустить файл сценария») orqali ishga tushiring.</p>
+  <div class="l14-code"><button class="btn sm" type="button" data-copy="l14-js1">⧉ Nusxa olish</button><pre id="l14-js1"><span class="c">// Tekshir.jsx — Lab 14: rig oldidan qatlamlarni tekshirish (AE CC 2018+)</span>
+var comp = app.project.activeItem;
+if (!(comp instanceof CompItem)) {
+    alert("Avval kompozitsiyani oching yoki tanlang.");
+} else {
+    var rep = [];
+    for (var i = 1; i &lt;= comp.numLayers; i++) {
+        var L = comp.layer(i);
+        var t = L.property("ADBE Transform Group");
+        var r = t.property("ADBE Rotate Z").value;   <span class="c">// Rotation</span>
+        var s = t.property("ADBE Scale").value;      <span class="c">// [x, y] foizda</span>
+        var bad = [];
+        if (r !== 0) bad.push("Rotation=" + r + "°");
+        if (s[0] !== 100 || s[1] !== 100) bad.push("Scale=" + s[0] + "/" + s[1] + "%");
+        if (/[\sʻ’'`]/.test(L.name)) bad.push("nomda probel yoki belgi");
+        if (bad.length) rep.push(i + ". " + L.name + " — " + bad.join(", "));
+    }
+    alert(rep.length ? "Tuzatish kerak:\n" + rep.join("\n")
+                     : "Hammasi toza: 0° / 100% / nomlar standart.");
+}</pre></div>
+  <p>Toʻgʻri nomlashning foydasi ifodalarda koʻrinadi. Masalan, Null’ga <span class="menu">Effect → Expression Controls → Angle Control</span> qoʻshib, nomini «Bosh_burilish» qiling va <code>Bosh</code> qatlamining Rotation’iga (<kbd>Alt</kbd> + sekundomer) quyidagini yozing — boshni Null’dagi bitta burchak bilan boshqarasiz:</p>
+  <div class="l14-code"><button class="btn sm" type="button" data-copy="l14-js2">⧉ Nusxa olish</button><pre id="l14-js2"><span class="c">// Bosh → Transform → Rotation (ifoda)</span>
+value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
+<span class="c">// Nomlar harf registrini hisobga oladi: "personaj_boshqaruv" ≠ "Personaj_Boshqaruv".</span>
+<span class="c">// Qoʻlda yozilgan yoki boshqa loyihadan koʻchirilgan ifodalar nom oʻzgarsa buziladi.</span></pre></div>
+  <script>(function(){ Array.prototype.forEach.call(document.querySelectorAll('.l14-code button[data-copy]'),function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.dataset.copy).textContent; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Nusxalandi'; setTimeout(function(){ b.textContent='⧉ Nusxa olish'; },1500); }).catch(function(){}); }catch(e){} }); }); })();</script>
+</section>
+
+<section class="sec" data-toc="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Sinov ishlari</h2>
+  <p class="lead-p">Quyidagi 10 ta sinovni After Effects’da ketma-ket bajaring. Har birida avval natijani taxmin qiling, keyin tekshiring va izoh bilan solishtiring. Sinovlar uchun «Personaj» kompozitsiyasining nusxasidan foydalaning (<kbd>Ctrl</kbd>+<kbd>D</kbd>), asl rig buzilmasin.</p>
+  <div class="w-trials" data-title="Personajni tayyorlash boʻyicha 10 ta sinov"><script type="application/json">
+  [
+   {"t":"Import rejimlarini solishtiring","time":"4 daq",
+    "task":"<ol><li><kbd>Ctrl</kbd>+<kbd>I</kbd> bilan «Personaj.psd» ni <b>Composition</b> (Document Size) rejimida import qiling.</li><li>Yana bir marta <b>Composition – Retain Layer Sizes</b> rejimida import qiling.</li><li>Ikkala kompozitsiyada <code>Qol_old_bilak</code> qatlamini tanlab, <kbd>A</kbd> bosing va Anchor Point qiymati hamda sahnadagi nishonni solishtiring.</li></ol>",
+    "observe":"Anchor Point nishoni qayerda turibdi va qatlam chegarasi (ramka) qanday oʻlchamda?",
+    "predict":{"q":"Document Size rejimida bilakning Anchor Point’i qayerda boʻladi?","o":["Bilak markazida","Kompozitsiya (kanvas) markazida","Bilakning yuqori uchida"],"a":1},
+    "result":"Document Size’da har bir qatlam butun kanvas oʻlchamida, Anchor Point — kanvas markazida (koʻpincha tana oʻrtasida). Retain Layer Sizes’da ramka bilak atrofida, nishon — bilak markazida.",
+    "why":"Document Size rejimida PSD’ning har bir qatlami kanvas oʻlchamidagi shaffof tasvir sifatida keladi, shuning uchun uning markazi kanvas markaziga toʻgʻri keladi. Retain Layer Sizes har bir qatlamni oʻz piksellari chegarasida qirqadi — Anchor Point boʻgʻimga yaqin boʻlib, uni koʻchirish oson. Cut-out uchun doim Retain Layer Sizes tanlanadi."},
+   {"t":"Anchor Point’ni notoʻgʻri qoldiring","time":"3 daq",
+    "task":"<ol><li>Retain Layer Sizes kompozitsiyasida <code>Qol_old_bilak</code> ni tanlang (Anchor Point hali bilak markazida).</li><li><kbd>R</kbd> bosib Rotation’ni <b>45°</b> qiling.</li></ol>",
+    "observe":"Bilakning yuqori uchi tirsakda qoladimi?",
+    "predict":{"q":"Bilak markaz atrofida 45° aylansa nima boʻladi?","o":["Tirsakdan ajralib, «propeller» kabi aylanadi","Tirsak atrofida toʻgʻri bukiladi","Hech narsa oʻzgarmaydi"],"a":0},
+    "result":"Bilak oʻz oʻrtasi atrofida aylanadi: yuqori uchi tirsakdan chiqib ketadi, yelka bilan orada tirqish va siljish paydo boʻladi.",
+    "why":"Rotation doim Anchor Point atrofida bajariladi. Tirsakda aylanish uchun aylanish markazi tirsak boʻgʻimida boʻlishi kerak — shuning uchun Pan Behind Tool bilan Anchor Point boʻgʻimga koʻchiriladi. Rotation’ni 0° ga qaytaring.",
+    "more":"Endi Anchor Point’ni bilakning pastki uchiga (panjaga) qoʻyib, yana 45° buring — bu ham notoʻgʻri ekanini koʻring."},
+   {"t":"Pan Behind Tool va A orqali qoʻlda yozishni solishtiring","time":"4 daq",
+    "task":"<ol><li><code>Qol_old_yelka</code>: <kbd>Y</kbd> bilan Anchor Point’ni yelka boʻgʻimiga suring. <kbd>A</kbd> va <kbd>P</kbd> qiymatlariga qarang.</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> bilan bekor qiling.</li><li>Endi <kbd>A</kbd> ochib, Anchor Point qiymatini qoʻlda (masalan, Y ni 20 px kamaytirib) yozing.</li></ol>",
+    "observe":"Qaysi holatda tasvirning oʻzi sahnada siljiydi?",
+    "predict":{"q":"Anchor Point qiymatini qoʻlda oʻzgartirsangiz nima boʻladi?","o":["Faqat nishon siljiydi, tasvir joyida qoladi","Tasvir teskari tomonga siljiydi","Qatlam masshtabi oʻzgaradi"],"a":1},
+    "result":"Pan Behind Tool’da Anchor Point va Position birga oʻzgaradi — tasvir joyida qoladi. Qoʻlda yozilganda faqat Anchor Point oʻzgaradi va tasvir teskari tomonga siljiydi.",
+    "why":"Qatlam sahnadagi joyi formula bilan aniqlanadi: tasvir nuqtasi = Position + (piksel − Anchor Point). Anchor Point 20 px oshsa, butun tasvir 20 px teskari tomonga suriladi. Pan Behind Tool buni kompensatsiya qilib Position’ni ham shuncha oʻzgartiradi. Shu sababli rigʻda Anchor Point faqat <kbd>Y</kbd> bilan koʻchiriladi."},
+   {"t":"Zaxirasiz boʻgʻim","time":"4 daq",
+    "task":"<ol><li>Photoshop’da bilak qatlamining yuqori yumaloq uchini Eraser bilan kesib, tekis qiling (zaxira yoʻq) va saqlang.</li><li>AE’da <span class=\"menu\">File → Reload Footage</span> (yoki footage avtomatik yangilanadi).</li><li>Bilakni tirsakda (toʻgʻri anchor) 60° buring.</li></ol>",
+    "observe":"Tirsakning tashqi tomoniga qarang.",
+    "predict":{"q":"Anchor Point toʻgʻri boʻlsa ham, zaxirasiz boʻgʻimda nima koʻrinadi?","o":["Hech qanday muammo boʻlmaydi","Tirsakning tashqi tomonida uchburchak tirqish ochiladi","Bilak yelkadan ajralib ketadi"],"a":1},
+    "result":"Tirsakning tashqi tomonida fon koʻrinadigan uchburchak «teshik» paydo boʻladi; ichki tomonda esa qismlar ortiqcha ustma-ust tushadi.",
+    "why":"Tekis kesilgan uchlar aylanganda burchakdan ochiladi. Aylana shaklidagi uch (radiusi ≈ qoʻl qalinligining yarmi) aylanish markazi atrofida simmetrik boʻlgani uchun har qanday burchakda yelka ostini toʻldirib turadi. Shuning uchun boʻgʻimlarda 15–20 px zaxira va yumaloq uch qoldiriladi. Photoshop’da <kbd>Ctrl</kbd>+<kbd>Z</kbd> bilan asl holatni qaytaring."},
+   {"t":"Ierarxiyasiz yelkani aylantiring","time":"2 daq",
+    "task":"<ol><li>Hali hech qanday Parent oʻrnatilmagan holatda <code>Qol_old_yelka</code> ni −90° ga buring.</li></ol>",
+    "observe":"Bilak va panja nima qiladi?",
+    "predict":{"q":"Yelka koʻtarilganda bilak va panja…","o":["Joyida qoladi — qoʻl «uziladi»","Yelka bilan birga koʻtariladi","Tana bilan birga siljiydi"],"a":0},
+    "result":"Faqat yelka koʻtariladi; bilak va panja eski joyida qoladi, qoʻl boʻlaklarga ajraladi.",
+    "why":"Bogʻlanmagan qatlamlar bir-biridan mustaqil. Haqiqiy qoʻlda yelka harakati butun qoʻlni olib ketadi — shuni takrorlash uchun Parent zanjiri (panja → bilak → yelka) quriladi. Bu toʻgʻri kinematika (FK) asosi: ota aylansa, farzandlar ergashadi."},
+   {"t":"Scale 80% boʻlgan otaga bogʻlang","time":"4 daq",
+    "task":"<ol><li><code>Qol_old_yelka</code> ning Scale’ini 80% qiling.</li><li><code>Qol_old_bilak</code> ni unga Parent qiling. Bilakning Scale qiymatiga qarang (<kbd>S</kbd>).</li><li>Yelkaning Scale’ini 100% ga qaytaring.</li></ol>",
+    "observe":"Bogʻlangandan keyin bilakning Scale qiymati va oxirgi qadamdagi oʻlchami.",
+    "predict":{"q":"3-qadamdan keyin bilak qanday koʻrinadi?","o":["Oʻzgarmaydi","Kichrayib qoladi (80%)","Kattalashib ketadi (125% atrofida)"],"a":2},
+    "result":"Bogʻlash paytida bilak Scale = 125% boʻlib qoladi (sahnada oʻzgarmaydi). Yelka 100% ga qaytgach bilak 1,25 marta kattalashib ketadi.",
+    "why":"Farzandning sahnadagi oʻlchami = ota Scale × farzand Scale. AE bogʻlash paytida koʻrinishni saqlash uchun 100 / 0,8 = 125% yozadi. Ota «tozalanganda» bu kompensatsiya ortiqcha boʻlib qoladi. Qoida: Parent’dan oldin hammasi Scale 100%, Rotation 0°. (Brauzerdagi «Nima uchun avval 0° va 100%?» namoyishi aynan shu.)",
+    "more":"Xuddi shuni Rotation 20° bilan takrorlang: farzand −20° oladi."},
+   {"t":"Jadval boʻyicha toʻliq ierarxiya va «tana» sinovi","time":"5 daq",
+    "task":"<ol><li>14.2-jadval boʻyicha barcha Parent bogʻlanishlarini oʻrnating (Null hali yoʻq).</li><li><code>Tana</code> ni <kbd>P</kbd> bilan 100 px oʻngga suring, keyin Rotation’ni 15° qiling.</li></ol>",
+    "observe":"Qaysi qatlamlar tanaga ergashadi va tana qaysi nuqta atrofida egiladi?",
+    "predict":{"q":"Tana 15° egilganda qayerda aylanadi?","o":["Tos (root) atrofida — Anchor Point u yerda","Bosh atrofida","Kompozitsiya markazida"],"a":0},
+    "result":"Bosh, qoʻllar, oyoqlar — hammasi tanaga ergashadi; tana tos atrofida egiladi, oyoqlar ham tos bilan birga buriladi.",
+    "why":"Tana ierarxiyaning ildizi (root) — barcha zanjirlar unga bogʻlangan. Tana Anchor Point’i tosda boʻlgani uchun egilish tabiiy: yuqori qism oldinga egiladi. E’tibor bering: oyoqlar ham burilib yerdan uziladi — shuning uchun professional rigʻda oyoqlar keyinchalik IK bilan yerga «mixlanadi» (17-laboratoriya)."},
+   {"t":"Null kontroller qoʻshing","time":"3 daq",
+    "task":"<ol><li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> bilan Null yarating, nomini <code>Personaj_Boshqaruv</code> qiling, tos nuqtasiga qoʻying.</li><li><code>Tana</code> → Null bogʻlang.</li><li>Null’ni siljiting, Scale’ini 50% qiling, keyin <span class=\"menu\">Composition → Add to Render Queue</span> ni ochib, Null render boʻladimi-yoʻqmi koʻring (yoki <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> bilan kadrni saqlang).</li></ol>",
+    "observe":"Null qizil ramkasi renderda koʻrinadimi? Personaj Null Scale’iga qanday javob beradi?",
+    "predict":{"q":"Null Object renderda qanday koʻrinadi?","o":["Qizil kvadrat sifatida","Umuman koʻrinmaydi","Shaffof oq kvadrat sifatida"],"a":1},
+    "result":"Butun personaj Null bilan birga siljiydi va 50% ga kichrayadi; renderda Null koʻrinmaydi.",
+    "why":"Null Object — render qilinmaydigan boʻsh qatlam, faqat transformatsiyani uzatadi. Shuning uchun u ideal kontroller: personajni sahna boʻylab olib yurish, kattalashtirish, umumiy burish uchun. Null Scale’ini 100% ga qaytaring.",
+    "more":"Null’ni oʻchirib (Delete) koʻring: Tana’ning Parent’i avtomatik None boʻladi, personaj esa joyida qoladi."},
+   {"t":"Pick whip bilan halqa (sikl) yaratishga urinib koʻring","time":"2 daq",
+    "task":"<ol><li><code>Qol_old_yelka</code> Parent’i <code>Tana</code> boʻlsin.</li><li>Endi <code>Tana</code> ning Parent ustunidagi spiralni <code>Qol_old_panja</code> ga sudrang.</li></ol>",
+    "observe":"AE bogʻlashga ruxsat beradimi?",
+    "predict":{"q":"Tana → Panja bogʻlanishi oʻrnatiladimi?","o":["Ha, oddiy bogʻlanadi","Yoʻq — AE uni roʻyxatda koʻrsatmaydi / qabul qilmaydi","Ha, lekin personaj yoʻqoladi"],"a":1},
+    "result":"Bogʻlanish oʻrnatilmaydi: Panja Tana’ning avlodi boʻlgani uchun AE uni ota sifatida tanlashga ruxsat bermaydi (roʻyxatda nofaol).",
+    "why":"Ierarxiya — daraxt: har bir qatlamning faqat bitta otasi bor va zanjir oxir-oqibat ildizga (root) borib tugaydi. Agar Tana Panja’ga bogʻlansa, halqa (sikl) hosil boʻlardi: Tana → Panja → Bilak → Yelka → Tana — transformatsiyani hisoblab boʻlmaydi. Shuning uchun biologik tartib (uchdan ildizga) muhim."},
+   {"t":"Ifodada nomni katta-kichik harf bilan xato yozing","time":"4 daq",
+    "task":"<ol><li>Null’ga <span class=\"menu\">Effect → Expression Controls → Angle Control</span> qoʻshib, nomini <code>Bosh_burilish</code> qiling.</li><li>Bosh Rotation’iga (<kbd>Alt</kbd> + sekundomer) yuqoridagi ifodani yozing va Angle’ni 15° qiling — bosh buriladi.</li><li>Endi ifodadagi <code>\"Personaj_Boshqaruv\"</code> ni qoʻlda <code>\"personaj_boshqaruv\"</code> (kichik harflar) deb tahrirlang.</li><li>Soʻng Null qatlamini Timeline’da qayta nomlab (<kbd>Enter</kbd>) <code>Personaj_Kontrol</code> qiling va ifodaga qarang.</li></ol>",
+    "observe":"3-qadamdan keyin sariq ogohlantirish chiqadimi? 4-qadamda ifodadagi nom nima boʻladi?",
+    "predict":{"q":"3-qadamda (faqat harf registri oʻzgardi) nima boʻladi?","o":["Hech narsa — AE harf registriga qaramaydi","Ifoda xatoga uchrab oʻchadi: bunday nomli qatlam topilmaydi","Bosh 15° da qotib qoladi"],"a":1},
+    "result":"3-qadamda ifoda xato beradi (qatlam topilmadi) va oʻchiriladi. Toʻgʻri nomni qaytargach ishlaydi. 4-qadamda AE qatlam qayta nomlanganini koʻrib, ifodadagi nomni odatda avtomatik yangilaydi.",
+    "why":"Ifodalar qatlam va effektlarni <b>nomi boʻyicha, harf registrini hisobga olib</b> qidiradi. Timeline’da qayta nomlaganda AE oʻz ifodalarini yangilashga harakat qiladi, lekin qoʻlda yozilgan matn, boshqa loyihadan nusxalangan ifoda yoki skriptlar (Duik va h.k.) avtomatik tuzatilmaydi. Xulosa: nomlash standartini rig qurishdan <b>oldin</b> belgilang va keyin oʻzgartirmang."}
+  ]
+  </script></div>
+</section>
+<section class="sec" data-toc="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Koʻp uchraydigan xatolar</h2>
+  <div class="callout bad"><span class="ct">Qism boʻgʻimdan ajralib aylanadi</span><p><b>Sabab:</b> Anchor Point qatlam markazida qolgan. <b>Tuzatish:</b> <kbd>Y</kbd> bilan boʻgʻim markaziga koʻchiring; kattalashtirib (200–400%) aniq qoʻying.</p></div>
+  <div class="callout bad"><span class="ct">Bogʻlagan zahoti qism siljidi yoki kattalashdi</span><p><b>Sabab:</b> ota yoki farzandda Rotation ≠ 0° yoki Scale ≠ 100% edi. <b>Tuzatish:</b> Parent’ni None qiling, qiymatlarni 0° / 100% ga qaytaring, keyin qayta bogʻlang (yoki «Tekshir.jsx» skriptini ishga tushiring).</p></div>
+  <div class="callout bad"><span class="ct">Aylanganda tirsak/tizzada tirqish</span><p><b>Sabab:</b> boʻgʻimda zaxira yoʻq yoki uch tekis kesilgan. <b>Tuzatish:</b> Photoshop’da uchni aylana qilib, 15–20 px ostiga kiriting; AE’da footage avtomatik yangilanadi.</p></div>
+  <div class="callout bad"><span class="ct">Uzoq qoʻl tana ustida koʻrinyapti</span><p><b>Sabab:</b> qatlam tartibi notoʻgʻri. <b>Tuzatish:</b> 14.1-jadval tartibi: <code>_orqa_</code> qismlar eng pastda, tana ostida; Parent tartibni oʻzgartirmaydi — tartibni Timeline’da sudrab tuzating (<kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd>).</p></div>
+  <div class="callout bad"><span class="ct">Tana siljiganda bosh joyida qoldi</span><p><b>Sabab:</b> Bosh → Boyin yoki Boyin → Tana bogʻlanmagan. <b>Tuzatish:</b> Parent ustunida «None» qolgan qatorlarni toping; tekshirish uchun Null’ni siljiting.</p></div>
+  <div class="dodont"><div class="do"><h4>Toʻgʻri</h4><ul><li><code>Qol_old_bilak</code>, <code>Oyoq_orqa_son</code> — lotin, probelsiz.</li><li>Import: Composition – Retain Layer Sizes.</li><li>Anchor Point — <kbd>Y</kbd> bilan, boʻgʻimga.</li><li>Rig — 0° / 100% holatda.</li><li>Asl holatning nusxasi — «Personaj_Tayyor».</li></ul></div><div class="dont"><h4>Notoʻgʻri</h4><ul><li><code>Qoʻl old bilak</code>, <code>Layer 12</code>.</li><li>Footage yoki Document Size bilan import.</li><li>Anchor Point qiymatini qoʻlda yozish (tasvir siljiydi).</li><li>Pozaga keltirilgan qatlamlarni bogʻlash.</li><li>Rig tayyor boʻlgach nomlarni oʻzgartirish.</li></ul></div></div>
+</section>
+
+<section class="sec" data-toc="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual topshiriq</h2>
+  <p>Variantingizdagi personajni chizing (yoki tayyorlang), 14.1–14.3 topshiriqlarni toʻliq bajaring va sinov pozasi sifatida variantdagi harakatni Rotation bilan qoʻying. Kamida 14 ta qatlam, toʻliq ierarxiya va Null kontroller boʻlishi shart.</p>
+  <div class="w-variant" data-title="Individual topshiriq varianti"><script type="application/json">
+  ["Xoʻja Nasriddin (profil) — sinov pozasi: qoʻlini koʻtarib salomlashish","Maktab oʻquvchisi (3/4) — sinov pozasi: qoʻl koʻtarib javob berish","Futbolchi (profil) — sinov pozasi: toʻpni tepishdan oldingi tayyorgarlik","Oshpaz (3/4) — sinov pozasi: kapgir bilan qozonni aralashtirish","Robot (profil, qattiq qismlar) — sinov pozasi: qoʻlni oldinga choʻzish","Dutorchi (3/4) — sinov pozasi: dutor chalish","Mushuk (profil, dum bilan) — sinov pozasi: dumini koʻtarib choʻzilish","Kurashchi (3/4) — sinov pozasi: belbogʻdan ushlashga tayyorgarlik","Bogʻbon (profil) — sinov pozasi: ketmon koʻtarish","Shifokor (3/4) — sinov pozasi: qoʻl bilan «toʻxta» ishorasi","Qushcha (profil, qanotlar) — sinov pozasi: qanot yozish","Choʻpon (profil, tayoq bilan) — sinov pozasi: tayoqqa suyanib turish (kontrapost)"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>Baholash mezonlari</h2>
+  <ul class="checklist">
+    <li data-pts="1">PSD fayl 14.1-jadval boʻyicha qatlamlarga ajratilgan (kamida 14 ta qatlam), uzoq qismlar toʻqroq va tana ortida</li>
+    <li data-pts="1">Barcha qatlam nomlari standart: lotin, probelsiz, maxsus belgilarsiz</li>
+    <li data-pts="1">Boʻgʻimlarda 15–20 px zaxira, ±45° da tirqish yoʻq</li>
+    <li data-pts="1">Import: Composition – Retain Layer Sizes, qatlam tartibi toʻgʻri</li>
+    <li data-pts="2">Har bir qatlamning Anchor Point’i oʻz boʻgʻimida; Tana — tosda (root)</li>
+    <li data-pts="2">Parent ierarxiyasi 14.2-jadvalga toʻliq mos, Tana → Personaj_Boshqaruv (Null)</li>
+    <li data-pts="1">Sinov pozasi faqat Rotation bilan qoʻyilgan; Null siljiganda butun personaj ergashadi</li>
+    <li data-pts="1">«Personaj_Tayyor» nusxasi (0° holatda) saqlangan, loyiha toʻgʻri nomlangan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Faylni saqlash va topshirish</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">📁</div><h4>Papka</h4><p><code>Lab14_Familiya/</code> ichida <code>PSD/Personaj.psd</code>, <code>AE/Lab14_Familiya.aep</code>, <code>Render/</code>.</p></div>
+    <div class="feature"><div class="ic">🖼</div><h4>Skrinshot / kadr</h4><p>Sinov pozasidagi kadrni <span class="menu">Composition → Save Frame As → File…</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) — PNG; Timeline’dagi Parent ustuni skrinshoti.</p></div>
+    <div class="feature"><div class="ic">📦</div><h4>Toʻplash</h4><p><span class="menu">File → Dependencies → Collect Files…</span> («Собрать файлы») — loyiha va barcha manbalar bitta papkaga; uni ZIP qilib topshiring.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Cut-out personaj uchun fayl qanday qatlamlarga ajratiladi?</summary><p>Personaj profil yoki 3/4 koʻrinishda chiziladi va har bir harakatlanuvchi qism alohida qatlamga ajratiladi. Tavsiya etilgan tartib (yuqoridan pastga): kameraga yaqin qoʻl (<code>Qol_old_panja</code>, <code>_bilak</code>, <code>_yelka</code>) — tana oldida; <code>Bosh</code> (ichida <code>Kozlar</code>, <code>Qoshlar</code>, <code>Ogiz</code> alohida); <code>Boyin</code>; <code>Tana</code>; yaqin oyoq (<code>Oyoq_old_panja</code>, <code>_boldir</code>, <code>_son</code>); eng pastda — uzoq oyoq va qoʻl (<code>_orqa_</code>), biroz toʻqroq rangda. Nomlarda probel va oʻzbekcha maxsus belgilar ishlatilmaydi.</p></details>
+    <details class="qa"><summary>Boʻgʻimlarda zaxira nima uchun kerak?</summary><p>Qism boʻgʻim atrofida aylanganda qoʻshni qism bilan orasida tirqish ochilmasligi uchun. Qismlar boʻgʻimda 15–20 px bir-birining ostiga kirib turadi, masalan, bilakning yuqori uchi aylana shaklida chizilib yelka qatlami ostiga kiradi. Aylana uch aylanish markaziga nisbatan simmetrik boʻlgani uchun har qanday burchakda ham boʻgʻim yopiq koʻrinadi.</p></details>
+    <details class="qa"><summary>Pan Behind Tool qanday vazifani bajaradi?</summary><p>Pan Behind (Anchor Point) Tool (<kbd>Y</kbd>) qatlamning Anchor Point’ini — aylanish va masshtablash markazini — tasvirni siljitmasdan koʻchiradi (Position avtomatik moslashadi). Cut-out’da u bilan har bir qismning Anchor Point’i boʻgʻim markaziga qoʻyiladi: yelka — yelka boʻgʻimi, bilak — tirsak, panja — bilak boʻgʻimi, bosh — boʻyin asosi, tana — tos (root). Tekshirish: Rotation ±45° da qism qoʻshnisidan ajralmasligi kerak.</p></details>
+    <details class="qa"><summary>Personaj ierarxiyasini qurish tartibini tushuntiring.</summary><p>Ierarxiya biologik skelet mantiqida quriladi: panja → bilak → yelka → tana; oyoq panjasi → boldir → son → tana; yuz elementlari → bosh → boʻyin → tana; tana esa «Personaj_Boshqaruv» Null’iga bogʻlanadi. Har bir farzandning Parent ustunidagi spiral (pick whip) ota qatlamga sudraladi. Natijada tana siljisa — butun personaj, yelka aylansa — butun qoʻl harakatlanadi (toʻgʻri kinematika).</p></details>
+    <details class="qa"><summary>Parent bogʻlashdan oldin qanday shartga e’tibor berish kerak?</summary><p>Barcha qatlamlarning Rotation qiymati 0° va Scale 100% boʻlishi kerak. Aks holda AE bogʻlash paytida farzandning qiymatlarini ota koordinatalariga kompensatsiya qilib qayta hisoblaydi (masalan, ota 80% boʻlsa farzand 125% oladi), va keyin ota qiymatlari oʻzgarganda farzand siljib, burilib yoki kattalashib ketadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Oʻzini tekshirish" data-sub="Test">
+  <h2>Oʻzini tekshirish</h2>
+  <div class="w-quiz" data-title="Oʻzini tekshirish — 10 savol"><script type="application/json">
+  [{"q":"Cut-out personaj PSD’ini AE’ga qaysi rejimda import qilish kerak?","o":["Composition – Retain Layer Sizes","Footage – Merged Layers","Composition (Document Size)","Sequence"],"a":0,"e":"Retain Layer Sizes har qatlamni oʻz oʻlchamida va Anchor Point’ini qism markazida beradi."},
+   {"q":"Boʻgʻimlarda qismlar qancha ustma-ust kirishi tavsiya etiladi?","o":["15–20 px","1–2 px","50–60 px","Ustma-ust kirmasligi kerak"],"a":0,"e":"Kitob: har bir boʻgʻimda 15–20 px zaxira."},
+   {"q":"Pan Behind Tool tugmasi?","o":["Y","P","A","Ctrl+P"],"a":0,"e":"Y — Pan Behind (Anchor Point) Tool; A — Anchor Point xossasi; Ctrl+P — Puppet Pin Tool."},
+   {"q":"Bilakning Anchor Point’i qayerda boʻlishi kerak?","o":["Tirsakda","Bilak boʻgʻimida (panja bilan tutashgan joyda)","Qatlam markazida","Yelka boʻgʻimida"],"a":0,"e":"Har bir qism oʻzining yuqori (ota tomondagi) boʻgʻimi atrofida aylanadi: bilak — tirsakda."},
+   {"q":"Personajning root nuqtasi qayerda?","o":["Tosda (umurtqaning pastki nuqtasi)","Boshda","Oyoq panjasida","Kompozitsiya burchagida"],"a":0,"e":"Tana Anchor Point’i tosga qoʻyiladi — bu root."},
+   {"q":"Bilakning ota qatlami qaysi?","o":["Yelka","Panja","Tana","Bosh"],"a":0,"e":"Panja → Bilak → Yelka → Tana."},
+   {"q":"Tana kimga bogʻlanadi?","o":["Personaj_Boshqaruv (Null)","Boʻyin","Son","Hech kimga"],"a":0,"e":"14.2-jadval: Tana → Personaj_Boshqaruv (Null)."},
+   {"q":"Ota Scale 80% boʻlganda bogʻlangan farzandning Scale qiymati qancha boʻlib qoladi?","o":["125%","80%","100%","64%"],"a":0,"e":"Koʻrinishni saqlash uchun AE 100/0,8 = 125% yozadi — keyin muammo tugʻdiradi."},
+   {"q":"Qaysi qatlam nomi standartga mos?","o":["Oyoq_orqa_boldir","Oyoq orqa boldir","Oyoq-orqa-boldirʻ","Layer 7"],"a":0,"e":"Lotin, probelsiz, pastki chiziq bilan, maxsus belgilarsiz."},
+   {"q":"Null Object nima uchun kontroller sifatida qulay?","o":["Render qilinmaydi, lekin transformatsiyani farzandlarga uzatadi","Avtomatik IK yaratadi","Rangni boshqaradi","Kadrlarni tezlashtiradi"],"a":0,"e":"Null — koʻrinmas boʻsh qatlam; personajni butunligicha siljitish, burish, masshtablash uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Mustaqil ta’lim</h2>
+  <p>Fan dasturidagi <b>11-mavzu</b>: «Personaj modelini animatsiyaga tayyorlash, obyekt qismlarini tartiblash va iyerarxik bogʻlanishlarni shakllantirish» (6 soat, kichik guruhda).</p>
+  <ol class="num-list">
+    <li><b>Guruh personaji.</b> Guruh bilan bitta personajni ikki rakursda (profil va 3/4) tayyorlang; nomlash standartini yozma qoida sifatida kelishib oling.</li>
+    <li><b>Yuz rigʻi.</b> Koʻz, qosh, ogʻiz qatlamlarini alohida tayyorlab, Bosh’ga bogʻlang; ogʻiz uchun 5 ta vizema (A, O, M, E, Rest) ni prekompda kadrma-kadr joylab, Time Remapping bilan almashtiring (7-ma’ruza).</li>
+    <li><b>3D taqqoslash.</b> Blender’da oddiy personaj modelida qismlarni nomlash (<code>.L</code>/<code>.R</code> qoʻshimchalari), Apply Transforms (<kbd>Ctrl</kbd>+<kbd>A</kbd> → All Transforms) va obyekt Origin’ini boʻgʻimga qoʻyish bilan AE’dagi 0°/100% va Anchor Point qoidalarini solishtiring; 1 sahifalik xulosa yozing.</li>
+  </ol>
+</section>
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function css(n){ return getComputedStyle(document.body).getPropertyValue(n).trim() || '#FFC145'; }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+  function P(x,y){ return {x:x,y:y}; }
+  function Cv(cv, VW, VH, draw){
+    var o={cv:cv,ctx:cv.getContext('2d'),VW:VW,VH:VH,w:0,ready:false};
+    function rs(){ var w=Math.round(cv.parentNode.getBoundingClientRect().width)||VW; if(w===o.w) return; o.w=w; var h=Math.round(w*VH/VW), d=window.devicePixelRatio||1; cv.width=w*d; cv.height=h*d; cv.style.height=h+'px'; var s=w/VW; o.ctx.setTransform(d*s,0,0,d*s,0,0); if(o.ready) draw(); }
+    o.pt=function(e){ var r=cv.getBoundingClientRect(); return P((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH); };
+    o.clear=function(){ o.ctx.clearRect(0,0,VW,VH); };
+    if(window.ResizeObserver) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    rs(); setTimeout(function(){ o.ready=true; draw(); },0); return o;
+  }
+  function Loop(el, step){
+    var st={playing:false,raf:0,vis:true,last:0};
+    function f(t){ st.raf=0; if(!st.playing||!st.vis||document.hidden) return; var dt=st.last?Math.min(.05,(t-st.last)/1000):0; st.last=t; step(dt); if(st.playing) st.raf=requestAnimationFrame(f); }
+    function kick(){ if(!st.raf&&st.playing&&st.vis&&!document.hidden){ st.last=0; st.raf=requestAnimationFrame(f);} }
+    st.start=function(){ st.playing=true; kick(); }; st.stop=function(){ st.playing=false; };
+    if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ st.vis=es[0].isIntersecting; kick(); }).observe(el); }
+    document.addEventListener('visibilitychange',kick); return st;
+  }
+  /* 2D affine: [a,b,c,d,e,f] -> x'=a*x+c*y+e, y'=b*x+d*y+f */
+  function M(){ return [1,0,0,1,0,0]; }
+  function mul(m,n){ return [m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1], m[0]*n[2]+m[2]*n[3], m[1]*n[2]+m[3]*n[3], m[0]*n[4]+m[2]*n[5]+m[4], m[1]*n[4]+m[3]*n[5]+m[5]]; }
+  function T(x,y){ return [1,0,0,1,x,y]; }
+  function R(a){ var c=Math.cos(a), s=Math.sin(a); return [c,s,-s,c,0,0]; }
+  function S(k){ return [k,0,0,k,0,0]; }
+  function ap(m,p){ return P(m[0]*p.x+m[2]*p.y+m[4], m[1]*p.x+m[3]*p.y+m[5]); }
+  function inv(m){ var det=m[0]*m[3]-m[1]*m[2]; return [m[3]/det,-m[1]/det,-m[2]/det,m[0]/det,(m[2]*m[5]-m[3]*m[4])/det,(m[1]*m[4]-m[0]*m[5])/det]; }
+  var D2R=Math.PI/180;
+  function capsule(c,a,b,w,col,flatA,flatB){ c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='butt'; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+    if(!flatA){ c.beginPath(); c.arc(a.x,a.y,w/2,0,7); c.fill(); } if(!flatB){ c.beginPath(); c.arc(b.x,b.y,w/2,0,7); c.fill(); } }
+  function cross(c,p,col,r){ r=r||8; c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.arc(p.x,p.y,r,0,7); c.moveTo(p.x-r-4,p.y); c.lineTo(p.x+r+4,p.y); c.moveTo(p.x,p.y-r-4); c.lineTo(p.x,p.y+r+4); c.stroke(); }
+
+  /* ===== Name checker ===== */
+  (function(){
+    var inp=$('l14-name-in'), out=$('l14-name-out');
+    var known=['Qol_old_panja','Qol_old_bilak','Qol_old_yelka','Bosh','Kozlar','Qoshlar','Ogiz','Boyin','Tana','Oyoq_old_panja','Oyoq_old_boldir','Oyoq_old_son','Oyoq_orqa_panja','Oyoq_orqa_boldir','Oyoq_orqa_son','Qol_orqa_panja','Qol_orqa_bilak','Qol_orqa_yelka','Personaj_Boshqaruv'];
+    function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function check(){ var n=inp.value, iss=[];
+      if(/^\s|\s$/.test(n)) iss.push('boshida yoki oxirida probel bor');
+      if(/\s/.test(n.trim())) iss.push('ichida probel bor');
+      if(/[ʻʼ‘’'`]/.test(n)) iss.push('apostrof / tutuq belgisi (ʻ ’) bor');
+      if(/-/.test(n)) iss.push('defis ishlatilgan (pastki chiziq «_» kerak)');
+      if(/[^\x00-\x7Fʻʼ‘’]/.test(n)) iss.push('lotin boʻlmagan belgi bor');
+      if(/^(layer|shape layer|null)\s*\d*$/i.test(n.trim())) iss.push('standart (ma’nosiz) nom — qism nomini yozing');
+      if(/^[a-z]/.test(n.trim())) iss.push('kichik harf bilan boshlangan (bir xillik uchun bosh harf)');
+      var sug=n.trim().replace(/[ʻʼ‘’'`]/g,'').replace(/[\s\-]+/g,'_').replace(/[^A-Za-z0-9_]/g,'').replace(/_+/g,'_').replace(/^_|_$/g,'');
+      sug=sug.charAt(0).toUpperCase()+sug.slice(1).toLowerCase();
+      var low=known.map(function(k){return k.toLowerCase();}), ki=low.indexOf(sug.toLowerCase()); if(ki>=0) sug=known[ki];
+      if(/^(Layer|Shape_layer|Null)(_\d+)?$/i.test(sug)||!sug) sug='Qol_old_bilak (masalan)';
+      var h='';
+      if(!iss.length){ h='<div><span class="ok">✔ Standartga mos.</span> <code>'+esc(n)+'</code>'+(known.indexOf(n)>=0?' — 14.1-jadvaldagi nom.':'')+'</div>'; }
+      else { iss.forEach(function(x){ h+='<div><span class="bad">✘</span> '+x+'</div>'; }); h+='<div><span class="ok">➜ Tavsiya:</span> <code>'+esc(sug)+'</code></div>'; }
+      out.innerHTML=h; }
+    $('l14-name-b').addEventListener('click',check); inp.addEventListener('keydown',function(e){ if(e.key==='Enter') check(); });
+    Array.prototype.forEach.call($('l14-name-ex').children,function(b){ b.addEventListener('click',function(){ inp.value=b.textContent; check(); }); });
+    check();
+  })();
+
+  /* ===== Anchor point demo ===== */
+  (function(){
+    var root=$('l14-anc'), rr=$('l14-anc-r'), orr=$('l14-anc-o'), txt=$('l14-anc-txt'), pb=$('l14-anc-p');
+    var Sh=P(110,90), E=P(230,150), L=130, W=36, dir=P(Math.cos(55*D2R),Math.sin(55*D2R));
+    var s=0, rot=0, ov=18, drag=false;
+    var cv=Cv($('l14-anc-cv'),400,330,draw);
+    function anc(){ return P(E.x+dir.x*s, E.y+dir.y*s); }
+    function draw(){
+      var c=cv.ctx; cv.clear(); var A=anc(), m=mul(T(A.x,A.y),mul(R(rot*D2R),T(-A.x,-A.y)));
+      c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,330);
+      // forearm (under): cap center at s = W/2 - ov
+      var cs=W/2-ov, a=ap(m,P(E.x+dir.x*cs,E.y+dir.y*cs)), b=ap(m,P(E.x+dir.x*L,E.y+dir.y*L));
+      capsule(c,a,b,W,'#5E83C0',ov<=0,false);
+      // hand
+      var hp=ap(m,P(E.x+dir.x*(L+16),E.y+dir.y*(L+16))); c.fillStyle='#F2C9A0'; c.beginPath(); c.arc(hp.x,hp.y,17,0,7); c.fill();
+      // upper arm (on top) — flat at elbow
+      capsule(c,Sh,E,W+4,'#3D5E99',false,true);
+      // elbow true joint
+      c.fillStyle='rgba(255,255,255,.85)'; c.beginPath(); c.arc(E.x,E.y,4,0,7); c.fill();
+      var Ep=ap(m,E), off=Math.hypot(Ep.x-E.x,Ep.y-E.y);
+      if(off>1){ c.strokeStyle='#FF6B7A'; c.setLineDash([4,4]); c.lineWidth=2; c.beginPath(); c.moveTo(E.x,E.y); c.lineTo(Ep.x,Ep.y); c.stroke(); c.setLineDash([]); c.fillStyle='#FF6B7A'; c.beginPath(); c.arc(Ep.x,Ep.y,4,0,7); c.fill(); }
+      cross(c,A,'#E04848',9);
+      c.fillStyle=css('--text'); c.font='600 13px Segoe UI, sans-serif'; c.textAlign='left'; c.fillText('Qol_old_yelka',Sh.x-60,Sh.y-28); c.fillText('Qol_old_bilak · Rotation '+rot+'°',150,310);
+      // gap estimate: outer corner exposure
+      var gapRisk = Math.abs(rot)>8 && ov<12;
+      var ok=off<1.5;
+      txt.innerHTML=(ok?'✅ Anchor Point tirsakda: bilak boʻgʻim atrofida aylanadi, yelkadan ajralmaydi.':'⚠️ Anchor Point boʻgʻimda emas: bilakning yuqori uchi tirsakdan <b>'+Math.round(off)+' px</b> siljidi — qism «uzilib» aylanmoqda.')+(ok&&gapRisk?' Lekin zaxira kam ('+ov+' px) — tirsakning tashqi tomonida tirqish koʻrinyapti.':'')+(ok&&!gapRisk&&Math.abs(rot)>8?' Zaxira yetarli — tirqish yoʻq.':'');
+    }
+    function setS(v){ s=v; Array.prototype.forEach.call($('l14-anc-pre').children,function(b){ var k=b.dataset.k, sv=k==='c'?L/2:k==='e'?0:L; b.classList.toggle('on',Math.abs(sv-s)<1); }); draw(); }
+    Array.prototype.forEach.call($('l14-anc-pre').children,function(b){ b.addEventListener('click',function(){ setS(b.dataset.k==='c'?L/2:b.dataset.k==='e'?0:L); }); });
+    rr.addEventListener('input',function(){ lp.stop(); pb.textContent='▶ ±45° sinov'; rot=+rr.value; $('l14-anc-ro').textContent=rot+'°'; draw(); });
+    orr.addEventListener('input',function(){ ov=+orr.value; $('l14-anc-oo').textContent=ov+' px'; draw(); });
+    var el=$('l14-anc-cv');
+    el.addEventListener('pointerdown',function(e){ var p=cv.pt(e), A=anc(); if(Math.hypot(p.x-A.x,p.y-A.y)<20&&rot===0){ drag=true; el.setPointerCapture(e.pointerId); } else if(Math.hypot(p.x-A.x,p.y-A.y)<20){ txt.innerHTML='Anchor Point’ni surish uchun avval Rotation’ni 0° ga qaytaring (AE’da ham pozada emas, 0° holatda koʻchiriladi).'; } });
+    el.addEventListener('pointermove',function(e){ if(!drag) return; var p=cv.pt(e); setS(clamp((p.x-E.x)*dir.x+(p.y-E.y)*dir.y,-10,L+10)); });
+    el.addEventListener('pointerup',function(){ drag=false; });
+    var t=0; var lp=Loop(root,function(dt){ t+=dt; rot=Math.round(45*Math.sin(t*2.2)); rr.value=rot; $('l14-anc-ro').textContent=rot+'°'; draw(); });
+    pb.addEventListener('click',function(){ if(lp.playing){ lp.stop(); pb.textContent='▶ ±45° sinov'; } else { t=0; lp.start(); pb.textContent='⏸ Pauza'; } });
+    $('l14-anc-x').addEventListener('click',function(){ lp.stop(); pb.textContent='▶ ±45° sinov'; rot=0; rr.value=0; $('l14-anc-ro').textContent='0°'; ov=18; orr.value=18; $('l14-anc-oo').textContent='18 px'; setS(0); });
+    setS(0);
+  })();
+
+  /* ===== Parent: 0° / 100% demo ===== */
+  (function(){
+    var root=$('l14-pz'), sR=$('l14-pz-s'), rR=$('l14-pz-r'), txt=$('l14-pz-txt');
+    var Sh=P(90,120), E0=P(210,120), Wr0=P(320,120);
+    var st, from, tt=1;
+    function reset(){ st={sY:80,rY:20,linked:false,rC:0,sC:100,pC:P(E0.x,E0.y)}; sync(); }
+    var cv=Cv($('l14-pz-cv'),400,280,draw);
+    function TY(){ return mul(T(Sh.x,Sh.y),mul(R(st.rY*D2R),mul(S(st.sY/100),T(-Sh.x,-Sh.y)))); }
+    function MC(){ return mul(T(st.pC.x,st.pC.y),mul(R(st.rC*D2R),mul(S(st.sC/100),T(-E0.x,-E0.y)))); }
+    function draw(){
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,280);
+      // ghost rest
+      c.globalAlpha=.18; capsule(c,Sh,E0,30,css('--text'),false,false); capsule(c,E0,Wr0,26,css('--text'),false,false); c.globalAlpha=1;
+      var ty=TY(), mc=st.linked?mul(ty,MC()):MC();
+      var a=ap(mc,E0), b=ap(mc,Wr0), k=(st.linked?st.sY/100:1)*st.sC/100;
+      capsule(c,a,b,26*k,'#5E83C0',false,false);
+      var e=ap(ty,E0); capsule(c,Sh,e,30*st.sY/100,'#3D5E99',false,false);
+      c.fillStyle='#F2C9A0'; c.beginPath(); c.arc(Sh.x,Sh.y,10,0,7); c.fill();
+      cross(c,Sh,'#E04848',6); cross(c,a,'#FFC145',6);
+      c.fillStyle=css('--text'); c.font='600 12px Segoe UI'; c.textAlign='left'; c.fillText('Yelka (ota)',Sh.x-30,Sh.y-28); c.fillText('Bilak (farzand)',b.x-40,b.y+34);
+      if(st.linked){ c.strokeStyle=css('--accent'); c.setLineDash([3,4]); c.beginPath(); c.moveTo(e.x,e.y); c.lineTo(a.x,a.y); c.stroke(); c.setLineDash([]); }
+    }
+    function sync(){ sR.value=st.sY; rR.value=st.rY; $('l14-pz-so').textContent=Math.round(st.sY)+'%'; $('l14-pz-ro').textContent=Math.round(st.rY)+'°';
+      $('l14-pz-tp').textContent=st.linked?'Yelka':'None'; $('l14-pz-tr').textContent=(Math.round(st.rC*10)/10)+'°'; $('l14-pz-ts').textContent=(Math.round(st.sC*10)/10)+'%';
+      var odd=Math.abs(st.rC)>0.05||Math.abs(st.sC-100)>0.05;
+      txt.innerHTML=!st.linked?(st.sY!==100||st.rY!==0?'Yelka hozir «pozada» ('+Math.round(st.sY)+'%, '+Math.round(st.rY)+'°). Shu holatda bogʻlab koʻring.':'Yelka toza (100%, 0°). Endi bogʻlash xavfsiz.'):(odd?'Bilak <b>kompensatsiya</b> qiymatlarini oldi: Rotation '+(Math.round(st.rC*10)/10)+'°, Scale '+(Math.round(st.sC*10)/10)+'%. Sahnada oʻzgarmadi — lekin endi yelkani tozalasangiz, bilak «sakraydi».':'Bilak qiymatlari toza (0° / 100%) — yelkani aylantiring: bilak toʻgʻri ergashadi.');
+      draw(); }
+    [sR,rR].forEach(function(r){ r.addEventListener('input',function(){ lp.stop(); st.sY=+sR.value; st.rY=+rR.value; sync(); }); });
+    $('l14-pz-b').addEventListener('click',function(){ if(st.linked) return; var ti=inv(TY()); st.pC=ap(ti,st.pC); st.rC-=st.rY; st.sC=st.sC*100/st.sY; st.linked=true; sync(); });
+    var lp=Loop(root,function(dt){ tt=Math.min(1,tt+dt/0.9); var e=ease(tt); st.sY=lerp(from.s,100,e); st.rY=lerp(from.r,0,e); sync(); if(tt>=1) lp.stop(); });
+    $('l14-pz-c').addEventListener('click',function(){ from={s:st.sY,r:st.rY}; tt=0; if(RM){ st.sY=100; st.rY=0; sync(); } else lp.start(); });
+    $('l14-pz-x').addEventListener('click',function(){ lp.stop(); reset(); });
+    reset();
+  })();
+
+  /* ===== Hierarchy builder ===== */
+  (function(){
+    var root=$('l14-hier'), list=$('l14-hier-list'), rr=$('l14-hier-r'), txt=$('l14-hier-txt'), pb=$('l14-hier-p');
+    // name, pivot, end, width, colour, correct parent, kind
+    var Ls=[
+      ['Personaj_Boshqaruv',P(200,214),null,0,'#E04848',null,'null'],
+      ['Qol_old_panja',P(214,226),P(218,244),16,'#F2C9A0','Qol_old_bilak'],
+      ['Qol_old_bilak',P(208,182),P(214,226),18,'#2E5AAE','Qol_old_yelka'],
+      ['Qol_old_yelka',P(198,132),P(208,182),22,'#3177E0','Tana'],
+      ['Kozlar',P(212,82),P(212,82),0,'#1d2233','Bosh','eye'],
+      ['Ogiz',P(214,99),P(214,99),0,'#7a1f2b','Bosh','mouth'],
+      ['Bosh',P(198,112),null,0,'#F2C9A0','Boyin','head'],
+      ['Boyin',P(198,128),P(198,112),14,'#E9B88E','Tana'],
+      ['Tana',P(200,214),P(198,130),46,'#3D8BFF','Personaj_Boshqaruv'],
+      ['Oyoq_old_panja',P(206,316),P(226,320),12,'#26324d','Oyoq_old_boldir'],
+      ['Oyoq_old_boldir',P(206,266),P(206,316),20,'#30405f','Oyoq_old_son'],
+      ['Oyoq_old_son',P(204,214),P(206,266),24,'#30405f','Tana'],
+      ['Oyoq_orqa_panja',P(192,316),P(212,320),12,'#3b4560','Oyoq_orqa_boldir'],
+      ['Oyoq_orqa_boldir',P(192,266),P(192,316),20,'#4a5675','Oyoq_orqa_son'],
+      ['Oyoq_orqa_son',P(194,214),P(192,266),24,'#4a5675','Tana'],
+      ['Qol_orqa_panja',P(190,226),P(193,244),16,'#cfa27c','Qol_orqa_bilak'],
+      ['Qol_orqa_bilak',P(188,182),P(190,226),18,'#4a5f8a','Qol_orqa_yelka'],
+      ['Qol_orqa_yelka',P(196,132),P(188,182),22,'#4a5f8a','Tana']
+    ].map(function(a,i){ return {i:i,n:a[0],pv:a[1],end:a[2],w:a[3],col:a[4],ok:a[5],kind:a[6]||'seg',par:null,rot:0}; });
+    var byN={}; Ls.forEach(function(l){ byN[l.n]=l; });
+    var nul=byN['Personaj_Boshqaruv'], move=P(0,0), sel=byN['Qol_old_yelka'], drag=null, sels=[];
+    var cv=Cv($('l14-hier-cv'),400,340,draw);
+    function world(l,depth){ depth=depth||0; if(depth>30) return M(); var m=l===nul?T(move.x,move.y):mul(T(l.pv.x,l.pv.y),mul(R(l.rot*D2R),T(-l.pv.x,-l.pv.y))); if(l.par&&l!==nul) m=mul(world(l.par,depth+1),m); return m; }
+    function isDesc(a,b){ var p=a, k=0; while(p&&k<40){ if(p===b) return true; p=p.par; k++; } return false; }
+    function draw(){
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,340);
+      c.strokeStyle=css('--line-2'); c.beginPath(); c.moveTo(0,324); c.lineTo(400,324); c.stroke();
+      for(var i=Ls.length-1;i>=1;i--){ var l=Ls[i], m=world(l);
+        if(l.kind==='seg'){ capsule(c,ap(m,l.pv),ap(m,l.end),l.w,l.col,false,false); }
+        else if(l.kind==='head'){ var hc=ap(m,P(204,86)); c.fillStyle=l.col; c.strokeStyle='#1d2233'; c.lineWidth=2; c.beginPath(); c.arc(hc.x,hc.y,26,0,7); c.fill(); c.stroke(); }
+        else if(l.kind==='eye'){ var e=ap(m,l.pv); c.fillStyle='#fff'; c.beginPath(); c.arc(e.x,e.y,6,0,7); c.fill(); c.fillStyle=l.col; c.beginPath(); c.arc(e.x+2,e.y,3,0,7); c.fill(); }
+        else if(l.kind==='mouth'){ var o=ap(m,l.pv), o2=ap(m,P(l.pv.x-12,l.pv.y-2)); c.strokeStyle=l.col; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(o2.x,o2.y); c.lineTo(o.x,o.y); c.stroke(); }
+      }
+      // null
+      var np=ap(world(nul),nul.pv); c.strokeStyle='#E04848'; c.lineWidth=2; c.strokeRect(np.x-14,np.y-14,28,28);
+      // selected pivot
+      if(sel&&sel!==nul){ var sp=ap(world(sel),sel.pv); cross(c,sp,'#FFC145',7); }
+      c.fillStyle=css('--muted'); c.font='12px Segoe UI'; c.textAlign='left'; c.fillText('Null’ni (qizil kvadrat) sudrang · qismni bosib tanlang',8,16);
+    }
+    function opts(l){ var h='<option value="">None</option>'; Ls.forEach(function(o){ if(o===l) return; if(isDesc(o,l)) return; h+='<option value="'+o.n+'"'+(l.par===o?' selected':'')+'>'+o.n+'</option>'; }); return h; }
+    function buildList(){ list.innerHTML=''; Ls.forEach(function(l){ var r=document.createElement('div'); r.className='hr'+(l===sel?' sel':''); r.dataset.n=l.n;
+        r.innerHTML='<span title="'+l.n+'">'+(l.i+1)+'. '+l.n+'</span><select aria-label="Parent: '+l.n+'">'+opts(l)+'</select>';
+        var sl=r.querySelector('select'); sl.addEventListener('click',function(e){ e.stopPropagation(); }); sl.addEventListener('change',function(){ setParent(l, sl.value?byN[sl.value]:null); });
+        r.addEventListener('click',function(){ select(l); }); list.appendChild(r); }); }
+    function setParent(l,p){ // keep world position (like AE): compensate rotation — here layers at 0° keep rest; if parent rotated, we zero child to keep it simple but warn
+      var wasRot=(p&&totalRot(p)!==0)||l.rot!==0; l.par=p; if(wasRot){ txt.innerHTML='⚠️ Ota yoki farzand 0° emas edi — AE’da bunday holatda qiymatlar kompensatsiya qilinib, keyin «sakrash» boʻladi. Toza holatda bogʻlang (↺ Reset).'; } buildList(); draw(); }
+    function totalRot(l){ var s=0,p=l,k=0; while(p&&k<40){ s+=p.rot||0; p=p.par; k++; } return s; }
+    function select(l){ sel=l; rr.value=l.rot; $('l14-hier-ro').textContent=l.rot+'°'; $('l14-hier-sn').textContent=l.n; Array.prototype.forEach.call(list.children,function(r){ r.classList.toggle('sel',r.dataset.n===l.n); }); draw(); }
+    rr.addEventListener('input',function(){ lp.stop(); pb.textContent='▶ Salom pozasi'; if(sel===nul){ rr.value=0; return; } sel.rot=+rr.value; $('l14-hier-ro').textContent=sel.rot+'°'; draw(); });
+    var el=$('l14-hier-cv'), dragStart=null;
+    el.addEventListener('pointerdown',function(e){ var p=cv.pt(e), np=ap(world(nul),nul.pv);
+      if(Math.abs(p.x-np.x)<18&&Math.abs(p.y-np.y)<18){ drag='null'; dragStart={p:p,m:P(move.x,move.y)}; el.setPointerCapture(e.pointerId); select(nul); return; }
+      var best=null, bd=1e9; Ls.forEach(function(l){ if(l===nul) return; var m=world(l), a=ap(m,l.pv), b=l.end?ap(m,l.end):a; if(l.kind==='head'){ a=b=ap(m,P(204,86)); }
+        var dx=b.x-a.x, dy=b.y-a.y, L2=dx*dx+dy*dy, t=L2?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L2,0,1):0, d=Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)-(l.kind==='head'?26:l.w/2); if(d<bd){ bd=d; best=l; } });
+      if(best&&bd<8) select(best); });
+    el.addEventListener('pointermove',function(e){ if(drag!=='null') return; var p=cv.pt(e); move=P(clamp(dragStart.m.x+p.x-dragStart.p.x,-150,150),clamp(dragStart.m.y+p.y-dragStart.p.y,-150,80)); draw(); });
+    el.addEventListener('pointerup',function(){ drag=null; });
+    function check(){ var bad=[]; Ls.forEach(function(l){ if((l.par?l.par.n:null)!==l.ok) bad.push(l); });
+      Array.prototype.forEach.call(list.children,function(r){ r.classList.toggle('err',bad.some(function(b){return b.n===r.dataset.n;})); });
+      txt.innerHTML=bad.length?'❌ '+bad.length+' ta qatlamda Parent notoʻgʻri: '+bad.slice(0,4).map(function(b){ return '<b>'+b.n+'</b> → '+(b.ok||'None'); }).join('; ')+(bad.length>4?' …':'')+'. Qizil ramkali qatorlarni tuzating.':'✅ Ierarxiya 14.2-jadvalga toʻliq mos. Null’ni sudrab, butun personaj ergashishini tekshiring.';
+      return bad.length; }
+    $('l14-hier-chk').addEventListener('click',check);
+    $('l14-hier-auto').addEventListener('click',function(){ Ls.forEach(function(l){ l.par=l.ok?byN[l.ok]:null; }); buildList(); check(); draw(); });
+    var target={'Qol_old_yelka':-135,'Qol_old_bilak':-40,'Qol_old_panja':-20,'Bosh':10,'Tana':-4,'Qol_orqa_yelka':12,'Qol_orqa_bilak':-18}, from={}, tt=0, wave=0, phase=0;
+    var lp=Loop(root,function(dt){ if(phase===0){ tt=Math.min(1,tt+dt/1.1); var e=ease(tt); for(var k in target) byN[k].rot=Math.round(lerp(from[k],target[k],e)); if(tt>=1){ phase=1; wave=0; } }
+      else { wave+=dt; byN['Qol_old_bilak'].rot=Math.round(-40+18*Math.sin(wave*6)); byN['Qol_old_panja'].rot=Math.round(-20+10*Math.sin(wave*6-0.8)); }
+      if(sel&&sel!==nul){ rr.value=sel.rot; $('l14-hier-ro').textContent=sel.rot+'°'; } draw(); });
+    pb.addEventListener('click',function(){ if(lp.playing){ lp.stop(); pb.textContent='▶ Salom pozasi'; return; }
+      var bad=check(); if(bad) txt.innerHTML+=' Ierarxiya notoʻgʻri boʻlsa, poza ham «sinadi» — natijaga qarang.';
+      for(var k in target) from[k]=byN[k].rot; tt=0; phase=0; if(RM){ for(k in target) byN[k].rot=target[k]; draw(); return; } lp.start(); pb.textContent='⏸ Pauza'; });
+    $('l14-hier-x').addEventListener('click',function(){ lp.stop(); pb.textContent='▶ Salom pozasi'; Ls.forEach(function(l){ l.par=null; l.rot=0; }); move=P(0,0); buildList(); select(byN['Qol_old_yelka']); txt.innerHTML='Hamma qatlam Parent: None. Yelkani aylantirib koʻring — qoʻl «uziladi». Endi ierarxiyani quring.'; });
+    buildList(); select(sel); txt.innerHTML='Hamma qatlam hali bogʻlanmagan (None). Yelkani aylantirib koʻring, soʻng Parent’larni tanlang yoki «Jadval boʻyicha bogʻlash»ni bosing.';
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="13_Sahna_kompozitsiyasi_asosida_vizual_markaz_va_obyektlar_muvo.html"><small>← Oldingi dars</small><b>13-laboratoriya. Sahna kompozitsiyasi asosida vizual markaz va obyektlar muvozanatini shakllantirish</b></a><a class="next" href="15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html"><small>Keyingi dars →</small><b>15-laboratoriya. Rigging asoslari: skelet tizimi va bogʻlamlar bilan ishlash</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

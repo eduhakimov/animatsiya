@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7-laboratoriya ishi. 2D obyektlar asosida qisqa animatsion sahna yaratish — Kompyuter animatsiyasi</title>
+<meta name="description" content="Qogʻozdagi eskizdan tayyor MP4 gacha: storyboard tuzasiz, Illustrator logotipini shakl qatlamlariga aylantirasiz va Trim Paths, Text Animator hamda maskalar bilan 8–10 soniyalik logotip roligini yaratasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L07", "kind": "lab", "num": 7, "prog": "ae", "title": "2D obyektlar asosida qisqa animatsion sahna yaratish", "lead": "Qogʻozdagi eskizdan tayyor MP4 gacha: storyboard tuzasiz, Illustrator logotipini shakl qatlamlariga aylantirasiz va Trim Paths, Text Animator hamda maskalar bilan 8–10 soniyalik logotip roligini yaratasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["8–10 soniyalik rolik uchun vaqtlari aniq storyboard tuza olasiz", "Illustrator/Photoshop faylini toʻgʻri rejimda import qilib, Create Shapes from Vector Layer bilan shakl qatlamiga aylantira olasiz", "Trim Paths yordamida chiziq chizilishini va Scale overshoot bilan logotip paydo boʻlishini yarata olasiz", "Text Animator va Range Selector (Ramp Up) bilan nomni harfma-harf yozdira olasiz", "Rectangle maska yoki Track Matte bilan shior matnini «ochish» effektini bajara olasiz", "sahnani kompozitsion jihatdan uygʻunlashtirib, H.264 (MP4) formatida eksport qila olasiz"], "plan": ["Sahna ssenariysi va storyboard tayyorlash", "Illustrator/Photoshop fayllarini import qilish va shakl qatlamlariga aylantirish", "Trim Paths, Text Animator va maskalar bilan sahnani animatsiya qilish"], "equipment": "Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; Adobe Illustrator yoki Photoshop’da tayyorlangan qatlamli fayl (logotip, piktogrammalar); ish papkasi: «Lab07_Familiya».", "file": "07_2D_obyektlar_asosida_qisqa_animatsion_sahna_yaratish.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Laboratoriya ishi / 7-laboratoriya ishi</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Laboratoriya ishi · Adobe After Effects</span>
+  <h1>2D obyektlar asosida qisqa animatsion sahna yaratish</h1>
+  <p class="lead">Qogʻozdagi eskizdan tayyor MP4 gacha: storyboard tuzasiz, Illustrator logotipini shakl qatlamlariga aylantirasiz va Trim Paths, Text Animator hamda maskalar bilan 8–10 soniyalik logotip roligini yaratasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>7-laboratoriya ishi</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">07</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>8–10 soniyalik rolik uchun vaqtlari aniq storyboard tuza olasiz</li><li>Illustrator/Photoshop faylini toʻgʻri rejimda import qilib, Create Shapes from Vector Layer bilan shakl qatlamiga aylantira olasiz</li><li>Trim Paths yordamida chiziq chizilishini va Scale overshoot bilan logotip paydo boʻlishini yarata olasiz</li><li>Text Animator va Range Selector (Ramp Up) bilan nomni harfma-harf yozdira olasiz</li><li>Rectangle maska yoki Track Matte bilan shior matnini «ochish» effektini bajara olasiz</li><li>sahnani kompozitsion jihatdan uygʻunlashtirib, H.264 (MP4) formatida eksport qila olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Sahna ssenariysi va storyboard tayyorlash</li><li>Illustrator/Photoshop fayllarini import qilish va shakl qatlamlariga aylantirish</li><li>Trim Paths, Text Animator va maskalar bilan sahnani animatsiya qilish</li></ol></div></div><div class="callout note"><span class="ct">Kerakli jihozlar va dasturlar</span><p>Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; Adobe Illustrator yoki Photoshop’da tayyorlangan qatlamli fayl (logotip, piktogrammalar); ish papkasi: «Lab07_Familiya».</p></div></section>
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Bugun siz kichik «studiya» ishini toʻliq bajarasiz: gʻoya → storyboard → asset tayyorlash → animatsiya → render. Kartani bosing — orqasida ta’rif.</p>
+  <div class="w-flip" data-title="12 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Storyboard","d":"Rolikning asosiy kadrlarini ketma-ket chizilgan eskizlar koʻrinishida tasvirlovchi reja. Har kadr ostida vaqti, harakat tavsifi va tovush yoziladi."},
+   {"t":"Animatik (animatic)","d":"Storyboard kadrlarini real vaqt boʻyicha (va tovush bilan) ketma-ket koʻrsatuvchi qoralama video. Ritm va davomiylikni animatsiyadan oldin tekshiradi."},
+   {"t":"Import As: Composition – Retain Layer Sizes","d":"AI/PSD faylni har bir qatlami alohida qatlam boʻlib, oʻz oʻlchami va joyini saqlagan holda kompozitsiya sifatida import qilish rejimi."},
+   {"t":"Create Shapes from Vector Layer","d":"Illustrator qatlamini AE shakl qatlamiga aylantiruvchi buyruq: konturlar Path xossalariga aylanadi va operatorlar bilan boshqariladi."},
+   {"t":"Create Outlines","d":"Illustrator’da matnni konturga aylantirish (<span class=\"menu\">Type → Create Outlines</span>, <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>O</kbd>) — shrift yoʻq kompyuterda ham matn toʻgʻri koʻrinadi."},
+   {"t":"Trim Paths","d":"Shakl konturining koʻrinadigan qismini Start/End/Offset bilan kesuvchi operator. End: 0% → 100% — chizilish effekti."},
+   {"t":"Text Animator","d":"Matnni belgi, soʻz yoki qator boʻyicha alohida animatsiya qilish mexanizmi (<span class=\"menu\">Animate ▸</span>)."},
+   {"t":"Range Selector · Shape","d":"Advanced bandidagi parametr: Square — keskin, Ramp Up / Ramp Down — yumshoq oʻtish, Triangle, Round, Smooth."},
+   {"t":"Typewriter","d":"<span class=\"menu\">Effects &amp; Presets → Animation Presets → Text → Multi-Line</span> dagi tayyor shablon: harflar mashinkadagidek birma-bir chiqadi."},
+   {"t":"Mask Path","d":"Maska shakli xossasi. Unga keyframe qoʻyib, maskani «ochiladigan» qilish mumkin."},
+   {"t":"Track Matte","d":"Pastdagi qatlam koʻrinishini ustdagi qatlamning Alpha yoki Luma qiymati boʻyicha belgilash."},
+   {"t":"Gradient Ramp","d":"<span class=\"menu\">Effect → Generate → Gradient Ramp</span> — Solid qatlamda chiziqli yoki radial gradient yaratadi (fon uchun)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariya: storyboard" data-sub="1-reja">
+  <h2>Sahna ssenariysi va storyboard tayyorlash</h2>
+  <p class="lead-p">Har qanday animatsion rolik <strong>qogʻozda boshlanadi</strong>.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><b>Storyboard</b> – rolikning asosiy kadrlarini ketma-ket chizilgan eskizlar koʻrinishida tasvirlovchi reja. Har bir kadr ostida <b>vaqti</b>, <b>harakat tavsifi</b> va <b>tovush</b> (agar boʻlsa) yoziladi. Storyboard animatorga butun ishni oldindan koʻrish, vaqtni taqsimlash va ortiqcha ishdan qochish imkonini beradi.</p></div>
+  <div class="callout info"><span class="ct">Tarixdan</span><p>Storyboard 1930-yillarda Walt Disney studiyasida shakllangan: eskizlar devordagi taxtaga ketma-ket qadalgan va butun jamoa syujetni birgalikda «oʻqigan». Bugun studiyalarda storyboard’dan keyin <b>animatik</b> yigʻiladi — kadrlar real vaqt va tovush bilan montaj qilinadi; shunda rolik ritmi animatsiyaga bir soat ham sarflanmasdan tekshiriladi.</p></div>
+
+  <div class="table-wrap"><div class="cap">7.1-jadval. Qisqa rolik uchun storyboard namunasi (8 soniya)</div>
+  <table><thead><tr><th>Kadr</th><th>Vaqt</th><th>Tasvir va harakat</th><th>AE vositasi (qoʻshimcha)</th></tr></thead><tbody>
+   <tr><td>1</td><td>0:00–1:12</td><td>Fon paydo boʻladi, markazda chiziq chizilib aylanaga aylanadi</td><td>Gradient Ramp, Trim Paths (End)</td></tr>
+   <tr><td>2</td><td>1:12–3:00</td><td>Aylana ichidan logotip belgisi kattalashib chiqadi (overshoot bilan)</td><td>Scale 0 → 110 → 100 %</td></tr>
+   <tr><td>3</td><td>3:00–5:00</td><td>Logotip chapga siljiydi, oʻng tomonda nom harfma-harf paydo boʻladi</td><td>Position, Text Animator (Opacity)</td></tr>
+   <tr><td>4</td><td>5:00–6:12</td><td>Nom ostida shior chizigʻi Trim Paths bilan chiziladi, shior matni maska orqali ochiladi</td><td>Trim Paths, Mask Path / Track Matte</td></tr>
+   <tr><td>5</td><td>6:12–8:00</td><td>Barcha elementlar sokin turadi, oxirida yumshoq yoʻqoladi</td><td>Opacity (F9)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat: vaqt kodini oʻqish</span><p>AE vaqt kodi <code>soniya:kadr</code>. 25 fps da <code>1:12</code> = 1 s + 12 kadr ≈ 1,48 s; <code>6:12</code> ≈ 6,48 s. Storyboard’dagi vaqtlarni darhol shu koʻrinishda yozsangiz, keyin keyframe qoʻyish oson: vaqt maydoniga <code>112</code> yozsangiz AE uni <code>0:00:01:12</code> deb tushunadi.</p></div>
+
+  <div class="widget" id="l07-sb">
+    <div class="w-head"><span class="w-badge">Animatik</span><span class="w-title">Storyboard → animatik: vaqt taqsimotini tekshiring</span></div>
+    <p class="w-desc">7.1-jadvaldagi 5 ta kadr eskiz koʻrinishida. «▶ Animatik» — kadrlar oʻz vaqti boʻyicha ketma-ket koʻrsatiladi. Har kadrning davomiyligini slayder bilan oʻzgartiring: jami 8–10 soniyadan chiqsangiz, ogohlantirish chiqadi (7.1-topshiriqning 3-qadami).</p>
+    <div class="demo"><div class="stage" style="place-items:stretch;padding:10px;display:block">
+      <div id="l07-sb-view" style="aspect-ratio:16/9;border-radius:10px;background:#F4F1E8;position:relative;overflow:hidden;border:2px solid #333"></div>
+      <div id="l07-sb-bar" style="display:flex;height:34px;margin-top:10px;border-radius:8px;overflow:hidden;font:600 .75rem var(--f-mono)"></div>
+      <div style="height:4px;background:var(--surface-2);border-radius:4px;margin-top:4px;position:relative"><i id="l07-sb-ph" style="position:absolute;top:-3px;width:2px;height:10px;background:var(--accent);left:0"></i></div>
+    </div><div class="controls">
+      <div class="row"><button class="btn primary sm" id="l07-sb-play" type="button">▶ Animatik</button><span id="l07-sb-tot" style="font:600 .9rem var(--f-mono)"></span></div>
+      <div id="l07-sb-ctl" style="display:grid;gap:10px"></div>
+      <div id="l07-sb-msg" style="font-size:.88rem"></div>
+    </div></div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l07-sb'),view=document.getElementById('l07-sb-view'),bar=document.getElementById('l07-sb-bar'),ctl=document.getElementById('l07-sb-ctl');
+    var K=[{d:1.48,n:'Chiziq → aylana',s:'<path d="M60 50 A 22 22 0 1 1 60 50.1" fill="none" stroke="#222" stroke-width="2.4" stroke-dasharray="70 200" stroke-linecap="round"/><path d="M70 30 l10 -4 M82 40 l8 0" stroke="#C33" stroke-width="1.5"/>'},
+      {d:1.52,n:'Belgi kattalashadi',s:'<circle cx="60" cy="50" r="22" fill="none" stroke="#222" stroke-width="2.4"/><path d="M60 36 L72 58 H48Z" fill="none" stroke="#222" stroke-width="2"/><path d="M36 24 l-6 -6 M84 24 l6 -6 M36 76 l-6 6 M84 76 l6 6" stroke="#C33" stroke-width="1.5"/>'},
+      {d:2,n:'Siljish + nom',s:'<circle cx="38" cy="50" r="16" fill="none" stroke="#222" stroke-width="2.2"/><path d="M38 40 L47 56 H29Z" fill="none" stroke="#222" stroke-width="1.8"/><text x="60" y="54" font-size="11" font-family="Segoe Print, Comic Sans MS, cursive" fill="#222">KAF…</text><path d="M58 64 h30" stroke="#C33" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M52 50 l-8 0" stroke="#C33" stroke-width="1.5"/>'},
+      {d:1.48,n:'Shior chizigʻi + maska',s:'<circle cx="38" cy="50" r="16" fill="none" stroke="#222" stroke-width="2.2"/><path d="M38 40 L47 56 H29Z" fill="none" stroke="#222" stroke-width="1.8"/><text x="60" y="50" font-size="11" font-family="Segoe Print, Comic Sans MS, cursive" fill="#222">KAFEDRA</text><path d="M60 56 h40" stroke="#E07A1F" stroke-width="2"/><rect x="60" y="59" width="26" height="8" fill="none" stroke="#C33" stroke-dasharray="2 2"/><text x="61" y="66" font-size="6" fill="#555">Kompyuter…</text>'},
+      {d:1.52,n:'Sokin + yoʻqolish',s:'<g opacity=".55"><circle cx="38" cy="50" r="16" fill="none" stroke="#222" stroke-width="2.2"/><path d="M38 40 L47 56 H29Z" fill="none" stroke="#222" stroke-width="1.8"/><text x="60" y="50" font-size="11" font-family="Segoe Print, Comic Sans MS, cursive" fill="#222">KAFEDRA</text><path d="M60 56 h40" stroke="#E07A1F" stroke-width="2"/><text x="60" y="66" font-size="6" fill="#555">Kompyuter injiniringi</text></g><text x="95" y="20" font-size="7" fill="#C33">fade</text>'}];
+    var cols=['#60A5FA','#F59E0B','#34D399','#F472B6','#A78BFA'],cur=0,t=0;
+    function tc(s){var f=Math.round(s*25);return Math.floor(f/25)+':'+('0'+f%25).slice(-2);}
+    function tot(){return K.reduce(function(a,k){return a+k.d;},0);}
+    function show(i){cur=i;var k=K[i];view.innerHTML='<svg viewBox="0 0 120 68" style="position:absolute;inset:0;width:100%;height:100%">'+k.s.replace(/cy="50"/g,'cy="34"').replace(/ 50 /g,' 34 ')+'</svg><div style="position:absolute;left:8px;top:6px;font:700 .8rem var(--f-mono);color:#333">KADR '+(i+1)+'</div><div style="position:absolute;left:8px;bottom:6px;right:8px;font:600 .82rem Segoe UI,sans-serif;color:#333;display:flex;justify-content:space-between"><span>'+k.n+'</span><span>'+tc(K.slice(0,i).reduce(function(a,q){return a+q.d;},0))+'–'+tc(K.slice(0,i+1).reduce(function(a,q){return a+q.d;},0))+'</span></div>';
+      Array.prototype.forEach.call(bar.children,function(c,j){c.style.opacity=j===i?1:.5;});}
+    function rebuildBar(){bar.innerHTML='';var T=tot();K.forEach(function(k,i){var d=document.createElement('div');d.style.cssText='flex:'+k.d+';background:'+cols[i]+';color:#111;display:grid;place-items:center;cursor:pointer;min-width:0;overflow:hidden';d.textContent=(i+1);d.onclick=function(){setOn(false);t=K.slice(0,i).reduce(function(a,q){return a+q.d;},0)+0.01;show(i);ph();};bar.appendChild(d);});
+      document.getElementById('l07-sb-tot').textContent='Jami: '+T.toFixed(2)+' s ('+tc(T)+')';
+      var m=document.getElementById('l07-sb-msg');m.innerHTML=T<8?'<b style="color:var(--bad)">Juda qisqa</b> — talab 8–10 s. Qaysi kadrga koʻproq vaqt kerak?':(T>10?'<b style="color:var(--bad)">Juda uzun</b> — 10 s dan oshdi. «Sokin» kadrni qisqartiring.':'<b style="color:var(--ok)">Meyorida</b> — 8–10 s oraligʻida.');show(cur);}
+    K.forEach(function(k,i){var w=document.createElement('div');w.className='ctrl';w.innerHTML='<label>'+(i+1)+'. '+k.n+' <output>'+k.d.toFixed(2)+' s</output></label><input type="range" min="0.4" max="4" step="0.04" value="'+k.d+'">';var r=w.querySelector('input'),o=w.querySelector('output');r.oninput=function(){k.d=+r.value;o.textContent=k.d.toFixed(2)+' s';rebuildBar();};ctl.appendChild(w);});
+    function ph(){document.getElementById('l07-sb-ph').style.left=(Math.min(1,t/tot())*100)+'%';}
+    var raf=0,on=false,vis=true,last=0,pb=document.getElementById('l07-sb-play');
+    function fr(ts){raf=0;if(!on||!vis||document.hidden)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>tot()+0.5)t=0;var a=0,i=0;for(;i<K.length;i++){a+=K[i].d;if(t<a)break;}i=Math.min(i,K.length-1);if(i!==cur)show(i);ph();raf=requestAnimationFrame(fr);}
+    function kick(){if(on&&vis&&!raf){last=0;raf=requestAnimationFrame(fr);}}
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root);
+    document.addEventListener('visibilitychange',kick);
+    function setOn(v){on=v;pb.textContent=v?'❚❚ Pauza':'▶ Animatik';kick();}
+    pb.onclick=function(){setOn(!on);};
+    rebuildBar();show(0);
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="7.1-topshiriq" data-sub="Namunaviy topshiriq 7.1">
+  <h2>Laboratoriya topshirigʻi 7.1. Storyboard tuzish</h2>
+  <div class="timer" data-min="15" data-label="7.1-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Gʻoya (kitob: 1-qadam)</div>
+      <p>Fakultet, kafedra yoki oʻzingiz oʻylab topgan brend uchun <b>logotip roligi gʻoyasini</b> tanlang. Bir jumla bilan yozing: «Rolik tomoshabinga nimani his qildiradi?» (masalan: «Kafedra — zamonaviy va texnologik»). Shu jumla ranglar, shrift va harakat uslubini belgilaydi: texnologik — aniq geometrik harakat, bolalar markazi — sakrovchi, yumshoq harakat.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Eskizlar (2-qadam)</div>
+      <p><b>A4 varaqni 6 ta toʻrtburchakka</b> boʻlib (2 ustun × 3 qator, har biri 16:9 nisbatga yaqin), rolikning asosiy kadrlarini qalam bilan chizing. Detallar kerak emas — shakllar, joylashuv va harakat yoʻnalishi (strelkalar) yetarli. 6-toʻrtburchak — yakuniy kadr (packshot).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Vaqt taqsimoti (3-qadam)</div>
+      <p>Har kadr ostiga <b>vaqt oraligʻi</b> va <b>harakat tavsifi</b>ni yozing. Jami davomiylik <b>8–10 soniya</b> boʻlsin. Qoida: yakuniy kadrga (logotip + nom toʻliq koʻrinadigan) kamida 1,5–2 s qoldiring — tomoshabin uni «oʻqishga» ulgursin. Yuqoridagi animatik vidjetida vaqtlaringizni sinab koʻring.</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariya: import va shakllar" data-sub="2-reja">
+  <h2>Illustrator/Photoshop fayllarini import qilish va shakl qatlamlariga aylantirish</h2>
+  <p>Illustrator fayli import qilinganda (<b>Import As: Composition – Retain Layer Sizes</b>) har bir qatlam alohida qatlam boʻlib keladi. Ularni toʻliq vektor imkoniyatlari bilan animatsiya qilish uchun <b>shakl qatlamiga aylantirish</b> kerak: qatlam ustida oʻng tugma → <span class="menu">Create → Create Shapes from Vector Layer</span>. Natijada Illustrator konturlari shakl qatlamining <b>Path</b> xossalariga aylanadi va ularni Trim Paths, Repeater kabi operatorlar bilan boshqarish mumkin boʻladi.</p>
+  <div class="table-wrap"><div class="cap">Import rejimlari (Import File oynasi, <kbd>Ctrl</kbd>+<kbd>I</kbd>)</div>
+  <table><thead><tr><th>Import As</th><th>Natija</th><th>Qachon ishlatiladi</th></tr></thead><tbody>
+   <tr><td><b>Footage</b></td><td>Butun fayl bitta qatlam (yoki tanlangan bitta qatlam)</td><td>Oddiy fon, tayyor rasm</td></tr>
+   <tr><td><b>Composition</b></td><td>Har qatlam alohida, lekin hammasi hujjat (artboard) oʻlchamida</td><td>Qatlamlar joyi muhim, lekin Anchor Point keyin sozlanadi</td></tr>
+   <tr><td><b>Composition – Retain Layer Sizes</b></td><td>Har qatlam oʻz chegarasi oʻlchamida, Anchor Point qatlam markazida</td><td><b>Animatsiya uchun eng qulay</b> — aylanish va masshtab oʻz markazidan</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Illustrator faylida matnlarni import qilishdan oldin <span class="menu">Type → Create Outlines</span> bilan konturga aylantiring yoki matnlarni After Effects’da qaytadan yozing. Aks holda kompyuterda shrift boʻlmasa, matn notoʻgʻri koʻrinishi mumkin.</p></div>
+  <div class="callout tip"><span class="ct">Illustrator’da tayyorlash qoidalari</span><ul class="clean"><li>Har bir animatsiya qilinadigan element — <b>alohida qatlam</b> (sublayer emas!). Kerak boʻlsa Layers paneli menyusidan <i>Release to Layers (Sequence)</i>.</li><li>Qatlamlarga ma’noli nom bering: <code>belgi</code>, <code>halqa</code>, <code>nom</code>, <code>shior</code>.</li><li>Artboard’ni kompozitsiya nisbatiga yaqin qiling (masalan 1920×1080 px).</li><li>Murakkab effektlar (Illustrator effektlari, gradient mesh) shaklga toʻgʻri aylanmasligi mumkin — ularni <span class="menu">Object → Expand Appearance</span> bilan oddiy konturga aylantiring.</li></ul></div>
+
+  <div class="widget" id="l07-conv">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">AI qatlami → Shape Layer: nima oʻzgaradi?</span></div>
+    <p class="w-desc">Chapda Timeline’dagi qatlam tuzilishi, oʻngda natija. «Create Shapes from Vector Layer» tugmasini bosing — qatlam ichida Path, Fill, Stroke paydo boʻladi va endi Trim Paths qoʻshish mumkin. Asl AI qatlami koʻrinishi oʻchadi (7.2-topshiriqning 2-qadami).</p>
+    <div class="demo"><div class="stage" style="place-items:stretch;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div id="l07-conv-tl" style="background:#232323;color:#D4D4D4;font:13px/1.9 Segoe UI,sans-serif;padding:10px 12px;min-height:270px"></div>
+      <div style="background:#17213A;display:grid;place-items:center"><svg id="l07-conv-svg" viewBox="0 0 200 200" style="width:90%" role="img" aria-label="Natija"><circle id="l07-conv-ring" cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/><path d="M100 64 L131 120 H69Z" fill="#F08A24"/></svg></div>
+    </div><div class="controls">
+      <div class="row"><button class="btn primary sm" id="l07-conv-go" type="button">Create Shapes from Vector Layer</button><button class="btn sm" id="l07-conv-rs" type="button">↺ Qayta</button></div>
+      <div class="ctrl" id="l07-conv-trimc" style="opacity:.4;pointer-events:none"><label>Add ▸ Trim Paths · End <output id="l07-conv-eo">100%</output></label><input id="l07-conv-e" type="range" min="0" max="100" value="100"></div>
+      <div id="l07-conv-msg" style="font-size:.88rem;color:var(--text-2)"></div>
+    </div></div>
+  </div>
+  <script>
+  (function(){
+    var tl=document.getElementById('l07-conv-tl'),msg=document.getElementById('l07-conv-msg'),tc=document.getElementById('l07-conv-trimc'),ring=document.getElementById('l07-conv-ring'),done=false;
+    function render(){
+      tl.innerHTML=done?'<div style="color:#8A8A8A">#  Layer Name</div><div style="background:#3B4A63;padding:0 6px;border-radius:3px">1 ★ halqa Outlines</div><div style="padding-left:16px">▾ Contents</div><div style="padding-left:30px">▾ Group 1</div><div style="padding-left:44px;color:#5BA8FF">▸ Path 1</div><div style="padding-left:44px">▸ Stroke 1</div><div style="padding-left:44px">▸ Fill 1</div><div style="padding-left:30px;color:#E8C34A">Add: ▸ Trim Paths</div><div style="color:#666">2 ✦ halqa.ai  <span style="font-size:11px">(koʻrinishi oʻchiq)</span></div>':'<div style="color:#8A8A8A">#  Layer Name</div><div style="background:#3B4A63;padding:0 6px;border-radius:3px">1 ✦ halqa.ai</div><div style="padding-left:16px">▸ Transform</div><div style="padding-left:16px;color:#888">(ichida kontur yoʻq — bitta «rasm»)</div><div style="padding-left:16px;color:#888">Switch: ☀ Continuously Rasterize</div>';
+      tc.style.opacity=done?1:.4;tc.style.pointerEvents=done?'auto':'none';
+      msg.innerHTML=done?'<b style="color:var(--ok)">Shakl qatlami tayyor.</b> Endi kontur Path xossasiga ega: Trim Paths, Repeater, Wiggle Paths qoʻllash, rang va qalinlikni AE’da oʻzgartirish mumkin.':'AI qatlami — <b>footage</b>: uni koʻchirish, aylantirish, masshtablash mumkin, lekin konturni «chizib» boʻlmaydi.';
+      if(!done)ring.setAttribute('stroke-dasharray','100 100');}
+    document.getElementById('l07-conv-go').onclick=function(){done=true;render();};
+    document.getElementById('l07-conv-rs').onclick=function(){done=false;document.getElementById('l07-conv-e').value=100;document.getElementById('l07-conv-eo').textContent='100%';render();};
+    document.getElementById('l07-conv-e').oninput=function(){ring.setAttribute('stroke-dasharray',this.value+' 100');document.getElementById('l07-conv-eo').textContent=this.value+'%';};
+    render();
+  })();
+  </script>
+
+  <div class="w-hotspot" data-title="Import File oynasi va natija (AE CC 2018)">
+    <svg viewBox="0 0 1000 520" role="img" aria-label="Import File oynasi maketi">
+      <rect width="1000" height="520" fill="#262626"/>
+      <rect x="40" y="30" width="600" height="460" rx="6" fill="#2F2F2F" stroke="#444"/>
+      <rect x="40" y="30" width="600" height="32" rx="6" fill="#3A3A3A"/><text x="56" y="52" fill="#E6E6E6" font-size="15" font-family="Segoe UI,sans-serif">Import File</text>
+      <g font-family="Segoe UI,sans-serif" font-size="14" fill="#D6D6D6">
+        <rect x="60" y="80" width="560" height="220" fill="#1F1F1F" stroke="#3E3E3E"/>
+        <text x="80" y="108">📁 Lab07_Familiya</text>
+        <rect x="70" y="120" width="540" height="26" fill="#3B4A63"/><text x="80" y="138">🖹 kafedra_logo.ai</text>
+        <text x="80" y="168" fill="#999">🖹 fon.psd</text><text x="80" y="196" fill="#999">🖹 piktogramma.ai</text>
+        <text x="60" y="330">Import As:</text><rect x="150" y="314" width="300" height="26" rx="3" fill="#1B1B1B" stroke="#555"/><text x="160" y="332" fill="#fff">Composition - Retain Layer Sizes ▾</text>
+        <rect x="60" y="356" width="14" height="14" fill="#1B1B1B" stroke="#666"/><text x="82" y="368" fill="#999">Illustrator/PDF/EPS Sequence</text>
+        <rect x="60" y="384" width="14" height="14" fill="#1B1B1B" stroke="#666"/><text x="82" y="396" fill="#999">Force alphabetical order</text>
+        <rect x="420" y="440" width="90" height="30" rx="4" fill="#3D6FD9"/><text x="448" y="460" fill="#fff">Import</text>
+        <rect x="520" y="440" width="90" height="30" rx="4" fill="#444"/><text x="546" y="460">Cancel</text>
+      </g>
+      <rect x="670" y="30" width="300" height="460" rx="6" fill="#232323" stroke="#444"/>
+      <text x="686" y="56" fill="#E6E6E6" font-size="14" font-family="Segoe UI,sans-serif">Project</text>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#CFCFCF">
+        <text x="686" y="96">▣ kafedra_logo (Comp)</text>
+        <text x="686" y="124">▾ 📁 kafedra_logo Layers</text>
+        <text x="710" y="150">✦ belgi/kafedra_logo.ai</text>
+        <text x="710" y="176">✦ halqa/kafedra_logo.ai</text>
+        <text x="710" y="202">✦ nom/kafedra_logo.ai</text>
+        <text x="710" y="228">✦ shior/kafedra_logo.ai</text>
+      </g>
+    </svg>
+    <script type="application/json">
+    [{"x":34,"y":26.5,"t":"Import qilinadigan fayl","d":"<span class=\"menu\">File → Import → File</span> (<kbd>Ctrl</kbd>+<kbd>I</kbd>). Fayllarni Project paneliga sudrab tashlash ham mumkin — shunda ham shu oyna chiqadi."},
+     {"x":30,"y":62.5,"t":"Import As","d":"<b>Composition – Retain Layer Sizes</b> tanlang: har qatlam oʻz oʻlchami va markaziy Anchor Point bilan keladi."},
+     {"x":13,"y":70,"t":"Sequence belgisi","d":"Raqamlangan fayllar ketma-ketligi (masalan, kadr_001.ai…) uchun. Bitta logotipda oʻchiq boʻlsin."},
+     {"x":46,"y":88,"t":"Import tugmasi","d":"Bosilgach Project panelida kompozitsiya va qatlamlar papkasi paydo boʻladi."},
+     {"x":79,"y":18,"t":"Hosil boʻlgan kompozitsiya","d":"Ikki marta bosib oching — ichida Illustrator qatlamlari alohida qatlam sifatida."},
+     {"x":82,"y":36,"t":"Qatlamlar papkasi","d":"Har bir AI qatlami alohida footage. Nomlari Illustrator’dagi qatlam nomlaridan olinadi — shuning uchun ularni oldindan nomlang."}]
+    </script>
+  </div>
+</section>
+
+<section class="sec" data-toc="7.2-topshiriq" data-sub="Namunaviy topshiriq 7.2">
+  <h2>Laboratoriya topshirigʻi 7.2. Vektor elementlarni tayyorlash</h2>
+  <div class="timer" data-min="15" data-label="7.2-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Import (kitob: 1-qadam)</div>
+      <p>Logotip AI faylini <kbd>Ctrl</kbd>+<kbd>I</kbd> bilan, <b>Import As: Composition – Retain Layer Sizes</b> rejimida import qiling. Agar tayyor logotipingiz boʻlmasa — Illustrator’da 3 qatlamli oddiy logotip chizing: <code>halqa</code> (faqat Stroke’li aylana), <code>belgi</code> (uchburchak yoki harf), <code>nom</code> (Create Outlines qilingan matn).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Shaklga aylantirish (2-qadam)</div>
+      <p>Project panelida hosil boʻlgan kompozitsiyani ikki marta bosib oching. Har bir qatlamni tanlab, oʻng tugma → <span class="menu">Create → Create Shapes from Vector Layer</span> buyrugʻini bering. Har biri ustida «<i>… Outlines</i>» nomli yangi shakl qatlami paydo boʻladi. <b>Asl Illustrator qatlamlarining koʻrinishini oʻchiring</b> (koʻz belgisi) — aks holda ikki nusxa ustma-ust turadi.</p>
+      <p style="font-size:.9rem">Bir nechta qatlamni birdaniga tanlab buyruq bersangiz ham ishlaydi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Kompozitsiya tuzilmasi (3-qadam)</div>
+      <p><span class="menu">Composition → New Composition</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>): nomi <b>«Rolik»</b>, <b>1920×1080</b>, <b>25 fps</b>, Duration <b>0:00:08:00</b>. Logotip kompozitsiyasini Project panelidan unga sudrab joylang (endi u ichki kompozitsiya — precomp).</p>
+      <p>Fon: <span class="menu">Layer → New → Solid</span> (<kbd>Ctrl</kbd>+<kbd>Y</kbd>), nomi «Fon», Make Comp Size. Unga <span class="menu">Effect → Generate → Gradient Ramp</span> qoʻshing: Start Color — toʻq koʻk (#17213A), End Color — biroz ochroq (#2B3F6B), Ramp Shape — <i>Radial Ramp</i>. Fon qatlamini eng pastga tushiring (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd>).</p></div></li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 800 260" role="img" aria-label="Rolik kompozitsiyasining qatlamlar tuzilishi">
+      <g font-size="15">
+        <rect x="20" y="20" width="360" height="220" rx="14" class="svg-surface svg-stroke"/>
+        <text x="40" y="50" class="svg-text" font-weight="700">«Rolik» (1920×1080, 25 fps, 8 s)</text>
+        <g transform="translate(40,70)"><rect width="320" height="34" rx="8" style="fill:var(--accent)" opacity=".18"/><text x="12" y="22" class="svg-text">1 · T  shior (matn + maska)</text></g>
+        <g transform="translate(40,110)"><rect width="320" height="34" rx="8" style="fill:var(--accent)" opacity=".18"/><text x="12" y="22" class="svg-text">2 · ★ shior chizigʻi (Trim Paths)</text></g>
+        <g transform="translate(40,150)"><rect width="320" height="34" rx="8" style="fill:var(--accent)" opacity=".3"/><text x="12" y="22" class="svg-text">3 · ▣ kafedra_logo (precomp)</text></g>
+        <g transform="translate(40,190)"><rect width="320" height="34" rx="8" fill="#2B3F6B"/><text x="12" y="22" fill="#fff">4 · ■ Fon (Solid + Gradient Ramp)</text></g>
+        <path d="M380 167 C 420 167, 420 100, 450 100" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+        <rect x="450" y="40" width="330" height="200" rx="14" class="svg-surface svg-stroke"/>
+        <text x="470" y="70" class="svg-text" font-weight="700">kafedra_logo (ichida)</text>
+        <text x="470" y="104" class="svg-text">1 · ★ nom Outlines</text>
+        <text x="470" y="134" class="svg-text">2 · ★ belgi Outlines</text>
+        <text x="470" y="164" class="svg-text">3 · ★ halqa Outlines</text>
+        <text x="470" y="200" class="svg-muted">4–6 · ✦ *.ai (koʻrinishi oʻchiq)</text>
+      </g>
+    </svg>
+    <figcaption><b>Sxema.</b> Rolik kompozitsiyasining qatlamlar tuzilishi: fon pastda, logotip ichki kompozitsiya, matnlar ustda</figcaption>
+  </figure>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Halqa, belgi va nomni <b>alohida</b> animatsiya qilish kerak boʻlgani uchun 7.3-topshiriqda logotip ichki kompozitsiyasida ishlash qulay (ikki marta bosib kiring). Yoki ichki kompozitsiya qatlamini tanlab <span class="menu">Layer → Open Layer Source</span>. AE 2018 da ichki kompozitsiyadagi qatlamlarni tashqi kompozitsiyaga «chiqarish» uchun maxsus buyruq yoʻq — shuning uchun tuzilmani boshidanoq oʻylab qiling.</p></div>
+</section>
+<section class="sec" data-toc="Nazariya: Trim Paths, matn, maska" data-sub="3-reja">
+  <h2>Trim Paths, Text Animator va maskalar bilan sahnani animatsiya qilish</h2>
+  <p>Storyboard’dagi harakatlar quyidagi vositalar bilan amalga oshiriladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">◠</div><h4>Chiziqning chizilishi</h4><p>Shakl qatlamidagi <b>Trim Paths</b> (End: 0% → 100%).</p></div>
+    <div class="feature"><div class="ic">Aa</div><h4>Harflarning paydo boʻlishi</h4><p><b>Text Animator</b> (Animate → Opacity, Range Selector Start: 0% → 100%) yoki Effects &amp; Presets’dagi tayyor <b>Typewriter</b> shabloni.</p></div>
+    <div class="feature"><div class="ic">▭</div><h4>Matnning chiziq ortidan chiqishi</h4><p><b>Maska</b> yoki <b>Track Matte</b>.</p></div>
+  </div>
+
+  <figure class="fig" id="l07-kf">
+    <svg viewBox="0 0 800 300" role="img" aria-label="2D logotip roligining asosiy kadrlari">
+      <g font-size="15" text-anchor="middle">
+        <g transform="translate(14,20)"><rect width="182" height="220" rx="6" fill="#18233A"/><path d="M91 70 A 40 40 0 0 0 91 150" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><text x="91" y="262" class="svg-text">0–1,5 s: chiziq chiziladi</text></g>
+        <g transform="translate(210,20)"><rect width="182" height="220" rx="6" fill="#18233A"/><circle cx="91" cy="110" r="40" fill="none" stroke="#fff" stroke-width="6"/><path d="M91 82 L114 124 H68Z" fill="#F08A24"/><text x="91" y="262" class="svg-text">1,5–3 s: belgi paydo boʻladi</text></g>
+        <g transform="translate(406,20)"><rect width="182" height="220" rx="6" fill="#18233A"/><circle cx="55" cy="110" r="28" fill="none" stroke="#fff" stroke-width="5"/><path d="M55 91 L71 120 H39Z" fill="#F08A24"/><text x="96" y="114" fill="#fff" font-size="19" font-weight="800" text-anchor="start">KAF</text><text x="91" y="262" class="svg-text">3–5 s: nom yoziladi</text></g>
+        <g transform="translate(602,20)"><rect width="182" height="220" rx="6" fill="#18233A"/><circle cx="45" cy="110" r="28" fill="none" stroke="#fff" stroke-width="5"/><path d="M45 91 L61 120 H29Z" fill="#F08A24"/><text x="82" y="112" fill="#fff" font-size="19" font-weight="800" text-anchor="start">KAFEDRA</text><rect x="82" y="120" width="92" height="3" fill="#F08A24"/><text x="82" y="138" fill="#C9D1E0" font-size="10" text-anchor="start">Kompyuter injiniringi</text><text x="91" y="262" class="svg-text">5–8 s: yakuniy kadr</text></g>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> 2D logotip roligining asosiy kadrlari: chiziq chizilishi, logotip paydo boʻlishi, nomning harfma-harf yozilishi</figcaption>
+  </figure>
+
+  <div class="widget" id="l07-roll">
+    <div class="w-head"><span class="w-badge">Jonli namuna</span><span class="w-title">Logotip roligi: timeline + preview (7.3-topshiriqning natijasi)</span></div>
+    <p class="w-desc">Bu — siz yaratadigan rolikning brauzerdagi nusxasi, keyframe qiymatlari aynan 7.3-topshiriqdagidek. Vaqt chizigʻini sudrang yoki ijro eting; pastdagi qatlamlar boʻyicha sariq romblar — keyframe’lar. Oʻz render’ingizni shu bilan solishtiring. Nom va shiorni oʻzgartirib koʻrishingiz mumkin.</p>
+    <div style="border-radius:14px;overflow:hidden;background:#18233A;aspect-ratio:16/9;position:relative" id="l07-roll-st">
+      <svg id="l07-roll-svg" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="Logotip roligi preview"></svg>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn primary sm" id="l07-roll-play" type="button">▶ Ijro</button><button class="btn sm" id="l07-roll-reset" type="button">↺ 0:00</button><span id="l07-roll-tc" style="font:700 1rem var(--f-mono);color:var(--accent)">0:00</span>
+      <input class="inp" id="l07-roll-name" value="KAFEDRA" maxlength="12" style="width:130px"><input class="inp" id="l07-roll-sl" value="Kompyuter injiniringi" maxlength="28" style="width:190px">
+      <label style="font-size:.86rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="l07-roll-safe"> Title/Action Safe</label></div>
+    <div id="l07-roll-tl" style="margin-top:10px;background:#1E1E1E;border-radius:10px;padding:8px 10px;position:relative;font:12px Segoe UI,sans-serif;color:#CFCFCF;touch-action:none;user-select:none"></div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l07-roll'),svg=document.getElementById('l07-roll-svg'),NS='http://www.w3.org/2000/svg',tlEl=document.getElementById('l07-roll-tl');
+    function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+    function cbz(x1,y1,x2,y2){function bx(t){var u=1-t;return 3*u*u*t*x1+3*u*t*t*x2+t*t*t;}function by(t){var u=1-t;return 3*u*u*t*y1+3*u*t*t*y2+t*t*t;}return function(x){if(x<=0)return 0;if(x>=1)return 1;var lo=0,hi=1,t=x;for(var i=0;i<40;i++){var v=bx(t);if(Math.abs(v-x)<1e-6)break;if(v<x)lo=t;else hi=t;t=(lo+hi)/2;}return by(t);};}
+    var E=cbz(.333,0,.667,1),LIN=function(u){return u;};
+    function F(tc){var p=tc.split(':');return +p[0]*25+ +p[1];}
+    function kv(keys,f,ease){if(f<=keys[0][0])return keys[0][1];for(var i=0;i<keys.length-1;i++){if(f<=keys[i+1][0]){var u=(f-keys[i][0])/(keys[i+1][0]-keys[i][0]);return keys[i][1]+(keys[i+1][1]-keys[i][1])*(ease||E)(u);}}return keys[keys.length-1][1];}
+    var L=[
+      {n:'Halqa · Trim Paths End',k:[[F('0:00'),0],[F('1:10'),100]],c:'#60A5FA'},
+      {n:'Belgi · Scale',k:[[F('1:10'),0],[F('2:05'),110],[F('2:12'),100]],c:'#F59E0B'},
+      {n:'Logo · Position X',k:[[F('3:00'),960],[F('3:15'),620]],c:'#34D399'},
+      {n:'Nom · Range Start',k:[[F('3:00'),0],[F('4:12'),100]],c:'#F472B6',lin:true},
+      {n:'Shior chizigʻi · End',k:[[F('5:00'),0],[F('5:20'),100]],c:'#A78BFA'},
+      {n:'Shior · Mask Path',k:[[F('5:10'),0],[F('6:12'),100]],c:'#22D3EE'},
+      {n:'Hammasi · Opacity',k:[[F('7:05'),100],[F('8:00'),0]],c:'#9CA3AF'}];
+    var TOT=200,f=0;
+    var gAll=el('g',{}),gLogo=el('g',{},gAll);
+    var ring=el('circle',{cx:0,cy:0,r:170,fill:'none',stroke:'#fff','stroke-width':22,'stroke-linecap':'round',pathLength:100,transform:'rotate(-90)'},gLogo);
+    var mark=el('g',{},gLogo);el('path',{d:'M0 -95 L82 55 H-82Z',fill:'#F08A24'},mark);
+    var nameT=el('text',{x:0,y:30,fill:'#fff','font-size':130,'font-weight':800,'font-family':'Segoe UI, sans-serif','letter-spacing':4},gAll);
+    var line=el('line',{y1:80,y2:80,stroke:'#F08A24','stroke-width':12,'stroke-linecap':'round'},gAll);
+    var clip=el('clipPath',{id:'l07-roll-clip'});var clipR=el('rect',{x:0,y:90,width:0,height:90},clip);
+    var slT=el('text',{x:0,y:150,fill:'#C9D1E0','font-size':54,'font-family':'Segoe UI, sans-serif','clip-path':'url(#l07-roll-clip)'},gAll);
+    var safe=el('g',{opacity:0});el('rect',{x:96,y:54,width:1728,height:972,fill:'none',stroke:'#fff','stroke-opacity':.35,'stroke-dasharray':'14 10','stroke-width':3},safe);el('rect',{x:192,y:108,width:1536,height:864,fill:'none',stroke:'#fff','stroke-opacity':.55,'stroke-dasharray':'14 10','stroke-width':3},safe);
+    var nm=document.getElementById('l07-roll-name'),sl=document.getElementById('l07-roll-sl');
+    var spans=[];function buildName(){while(nameT.firstChild)nameT.removeChild(nameT.firstChild);spans=[];var s=nm.value||' ';for(var i=0;i<s.length;i++){var ts=el('tspan',{},nameT);ts.textContent=s[i];spans.push(ts);}slT.textContent=sl.value;}
+    function draw(){var g=function(i){return kv(L[i].k,f,L[i].lin?LIN:E);};
+      var lx=g(2);gLogo.setAttribute('transform','translate('+lx+',540)');
+      ring.setAttribute('stroke-dasharray',g(0)+' 100');
+      var sc=g(1)/100;mark.setAttribute('transform','scale('+sc+')');
+      var tx=lx+260;nameT.setAttribute('x',tx);nameT.setAttribute('y',560);
+      var st=g(3)/100,n=spans.length,w=60; // Ramp Up
+      spans.forEach(function(sp,i){var c=(i+0.5)/n,st2=-1/n+st*(1+2/n),amt=Math.min(1,Math.max(0,(c-st2)*n/2+0.5));if(f<F('3:00'))amt=1;sp.setAttribute('fill-opacity',1-amt);});
+      var nw=0;try{nw=nameT.getComputedTextLength();}catch(e){nw=600;}
+      line.setAttribute('x1',tx);line.setAttribute('x2',tx+nw*g(4)/100);line.setAttribute('y1',600);line.setAttribute('y2',600);line.style.display=g(4)>0?'':'none';
+      slT.setAttribute('x',tx);slT.setAttribute('y',680);clipR.setAttribute('x',tx-10);clipR.setAttribute('y',620);clipR.setAttribute('width',Math.max(0,(nw+40)*g(5)/100));
+      gAll.setAttribute('opacity',g(6)/100);
+      var s=Math.floor(f/25),fr=Math.floor(f%25);document.getElementById('l07-roll-tc').textContent=s+':'+('0'+fr).slice(-2);
+      ph.style.left='calc('+LW+'px + (100% - '+(LW+12)+'px) * '+(f/TOT)+')';}
+    // timeline UI
+    var LW=tlEl.getBoundingClientRect().width<520?110:150;
+    tlEl.innerHTML='';var ruler=document.createElement('div');ruler.style.cssText='display:flex;margin-left:'+LW+'px;color:#8A8A8A;font-size:11px;justify-content:space-between;padding-right:12px';for(var i=0;i<=8;i++){var sp=document.createElement('span');sp.textContent=i+'s';ruler.appendChild(sp);}tlEl.appendChild(ruler);
+    L.forEach(function(l){var r=document.createElement('div');r.style.cssText='display:flex;align-items:center;height:22px;border-top:1px solid #2C2C2C';r.innerHTML='<span style="width:'+LW+'px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+l.c+';margin-right:6px"></i>'+l.n+'</span>';var tr=document.createElement('div');tr.style.cssText='position:relative;flex:1;height:100%;margin-right:12px';l.k.forEach(function(k){var d=document.createElement('i');d.style.cssText='position:absolute;top:50%;left:'+(k[0]/TOT*100)+'%;width:9px;height:9px;background:#E8C34A;transform:translate(-50%,-50%) rotate(45deg)';d.title=Math.floor(k[0]/25)+':'+('0'+k[0]%25).slice(-2)+' → '+k[1];tr.appendChild(d);});var b=document.createElement('i');b.style.cssText='position:absolute;top:50%;height:3px;transform:translateY(-50%);background:'+l.c+';opacity:.5;left:'+(l.k[0][0]/TOT*100)+'%;width:'+((l.k[l.k.length-1][0]-l.k[0][0])/TOT*100)+'%';tr.appendChild(b);r.appendChild(tr);tlEl.appendChild(r);});
+    var ph=document.createElement('i');ph.style.cssText='position:absolute;top:4px;bottom:4px;width:2px;background:#4DA3FF;pointer-events:none';tlEl.appendChild(ph);
+    function seek(e){var r=tlEl.getBoundingClientRect(),x=(e.clientX-r.left-10-LW)/(r.width-20-LW-12);f=Math.max(0,Math.min(TOT,x*TOT));draw();}
+    var drag=false;tlEl.addEventListener('pointerdown',function(e){drag=true;tlEl.setPointerCapture(e.pointerId);setOn(false);seek(e);});tlEl.addEventListener('pointermove',function(e){if(drag)seek(e);});tlEl.addEventListener('pointerup',function(){drag=false;});
+    nm.oninput=function(){buildName();draw();};sl.oninput=function(){buildName();draw();};
+    document.getElementById('l07-roll-safe').onchange=function(){safe.setAttribute('opacity',this.checked?1:0);};
+    var raf=0,on=false,vis=true,last=0,pb=document.getElementById('l07-roll-play');
+    function fr(ts){raf=0;if(!on||!vis||document.hidden)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;f+=dt*25;if(f>TOT+12)f=0;draw();raf=requestAnimationFrame(fr);}
+    function kick(){if(on&&vis&&!raf){last=0;raf=requestAnimationFrame(fr);}}
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root);
+    document.addEventListener('visibilitychange',kick);
+    function setOn(v){on=v;pb.textContent=v?'❚❚ Pauza':'▶ Ijro';kick();}
+    pb.onclick=function(){setOn(!on);};document.getElementById('l07-roll-reset').onclick=function(){f=0;draw();};
+    buildName();f=F('6:20');draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){f=0;setOn(true);}
+  })();
+  </script>
+
+  <div class="widget" id="l07-rev">
+    <div class="w-head"><span class="w-badge">Taqqoslash</span><span class="w-title">Shiorni ochishning 3 usuli: Mask Path, Track Matte, Typewriter</span></div>
+    <p class="w-desc">Bir xil natijaga turli yoʻl bilan erishiladi. Usulni tanlang, ijro eting va oʻngdagi «Timeline’da nima boʻladi» izohini oʻqing. Qaysi biri tahrirlash uchun qulay?</p>
+    <div class="demo"><div class="stage" style="min-height:230px;background:#18233A">
+      <div style="position:relative;width:90%;max-width:440px">
+        <div style="font:800 clamp(1.4rem,5vw,2.2rem) var(--f-display);color:#fff">KAFEDRA</div>
+        <div id="l07-rev-line" style="height:5px;background:#F08A24;border-radius:3px;margin:6px 0 8px;width:100%"></div>
+        <div id="l07-rev-txt" style="font:500 clamp(.9rem,3.4vw,1.2rem) var(--f-body);color:#C9D1E0;white-space:nowrap">Kompyuter injiniringi</div>
+        <div id="l07-rev-mask" style="position:absolute;left:-4px;bottom:-4px;height:2.1em;border:2px dashed #E8C34A;border-radius:3px;pointer-events:none;display:none"></div>
+      </div>
+    </div><div class="controls">
+      <div class="seg" id="l07-rev-seg"><button class="on" type="button">Mask Path</button><button type="button">Track Matte</button><button type="button">Typewriter</button></div>
+      <div class="row"><button class="btn primary sm" id="l07-rev-play" type="button">▶ Ijro</button><label style="font-size:.86rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="l07-rev-show" checked> Maska chegarasini koʻrsatish</label></div>
+      <div class="card" id="l07-rev-info" style="padding:12px 14px;font-size:.88rem"></div>
+    </div></div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l07-rev'),tx=document.getElementById('l07-rev-txt'),mk=document.getElementById('l07-rev-mask'),mode=0,t=0,show=true,full='Kompyuter injiniringi';
+    var I=['<b>Mask Path.</b> Shior matni qatlamini tanlab, Rectangle Tool (<kbd>Q</kbd>) bilan matn ustiga maska chizasiz. <kbd>M</kbd> → Mask Path’ga 5:10 da keyframe (maska toʻliq), soʻng 5:10 ga qaytib maskaning oʻng tomonidagi ikki nuqtasini chapga suring (tor maska). Bitta qatlam — oddiy, lekin matnni koʻchirsangiz maska ham birga koʻchadi.','<b>Track Matte.</b> Matn ustiga alohida shakl qatlami (toʻrtburchak) qoʻyasiz, uning Scale X yoki Position’ini animatsiya qilasiz; matn qatlamining TrkMat ustunida <i>Alpha Matte</i>. Matte va matn mustaqil: matte’ni chiziq bilan Parent qilib birga harakatlantirish mumkin.','<b>Typewriter.</b> <span class="menu">Effects &amp; Presets → Animation Presets → Text → Multi-Line → Typewriter</span> ni matnga sudrab tashlang. Range Selector Start keyframe’lari avtomatik yaratiladi; ularni sudrab davomiylikni oʻzgartirasiz. Eng tez usul, lekin «ochilish» emas, harfma-harf chiqish.'];
+    function draw(){var u=Math.min(1,Math.max(0,t/1.6)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,W=tx.scrollWidth;
+      if(mode===2){var n=Math.round(full.length*u);tx.textContent=full.slice(0,n)+(n<full.length&&Math.floor(t*4)%2?'|':'');tx.style.clipPath='';mk.style.display='none';}
+      else{tx.textContent=full;tx.style.clipPath='inset(0 '+(100-e*100)+'% 0 0)';mk.style.display=show?'block':'none';mk.style.width=(W*e+8)+'px';mk.style.borderColor=mode===1?'#22D3EE':'#E8C34A';}
+      document.getElementById('l07-rev-line').style.width=(Math.min(1,t/0.8)*100)+'%';}
+    var bs=document.querySelectorAll('#l07-rev-seg button');Array.prototype.forEach.call(bs,function(b,i){b.onclick=function(){mode=i;Array.prototype.forEach.call(bs,function(x,j){x.classList.toggle('on',i===j);});document.getElementById('l07-rev-info').innerHTML=I[i];t=0;draw();};});
+    document.getElementById('l07-rev-show').onchange=function(){show=this.checked;draw();};
+    var raf=0,on=false,vis=true,last=0,pb=document.getElementById('l07-rev-play');
+    function fr(ts){raf=0;if(!on||!vis||document.hidden)return;var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>3)t=0;draw();raf=requestAnimationFrame(fr);}
+    function kick(){if(on&&vis&&!raf){last=0;raf=requestAnimationFrame(fr);}}
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root);
+    document.addEventListener('visibilitychange',kick);
+    function setOn(v){on=v;pb.textContent=v?'❚❚ Pauza':'▶ Ijro';kick();}
+    pb.onclick=function(){setOn(!on);};
+    document.getElementById('l07-rev-info').innerHTML=I[0];t=2;draw();
+  })();
+  </script>
+
+  <h3>Kompozitsiya va rang: sahnani «uygʻunlashtirish»</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Rang</h4><ul class="clean"><li>2–3 asosiy rang: fon (toʻq), asosiy (oq), aksent (bitta yorqin — masalan, toʻq sariq).</li><li>Aksent rang faqat diqqat kerak joyda: belgi va shior chizigʻi.</li><li>Fon gradienti yumshoq boʻlsin — matn kontrasti yoʻqolmasin.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Kompozitsiya va harakat</h4><ul class="clean"><li>Bir vaqtda bitta asosiy harakat — koʻz qayerga qarashni bilsin (staging).</li><li>Elementlar oʻrtasida 3–6 kadr kechikish (offset) — «zinapoya» ritmi.</li><li>Barcha harakatlarga bir xil easing «oilasi» — yaxlit uslub.</li><li>Yakuniy kadr — Title Safe ichida, kamida 1,5 s sokin.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="7.3-topshiriq" data-sub="Namunaviy topshiriq 7.3">
+  <h2>Laboratoriya topshirigʻi 7.3. Sahnani animatsiya qilish</h2>
+  <div class="timer" data-min="30" data-label="7.3-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Chiziq chizilishi (kitob: 1-qadam)</div>
+      <p>Hech qanday qatlam tanlanmagan holda Ellipse Tool (<kbd>Q</kbd>) bilan <kbd>Shift</kbd> bosib aylana chizing. Asboblar panelida <b>Fill: None</b>, <b>Stroke</b> — oq, 20–24 px qiling (faqat Stroke’li aylana). Anchor Point’ni markazga oling (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>).</p>
+      <p>Qatlamni oching → Contents yonidagi <span class="menu">Add ▸ Trim Paths</span>. <b>End</b>: 0 s da <b>0 %</b> (sekundomer), <b>1:10</b> da <b>100 %</b>. Ikkala keyframe’ni tanlab <kbd>F9</kbd> bering. Stroke’da <i>Line Cap: Round Cap</i> — chiziq uchi yumaloq boʻladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Logotip paydo boʻlishi (2-qadam)</div>
+      <p>Logotip belgisi qatlamining Scale’i (<kbd>S</kbd>): <b>1:10 da 0 %</b>, <b>2:05 da 110 %</b>, <b>2:12 da 100 %</b> (overshoot). Hammasiga <kbd>F9</kbd>. Belgining Anchor Point’i markazda boʻlishi shart — aks holda burchakdan oʻsib chiqadi.</p>
+      <p style="font-size:.9rem">Overshoot 10 % — L06 dagi 5–15 % qoidasiga mos, qaytish 7 kadr.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Logotipni chapga siljitish (storyboard 3-kadri)</div>
+      <p>Halqa va belgini birga siljitish uchun belgi qatlamining Parent ustunida halqani tanlang (yoki logotip precomp’ining Position’ini animatsiya qiling): <b>3:00</b> da X = 960, <b>3:15</b> da X = 620, <kbd>F9</kbd>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Nom yozilishi (kitob: 3-qadam)</div>
+      <p>Type Tool (<kbd>Ctrl</kbd>+<kbd>T</kbd>) bilan nom yozing (masalan, «KAFEDRA»), logotipning oʻng tomoniga joylang. Matn qatlamida <span class="menu">Animate ▸ Opacity</span> qoʻshing; Animator 1 ichida <b>Opacity = 0 %</b>. <b>Range Selector 1 → Start</b>: <b>3:00 da 0 %</b>, <b>4:12 da 100 %</b>.</p>
+      <p><span class="menu">Range Selector 1 → Advanced → Shape = Ramp Up</span> qilib yumshoq paydo boʻlishni sozlang. Kerak boʻlsa <i>Ease Low</i>/<i>Ease High</i> bilan yanada yumshating.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Shior chizigʻi (storyboard 4-kadri)</div>
+      <p>Pen Tool (<kbd>G</kbd>) bilan nom ostiga gorizontal chiziq chizing (<kbd>Shift</kbd> — toʻgʻri chiziq), Stroke — aksent rang, 8–12 px. <span class="menu">Add ▸ Trim Paths</span>: End <b>5:00 da 0 %</b>, <b>5:20 da 100 %</b>, F9.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Shior va maska (kitob: 4-qadam)</div>
+      <p>Shior matnini yozing (masalan, «Kompyuter injiniringi»). Matn qatlami <b>tanlangan holda</b> Rectangle Tool (<kbd>Q</kbd>) bilan uning ustiga <b>Rectangle maska</b> chizing. <kbd>M</kbd> bosing → <b>Mask Path</b>.</p>
+      <p>6:12 da sekundomerni bosing (maska matnni toʻliq qoplagan). 5:10 ga qayting, Selection Tool (<kbd>V</kbd>) bilan maskaning <b>oʻng tomonidagi ikki nuqtasini</b> belgilab (ramka bilan) chap chetga suring. Natija: matn chapdan oʻngga «ochiladi». <kbd>F</kbd> — Mask Feather’ni 10–20 px qilsangiz, ochilish cheti yumshoq boʻladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Yumshoq yoʻqolish (storyboard 5-kadri)</div>
+      <p>Eng oddiy yoʻl: «Rolik»dagi logotip precomp, chiziq va matn qatlamlarini tanlab <kbd>T</kbd> (Opacity) — <b>7:05 da 100 %</b>, <b>8:00 da 0 %</b>, F9 (bir nechta qatlam tanlangan boʻlsa, bittasiga qoʻyilgan keyframe barchasiga qoʻyiladi). Muqobil: bu qatlamlarni precompose qilib (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>), faqat bitta Opacity animatsiyasi berish.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Render (kitob: 5-qadam)</div>
+      <p>Natijani <b>Adobe Media Encoder</b> orqali <b>H.264 (MP4)</b> formatida eksport qiling: <span class="menu">Composition → Add to Adobe Media Encoder Queue</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>). Media Encoder’da Format: <i>H.264</i>, Preset: <i>Match Source – High bitrate</i>, Output File: <code>Lab07_Familiya.mp4</code> → yashil ▶ tugma.</p></div></li>
+  </ol>
+  <div class="w-kbd" data-title="7-laboratoriya yorliqlari trenajyori"><script type="application/json">
+  [{"k":"Ctrl+I","d":"Fayl import qilish"},
+   {"k":"Ctrl+N","d":"Yangi kompozitsiya"},
+   {"k":"Ctrl+Y","d":"Yangi Solid qatlam"},
+   {"k":"Q","d":"Shakl asboblari (Rectangle, Ellipse…)"},
+   {"k":"G","d":"Pen Tool"},
+   {"k":"M","d":"Mask Path xossasini koʻrsatish"},
+   {"k":"F","d":"Mask Feather xossasini koʻrsatish"},
+   {"k":"Ctrl+Alt+Home","d":"Anchor Point’ni qatlam mazmuni markaziga koʻchirish"},
+   {"k":"Ctrl+Alt+M","d":"Adobe Media Encoder navbatiga qoʻshish"},
+   {"k":"Ctrl+M","d":"Render Queue’ga qoʻshish"}]
+  </script></div>
+</section>
+<section class="sec" data-toc="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Sinov ishlari</h2>
+  <p class="lead-p">Quyidagi 10 ta sinovni After Effects’da ketma-ket bajaring. Har birida avval natijani taxmin qiling, keyin tekshiring va izoh bilan solishtiring.</p>
+  <div class="w-trials" data-title="2D sahna yaratish boʻyicha 10 ta sinov"><script type="application/json">
+  [
+   {"t":"Import rejimini almashtiring: Composition vs Retain Layer Sizes","time":"4 daq",
+    "task":"<ol><li>Logotip AI faylini ikki marta import qiling: birinchi safar <b>Composition</b>, ikkinchi safar <b>Composition – Retain Layer Sizes</b>.</li><li>Ikkala kompozitsiyada <b>belgi</b> qatlamini tanlab, Rotation’ni 45° qiling.</li></ol>",
+    "observe":"Belgi qaysi nuqta atrofida aylanadi?",
+    "predict":{"q":"Oddiy «Composition» rejimida belgi qanday aylanadi?","o":["Oʻz markazi atrofida","Artboard (hujjat) markazi atrofida — ekran boʻylab «uchib ketadi»","Umuman aylanmaydi"],"a":1},
+    "result":"«Composition» rejimida har qatlam artboard oʻlchamida, Anchor Point artboard markazida — belgi katta doira chizib aylanadi. «Retain Layer Sizes»da qatlam chegarasi belgi oʻlchamida, u joyida aylanadi.",
+    "why":"Rotation va Scale doim <b>Anchor Point</b> atrofida bajariladi. Retain Layer Sizes har qatlamning oʻz chegarasini saqlaydi va Anchor Point’ni shu chegaraning markaziga qoʻyadi. Oddiy rejimda esa barcha qatlamlar bir xil (hujjat) oʻlchamda keladi. Tuzatish usuli: Pan Behind Tool (<kbd>Y</kbd>) yoki <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>.",
+    "more":"Photoshop PSD faylida ham xuddi shu tajribani qiling: «Layer Size» va «Document Size» tanlovlari bor."},
+   {"t":"AI qatlamini kattalashtiring: Continuously Rasterize","time":"3 daq",
+    "task":"<ol><li>Shaklga <b>aylantirilmagan</b> AI qatlamining Scale’ini 600 % qiling.</li><li>Composition oynasida 100 % masshtabda qarang.</li><li>Soʻng qatlamning quyosh belgisi (Continuously Rasterize) kalitini yoqing.</li></ol>",
+    "observe":"Kontur chetlari: tiniq yoki xira/pikselli?",
+    "predict":{"q":"Kalit yoqilmaganda 600 % da nima koʻrinadi?","o":["Tiniq — u baribir vektor","Xira va pikselli chetlar","Qatlam yoʻqolib qoladi"],"a":1},
+    "result":"Kalit oʻchiq: chetlar xira, «zinapoya». Yoqilgach: har qanday masshtabda tiniq.",
+    "why":"Standart holatda AE AI faylini import paytida <b>bir marta</b> 100 % oʻlchamda rastrlaydi va keyin oʻsha rasmni kattalashtiradi. Continuously Rasterize esa har kadrda vektorni joriy masshtabda qayta rastrlaydi. Kamchiligi — biroz sekinroq render va ba’zi effektlar tartibi oʻzgaradi.",
+    "more":"Endi Create Shapes from Vector Layer qilingan nusxani 600 % qiling — kalit kerakmi?"},
+   {"t":"Shaklga aylantirilgan qatlamda Fill’ni oʻchiring","time":"3 daq",
+    "task":"<ol><li><b>halqa Outlines</b> shakl qatlamini oching (Contents → Group 1).</li><li>Agar Illustrator’da aylana toʻldirilgan boʻlsa — <b>Fill 1</b> koʻz belgisini oʻchiring, Stroke’ni 20 px qiling.</li><li>Trim Paths qoʻshib End = 40 % qiling.</li></ol>",
+    "observe":"Fill yoqilgan va oʻchirilgan holatda Trim Paths natijasi.",
+    "predict":{"q":"Fill yoqilgan holda End = 40 % boʻlsa nima koʻrinadi?","o":["Faqat 40 % chiziq","Kontur kesilgan, lekin toʻldirish «tilim» shaklida koʻrinadi","Hech narsa oʻzgarmaydi"],"a":1},
+    "result":"Fill yoqilgan boʻlsa, kesilgan ochiq kontur boʻyicha toʻldirish chiziladi — «pirog tilimi»ga oʻxshash shakl. Fill oʻchirilganda faqat chiziq yoyi qoladi.",
+    "why":"Trim Paths konturning <b>oʻzini</b> kesadi, Fill va Stroke esa kesilgan konturni boʻyaydi. Ochiq kontur toʻldirilganda uning uchlari toʻgʻri chiziq bilan tutashtiriladi. Shuning uchun chizilish effekti uchun odatda faqat Stroke ishlatiladi. Bu xususiyatdan ataylab «pirog-diagramma» animatsiyasida foydalanish mumkin.",
+    "more":"Trim Paths’ni Fill’dan pastga suring — natija oʻzgaradimi?"},
+   {"t":"Trim Paths: Start va End’ni birga animatsiya qiling","time":"3 daq",
+    "task":"<ol><li>Halqaning Trim Paths’ida End: 0:00 da 0 %, 1:00 da 100 %.</li><li>Start: 0:10 da 0 %, 1:10 da 100 %.</li><li>Preview qiling.</li></ol>",
+    "observe":"Chiziq qanday harakatlanadi va oxirida nima qoladi?",
+    "predict":{"q":"Natija qanday?","o":["Chiziq chiziladi va toʻliq aylana boʻlib qoladi","Chiziq boʻlagi aylana boʻylab «yugurib», oxirida yoʻqoladi","Chiziq ikki tomonga oʻsadi"],"a":1},
+    "result":"Bosh (End) oldinda, dum (Start) 10 kadr orqada — «ilon» kabi yuguruvchi chiziq boʻlagi; 1:10 da Start = End = 100 % — chiziq yoʻqoladi.",
+    "why":"Koʻrinadigan qism = Start va End orasidagi oraliq. Ikkalasi bir xil tezlikda, lekin vaqt boʻyicha siljigan holda oʻzgarsa, oraliq uzunligi doimiy boʻlib, kontur boʻylab harakatlanadi. Bu «yugurib oʻtuvchi chiziq» effekti titrlar va UI’da juda koʻp ishlatiladi. Doimiy aylanuvchi indikator uchun esa Offset’ni animatsiya qilish qulayroq.",
+    "more":"Start = 0, End = 25 % qoldirib, Offset’ni 0° → 360° (Linear) qiling — yuklanish indikatori."},
+   {"t":"Scale overshoot’siz va bilan","time":"3 daq",
+    "task":"<ol><li>Belgi Scale’idan 2:05 dagi 110 % keyframe’ni vaqtincha oʻchiring (0 % → 100 %).</li><li>Preview qiling, keyin <kbd>Ctrl</kbd>+<kbd>Z</kbd> bilan qaytaring va solishtiring.</li></ol>",
+    "observe":"Belgi paydo boʻlishining «energiyasi».",
+    "predict":{"q":"Overshoot olib tashlansa belgi qanday koʻrinadi?","o":["Yanada professional","Sokin, lekin «jonsiz», mexanik","Tezroq paydo boʻladi"],"a":1},
+    "result":"110 % siz belgi shunchaki kattalashadi va toʻxtaydi — harakat toʻgʻri, lekin «zerikarli». Overshoot bilan u «otilib chiqib» joyiga oʻrnashadi.",
+    "why":"Overshoot inersiya va elastiklik hissini beradi (L06 dagi tamoyil). Logotip roliklarida aynan shu kichik «tepish» brendga energiya qoʻshadi. Lekin hammaga emas: bank yoki rasmiy tashkilot logotipida overshoot kichikroq (3–5 %) yoki umuman yoʻq boʻlishi mumkin — harakat uslubi brend xarakteriga mos boʻlsin.",
+    "more":"110 % ni 130 % qiling — qachon «ortiqcha» boʻla boshlaydi?"},
+   {"t":"Range Selector Shape: Square vs Ramp Up","time":"3 daq",
+    "task":"<ol><li>Nom matnida Range Selector → Advanced → Shape’ni <b>Square</b> qiling, preview.</li><li>Soʻng <b>Ramp Up</b> qiling, preview.</li><li>Soʻng <b>Ramp Down</b> qilib koʻring.</li></ol>",
+    "observe":"Harflar bitta-bitta «yonadimi» yoki silliq toʻlqin bilan paydo boʻladimi?",
+    "predict":{"q":"Ramp Down tanlansa (Start 0→100 %) nima boʻladi?","o":["Xuddi Ramp Up’dek","Ta’sir yoʻnalishi teskari: oʻtish harflarning boshqa tomonida yumshoq boʻladi, natija koʻpincha kutilmagan","Matn umuman koʻrinmaydi"],"a":1},
+    "result":"Square — harflar keskin, bittalab chiqadi. Ramp Up — chiqayotgan harflar atrofida yumshoq gradient (bir nechta harf yarim shaffof). Ramp Down’da gradient teskari tomonda — Start’ni animatsiya qilganda koʻpincha harflar avval xiralashib keyin paydo boʻladi.",
+    "why":"Shape — Range Selector ichidagi ta’sir kuchining <b>profili</b>: Square — 100 % yoki 0 %, Ramp Up — chapdan oʻngga 0 → 100 %, Ramp Down — 100 → 0 %. Animatsiya qilinayotgan chegara (Start yoki End) va Shape yoʻnalishi mos kelishi kerak. Ease High/Ease Low profil chetlarini qoʻshimcha yumshatadi.",
+    "more":"Random Order = On qiling — harflar tasodifiy tartibda chiqadi."},
+   {"t":"Typewriter shablonini qoʻllang va tezligini oʻzgartiring","time":"3 daq",
+    "task":"<ol><li>Shior matnining nusxasini oling (<kbd>Ctrl</kbd>+<kbd>D</kbd>), maskani oʻchiring.</li><li><span class=\"menu\">Effects &amp; Presets</span> panelida «Typewriter» qidiring va matnga sudrang.</li><li><kbd>U</kbd> bosing — paydo boʻlgan keyframe’larni toping va ikkinchisini chapga suring.</li></ol>",
+    "observe":"Keyframe’lar qaysi xossada paydo boʻldi? Ular orasidagi masofa nimani oʻzgartiradi?",
+    "predict":{"q":"Typewriter qaysi xossaga keyframe qoʻyadi?","o":["Text Animator Range Selector → Start","Source Text","Opacity (qatlam)"],"a":0},
+    "result":"Matnga «Animator 1» qoʻshiladi (Opacity = 0 %) va Range Selector Start’ga 2 ta keyframe. Ular yaqinlashsa — tez yoziladi, uzoqlashsa — sekin.",
+    "why":"Animation Presets — bu tayyor xossa va keyframe’lar toʻplami (.ffx fayl). Ular «sehr» emas: siz qoʻlda qilgan Text Animator’ning aynan oʻzi. Shuning uchun preset’ni qoʻllab, keyin ichini ochib oʻrganish — AE’ni oʻzlashtirishning yaxshi yoʻli. Preset Square shape bilan ishlaydi — mashinka effekti uchun aynan shu kerak.",
+    "more":"Animation → Browse Presets orqali Adobe Bridge’da boshqa matn presetlarini koʻrib chiqing."},
+   {"t":"Maskani ataylab notoʻgʻri chizing","time":"3 daq",
+    "task":"<ol><li>Shior qatlamining tanlovini olib tashlang (boʻsh joyni bosing).</li><li>Rectangle Tool (<kbd>Q</kbd>) bilan matn ustiga toʻrtburchak chizing.</li><li>Timeline’ga qarang.</li></ol>",
+    "observe":"Nima yaratildi — maska yoki yangi qatlam?",
+    "predict":{"q":"Qatlam tanlanmagan holda Rectangle Tool nima yaratadi?","o":["Tanlangan oxirgi qatlamga maska","Yangi Shape Layer (toʻrtburchak)","Hech narsa — xato chiqadi"],"a":1},
+    "result":"Yangi «Shape Layer» paydo boʻladi, matn esa oʻzgarmaydi.",
+    "why":"Shakl asboblari ikki xil ishlaydi: <b>qatlam tanlangan boʻlsa — shu qatlamga maska</b>, tanlanmagan boʻlsa — <b>yangi shakl qatlami</b>. (Shape Layer tanlangan boʻlsa, unga yangi kontur qoʻshiladi; maska chizish uchun asboblar panelidagi Tool Creates Mask tugmasi bor.) Bu yangi boshlovchilarning eng koʻp uchraydigan xatosi. Lekin bu yangi toʻrtburchak foydasiz emas — uni <b>Track Matte</b> sifatida ishlatish mumkin!",
+    "more":"Shu toʻrtburchakni matn ustiga qoʻyib, matn qatlamida TrkMat → Alpha Matte tanlang va toʻrtburchakning Scale X’ini animatsiya qiling."},
+   {"t":"Track Matte: Alpha va Alpha Inverted","time":"4 daq",
+    "task":"<ol><li>Oldingi sinovdagi toʻrtburchakni shior matnining <b>bevosita ustiga</b> qoʻying.</li><li>Matn qatlamining <b>TrkMat</b> ustunida <i>Alpha Matte «Shape Layer 1»</i> tanlang (ustun koʻrinmasa — <kbd>F4</kbd>).</li><li>Soʻng <i>Alpha Inverted Matte</i> tanlang.</li></ol>",
+    "observe":"Matnning qaysi qismi koʻrinadi? Toʻrtburchak oʻzi koʻrinadimi?",
+    "predict":{"q":"Alpha Inverted Matte’da matnning qaysi qismi koʻrinadi?","o":["Faqat toʻrtburchak ichidagisi","Toʻrtburchakdan tashqaridagisi","Hammasi — Inverted faqat rangni almashtiradi"],"a":1},
+    "result":"Alpha Matte: matn faqat toʻrtburchak ichida. Inverted: aksincha, toʻrtburchak «teshik» boʻlib, uning ichida matn yoʻqoladi. Matte qatlami avtomatik yashiriladi (koʻz belgisi oʻchadi).",
+    "why":"Track Matte matte qatlamining <b>alfa-kanalini</b> (yoki Luma’da — yorqinligini) pastdagi qatlamning shaffofligi sifatida ishlatadi. Inverted — teskari niqob. CC 2018 da matte qatlami albatta toʻldiriluvchi qatlamning <b>bevosita ustida</b> boʻlishi shart — tartib buzilsa, effekt yoʻqoladi. AE 2023+ da bu cheklov olib tashlangan.",
+    "more":"Matte qatlamini bir qator yuqoriga suring — nima boʻladi?"},
+   {"t":"H.264 vs PNG ketma-ketligi: hajm va shaffoflik","time":"5 daq",
+    "task":"<ol><li>Fon qatlamini oʻchiring.</li><li>Rolikni ikki xil eksport qiling: Media Encoder orqali <b>H.264</b> va Render Queue’da <b>PNG Sequence</b> (Channels: <i>RGB + Alpha</i>).</li><li>Fayl hajmlarini va fonni solishtiring.</li></ol>",
+    "observe":"MP4’da fon qanday? PNGʻlarda-chi? Hajmlar qanday?",
+    "predict":{"q":"H.264 (MP4) shaffof fonni saqlaydimi?","o":["Ha, avtomatik","Yoʻq — shaffof joylar qora boʻladi","Faqat Match Source preset’ida"],"a":1},
+    "result":"MP4 — shaffof joylar qora, fayl kichik (bir necha MB). PNG ketma-ketligi — 200 ta fayl, shaffoflik saqlangan, umumiy hajm ancha katta.",
+    "why":"H.264 alfa-kanalni qoʻllamaydi — u yakuniy tomosha uchun siqilgan format. Shaffoflik kerak boʻlsa (montajda boshqa video ustiga qoʻyish): PNG ketma-ketligi yoki QuickTime (Animation / ProRes 4444) ishlatiladi. Shu sababli professional ishda ikkita eksport qilinadi: «master» (sifatli, alfa bilan) va «tarqatish» (MP4).",
+    "more":"Shu rolikni Bodymovin bilan Lottie’ga eksport qilish mumkinmi? Qaysi qism muammo tugʻdiradi (Gradient Ramp effekti!)?"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Koʻp uchraydigan xatolar</h2>
+  <div class="dodont">
+    <div class="do"><h4>Toʻgʻri</h4><ul>
+      <li>Avval storyboard va vaqtlar, keyin AE.</li>
+      <li>Illustrator’da har element — alohida nomlangan qatlam, matnlar — Create Outlines.</li>
+      <li>Import: Composition – Retain Layer Sizes.</li>
+      <li>Create Shapes from Vector Layer’dan keyin asl AI qatlamini yashirish.</li>
+      <li>Muhim matn Title Safe ichida, yakuniy kadr ≥ 1,5 s.</li>
+    </ul></div>
+    <div class="dont"><h4>Notoʻgʻri</h4><ul>
+      <li>Hamma elementni bitta Illustrator qatlamida qoldirish.</li>
+      <li>Trim Paths qoʻshib, Fill’ni oʻchirmaslik.</li>
+      <li>Maska chizishdan oldin qatlamni tanlamaslik.</li>
+      <li>Hamma harakat bir vaqtda boshlanadi — koʻz chalkashadi.</li>
+      <li>Yakuniy kadr 0,5 s — tomoshabin nomni oʻqiy olmaydi.</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">Xato: «Create Shapes from Vector Layer» faol emas</span><p><b>Sabab:</b> tanlangan qatlam AI emas (PSD, PNG yoki precomp) yoki Project panelidagi element tanlangan. <b>Tuzatish:</b> Timeline’da Illustrator qatlamini tanlang. PSD’dagi rastr qatlamni shaklga aylantirib boʻlmaydi; Photoshop’dagi shakl qatlamlari (Shape) ham AE’da rastr boʻlib keladi.</p></div>
+  <div class="callout bad"><span class="ct">Xato: Trim Paths ta’sir qilmayapti</span><p><b>Sabab:</b> Trim Paths boshqa guruhda (Group 2) yoki Stroke yoʻq, faqat Fill bor. <b>Tuzatish:</b> Trim Paths’ni kontur bilan bir guruhga yoki barcha guruhlardan pastga (Contents darajasida) suring; Stroke qoʻshing (<span class="menu">Add ▸ Stroke</span>).</p></div>
+  <div class="callout bad"><span class="ct">Xato: matn boshqa kompyuterda boshqa shriftda koʻrinadi</span><p><b>Sabab:</b> shrift oʻrnatilmagan. <b>Tuzatish:</b> Illustrator’da Create Outlines yoki AE’da matn qatlamida oʻng tugma → <span class="menu">Create → Create Shapes from Text</span>; loyihani topshirishda <span class="menu">File → Collect Files</span> bilan birga shrift faylini ham qoʻshing.</p></div>
+  <div class="callout bad"><span class="ct">Xato: Ctrl+Alt+M bosilganda Media Encoder ochilmaydi</span><p><b>Sabab:</b> Adobe Media Encoder oʻrnatilmagan yoki versiyasi mos emas. <b>Tuzatish:</b> Creative Cloud’dan AE bilan bir xil yilgi Media Encoder’ni oʻrnating; vaqtincha Render Queue → QuickTime (H.264 kodeki) yoki Lossless AVI bilan eksport qiling.</p></div>
+</section>
+
+<section class="sec" data-toc="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual topshiriq</h2>
+  <p>Jurnal boʻyicha tartib raqamingizni kiriting. Variantdagi mavzu uchun <b>8–10 soniyalik</b> 2D logotip/axborot roligi yarating. Majburiy talablar: storyboard (6 kadr, vaqtlar bilan), kamida bitta Illustrator’dan import qilingan va shaklga aylantirilgan element, Trim Paths, Text Animator yoki Typewriter, maska yoki Track Matte, overshoot bilan paydo boʻlish, 1920×1080, 25 fps, MP4.</p>
+  <div class="w-variant" data-title="Individual topshiriq variantlari"><script type="application/json">
+  ["ADU Kompyuter injiniringi kafedrasi logotip roligi","Fakultet axborot xizmati: «Yangiliklar» zastavkasi","Talabalar ilmiy toʻgaragi logotipi va shiori","Universitet kutubxonasi: «Kitob — bilim manbai»","Andijon shahri turistik brendi (minora piktogrammasi)","IT-startap logotipi: ilova piktogrammasi + nom","Eko-loyiha: barg chizilib, nom yoziladi","Sport klubi: toʻp sakrab tushib logotipga aylanadi","Kafe brendi: piyola bugʻi Trim Paths bilan chiziladi","Ta’lim kanali (YouTube) intro: 8 s","Kiberxavfsizlik oyligi: qulf belgisi va shior","Robototexnika toʻgaragi: tishli gʻildirak (Repeater) + nom","Talabalar teatri: parda (maska) ochilib nom chiqadi","Musiqa festivali: ekvalayzer chiziqlari + sana","Til markazi: «Salom / Hello / Привет» harfma-harf"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>Baholash mezonlari</h2>
+  <p>Ishni topshirishdan oldin har bir bandni belgilab chiqing (jami 10 ball).</p>
+  <ul class="checklist">
+    <li data-pts="1">Storyboard: 6 kadrli eskiz, har kadr ostida vaqt va harakat tavsifi, jami 8–10 s</li>
+    <li data-pts="1">AI fayl Composition – Retain Layer Sizes rejimida import qilingan, qatlamlar nomlangan</li>
+    <li data-pts="1">Create Shapes from Vector Layer bajarilgan, asl qatlamlar yashirilgan; «Rolik» kompozitsiyasi 1920×1080, 25 fps, 8 s, Gradient Ramp fon</li>
+    <li data-pts="2">Trim Paths bilan chiziq chizilishi (End 0 → 100 %, F9) va Scale overshoot (0 → 110 → 100 %)</li>
+    <li data-pts="2">Nom Text Animator (Opacity, Range Selector Start, Ramp Up) bilan harfma-harf paydo boʻladi; shior maska yoki Track Matte bilan ochiladi</li>
+    <li data-pts="2">Kompozitsiya uygʻun: ranglar 2–3 ta, harakatlar ketma-ket (offset), yakuniy kadr Title Safe ichida va ≥ 1,5 s</li>
+    <li data-pts="1">MP4 (H.264) toʻgʻri eksport qilingan, fayllar talab boʻyicha nomlangan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Faylni saqlash va topshirish</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Papka tuzilishi</h4><ul class="clean">
+      <li><code>Lab07_Familiya/storyboard.jpg</code> — A4 eskiz (skaner yoki foto).</li>
+      <li><code>Lab07_Familiya/assets/logo.ai</code> — manba fayl.</li>
+      <li><code>Lab07_Familiya/Lab07_Familiya.aep</code> — loyiha.</li>
+      <li><code>Lab07_Familiya/render/Lab07_Familiya.mp4</code> — yakuniy rolik.</li>
+      <li>(ixtiyoriy) <code>render/png/Lab07_[####].png</code> — alfa bilan master.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Topshirishdan oldin</h4><ul class="clean">
+      <li><span class="menu">File → Collect Files</span> — loyiha va barcha manbalarni bitta papkaga yigʻadi (CC 2018; yangi versiyalarda <span class="menu">File → Dependencies → Collect Files</span>).</li>
+      <li><span class="menu">File → Dependencies → Reduce Project</span> — ishlatilmagan elementlarni oʻchiradi.</li>
+      <li>MP4’ni pleyerda oxirigacha koʻring: ovoz yoʻqligi, oxirgi kadr qora emasligi, matnlar kesilmaganini tekshiring.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Storyboard nima va u animatsiya ishida qanday vazifani bajaradi?</summary><p>Storyboard — rolikning asosiy kadrlarini ketma-ket chizilgan eskizlar koʻrinishida tasvirlovchi reja; har kadr ostida vaqti, harakat tavsifi va tovush yoziladi. U animatorga butun ishni oldindan koʻrish, vaqtni taqsimlash va ortiqcha ishdan qochish imkonini beradi. Masalan, 8 soniyalik logotip roligi 5 kadrga boʻlinadi: chiziq chizilishi (0:00–1:12), belgi paydo boʻlishi (1:12–3:00), nom yozilishi (3:00–5:00), shior (5:00–6:12), yakuniy kadr (6:12–8:00).</p></details>
+    <details class="qa"><summary>Illustrator qatlamini shakl qatlamiga aylantirishning afzalligi nimada?</summary><p>Qatlam ustida oʻng tugma → Create → Create Shapes from Vector Layer bajarilganda Illustrator konturlari shakl qatlamining Path xossalariga aylanadi. Natijada ularni Trim Paths, Repeater, Wiggle Paths kabi operatorlar bilan boshqarish, Fill/Stroke rangini va qalinligini AE ichida oʻzgartirish, Path’ni animatsiya qilish (morphing) mumkin boʻladi; har qanday masshtabda tiniq qoladi. Oddiy AI qatlam esa faqat butunlay koʻchiriladi, aylantiriladi yoki masshtablanadi.</p></details>
+    <details class="qa"><summary>Trim Paths operatori yordamida chizilish effekti qanday yaratiladi?</summary><p>Shakl qatlamida faqat Stroke’li kontur (masalan, Ellipse Tool bilan aylana, Fill: None) yaratiladi. Contents → Add → Trim Paths qoʻshiladi. End xossasiga 0 s da 0 %, 1:10 da 100 % keyframe beriladi va F9 bilan yumshatiladi. Start va Offset bilan chizilish boshlanish nuqtasi va yoʻnalishini sozlash mumkin.</p></details>
+    <details class="qa"><summary>Text Animator’da Range Selector’ning vazifasini tushuntiring.</summary><p>Range Selector animator xossalari (masalan, Opacity = 0 %) matnning <i>qaysi belgilariga</i> ta’sir qilishini belgilaydi. Uning Start, End va Offset qiymatlarini animatsiya qilib, ta’sir oraligʻini harflar boʻylab surish mumkin: Start 3:00 da 0 %, 4:12 da 100 % — harflar chapdan oʻngga birma-bir paydo boʻladi. Advanced → Shape (Square, Ramp Up va h.k.) oʻtishning keskin yoki yumshoqligini, Based On — belgi, soʻz yoki qator boʻyicha ishlashini belgilaydi.</p></details>
+    <details class="qa"><summary>Mask va Track Matte yordamida matnni «ochish» effektini qanday yaratish mumkin?</summary><p><b>Mask:</b> matn qatlami tanlangan holda Rectangle Tool bilan uning ustiga maska chiziladi; Mask Path’ga oxirgi vaqtda (toʻliq ochiq) keyframe qoʻyilib, boshlangʻich vaqtda maskaning oʻng nuqtalari chapga suriladi — matn chapdan oʻngga ochiladi; Mask Feather cheti yumshoq qiladi. <b>Track Matte:</b> matn ustiga alohida shakl qatlami (toʻrtburchak) qoʻyiladi, matn qatlamida TrkMat → Alpha Matte tanlanadi va toʻrtburchakning Scale yoki Position’i animatsiya qilinadi — matn faqat toʻrtburchak ichida koʻrinadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Oʻzini tekshirish" data-sub="Test">
+  <h2>Oʻzini tekshirish</h2>
+  <div class="w-quiz" data-title="Oʻzini tekshirish testi (10 savol)"><script type="application/json">
+  [{"q":"AI faylini animatsiya uchun qaysi rejimda import qilish tavsiya etiladi?","o":["Composition – Retain Layer Sizes","Footage","Composition","Illustrator/PDF/EPS Sequence"],"a":0,"e":"Har qatlam oʻz oʻlchami va markaziy Anchor Point bilan keladi."},
+   {"q":"Illustrator qatlamini shakl qatlamiga aylantirish buyrugʻi qaysi?","o":["Create Shapes from Vector Layer","Convert to Editable Text","Pre-compose","Auto-trace"],"a":0,"e":"Qatlam ustida oʻng tugma → Create → Create Shapes from Vector Layer."},
+   {"q":"Import qilishdan oldin Illustrator’da matn bilan nima qilish kerak?","o":["Type → Create Outlines","Matnni rastrlash","Matnni alohida faylga saqlash","Hech narsa"],"a":0,"e":"Shrift boʻlmasa ham matn toʻgʻri koʻrinadi."},
+   {"q":"7.2-topshiriqdagi «Rolik» kompozitsiyasining parametrlari qaysi?","o":["1920×1080, 25 fps, 0:00:08:00","1080×1920, 30 fps, 10 s","1280×720, 24 fps, 8 s","3840×2160, 25 fps, 8 s"],"a":0,"e":"Kitobdagi talab."},
+   {"q":"Fon gradienti qaysi effekt bilan yaratiladi?","o":["Effect → Generate → Gradient Ramp","Effect → Blur → Gaussian Blur","Effect → Color Correction → Tint","Layer → New → Light"],"a":0,"e":"Solid + Gradient Ramp (Linear yoki Radial)."},
+   {"q":"Chiziq chizilishi uchun Trim Paths’ning qaysi xossasi 0 % → 100 % animatsiya qilinadi?","o":["End","Offset","Start (100 → 0)","Trim Multiple Shapes"],"a":0,"e":"Kitobda: End 0 s da 0 %, 1:10 da 100 %."},
+   {"q":"7.3-topshiriqda logotip Scale’i qanday qiymatlar bilan animatsiya qilinadi?","o":["1:10 da 0 %, 2:05 da 110 %, 2:12 da 100 %","0 da 100 %, 2 s da 0 %","1:10 da 50 %, 2:12 da 150 %","2:05 da 0 %, 2:12 da 100 %"],"a":0,"e":"110 % — overshoot."},
+   {"q":"Harflar yumshoq paydo boʻlishi uchun Range Selector’ning qaysi parametri Ramp Up qilinadi?","o":["Advanced → Shape","Based On","Mode","Units"],"a":0,"e":"Shape — ta’sir profili."},
+   {"q":"Qatlam tanlanmagan holda Rectangle Tool bilan chizilsa nima yaratiladi?","o":["Yangi Shape Layer","Maska","Solid","Hech narsa"],"a":0,"e":"Maska uchun avval qatlamni tanlash kerak."},
+   {"q":"After Effects CC 2018 da MP4 (H.264) qanday eksport qilinadi?","o":["Composition → Add to Adobe Media Encoder Queue","File → Export → GIF","Render Queue → PNG Sequence","File → Save As MP4"],"a":0,"e":"Ctrl+Alt+M — Media Encoder orqali."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Mustaqil ta’lim</h2>
+  <p>Fan dasturidagi 5-mavzu: <b>«2D obyektlar asosida qisqa animatsion sahna yaratish va uning kompozitsion yechimini ishlab chiqish»</b> (6 soat, kichik guruhda).</p>
+  <ol class="num-list">
+    <li><b>Ikki format.</b> Laboratoriyadagi rolikni 9:16 (1080×1920) vertikal formatga moslang: elementlar joylashuvini qayta tuzing (logotip tepada, nom ostida), xavfsiz zonani hisobga oling.</li>
+    <li><b>Kompozitsion tahlil.</b> 3 ta professional logotip roligini (telekanal, brend) tanlang, har birining storyboard’ini «teskari» chizing: kadrlar, vaqtlar, qaysi vosita (Trim Paths, Text Animator, maska) ishlatilgan boʻlishi mumkin.</li>
+    <li><b>Guruhli sahna.</b> 15–20 soniyalik qisqa axborot roligi (masalan, «Kafedra raqamlarda»): har guruh a’zosi bitta kadr uchun javobgar, umumiy uslub qoʻllanmasi (ranglar, shrift, easing) oldindan kelishiladi.</li>
+    <li><b>(Ixtiyoriy) Lottie.</b> Rolikning bir qismini (Gradient Ramp’siz, faqat shakl va matn) Bodymovin bilan JSON’ga eksport qilib, LottieFiles koʻruvchisida tekshiring.</li>
+  </ol>
+  <div class="takeaways">
+    <div><b>Qogʻozdan boshlang</b>Storyboard va animatik — vaqt va ritmni arzon tekshirish.</div>
+    <div><b>Tayyorlangan asset — yarim ish</b>Alohida nomlangan qatlamlar, Create Outlines, Retain Layer Sizes.</div>
+    <div><b>Shape Layer = vektor kuchi</b>Create Shapes from Vector Layer’dan keyin Trim Paths va operatorlar ishlaydi.</div>
+    <div><b>Uch asosiy vosita</b>Trim Paths — chizish, Text Animator — yozish, Mask/Track Matte — ochish.</div>
+    <div><b>Kompozitsiya</b>Bir vaqtda bitta asosiy harakat, offset, 2–3 rang, yakuniy kadr ≥ 1,5 s.</div>
+    <div><b>Format maqsadga mos</b>Tarqatish — MP4 (H.264), montaj — alfa bilan PNG/MOV.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html"><small>← Oldingi dars</small><b>6-laboratoriya. Interpolatsiya va easing usullari orqali harakat silliqligini ta’minlash</b></a><a class="next" href="08_3D_obyektlarni_modellashtirish_va_ularni_animatsiyaga_tayyor.html"><small>Keyingi dars →</small><b>8-laboratoriya. 3D obyektlarni modellashtirish va ularni animatsiyaga tayyorlash</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16-laboratoriya ishi. Skeletal animation yordamida personaj harakatini yaratish — Kompyuter animatsiyasi</title>
+<meta name="description" content="Rigʻlangan personajga «jon» kiritamiz: pose to pose usulida sakrash, 24 kadrlik yurish sikli (Contact – Down – Passing – Up), loopOut bilan cheksiz takror va oyoq sirpanmaydigan sahnadagi yurish. Har bir pozani kadr-ba-kadr, onion skin bilan koʻrib chiqasiz.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ch">
+<script type="application/json" id="lesson-meta">{"id": "L16", "kind": "lab", "num": 16, "prog": "ch", "title": "Skeletal animation yordamida personaj harakatini yaratish", "lead": "Rigʻlangan personajga «jon» kiritamiz: pose to pose usulida sakrash, 24 kadrlik yurish sikli (Contact – Down – Passing – Up), loopOut bilan cheksiz takror va oyoq sirpanmaydigan sahnadagi yurish. Har bir pozani kadr-ba-kadr, onion skin bilan koʻrib chiqasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["pose to pose ish tartibini (kalit poza → breakdown → inbetween → timing/easing) qoʻllay olasiz", "Hold va Easy Ease keyframe’lardan bosqichma-bosqich foydalana olasiz", "yurish siklining toʻrt asosiy pozasini (Contact, Down, Passing, Up) va ularning kadrlarini bilasiz va quraolasiz", "loopOut(\"cycle\") va boshqa sikl rejimlari bilan uzluksiz takror yarata olasiz", "qadam uzunligi va siljish tezligini moslab, oyoq sirpanishini yoʻqota olasiz", "ikkilamchi harakat (bosh, soch, sumka) va «charchagan yurish» kabi xarakterli variantlar yarata olasiz"], "plan": ["Personaj pozalari: kalit pozalar va breakdown", "Yurish siklini yaratish", "Yurish siklini sahnada qoʻllash va ikkilamchi harakatlar"], "equipment": "Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; 15-laboratoriya ishidagi rigʻlangan personaj; ish papkasi: «Lab16_Familiya».", "file": "16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ch</span><span>Kompyuter animatsiyasi</span></a>
+  <span class="crumb">/ Laboratoriya ishi / 16-laboratoriya ishi</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong'i / yorug' rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O'zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Laboratoriya ishi · Personaj va rigging</span>
+  <h1>Skeletal animation yordamida personaj harakatini yaratish</h1>
+  <p class="lead">Rigʻlangan personajga «jon» kiritamiz: pose to pose usulida sakrash, 24 kadrlik yurish sikli (Contact – Down – Passing – Up), loopOut bilan cheksiz takror va oyoq sirpanmaydigan sahnadagi yurish. Har bir pozani kadr-ba-kadr, onion skin bilan koʻrib chiqasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>16-laboratoriya ishi</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">🛠 <b>Personaj va rigging</b></span>
+    <span class="chip">🎓 60610300 – Kompyuter injiniringi</span>
+  </div>
+  <div class="num">16</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>pose to pose ish tartibini (kalit poza → breakdown → inbetween → timing/easing) qoʻllay olasiz</li><li>Hold va Easy Ease keyframe’lardan bosqichma-bosqich foydalana olasiz</li><li>yurish siklining toʻrt asosiy pozasini (Contact, Down, Passing, Up) va ularning kadrlarini bilasiz va quraolasiz</li><li>loopOut("cycle") va boshqa sikl rejimlari bilan uzluksiz takror yarata olasiz</li><li>qadam uzunligi va siljish tezligini moslab, oyoq sirpanishini yoʻqota olasiz</li><li>ikkilamchi harakat (bosh, soch, sumka) va «charchagan yurish» kabi xarakterli variantlar yarata olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja</h4><ol class="plan"><li>Personaj pozalari: kalit pozalar va breakdown</li><li>Yurish siklini yaratish</li><li>Yurish siklini sahnada qoʻllash va ikkilamchi harakatlar</li></ol></div></div><div class="callout note"><span class="ct">Kerakli jihozlar va dasturlar</span><p>Kompyuter (Windows 10, kamida 8 GB operativ xotira, diskret videokarta tavsiya etiladi); Adobe After Effects CC 2018 (15.1) dasturi; 15-laboratoriya ishidagi rigʻlangan personaj; ish papkasi: «Lab16_Familiya».</p></div></section>
+<style>
+  .l16-cv{display:block;width:100%;touch-action:none}
+  .l16-read{font:600 .82rem var(--f-mono,monospace);color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.55;overflow-wrap:anywhere}
+  .l16-read b{color:var(--accent)}
+  .l16-chk{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2);cursor:pointer}
+  .l16-chk input{accent-color:var(--accent);width:18px;height:18px}
+  #l16-jump .stage,#l16-walk .stage,#l16-scene .stage,#l16-loop .stage{place-items:stretch}
+  .l16-pre{position:relative;margin:16px 0;border-radius:14px;border:1px solid var(--line);background:#0E111A;overflow:hidden}
+  .l16-pre pre{margin:0;padding:16px 18px;overflow-x:auto;font:500 .86rem/1.6 var(--f-mono,Consolas,monospace);color:#E6E9F2;white-space:pre}
+  .l16-pre pre code{background:none;padding:0;font:inherit;color:inherit;overflow-wrap:normal}
+  .l16-pre .cm{color:#7F8AA6}.l16-pre .st{color:#7EE0B5}.l16-pre .nu{color:#FF9D7A}.l16-pre .kw{color:#FFC145}
+  .l16-pre .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;background:#171B27;border-bottom:1px solid rgba(255,255,255,.08);font:600 .78rem var(--f-body);color:#9AA3BC}
+  .l16-pre .ph button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#E6E9F2;border-radius:8px;padding:4px 10px;cursor:pointer;font:600 .76rem var(--f-body);flex:none}
+  .l16-wf{animation:l16wf 0.96s steps(8) infinite}
+</style>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Skelet tayyor — endi harakat tili: pozalar, sikl va vaqt. Kartani bosing — orqasida ta’rif.</p>
+  <div class="w-flip" data-title="Personaj harakati lugʻati (14 ta atama)"><script type="application/json">
+  [
+   {"t":"Skeletal animation","d":"Tasvir yoki mesh’ni bevosita emas, uning <b>skeletini</b> (suyaklar, kontrollerlar) animatsiya qilish. Tasvir skeletga ergashadi."},
+   {"t":"Pose to pose","d":"Avval kalit pozalar, keyin oraliq pozalar, oxirida timing — rejalashtirilgan usul. Teskarisi — <i>straight ahead</i> (birinchi kadrdan ketma-ket chizish)."},
+   {"t":"Kalit poza (Key pose)","d":"Harakat mazmunini aytib beradigan eng muhim pozalar (sakrashda: tik turish, choʻkkalash, itarilish, yuqori nuqta, qoʻnish)."},
+   {"t":"Breakdown","d":"Ikki kalit poza orasidagi harakat <b>yoʻlini</b> belgilaydigan oraliq poza (masalan, yoy boʻylab oʻtish, tananing burilish tartibi)."},
+   {"t":"Inbetween","d":"Kalit va breakdown orasidagi qolgan kadrlar. Kompyuterda ularni interpolatsiya hisoblaydi."},
+   {"t":"Hold keyframe","d":"Keyingi keyframe’gacha qiymat oʻzgarmaydi — pozadan pozaga «sakrash». <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>. Blocking bosqichi uchun."},
+   {"t":"Easy Ease","d":"Keyframe oldidan sekinlashish va keyin sekin tezlanish (influence 33,33 %). <kbd>F9</kbd>; faqat kirish — <kbd>Shift</kbd>+<kbd>F9</kbd>, faqat chiqish — <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>."},
+   {"t":"Yurish sikli (Walk cycle)","d":"Ikki qadamdan iborat, oxiri boshiga aynan ulanadigan harakat boʻlagi. 25 fps da odatda 24–26 kadr."},
+   {"t":"Contact","d":"Oldingi oyoq tovoni yerga tekkan, ikkala oyoq eng keng ochilgan poza. Qadam uzunligi shu yerda koʻrinadi."},
+   {"t":"Down","d":"Ogʻirlik oldingi oyoqqa oʻtib, tizza bukiladi — tana eng <b>past</b> nuqtada."},
+   {"t":"Passing","d":"Orqadagi oyoq tayanch oyoq yonidan oʻtadi; tana oʻrta balandlikda."},
+   {"t":"Up","d":"Tayanch oyoq panjasi bilan itaradi — tana eng <b>yuqori</b> nuqtada, keyin yana Contact."},
+   {"t":"loopOut()","d":"Oxirgi keyframe’dan keyin animatsiyani takrorlovchi ifoda: <code>\"cycle\"</code>, <code>\"pingpong\"</code>, <code>\"offset\"</code>, <code>\"continue\"</code>."},
+   {"t":"Ikkilamchi harakat","d":"Asosiy harakat natijasida yuzaga keladigan qoʻshimcha harakat (bosh tebranishi, soch, sumka) — follow through va overlapping action tamoyillari."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Qisqacha nazariy ma’lumot</h2>
+  <p>15-laboratoriyada personaj «skelet»ga ega boʻldi. Endi unga <strong>harakat</strong> beramiz. Skeletli animatsiyada biz tasvir qatlamlarini emas, <strong>kontrollerlarni</strong> (panja va oyoq IK kontrollerlari, tana/tos, bosh) animatsiya qilamiz — tasvir ularga ergashadi. Bu kamroq keyframe bilan koʻproq nazorat beradi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Straight ahead</h4><p>Birinchi kadrdan oxirgisigacha ketma-ket. Kutilmagan, «tirik» harakat (olov, suv, xaotik harakat) uchun yaxshi, lekin vaqt va proporsiya «qochib» ketishi mumkin.</p></div>
+    <div class="card"><h4 style="margin-top:0">Pose to pose ✓</h4><p>Avval kalit pozalar, keyin breakdown, keyin inbetween. Harakat aniq rejalashtiriladi, timingʻni oson oʻzgartirish mumkin. Personaj animatsiyasida asosiy usul — kompyuterda inbetween’ni interpolatsiya beradi.</p></div>
+  </div>
+  <p>Professional studiyalarda bu jarayon bosqichlarga boʻlinadi: <b>Blocking</b> (faqat kalit pozalar, Hold/«stepped» keyframe’lar) → <b>Breakdown</b> (oraliq pozalar) → <b>Spline</b> (interpolatsiyani yoqish, Easy Ease) → <b>Polish</b> (Graph Editor’da egri chiziqlarni tozalash, ikkilamchi harakatlar). Har bosqich oxirida rejissyor ishni koʻrib chiqadi — xato pozani blockingʻda tuzatish arzon, polish’da qimmat.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 210" role="img" aria-label="Pose to pose ish bosqichlari">
+      <g font-size="15" text-anchor="middle">
+        <g><rect x="10" y="40" width="175" height="96" rx="16" fill="#FF5470"/><text x="97" y="76" fill="#fff" font-weight="700">1. Kalit pozalar</text><text x="97" y="100" fill="#fff" font-size="13">Hold keyframe</text><text x="97" y="120" fill="#fff" font-size="13">Ctrl+Alt+H</text></g>
+        <g><rect x="210" y="40" width="175" height="96" rx="16" fill="#FF8A3D"/><text x="297" y="76" fill="#fff" font-weight="700">2. Breakdown</text><text x="297" y="100" fill="#fff" font-size="13">harakat yoʻli, yoylar</text><text x="297" y="120" fill="#fff" font-size="13">oraliq pozalar</text></g>
+        <g><rect x="410" y="40" width="175" height="96" rx="16" style="fill:var(--accent)"/><text x="497" y="76" fill="#1b1b1b" font-weight="700">3. Inbetween</text><text x="497" y="100" fill="#1b1b1b" font-size="13">interpolatsiya</text><text x="497" y="120" fill="#1b1b1b" font-size="13">Easy Ease (F9)</text></g>
+        <g><rect x="610" y="40" width="180" height="96" rx="16" fill="#34D399"/><text x="700" y="76" fill="#0b2a1e" font-weight="700">4. Timing / Polish</text><text x="700" y="100" fill="#0b2a1e" font-size="13">Graph Editor,</text><text x="700" y="120" fill="#0b2a1e" font-size="13">ikkilamchi harakat</text></g>
+        <g class="svg-stroke" stroke-width="2.5" fill="none"><path d="M187 88h18m-6-6 6 6-6 6M387 88h18m-6-6 6 6-6 6M587 88h18m-6-6 6 6-6 6"/></g>
+        <text x="400" y="175" class="svg-muted" font-size="14">Har bosqichdan keyin «koʻrib chiqish»: xatoni qanchalik erta topsangiz, tuzatish shunchalik arzon.</text>
+      </g>
+    </svg>
+    <figcaption><b>16.0-sxema.</b> Pose to pose ish oqimi: blocking → breakdown → spline → polish (qoʻshimcha)</figcaption>
+  </figure>
+</section>
+
+<section class="sec" data-toc="Kalit pozalar" data-sub="1-reja">
+  <h2>Personaj pozalari: kalit pozalar va breakdown</h2>
+  <p>Skeletli animatsiyada ish <strong>pose to pose</strong> usulida olib boriladi: avval harakatning kalit pozalari (key poses), keyin ular orasidagi breakdown pozalar yaratiladi, oxirida esa timing va easing sozlanadi. Kalit pozalarda <strong>barcha kontrollerlarga</strong> keyframe qoʻyish tavsiya etiladi – bu pozalarni bir-biridan mustaqil tahrirlash imkonini beradi.</p>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Kalit pozalar bosqichida barcha keyframe’larni <b>Hold</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>) qilib qoʻying. Shunda animatsiya pozadan pozaga sakrab oʻtadi va siz faqat pozalar va ularning vaqtini baholaysiz. Pozalar tasdiqlangandan keyin keyframe’larni <b>Easy Ease</b> (<kbd>F9</kbd>) ga oʻtkazing.</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">◆</div><h4>Nima uchun barcha kontrollerlarga?</h4><p>Agar 0:10 da faqat tana kontrolleriga keyframe qoʻysangiz, qoʻl kontrolleri oʻzining eng yaqin keyframe’laridan interpolatsiya qiladi — 0:10 dagi pozani oʻzgartirsangiz, boshqa pozalar ham «suzib» ketadi. Hamma kontrollerda keyframe — har poza mustaqil.</p></div>
+    <div class="feature"><div class="ic">⏸</div><h4>Hold nima beradi?</h4><p>Interpolatsiya «yolgʻon» harakat yaratmaydi — siz faqat <i>siluet</i> va <i>vaqt</i>ni koʻrasiz. Poza notoʻgʻri boʻlsa, uni silliq oraliq kadrlar yashirmaydi.</p></div>
+    <div class="feature"><div class="ic">⧗</div><h4>Timecode 25 fps da</h4><p><code>0:10</code> = 10-kadr, <code>0:22</code> = 22-kadr, <code>1:06</code> = 1 s + 6 kadr = 31-kadr, <code>1:14</code> = 39-kadr. AE’da <kbd>Ctrl</kbd> bilan vaqt koʻrsatkichini bosib, timecode ↔ kadr raqami koʻrinishini almashtirasiz.</p></div>
+  </div>
+
+  <div class="widget" id="l16-jump">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Sakrash: 5 kalit poza — Hold, Linear va Easy Ease</span></div>
+    <p class="w-desc">Kitobdagi topshiriq 16.1 pozalari: 0:00 tik turish, 0:10 choʻkkalash, 0:14 itarilish, 0:22 yuqori nuqta, 1:06 qoʻnish (+ 1:14 tiklanish). Interpolatsiya turini almashtiring, onion skin bilan pozalar «siluet»ini koʻring, kadr slayderi bilan aniq kadrga oʻting.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-jump-cv" aria-label="Sakrash pozalari"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-jump-mode"><button type="button" class="on" data-m="hold">Hold</button><button type="button" data-m="lin">Linear</button><button type="button" data-m="ease">Easy Ease</button></div>
+        <div class="ctrl"><label>Kadr <output id="l16-jump-fo">0</output></label><input id="l16-jump-f" type="range" min="0" max="45" value="0"></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-on"> Onion skin (kalit pozalar siluetlari)</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-rec" checked> 1:14 tiklanish pozasi</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-tr"> Tos traektoriyasini chizish</label>
+        <div class="l16-read" id="l16-jump-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-jump-play">▶ Ijro</button><button class="btn sm" type="button" id="l16-jump-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Topshiriq 16.1" data-sub="Sakrash harakatining kalit pozalari">
+  <h2>Laboratoriya topshirigʻi 16.1. Sakrash harakatining kalit pozalari</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Tayyorgarlik</div><p>15-laboratoriyadagi rigʻlangan personaj loyihasini oching va <span class="menu">File → Save As</span> bilan <code>Lab16_Familiya/L16_Familiya.aep</code> qilib saqlang. Personaj kompozitsiyasi <b>25 fps</b>, davomiyligi kamida <b>2 s</b> ekanini tekshiring (<span class="menu">Composition → Composition Settings</span>, <kbd>Ctrl</kbd>+<kbd>K</kbd>). Animatsiya qilinadigan kontrollerlar: <b>C_Body</b> (tos), <b>C_Foot_L/R</b>, <b>C_Hand_L/R</b>, bosh. Ularni Timeline’da yuqoriga yigʻib, qolgan qatlamlarni <b>Shy</b> (🙈) qilib yashiring.</p></div></li>
+    <li><div class="st-card"><div class="st-title">1. Poza 1 — 0:00 tik turish</div><p>Vaqt koʻrsatkichini 0:00 ga qoʻying (<kbd>Home</kbd>). Barcha kontrollerlarni tanlab <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (Position), <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Rotation) bilan keyframe qoʻying. Neytral, lekin «tirik» poza: ogʻirlik bir oyoqda biroz, qoʻllar boʻshashgan.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Poza 2 — 0:10 choʻkkalash (anticipation)</div><p>0:10 ga oʻting (<kbd>Ctrl</kbd>+<kbd>G</kbd> → 10 yoki <kbd>Page Down</kbd> 10 marta). C_Body’ni pastga tushiring (oyoqlar yerda qoladi — IK tizzalarni bukadi), tanani oldinga egang, qoʻllarni <b>orqaga</b> torting. Bu — harakatdan oldingi tayyorgarlik: qanchalik chuqur choʻkkalasa, sakrash shunchalik kuchli koʻrinadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Poza 3 — 0:14 itarilish</div><p>Qoʻllar orqada → oldinga-yuqoriga keskin harakat boshlaydi, tana <b>choʻzilgan</b>, oyoqlar deyarli toʻgʻri, panjalar yerda (tovonlar koʻtarilgan). Choʻkkalashdan itarilishgacha atigi <b>4 kadr</b> — tez, kuchli harakat.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Poza 4 — 0:22 parvozning yuqori nuqtasi</div><p>C_Body yuqorida va oldinga surilgan, oyoq kontrollerlari ham havoda (tizzalar bukilib, oyoqlar yigʻilgan), qoʻllar yuqorida. Tana biroz oldinga egilgan. Yuqori nuqtada harakat <b>sekinlashadi</b> (gravitatsiya) — buni easing bajaradi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Poza 5 — 1:06 qoʻnish</div><p>Oyoqlar yerga tekkan (oldingi joydan oldinroqda), <b>tizzalar bukilgan</b> — zarbani yutish, tana oldinga egilgan, qoʻllar muvozanat uchun oldinda. Bu squash pozasi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Hold rejimi</div><p>Timeline’da barcha keyframe’larni tanlang (<kbd>Ctrl</kbd>+<kbd>A</kbd> qatlamlar tanlangan holda <kbd>U</kbd> bilan ochib, ramka bilan belgilang) → <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> (<span class="menu">Animation → Toggle Hold Keyframe</span>). Keyframe belgilari kvadrat-yarim shaklga oʻzgaradi. <kbd>Space</kbd> — pozalar ketma-ketligini koʻring: siluetlar oʻqiladimi? Vaqt yetarlimi?</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Interpolatsiya va tiklanish</div><p>Pozalar tasdiqlangach, barcha keyframe’larni tanlab <kbd>F9</kbd> (Easy Ease). <b>1:14</b> da tik turish pozasini qoʻshing (0:00 dagi keyframe’larni nusxalab — <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> — X koordinatasini qoʻnish joyiga moslang). Qoʻnishdan keyingi tiklanish 8 kadr — tana sekin koʻtariladi.</p>
+    <p><b>Kutilgan natija:</b> yuqoridagi namoyishdagi «Easy Ease» rejimiga oʻxshash 1,6 soniyalik sakrash; onion skin bilan solishtiring.</p></div></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Amaliy maslahat: breakdown</span><p>0:14 → 0:22 orasida tos <b>yoy</b> (parabola) boʻylab harakatlanishi kerak. Easy Ease ba’zan toʻgʻri chiziq beradi — 0:18 da breakdown keyframe qoʻyib, tosni yoyga keltiring. AE’da Position yoʻli (motion path) kompozitsiya oynasida nuqtali chiziq bilan koʻrinadi; uning Bezier tutqichlarini ham sudrash mumkin.</p></div>
+</section>
+
+<section class="sec" data-toc="Yurish sikli" data-sub="2-reja">
+  <h2>Yurish siklini yaratish</h2>
+  <p>Yurish sikli 25 fps da odatda <strong>24–26 kadr</strong> (bir qadam ≈12 kadr) boʻladi. Sikl toʻrtta kalit poza asosida quriladi: <b>Contact</b> (0-kadr), <b>Down</b> (3), <b>Passing</b> (6), <b>Up</b> (9), soʻng teskari oyoq bilan takrorlanadi: Contact (12), Down (15), Passing (18), Up (21) va yana Contact (24) = 0-kadr. Personaj <strong>joyida yuradi</strong> (in place), oldinga siljish esa keyin alohida qoʻshiladi.</p>
+
+  <div class="table-wrap"><div class="cap">16.1-jadval. Yurish sikli: kadrlar va asosiy holatlar (25 fps, 24 kadrlik sikl)</div>
+  <table><thead><tr><th>Kadr</th><th>Poza</th><th>Tana (tos) balandligi</th><th>Oyoqlar</th><th>Qoʻllar</th></tr></thead><tbody>
+  <tr><td>0</td><td><b>Contact</b></td><td>Oʻrta</td><td>Oʻng oldinda, chap orqada</td><td>Chap oldinda, oʻng orqada</td></tr>
+  <tr><td>3</td><td><b>Down</b></td><td>Eng past</td><td>Oʻng oyoqqa ogʻirlik oʻtadi</td><td>Eng katta tebranish</td></tr>
+  <tr><td>6</td><td><b>Passing</b></td><td>Oʻrta</td><td>Chap oyoq oʻngning yonidan oʻtadi</td><td>Tana yonida</td></tr>
+  <tr><td>9</td><td><b>Up</b></td><td>Eng yuqori</td><td>Oʻng oyoq panjada itaradi</td><td>Teskari tomonga harakat</td></tr>
+  <tr><td>12</td><td><b>Contact</b></td><td>Oʻrta</td><td>Chap oldinda, oʻng orqada</td><td>Oʻng oldinda, chap orqada</td></tr>
+  <tr><td>24</td><td>Contact (= 0)</td><td>Oʻrta</td><td>Sikl yopiladi</td><td>Sikl yopiladi</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Yurish siklining sakkiz pozasi" id="l16-fig1"></svg>
+    <figcaption><b>16.1-rasm.</b> Yurish siklining asosiy pozalari: Contact, Down, Passing, Up. Qizil punktir — tos (bosh) balandligi; toʻq — oʻng (yaqin) oyoq-qoʻl, kulrang — chap (uzoq)</figcaption>
+  </figure>
+
+  <div class="widget" id="l16-walk">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Yurish sikli pleyeri: kadr-ba-kadr, onion skin, tezlik</span></div>
+    <p class="w-desc">Kadr slayderini suring yoki ◀ ▶ tugmalari bilan bitta kadrga yuring. Sikl uzunligini (12/16/24/32) oʻzgartiring — personaj tezroq yoki sekinroq yuradi. Onion skin oldingi (koʻk) va keyingi (yashil) kadrlarni koʻrsatadi. «Yugurish» rejimida ikki oyoq ham yerdan uziladigan <b>parvoz fazasi</b> paydo boʻladi. Pastdagi grafik — tos balandligi egri chizigʻi.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-walk-cv" aria-label="Yurish sikli"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-walk-type"><button type="button" class="on" data-t="walk">Yurish</button><button type="button" data-t="run">Yugurish</button></div>
+        <div class="ctrl"><label>Kadr <output id="l16-walk-fo">0 · Contact</output></label><input id="l16-walk-f" type="range" min="0" max="23" value="0" step="1"></div>
+        <div class="row"><button class="btn sm" type="button" id="l16-walk-prev">◀ −1 kadr</button><button class="btn sm" type="button" id="l16-walk-next">+1 kadr ▶</button></div>
+        <div class="ctrl"><label>Sikl uzunligi (kadr) <output id="l16-walk-no">24</output></label><select id="l16-walk-n"><option value="12">12 — juda tez (har qadam 6)</option><option value="16">16 — tez</option><option value="24" selected>24 — oddiy (har qadam 12)</option><option value="32">32 — sekin, sayr</option><option value="40">40 — juda sekin / charchagan</option></select></div>
+        <div class="ctrl"><label>Qadam uzunligi <output id="l16-walk-so">100</output></label><input id="l16-walk-s" type="range" min="40" max="140" value="100"></div>
+        <div class="ctrl"><label>Tos tebranishi (Down/Up) <output id="l16-walk-ao">5</output></label><input id="l16-walk-a" type="range" min="0" max="14" value="5"></div>
+        <div class="ctrl"><label>Ijro tezligi <output id="l16-walk-vo">1×</output></label><input id="l16-walk-v" type="range" min="0.1" max="2" step="0.1" value="1"></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-walk-on" checked> Onion skin (±2 kadr)</label>
+        <div class="l16-read" id="l16-walk-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-walk-play">▶ Ijro</button><button class="btn sm" type="button" id="l16-walk-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">16.2-jadval (qoʻshimcha). Qadam vaqti va xarakter (R. Williams, «The Animator’s Survival Kit» tavsiyalari asosida, 24 fps)</div>
+  <table><thead><tr><th>Bir qadam</th><th>Toʻliq sikl</th><th>Taassurot</th></tr></thead><tbody>
+  <tr><td>4 kadr</td><td>8 kadr</td><td>Juda tez yugurish</td></tr>
+  <tr><td>6 kadr</td><td>12 kadr</td><td>Yugurish yoki juda tez yurish</td></tr>
+  <tr><td>8 kadr</td><td>16 kadr</td><td>Tez yurish, yengil yugurish</td></tr>
+  <tr><td><b>12 kadr</b></td><td><b>24 kadr</b></td><td><b>Oddiy, tabiiy yurish</b> (sekundiga 2 qadam)</td></tr>
+  <tr><td>16 kadr</td><td>32 kadr</td><td>Sayr, xotirjam yurish</td></tr>
+  <tr><td>20–24 kadr</td><td>40–48 kadr</td><td>Keksa, charchagan, juda sekin yurish</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="callout info"><span class="ct">Bilasizmi?</span><p>Yurish va yugurishning asosiy farqi: <b>yurishda</b> har doim kamida bitta oyoq yerda (Contact’da ikkalasi ham), <b>yugurishda</b> esa ikkala oyoq yerdan uziladigan <b>parvoz fazasi</b> bor. Shuning uchun yugurishda tos eng past nuqtaga tayanch oyoq ostida, eng yuqoriga esa havoda chiqadi. Odam va hayvon harakatini birinchi boʻlib kadr-ba-kadr suratga olgan Eadweard Muybridge (XIX asr oxiri) tadqiqotlari bugun ham animatorlar uchun ma’lumotnoma.</p></div>
+    <div class="callout tip"><span class="ct">Amaliy maslahat: «yurish = yiqilishni toʻxtatish»</span><p>Animatorlar yurishni «har qadamda yiqilib, oyoq bilan oʻzini ushlab qolish» deb ta’riflaydi. Shuning uchun tana biroz <b>oldinga</b> egilgan, Down pozasida ogʻirlik oyoqqa «tushadi». Tik, toʻgʻri tana bilan yurish robotga oʻxshaydi.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Topshiriq 16.2" data-sub="Joyida yurish sikli">
+  <h2>Laboratoriya topshirigʻi 16.2. Joyida yurish sikli</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. Kompozitsiya</div><p>Personaj kompozitsiyasini nusxalang (<kbd>Ctrl</kbd>+<kbd>D</kbd> Project panelida), nomini <b>Walk_Cycle</b> qiling. <kbd>Ctrl</kbd>+<kbd>K</kbd>: Frame Rate = <b>25</b>. Ish oraligʻini (Work Area) 0–24 kadr qiling: vaqt koʻrsatkichini 0 ga qoʻyib <kbd>B</kbd>, 24 ga qoʻyib <kbd>N</kbd>. Ish oraligʻi <b>0–24</b> boʻlsa, 24-kadr ham koʻrinadi — lekin sikl 0–23 kadrdan iborat, 24 = 0.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Kalit pozalar: Contact (0, 12, 24)</div><p>0-kadrda: oʻng oyoq kontrolleri oldinda, chap orqada (qadam uzunligi — masalan, 160 px), oʻng qoʻl orqada, chap qoʻl oldinda. Barcha kontrollerlarga keyframe. 12-kadrda — xuddi shu, lekin oyoq va qoʻllar <b>almashgan</b>. 0-kadr keyframe’larini tanlab nusxalang va 24-kadrga qoʻying — 24-kadr 0-kadrning <b>aniq nusxasi</b> boʻlsin.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Passing (6, 18)</div><p>6-kadr: tayanch (oʻng) oyoq tana ostida, chap oyoq yerdan koʻtarilib uning yonidan oʻtmoqda (tizza bukilgan); qoʻllar tana yonida. 18-kadr — teskarisi. Kitob jadvaliga koʻra keyframe’lar 0, 6, 12, 18, 24 da oyoq va qoʻllarga qoʻyiladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Oyoq kontroller harakati (in place)</div><p>Joyida yurishda tayanch oyoq kontrolleri 0 → 12 kadr davomida oldindan orqaga <b>tekis</b> (Linear) suriladi — xuddi yugurish yoʻlakchasidagidek. Havodagi oyoq esa orqadan oldinga yoy boʻylab koʻtarilib qaytadi. Tayanch oyoq Position X keyframe’larini <b>Linear</b> qoldiring (oʻng tugma → <span class="menu">Keyframe Interpolation → Linear</span>), aks holda Easy Ease oyoqni har qadamda «toʻxtatadi».</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Balandlik: Down (3, 15) va Up (9, 21)</div><p>Tana kontrolleri (C_Body) Position Y: <b>Down</b> kadrlarida (3, 15) <b>pastga</b>, <b>Up</b> kadrlarida (9, 21) <b>yuqoriga</b> 10–15 px. Position’ni <span class="menu">Separate Dimensions</span> (oʻng tugma) bilan X va Y ga ajratsangiz, faqat Y ga keyframe qoʻyish qulay. Natijada tos toʻlqinsimon chiziq boʻylab harakatlanadi (16.1-rasmdagi qizil punktir).</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Sikl — loopOut("cycle")</div><p>Har bir animatsiyalangan xossaga (<kbd>U</kbd> bilan barchasini oching) <kbd>Alt</kbd>+sekundomer bosib ifoda yozing: <code>loopOut("cycle")</code>. Tezroq: bitta xossaga yozib, <span class="menu">Edit → Copy Expression Only</span>, soʻng boshqa barcha xossalarni tanlab <kbd>Ctrl</kbd>+<kbd>V</kbd>. Ish oraligʻini 5 soniyaga kengaytiring (<kbd>N</kbd> ni 5:00 da) va <kbd>Space</kbd> — yurish uzluksiz takrorlanishi, 24-kadrda «sakrash» boʻlmasligi kerak.</p></div></li>
+  </ol>
+
+  <div class="l16-pre"><div class="ph"><span>Har bir animatsiyalangan xossaga (Position, Rotation …)</span><button type="button" class="l16-copy">Nusxa olish</button></div><pre><code><span class="cm">// Oxirgi keyframe'dan keyin birinchi..oxirgi oraliqni qayta-qayta takrorlaydi.</span>
+<span class="cm">// SHART: oxirgi keyframe (24-kadr) qiymati birinchisiga (0-kadr) teng bo'lsin,</span>
+<span class="cm">// aks holda har 24 kadrda "sakrash" ko'rinadi.</span>
+loopOut(<span class="st">"cycle"</span>)</code></pre></div>
+
+  <div class="widget" id="l16-loop">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">loopOut() rejimlari: cycle, pingpong, offset, continue</span></div>
+    <p class="w-desc">Grafikda 0–24 kadrdagi qoʻl Rotation keyframe’lari (sariq romblar) va ulardan keyingi ifoda natijasi (punktir) koʻrsatilgan. Rejimni almashtiring. «24-kadr = 0-kadr» belgisini oʻchirib, cycle rejimida nima boʻlishini koʻring. Qizil chiziq — joriy vaqt.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-loop-cv" aria-label="loopOut grafigi"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-loop-mode"><button type="button" class="on" data-m="cycle">cycle</button><button type="button" data-m="pingpong">pingpong</button><button type="button" data-m="offset">offset</button><button type="button" data-m="continue">continue</button></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-loop-eq" checked> 24-kadr qiymati = 0-kadr (30°)</label>
+        <div class="ctrl"><label>Interpolatsiya</label><select id="l16-loop-int"><option value="ease">Easy Ease (F9)</option><option value="lin">Linear</option><option value="auto">Auto Bezier (silliq)</option></select></div>
+        <div class="l16-read" id="l16-loop-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-loop-play">▶ Ijro</button><button class="btn sm" type="button" id="l16-loop-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">16.3-jadval (qoʻshimcha). loopOut() va loopIn() turlari</div>
+  <table><thead><tr><th>Ifoda</th><th>Natija</th><th>Personaj animatsiyasida</th></tr></thead><tbody>
+  <tr><td><code>loopOut("cycle")</code></td><td>Keyframe’lar oraligʻi aynan takrorlanadi</td><td>Joyida yurish, nafas olish, pirpiratish</td></tr>
+  <tr><td><code>loopOut("pingpong")</code></td><td>Oldinga — orqaga — oldinga…</td><td>Mayatniksimon tebranish, dum chayqalishi</td></tr>
+  <tr><td><code>loopOut("offset")</code></td><td>Har takrorda oxirgi−birinchi farq qoʻshiladi</td><td>Sahna boʻylab yurish (Position X oʻsib boradi), aylanayotgan gʻildirak</td></tr>
+  <tr><td><code>loopOut("continue")</code></td><td>Oxirgi tezlik bilan davom etadi</td><td>Harakatni «oʻz-oʻzidan» davom ettirish</td></tr>
+  <tr><td><code>loopOut("cycle", 2)</code></td><td>Faqat oxirgi 2 ta keyframe oraligʻini takrorlaydi</td><td>Kirish harakatidan keyin sikl</td></tr>
+  <tr><td><code>loopIn("cycle")</code></td><td>Birinchi keyframe’dan <i>oldin</i> takrorlaydi</td><td>Kompozitsiya boshida ham yurish davom etsin</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Sahnada yurish" data-sub="3-reja">
+  <h2>Yurish siklini sahnada qoʻllash va ikkilamchi harakatlar</h2>
+  <p>Joyida yurayotgan personajni sahna boʻylab harakatlantirish uchun <b>boshqaruv null’ining Position X</b> xossasi animatsiya qilinadi. Oyoqlarning yerda «sirpanmasligi» uchun siljish tezligi qadam uzunligiga mos boʻlishi kerak: agar bir qadam uzunligi <b>160 px</b> va <b>12 kadr</b> boʻlsa, personaj har kadrda <b>≈13,3 px</b> siljishi lozim. Bunday chiziqli harakat uchun keyframe’lar <b>Linear</b> qoldiriladi yoki ifoda ishlatiladi: <code>value + [time * 333, 0]</code> (25 fps × 13,3 px).</p>
+  <div class="card" style="text-align:center;font-size:1.05rem">
+    <p style="margin:.3em 0"><b>v</b> (px/kadr) = <b>qadam uzunligi</b> ÷ <b>bir qadamdagi kadrlar</b> = 160 ÷ 12 ≈ <b style="color:var(--accent)">13,3 px/kadr</b></p>
+    <p style="margin:.3em 0"><b>v</b> (px/s) = 13,3 × 25 fps ≈ <b style="color:var(--accent)">333 px/s</b> &nbsp;→&nbsp; <code>value + [time * 333, 0]</code></p>
+  </div>
+  <div class="l16-pre"><div class="ph"><span>Boshqaruv null’i (Walker) → Position</span><button type="button" class="l16-copy">Nusxa olish</button></div><pre><code><span class="cm">// Qadam parametrlarini o'zgaruvchiga olsak, keyin sozlash oson bo'ladi</span>
+qadam  = <span class="nu">160</span>;          <span class="cm">// bir qadam uzunligi, px (Contact pozasida oyoqlar orasidagi masofa)</span>
+kadrlar = <span class="nu">12</span>;          <span class="cm">// bir qadamdagi kadrlar (24 kadrlik siklning yarmi)</span>
+fps    = <span class="nu">1</span> / thisComp.frameDuration;   <span class="cm">// 25</span>
+v      = qadam / kadrlar * fps;           <span class="cm">// ≈ 333 px/s</span>
+value + [time * v, <span class="nu">0</span>]           <span class="cm">// time — soniya; X o'qi bo'ylab bir tekis siljish</span></code></pre></div>
+
+  <div class="widget" id="l16-scene">
+    <div class="w-head"><span class="w-badge">Interaktiv</span><span class="w-title">Sahnadagi yurish: sirpanish detektori, parallaks, Spring</span></div>
+    <p class="w-desc">Siljish tezligi slayderini «toʻgʻri qiymat»dan uzoqlashtiring — tayanch oyoq ostida <b style="color:#FF5470">qizil iz</b> paydo boʻladi (oyoq sirpanmoqda). Qadam uzunligini oʻzgartirsangiz, toʻgʻri tezlik ham oʻzgaradi. Ikkilamchi harakatlarni va «charchagan yurish» ni yoqib koʻring.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-scene-cv" aria-label="Sahnadagi yurish"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Siljish tezligi (px/kadr) <output id="l16-sc-vo">13.3</output></label><input id="l16-sc-v" type="range" min="0" max="30" step="0.1" value="13.3"></div>
+        <div class="ctrl"><label>Qadam uzunligi (px) <output id="l16-sc-so">160</output></label><input id="l16-sc-s" type="range" min="80" max="220" value="160"></div>
+        <div class="row"><button class="btn sm" type="button" id="l16-sc-fix">⇄ Tezlikni qadamga moslash</button></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-head" checked> Bosh: kechikkan tebranish</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-bag" checked> Sumka: Spring (prujina)</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-tired"> «Charchagan yurish» varianti</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-cam" checked> Kamera personajni kuzatadi (parallaks)</label>
+        <div class="l16-read" id="l16-sc-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-sc-play">▶ Ijro</button><button class="btn sm" type="button" id="l16-sc-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Duik Bassel’ning <b>Walk Cycle</b> avtomatikasi oyoq va qoʻl IK kontrollerlari asosida parametrli yurish siklini avtomatik yaratadi: qadam uzunligi, tezligi, tana tebranishi va boshqalar Effect Controls panelidagi slayderlar bilan sozlanadi. Uni qoʻlda yaratilgan sikl bilan taqqoslab koʻring.</p></div>
+
+  <h3>Ikkilamchi harakatlar</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">◔</div><h4>Bosh kechikishi</h4><p>Bosh tos harakatini 2–3 kadr <b>kechikib</b> takrorlaydi va biroz «chayqaladi». Ifoda bilan: bosh Rotation’iga <code>value + thisComp.layer("C_Body").transform.position.valueAtTime(time - 0.1)[1] * 0.1</code> kabi kechikkan bogʻlanish (koeffitsiyentni tanlang).</p></div>
+    <div class="feature"><div class="ic">〰</div><h4>Spring (prujina)</h4><p><span class="menu">Duik Bassel → Automation → Spring</span> — tanlangan qatlam (sumka, soch, quloq) Position/Rotation’iga ota harakatiga «kech qoluvchi», soʻnuvchi tebranish qoʻshadi. Parametrlar: <i>Elasticity</i>, <i>Damping</i>. Fizika — prujinali mayatnik.</p></div>
+    <div class="feature"><div class="ic">☁</div><h4>Xarakter</h4><p>Bir xil skelet — turli xarakter: charchagan (tana oldinga egik, qadam qisqa va sekin, qoʻllar osilgan), shod (yuqoriga «sakrab» yurish, katta tos tebranishi), magʻrur (koʻkrak oldinda, bosh yuqorida), yashirincha (choʻkkalab, katta qadam).</p></div>
+  </div>
+  <div class="l16-pre"><div class="ph"><span>Qoʻshimcha: Springʻning soddalashtirilgan ifodasi (sumka → Rotation)</span><button type="button" class="l16-copy">Nusxa olish</button></div><pre><code><span class="cm">// Ota qatlam (tana) harakatiga so'nuvchi tebranish bilan javob.</span>
+<span class="cm">// Ota tezligini bir necha kadr orqaga qarab yig'amiz (Duik Spring g'oyasi).</span>
+amp = <span class="nu">0.08</span>;   freq = <span class="nu">3.0</span>;   decay = <span class="nu">4.0</span>;   <span class="cm">// kuch, chastota (Hz), so'nish</span>
+p = parent;   s = <span class="nu">0</span>;   n = <span class="nu">15</span>;
+<span class="kw">for</span> (i = <span class="nu">1</span>; i &lt;= n; i++) {
+  t = i * thisComp.frameDuration;
+  vx = p.transform.position.velocityAtTime(time - t)[<span class="nu">0</span>];   <span class="cm">// t soniya oldingi tezlik</span>
+  s += vx * Math.sin(freq * t * <span class="nu">2</span> * Math.PI) / Math.exp(decay * t);
+}
+value - s * amp * thisComp.frameDuration</code></pre></div>
+</section>
+<script>
+(function(){
+  /* ===== Umumiy yordamchilar ===== */
+  function C(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setup(cv,VW,VH,draw){
+    var o={sc:1,ctx:cv.getContext('2d'),VW:VW,VH:VH};
+    function rs(){ var w=cv.parentNode.clientWidth||VW; o.sc=w/VW; var d=window.devicePixelRatio||1; cv.style.height=(VH*o.sc)+'px'; cv.width=Math.round(w*d); cv.height=Math.round(VH*o.sc*d); o.ctx.setTransform(d*o.sc,0,0,d*o.sc,0,0); draw(); }
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    o.resize=rs; o.pt=function(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/o.sc,(e.clientY-r.top)/o.sc]; };
+    rs(); return o;
+  }
+  function runner(el,btn,step){ // rAF faqat ko'rinayotganda va ijro yoqilganda
+    var o={playing:false,vis:true,raf:0,last:0};
+    function loop(ts){ o.raf=0; if(!o.playing||!o.vis||document.hidden){ o.last=0; return; } var dt=o.last?Math.min(0.1,(ts-o.last)/1000):0; o.last=ts; step(dt); o.raf=requestAnimationFrame(loop); }
+    o.go=function(){ if(!o.raf&&o.playing&&o.vis&&!document.hidden){ o.last=0; o.raf=requestAnimationFrame(loop);} };
+    o.set=function(v){ o.playing=v; btn.textContent=v?'❚❚ Pauza':'▶ Ijro'; if(v) o.go(); };
+    btn.addEventListener('click',function(){ o.set(!o.playing); });
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ o.vis=es[0].isIntersecting; o.go(); }).observe(el);
+    document.addEventListener('visibilitychange',o.go);
+    return o;
+  }
+  function ik2(hx,hy,tx,ty,L1,L2,dir){ // ikki bo'g'inli IK (kosinuslar teoremasi)
+    var dx=tx-hx,dy=ty-hy,d=Math.hypot(dx,dy); d=Math.max(Math.abs(L1-L2)+.01,Math.min(L1+L2-.01,d));
+    var base=Math.atan2(dy,dx), a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+    var a1=base+dir*a, kx=hx+Math.cos(a1)*L1, ky=hy+Math.sin(a1)*L1, a2=Math.atan2(ty-ky,tx-kx);
+    return {kx:kx,ky:ky,ex:kx+Math.cos(a2)*L2,ey:ky+Math.sin(a2)*L2};
+  }
+  function line(ctx,a,b,w,c,al){ ctx.globalAlpha=al==null?1:al; ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); for(var i=2;i<arguments.length&&Array.isArray(arguments[i]);i++){} ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.globalAlpha=1; }
+  function poly(ctx,P,w,c,al){ ctx.globalAlpha=al==null?1:al; ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]); for(var i=1;i<P.length;i++) ctx.lineTo(P[i][0],P[i][1]); ctx.stroke(); ctx.globalAlpha=1; }
+
+  /* ===== Yurish/yugurish pozasi (joyida) ===== */
+  var LT=48, LS=46, UA=34, FA=32, SP=62; // son, boldir, yelka, bilak, umurtqa
+  function walkPose(p,o){ // p: 0..1 sikl fazasi; o: {S, bob, run, lean, armA}
+    p=((p%1)+1)%1; var S=o.S, run=o.run, P={};
+    var H0=Math.sqrt(Math.pow((LT+LS)*(run?0.9:0.985),2)-Math.pow(S*(run?0.3:0.5),2));
+    var q=(p*2)%1, off = run ? o.bob*Math.cos(2*Math.PI*(q-0.15)) : o.bob*Math.sin(2*Math.PI*q);
+    P.hip=[0,-H0+off];
+    function foot(ph){ ph=((ph%1)+1)%1; var st=run?0.3:0.5;
+      if(ph<st){ var u=ph/st; return {x:(run?0.3:0.5)*S-u*(run?0.6:1)*S, y:0, toe:0, stance:true}; }
+      var u=(ph-st)/(1-st), x0=-(run?0.3:0.5)*S, x1=(run?0.3:0.5)*S, sm=u*u*(3-2*u);
+      var lift = run ? (Math.sin(Math.PI*u)*S*0.42 + Math.sin(Math.PI*Math.min(1,u*2))*S*0.1) : Math.sin(Math.PI*u)*Math.max(12,S*0.14);
+      return {x:x0+(x1-x0)*sm - (run?Math.sin(Math.PI*Math.min(1,u*1.6))*S*0.25:0), y:-lift, toe:Math.sin(Math.PI*u)*(run?0.9:0.5), stance:false}; }
+    P.fR=foot(p); P.fL=foot(p+0.5);
+    var lean=(o.lean||0)*Math.PI/180;
+    P.sh=[P.hip[0]+Math.sin(lean)*SP, P.hip[1]-Math.cos(lean)*SP];
+    P.head=[P.hip[0]+Math.sin(lean)*(SP+26)+ (o.headDx||0), P.hip[1]-Math.cos(lean)*(SP+26)];
+    function leg(f){ var r=ik2(P.hip[0],P.hip[1],f.x,f.y,LT,LS,-1); // tizza oldinga
+      var fa=-0.15+f.toe; return {k:[r.kx,r.ky],a:[r.ex,r.ey],t:[r.ex+Math.cos(fa)*16,r.ey+Math.sin(fa)*16],h:[r.ex-Math.cos(fa)*5,r.ey-Math.sin(fa)*5]}; }
+    P.lR=leg(P.fR); P.lL=leg(P.fL);
+    function arm(ph,sgn){ var A=(o.armA==null?(run?40:28):o.armA)*Math.PI/180; var sw=-A*Math.cos(2*Math.PI*(ph-0.04));
+      var ua=Math.PI/2 - sw + lean*0.5, e=[P.sh[0]+Math.cos(ua)*UA, P.sh[1]+Math.sin(ua)*UA];
+      var bend=(run?1.5:0.25)+Math.max(0,-Math.sin(ua-Math.PI/2))*0.5, fa=ua-bend;
+      return {e:e,w:[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]}; }
+    P.aR=arm(p,1); P.aL=arm(p+0.5,-1);
+    return P; }
+  function drawFig(ctx,P,ox,oy,s,cNear,cFar,al,skin){
+    function T(a){ return [ox+a[0]*s, oy+a[1]*s]; }
+    var w=s;
+    // uzoq tomon (chap)
+    poly(ctx,[T(P.sh),T(P.aL.e),T(P.aL.w)],7*w,cFar,al);
+    poly(ctx,[T(P.hip),T(P.lL.k),T(P.lL.a),T(P.lL.t)],8*w,cFar,al);
+    // tana
+    poly(ctx,[T(P.hip),T(P.sh)],15*w,skin?'#2F6FD6':cNear,al);
+    ctx.globalAlpha=al==null?1:al; ctx.fillStyle=skin?'#F2C9A0':cNear; var hd=T(P.head); ctx.beginPath(); ctx.arc(hd[0],hd[1],14*w,0,7); ctx.fill(); ctx.globalAlpha=1;
+    // yaqin tomon (o'ng)
+    poly(ctx,[T(P.hip),T(P.lR.k),T(P.lR.a),T(P.lR.t)],8*w,cNear,al);
+    poly(ctx,[T(P.sh),T(P.aR.e),T(P.aR.w)],7*w,cNear,al);
+  }
+  var NAMES=['Contact','Down','Passing','Up','Contact','Down','Passing','Up'];
+  function poseName(f,N){ var k=f*8/N; if(Math.abs(k-Math.round(k))<1e-6) return NAMES[Math.round(k)%8]; return 'oraliq (inbetween)'; }
+
+  /* ===== 16.1-rasm (SVG) ===== */
+  (function(){
+    var svg=document.getElementById('l16-fig1'); if(!svg) return; var ns='http://www.w3.org/2000/svg', h='';
+    var o={S:100,bob:6,run:false,lean:4};
+    var heads=[];
+    for(var i=0;i<8;i++){ var P=walkPose(i/8,o), ox=55+i*98, oy=262, s=1;
+      function T(a){ return (ox+a[0]*s).toFixed(1)+','+(oy+a[1]*s).toFixed(1); }
+      function pl(arr,w,st,extra){ return '<polyline points="'+arr.map(T).join(' ')+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+st+(extra||'')+'/>'; }
+      h+=pl([P.sh,P.aL.e,P.aL.w],7,'stroke="#7C8BA8"')+pl([P.hip,P.lL.k,P.lL.a,P.lL.t],8,'stroke="#7C8BA8"');
+      h+=pl([P.hip,P.sh],15,'stroke="#2F6FD6"');
+      var hd=[ox+P.head[0],oy+P.head[1]]; heads.push(hd);
+      h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="14" fill="#F2C9A0" class="svg-stroke" stroke-width="2"/>';
+      h+=pl([P.hip,P.lR.k,P.lR.a,P.lR.t],8,'class="svg-text" style="stroke:currentColor;fill:none"')+pl([P.sh,P.aR.e,P.aR.w],7,'class="svg-text" style="stroke:currentColor;fill:none"');
+      h+='<text x="'+ox+'" y="30" text-anchor="middle" font-size="18" font-weight="700" class="svg-text">'+(i*3)+'</text>';
+      h+='<text x="'+ox+'" y="300" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent)">'+NAMES[i]+'</text>';
+    }
+    h='<line x1="10" y1="264" x2="790" y2="264" class="svg-stroke" stroke-width="2"/><text x="12" y="52" font-size="13" class="svg-muted">kadr raqami ↑</text>'+
+      '<polyline points="'+heads.map(function(p){return p[0].toFixed(1)+','+(p[1]-20).toFixed(1);}).join(' ')+'" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="7 5"/>'+h;
+    svg.innerHTML=h;
+  })();
+
+  /* ===== Sakrash: kalit pozalar ===== */
+  (function(){
+    var cv=document.getElementById('l16-jump-cv'); if(!cv) return;
+    var K=[ {f:0, n:'Tik turish',      hx:0,  hy:-92, ln:2,  fx:0,  fy:0,  ar:12, kd:0},
+            {f:10,n:'Choʻkkalash (anticipation)', hx:12, hy:-58, ln:34, fx:0,  fy:0,  ar:-70, kd:0},
+            {f:14,n:'Itarilish',       hx:34, hy:-98, ln:18, fx:6,  fy:-4, ar:150, kd:0},
+            {f:22,n:'Parvoz — yuqori nuqta', hx:120,hy:-176,ln:10, fx:122,fy:-58,ar:165, kd:1},
+            {f:31,n:'Qoʻnish (tizzalar bukilgan)', hx:214,hy:-60, ln:30, fx:214,fy:0,  ar:55, kd:0},
+            {f:39,n:'Tiklanish — tik turish', hx:218,hy:-92, ln:2,  fx:214,fy:0,  ar:12, kd:0} ];
+    var mode='hold', F=0, fr=document.getElementById('l16-jump-f'), fo=document.getElementById('l16-jump-fo'), on=document.getElementById('l16-jump-on'), rec=document.getElementById('l16-jump-rec'), tr=document.getElementById('l16-jump-tr'), rd=document.getElementById('l16-jump-read');
+    function keys(){ return rec.checked?K:K.slice(0,5); }
+    function ease(u){ return u*u*(3-2*u); }
+    function at(f){ var k=keys(); if(f<=k[0].f) return k[0]; if(f>=k[k.length-1].f) return k[k.length-1];
+      for(var i=0;i<k.length-1;i++) if(f<k[i+1].f){ var a=k[i],b=k[i+1]; if(mode==='hold') return a; var u=(f-a.f)/(b.f-a.f); if(mode==='ease') u=ease(u);
+        var r={}; ['hx','hy','ln','fx','fy','ar'].forEach(function(p){ r[p]=a[p]+(b[p]-a[p])*u; }); r.n=null; r.kd=a.kd*(1-u)+b.kd*u;
+        // parvozda tos parabola bo'ylab (breakdown) — faqat ease rejimida
+        if(mode==='ease' && a.f===14 && b.f===22){ r.hy=a.hy+(b.hy-a.hy)*Math.sin(Math.PI/2*(f-a.f)/(b.f-a.f)); }
+        if(mode==='ease' && a.f===22 && b.f===31){ var v=(f-a.f)/(b.f-a.f); r.hy=a.hy+(b.hy-a.hy)*v*v; r.hx=a.hx+(b.hx-a.hx)*v; }
+        return r; } }
+    function body(p){ var P={}; P.hip=[p.hx,p.hy]; var l=p.ln*Math.PI/180; P.sh=[p.hx+Math.sin(l)*SP,p.hy-Math.cos(l)*SP]; P.head=[p.hx+Math.sin(l)*(SP+26),p.hy-Math.cos(l)*(SP+26)];
+      function leg(dx,dir){ var fx=p.fx+dx, fy=p.fy; var r=ik2(P.hip[0],P.hip[1],fx,fy,LT,LS,-1); var tA=p.kd>0.5?0.9:(p.fy<0?0.5:-0.1); return {k:[r.kx,r.ky],a:[r.ex,r.ey],t:[r.ex+Math.cos(tA)*16,r.ey+Math.sin(tA)*16]}; }
+      P.lR=leg(8); P.lL=leg(-8);
+      function arm(off){ var a=Math.PI/2 - (p.ar+off)*Math.PI/180 + l*0.3; var e=[P.sh[0]+Math.cos(a)*UA,P.sh[1]+Math.sin(a)*UA]; var fa=a-0.35; return {e:e,w:[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]}; }
+      P.aR=arm(0); P.aL=arm(-14); return P; }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,380); var gy=330, ox=150;
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(10,gy); ctx.lineTo(590,gy); ctx.stroke();
+      if(on.checked) keys().forEach(function(k,i){ drawFig(ctx,body(k),ox,gy,1,i%2?'#4DA3FF':'#34D399','#888',0.22,false); });
+      if(tr.checked){ ctx.strokeStyle=acc; ctx.setLineDash([3,4]); ctx.lineWidth=2; ctx.beginPath(); for(var f=0;f<=45;f++){ var p=at(f); var x=ox+p.hx,y=gy+p.hy; f?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.setLineDash([]);
+        for(var f2=0;f2<=45;f2++){ var q=at(f2); ctx.fillStyle=acc; ctx.beginPath(); ctx.arc(ox+q.hx,gy+q.hy,2.2,0,7); ctx.fill(); } }
+      var p=at(F); drawFig(ctx,body(p),ox,gy,1,tx,mu,1,true);
+      ctx.fillStyle='#FF5470'; ctx.beginPath(); ctx.arc(ox+p.hx,gy+p.hy,5,0,7); ctx.fill();
+      // timeline
+      var tx0=20, tx1=580, ty=356; ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tx0,ty); ctx.lineTo(tx1,ty); ctx.stroke();
+      keys().forEach(function(k){ var x=tx0+(tx1-tx0)*k.f/45; ctx.fillStyle=acc; ctx.save(); ctx.translate(x,ty); ctx.rotate(Math.PI/4); if(mode==='hold') ctx.fillRect(-5,-5,10,10); else { ctx.beginPath(); ctx.arc(0,0,5,0,7); ctx.fill(); } ctx.restore();
+        ctx.fillStyle=mu; ctx.font='11px Segoe UI,sans-serif'; ctx.textAlign='center'; ctx.fillText(Math.floor(k.f/25)+':'+('0'+k.f%25).slice(-2),x,ty+18); });
+      var xc=tx0+(tx1-tx0)*F/45; ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xc,ty-12); ctx.lineTo(xc,ty+6); ctx.stroke(); ctx.textAlign='left';
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText({hold:'Hold: poza → poza sakrab oʻtadi (blocking)',lin:'Linear: bir tekis, «robot» harakat',ease:'Easy Ease + breakdown: tabiiy sakrash'}[mode],14,22);
+      var key=null; keys().forEach(function(k){ if(k.f===Math.round(F)) key=k; }); var cur=null; keys().forEach(function(k){ if(k.f<=F) cur=k; });
+      fo.textContent=Math.round(F)+' ('+Math.floor(F/25)+':'+('0'+Math.round(F)%25).slice(-2)+')';
+      rd.innerHTML='Kadr: <b>'+Math.round(F)+'</b> '+(key?'· kalit poza: <b>'+key.n+'</b>':'· oraliq kadr')+'<br>Oxirgi kalit poza: '+cur.n+'<br>Tos balandligi: <b>'+Math.round(-p.hy)+' px</b> · X: '+Math.round(p.hx)+' px';
+    }
+    R=setup(cv,600,380,draw); R.resize();
+    var run=runner(cv,document.getElementById('l16-jump-play'),function(dt){ var last=keys()[keys().length-1].f+6; F+=dt*25; if(F>Math.min(45,last)) F=0; fr.value=Math.round(F); draw(); });
+    fr.oninput=function(){ F=+fr.value; draw(); };
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-jump-mode button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-jump-mode button'),function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; draw(); }; });
+    on.onchange=draw; rec.onchange=draw; tr.onchange=draw;
+    document.getElementById('l16-jump-reset').onclick=function(){ run.set(false); F=0; fr.value=0; draw(); };
+  })();
+
+  /* ===== Yurish sikli pleyeri ===== */
+  (function(){
+    var cv=document.getElementById('l16-walk-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var fr=$('l16-walk-f'), N=24, F=0, type='walk', Sx=$('l16-walk-s'), Ax=$('l16-walk-a'), Vx=$('l16-walk-v'), On=$('l16-walk-on'), Nx=$('l16-walk-n'), rd=$('l16-walk-read');
+    var RN=['Contact','Down','Itarilish','Parvoz','Contact','Down','Itarilish','Parvoz'];
+    function opt(){ return {S:+Sx.value,bob:+Ax.value,run:type==='run',lean:type==='run'?12:4}; }
+    function name(f){ var k=f*8/N; if(Math.abs(k-Math.round(k))<1e-6) return (type==='run'?RN:NAMES)[Math.round(k)%8]; return 'oraliq (inbetween)'; }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,450); var gy=312, ox=300, s=1.45, o=opt();
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(20,gy); ctx.lineTo(580,gy); ctx.stroke();
+      for(var i=0;i<14;i++){ var x=((i*48 - (F/N)*o.S*2*s*(type==='run'?0.6:1)) % 672 + 672)%672 - 40; ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x-10,gy+10); ctx.stroke(); }
+      if(On.checked){ [-2,-1,1,2].forEach(function(d){ var P=walkPose((F+d)/N,o); drawFig(ctx,P,ox,gy,s,d<0?'#4DA3FF':'#34D399',d<0?'#4DA3FF':'#34D399',0.18+(2-Math.abs(d))*0.08,false); }); }
+      var P=walkPose(F/N,o); drawFig(ctx,P,ox,gy,s,tx,'#7C8BA8',1,true);
+      [P.fR,P.fL].forEach(function(f,i){ if(f.stance){ var a=i?P.lL.a:P.lR.a; ctx.fillStyle=acc; ctx.beginPath(); ctx.ellipse(ox+a[0]*s+6,gy+3,16,4,0,0,7); ctx.fill(); } });
+      ctx.fillStyle='#FF5470'; ctx.beginPath(); ctx.arc(ox+P.hip[0]*s,gy+P.hip[1]*s,5,0,7); ctx.fill();
+      // grafik: tos balandligi
+      var g0=346,g1=428,x0=40,x1=570; ctx.fillStyle=C('--surface-2'); ctx.fillRect(x0,g0,x1-x0,g1-g0);
+      var ys=[]; for(var f=0;f<=N;f+=0.25) ys.push(walkPose(f/N,o).hip[1]); var mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys), rg=Math.max(4,mx-mn);
+      ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ys.forEach(function(y,i){ var X=x0+(x1-x0)*(i*0.25)/N, Y=g0+8+(y-mn)/rg*(g1-g0-16); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.stroke();
+      ctx.font='11px Segoe UI,sans-serif'; ctx.textAlign='center';
+      for(var k=0;k<=8;k++){ var X=x0+(x1-x0)*k/8; ctx.strokeStyle=ln; ctx.beginPath(); ctx.moveTo(X,g0); ctx.lineTo(X,g1); ctx.stroke(); ctx.fillStyle=mu; ctx.fillText(String(k*N/8),X,g1+13); if(k<8){ ctx.fillText((type==='run'?RN:NAMES)[k],X+(x1-x0)/16,g0-4); } }
+      var Xc=x0+(x1-x0)*F/N; ctx.strokeStyle=acc; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(Xc,g0); ctx.lineTo(Xc,g1); ctx.stroke(); ctx.textAlign='left';
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI,sans-serif'; ctx.fillText('↑ yuqori',4,g0+10); ctx.fillText('↓ past',4,g1-2);
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('Joyida yurish (in place) · sariq dogʻ — tayanch oyoq · qizil — tos',14,22);
+      var fi=Math.round(F*100)/100; $('l16-walk-fo').textContent=(Math.abs(F-Math.round(F))<1e-6?Math.round(F):F.toFixed(1))+' · '+name(Math.round(F)===F?F:-1);
+      var both=P.fR.stance&&P.fL.stance, none=!P.fR.stance&&!P.fL.stance;
+      rd.innerHTML='Sikl: <b>'+N+'</b> kadr = '+(N/25).toFixed(2)+' s · bir qadam <b>'+(N/2)+'</b> kadr<br>Sekundiga qadam: <b>'+(50/N).toFixed(2)+'</b><br>Tayanch: <b>'+(both?'ikkala oyoq':(none?'hech biri — PARVOZ':(P.fR.stance?'oʻng (yaqin) oyoq':'chap (uzoq) oyoq')))+'</b>';
+    }
+    R=setup(cv,600,450,draw); R.resize();
+    function setN(n){ N=n; fr.max=N-1; F=Math.min(F,N-1); fr.value=Math.round(F); $('l16-walk-no').textContent=N; }
+    var run=runner(cv,$('l16-walk-play'),function(dt){ F=(F+dt*25*(+Vx.value))%N; fr.value=Math.floor(F); draw(); });
+    fr.oninput=function(){ F=+fr.value; draw(); };
+    $('l16-walk-prev').onclick=function(){ run.set(false); F=(Math.round(F)-1+N)%N; fr.value=F; draw(); };
+    $('l16-walk-next').onclick=function(){ run.set(false); F=(Math.round(F)+1)%N; fr.value=F; draw(); };
+    Nx.onchange=function(){ setN(+Nx.value); draw(); };
+    Sx.oninput=function(){ $('l16-walk-so').textContent=Sx.value; draw(); };
+    Ax.oninput=function(){ $('l16-walk-ao').textContent=Ax.value; draw(); };
+    Vx.oninput=function(){ $('l16-walk-vo').textContent=(+Vx.value).toFixed(1)+'×'; };
+    On.onchange=draw;
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(x){x.classList.remove('on');}); b.classList.add('on'); type=b.dataset.t;
+      if(type==='run'){ Nx.value='16'; setN(16); Ax.value=9; Sx.value=120; } else { Nx.value='24'; setN(24); Ax.value=5; Sx.value=100; } $('l16-walk-ao').textContent=Ax.value; $('l16-walk-so').textContent=Sx.value; draw(); }; });
+    $('l16-walk-reset').onclick=function(){ run.set(false); type='walk'; Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(x,i){x.classList.toggle('on',i===0);}); Nx.value='24'; setN(24); F=0; fr.value=0; Sx.value=100; Ax.value=5; Vx.value=1; $('l16-walk-vo').textContent='1×'; $('l16-walk-so').textContent='100'; $('l16-walk-ao').textContent='5'; On.checked=true; draw(); };
+    if(!RM){ /* avtomatik ijro yo'q — foydalanuvchi bosadi */ }
+  })();
+
+  /* ===== loopOut rejimlari ===== */
+  (function(){
+    var cv=document.getElementById('l16-loop-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var mode='cycle', T=0, eq=$('l16-loop-eq'), it=$('l16-loop-int'), rd=$('l16-loop-read');
+    function keys(){ return [[0,30],[6,0],[12,-30],[18,0],[24,eq.checked?30:12]]; }
+    function base(f){ var k=keys(); f=Math.max(0,Math.min(24,f)); var i=0; while(i<k.length-2&&f>k[i+1][0]) i++; var a=k[i],b=k[i+1],u=(f-a[0])/(b[0]-a[0]);
+      if(it.value==='lin') return a[1]+(b[1]-a[1])*u;
+      if(it.value==='ease'){ u=u*u*(3-2*u); return a[1]+(b[1]-a[1])*u; }
+      var p0=k[Math.max(0,i-1)][1],p1=a[1],p2=b[1],p3=k[Math.min(k.length-1,i+2)][1];
+      return 0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); }
+    function val(f){ var k=keys(), v0=k[0][1], v1=k[4][1]; if(f<=24) return base(f);
+      var n=Math.floor(f/24), u=f-n*24;
+      if(mode==='cycle') return base(u);
+      if(mode==='pingpong') return base(n%2?24-u:u);
+      if(mode==='offset') return base(u)+n*(v1-v0);
+      var sl=(base(24)-base(23.9))/0.1; return v1+sl*(f-24); }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,360); var x0=50,x1=430,y0=40,y1=300, F=72;
+      function X(f){return x0+(x1-x0)*f/F;} function Y(v){ return y0+(y1-y0)*(1-(v+80)/200); }
+      ctx.fillStyle=C('--surface-2'); ctx.fillRect(x0,y0,(x1-x0)/3,y1-y0);
+      ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.font='11px Segoe UI,sans-serif'; ctx.fillStyle=mu; ctx.textAlign='center';
+      for(var f=0;f<=F;f+=12){ ctx.beginPath(); ctx.moveTo(X(f),y0); ctx.lineTo(X(f),y1); ctx.stroke(); ctx.fillText(String(f),X(f),y1+14); }
+      ctx.textAlign='right'; [-60,-30,0,30,60,90,120].forEach(function(v){ ctx.beginPath(); ctx.moveTo(x0,Y(v)); ctx.lineTo(x1,Y(v)); ctx.stroke(); ctx.fillText(v+'°',x0-6,Y(v)+4); }); ctx.textAlign='left';
+      ctx.strokeStyle=acc; ctx.lineWidth=3; ctx.beginPath(); for(var f2=0;f2<=24;f2+=0.25){ var y=Y(val(f2)); f2?ctx.lineTo(X(f2),y):ctx.moveTo(X(f2),y);} ctx.stroke();
+      ctx.setLineDash([6,5]); ctx.lineWidth=2.5; ctx.strokeStyle=tx; ctx.beginPath(); for(var f3=24;f3<=F;f3+=0.25){ var yy=Math.max(y0-30,Math.min(y1+30,Y(val(f3)))); f3===24?ctx.moveTo(X(f3),yy):ctx.lineTo(X(f3),yy);} ctx.stroke(); ctx.setLineDash([]);
+      // sakrash belgisi
+      var jump=Math.abs(val(24.01)-val(23.99))>2; if(jump){ for(var n=1;n<3;n++){ ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(24*n),Y(val(24*n+0.01)),9,0,7); ctx.stroke(); } }
+      keys().forEach(function(k){ ctx.fillStyle=acc; ctx.save(); ctx.translate(X(k[0]),Y(k[1])); ctx.rotate(Math.PI/4); ctx.fillRect(-5,-5,10,10); ctx.restore(); });
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI,sans-serif'; ctx.fillText('keyframe’lar (0–24)',x0+4,y0-8); ctx.fillText('loopOut("'+mode+'") natijasi →',X(26),y0-8);
+      var tc=T%F; ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(tc),y0); ctx.lineTo(X(tc),y1); ctx.stroke();
+      // qo'l (Rotation)
+      var v=val(tc), cx=515, cy=110; ctx.fillStyle='#2F6FD6'; ctx.fillRect(cx-22,cy-10,44,130); ctx.fillStyle='#F2C9A0'; ctx.beginPath(); ctx.arc(cx,cy-36,22,0,7); ctx.fill();
+      var a=Math.PI/2 - v*Math.PI/180; line(ctx,[cx,cy],[cx+Math.cos(a)*90,cy+Math.sin(a)*90],14,'#F2C9A0');
+      ctx.fillStyle=mu; ctx.textAlign='center'; ctx.fillText('Rotation = '+v.toFixed(1)+'°',cx,y1+14); ctx.textAlign='left';
+      var desc={cycle:'aynan takror',pingpong:'oldinga-orqaga',offset:'har takrorda +(oxirgi−birinchi)',continue:'oxirgi tezlik bilan davom'}[mode];
+      rd.innerHTML='Rejim: <b>'+mode+'</b> — '+desc+'<br>Kadr '+tc.toFixed(0)+': <b>'+v.toFixed(1)+'°</b><br>24-kadrdagi uzilish: <b>'+(jump?'BOR — sakrash!':'yoʻq ✓')+'</b>';
+    }
+    R=setup(cv,600,360,draw); R.resize();
+    var run=runner(cv,$('l16-loop-play'),function(dt){ T=(T+dt*25)%72; draw(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-loop-mode button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-loop-mode button'),function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; draw(); }; });
+    eq.onchange=draw; it.onchange=draw;
+    $('l16-loop-reset').onclick=function(){ run.set(false); T=0; eq.checked=true; it.value='ease'; draw(); };
+  })();
+
+  /* ===== Sahnadagi yurish ===== */
+  (function(){
+    var cv=document.getElementById('l16-scene-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var V=$('l16-sc-v'), S=$('l16-sc-s'), hd=$('l16-sc-head'), bg=$('l16-sc-bag'), td=$('l16-sc-tired'), cam=$('l16-sc-cam'), rd=$('l16-sc-read');
+    var sc=1.6, F=0, WX=0, bag={a:0,w:0}, prevAnchor=null, prevVel=null, prints=[], curPrint=[null,null];
+    function N(){ return td.checked?36:24; }
+    function step(){ return +S.value*(td.checked?0.7:1); }
+    function opt(){ var t=td.checked; return {S:step()/sc,bob:t?2.5:5,run:false,lean:t?20:4,armA:t?10:28,headDx:hd.checked?(t?4:2.5)*Math.sin(2*Math.PI*(2*F/N()-0.18)):0}; }
+    function ideal(){ return step()/(N()/2); }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,420); var gy=388;
+      var camX = cam.checked ? WX-260 : 0, sx = WX - camX;
+      if(!cam.checked && sx>640){ WX=-60; prints=[]; curPrint=[null,null]; camX=0; sx=WX; }
+      // parallaks fon
+      ctx.fillStyle='rgba(120,140,190,.25)'; for(var i=-1;i<6;i++){ var bx=((i*220 - camX*0.2)%1320+1320)%1320-220; ctx.beginPath(); ctx.moveTo(bx,gy-40); ctx.lineTo(bx+110,gy-170); ctx.lineTo(bx+220,gy-40); ctx.fill(); }
+      ctx.fillStyle='rgba(52,211,153,.35)'; for(var j=-1;j<10;j++){ var tx2=((j*90 - camX*0.5)%990+990)%990-90; ctx.beginPath(); ctx.arc(tx2,gy-70,26,0,7); ctx.fill(); ctx.fillRect(tx2-4,gy-50,8,50); }
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(600,gy); ctx.stroke();
+      for(var k=-1;k<14;k++){ var gx=((k*50 - camX)%700+700)%700-50; ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-12,gy+14); ctx.stroke(); }
+      // izlar
+      prints.forEach(function(p){ var a=p[0]-camX, b=p[1]-camX, L=Math.abs(b-a); ctx.fillStyle=L>6?'#FF5470':acc; ctx.globalAlpha=.75; ctx.fillRect(Math.min(a,b)-4,gy+2,L+8,5); ctx.globalAlpha=1; });
+      var o=opt(), P=walkPose(F/N(),o);
+      // sumka (yelkadan osilgan)
+      var shx=sx+P.sh[0]*sc, shy=gy+P.sh[1]*sc+8;
+      drawFig(ctx,P,sx,gy,sc,tx,'#7C8BA8',1,true);
+      if(bg.checked){ var L=58, ang=bag.a; ctx.strokeStyle='#8B5E34'; ctx.lineWidth=3; var bxp=shx+Math.sin(ang)*L, byp=shy+Math.cos(ang)*L; ctx.beginPath(); ctx.moveTo(shx,shy); ctx.lineTo(bxp,byp); ctx.stroke(); ctx.fillStyle='#B7793F'; ctx.save(); ctx.translate(bxp,byp); ctx.rotate(-ang); ctx.fillRect(-16,-2,32,26); ctx.restore(); }
+      // sirpanish ko'rsatkichi
+      var slip=+V.value-ideal();
+      [[P.fR,P.lR],[P.fL,P.lL]].forEach(function(q){ if(q[0].stance && Math.abs(slip)>0.4){ var ax=sx+q[1].a[0]*sc; ctx.strokeStyle='#FF5470'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ax,gy+12); ctx.lineTo(ax-slip*5,gy+12); ctx.stroke(); } });
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('Walker null: Position X = '+Math.round(WX)+' px'+(cam.checked?' · kamera kuzatmoqda':''),14,22);
+      $('l16-sc-vo').textContent=(+V.value).toFixed(1); $('l16-sc-so').textContent=S.value;
+      rd.innerHTML='Toʻgʻri tezlik: '+step().toFixed(0)+' ÷ '+(N()/2)+' = <b>'+ideal().toFixed(1)+' px/kadr</b> (= '+(ideal()*25).toFixed(0)+' px/s)<br>Joriy: <b>'+(+V.value).toFixed(1)+'</b> → sirpanish: <b style="color:'+(Math.abs(slip)>0.4?'#FF5470':'inherit')+'">'+(slip>0.05?'+':'')+(Math.abs(slip)<0.05?'0.0':slip.toFixed(1))+' px/kadr</b> '+(Math.abs(slip)<=0.4?'✓':(slip>0?'(tayanch oyoq oldinga sirpanadi — «konkida»)':'(tayanch oyoq orqaga sirpanadi — «moonwalk»)'))+'<br>Ifoda: <code>value + [time * '+(+V.value*25).toFixed(0)+', 0]</code>';
+    }
+    function tick(dt){ var df=dt*25, o, P0, P1;
+      F=(F+df)%N(); WX+=(+V.value)*df;
+      // izlar: tayanch oyoq dunyo koordinatasi
+      o=opt(); P1=walkPose(F/N(),o);
+      [[P1.fR,P1.lR,0],[P1.fL,P1.lL,1]].forEach(function(q){ var wx=WX+q[1].a[0]*sc; if(q[0].stance){ if(!curPrint[q[2]]){ curPrint[q[2]]=[wx,wx]; prints.push(curPrint[q[2]]); if(prints.length>14) prints.shift(); } else curPrint[q[2]][1]=wx; } else curPrint[q[2]]=null; });
+      // prujina (sumka)
+      var ax=WX+P1.sh[0]*sc, ay=P1.sh[1]*sc; var sub=4, h=df/sub;
+      if(prevAnchor){ var vx=(ax-prevAnchor[0])/Math.max(df,1e-3), vy=(ay-prevAnchor[1])/Math.max(df,1e-3); if(prevVel){ var acx=(vx-prevVel[0])/Math.max(df,1e-3), acy=(vy-prevVel[1])/Math.max(df,1e-3);
+        for(var s=0;s<sub;s++){ var g=0.6, L=58; var al=-(g+acy)/L*Math.sin(bag.a) - acx/L*Math.cos(bag.a)*6 - 0.12*bag.w; bag.w+=al*h; bag.a+=bag.w*h; } } prevVel=[vx,vy]; }
+      prevAnchor=[ax,ay]; if(!bg.checked){ bag.a=0; bag.w=0; }
+      draw(); }
+    R=setup(cv,600,420,draw); R.resize();
+    var run=runner(cv,$('l16-sc-play'),tick);
+    V.oninput=draw; S.oninput=draw; hd.onchange=draw; bg.onchange=draw; cam.onchange=function(){ prints=[]; curPrint=[null,null]; draw(); };
+    td.onchange=function(){ V.value=ideal().toFixed(1); prints=[]; curPrint=[null,null]; draw(); };
+    $('l16-sc-fix').onclick=function(){ V.value=ideal().toFixed(1); prints=[]; curPrint=[null,null]; draw(); };
+    $('l16-sc-reset').onclick=function(){ run.set(false); F=0; WX=0; V.value=13.3; S.value=160; td.checked=false; hd.checked=true; bg.checked=true; cam.checked=true; prints=[]; curPrint=[null,null]; bag={a:0,w:0}; prevAnchor=null; prevVel=null; draw(); };
+  })();
+
+  /* ===== Nusxa olish tugmalari ===== */
+  Array.prototype.forEach.call(document.querySelectorAll('.l16-copy'),function(b){ b.addEventListener('click',function(){
+    var code=b.parentNode.parentNode.querySelector('code'), txt=code?code.innerText:'';
+    function ok(){ var o=b.textContent; b.textContent='✓ Nusxalandi'; setTimeout(function(){b.textContent=o;},1400); }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(function(){}); }catch(e){}
+  }); });
+})();
+</script>
+
+<section class="sec" data-toc="Topshiriq 16.3" data-sub="Sahnadagi yurish va ikkilamchi harakatlar">
+  <h2>Laboratoriya topshirigʻi 16.3. Sahnadagi yurish va ikkilamchi harakatlar</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. Fon</div><p>Yangi kompozitsiya <b>Scene_Walk</b> (1920×1080, 25 fps, 10 s). Parallaks fon: 3 qatlam — uzoq (togʻlar), oʻrta (daraxtlar), yaqin (yer/yoʻlak). Kamera yoki fon qatlamlari turli tezlikda siljiydi: uzoq — sekin (masalan, yaqin tezlikning 20 %), oʻrta — 50 %, yaqin — 100 %. 3D usuli: qatlamlarni 3D qilib Z boʻyicha uzoqlashtiring va Camera qoʻshing (12-laboratoriya). Personaj kompozitsiyasini (<b>Walk_Cycle</b>) Project panelidan sudrab qoʻying.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Boshqaruv null’i</div><p>Yangi Null — <b>Walker</b>. Walk_Cycle qatlamini unga Parent qiling. Endi Walker’ni siljitish — butun personajni siljitish, sikl esa ichkarida aylanadi (precomp ichida <code>loopOut</code>). Walk_Cycle precomp’ning davomiyligi Scene_Walk’dan qisqa boʻlsa — qatlamni oʻng tugma → <span class="menu">Time → Enable Time Remapping</span> va Time Remap’ga <code>loopOut("cycle")</code> yozing yoki precomp davomiyligini 10 s qiling.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Siljish ifodasi</div><p>Walker Position’iga ifoda: <code>value + [time * 333, 0]</code>. Qadam uzunligingizni oʻlchang: Walk_Cycle ichida 0-kadrda ikki oyoq kontrolleri X koordinatalari farqi (Info paneli, <kbd>Ctrl</kbd>+<kbd>2</kbd>). Koeffitsiyent = qadam ÷ 12 × 25. Masalan, qadam 140 px boʻlsa: 140 ÷ 12 × 25 ≈ <b>292</b>. Walk_Cycle qatlami masshtablangan boʻlsa (Scale 50 %), qadam ham shuncha kichrayadi — koeffitsiyentni ham mos ravishda koʻpaytiring.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Sirpanishni tekshirish</div><p>Tayanch oyoq yerga tekkan kadrda (Contact, 0-kadr) oyoq panjasi ostiga vaqtincha <b>Guide</b> chiziq yoki kichik shakl qoʻying. 1-kadrdan 6-kadrgacha <kbd>Page Down</kbd> bilan yuring: oyoq panjasi shu belgidan siljimasligi kerak. Siljisa — koeffitsiyentni tuzating (oyoq orqaga ketsa — kamaytiring, oldinga sirpansa — oshiring).</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Ikkilamchi harakat: bosh</div><p>Walk_Cycle ichida bosh Rotation’iga tos harakatidan <b>kechikkan</b> kichik tebranish: <code>value + Math.sin((time - 0.12) * Math.PI * 2 * 25/12) * 2</code> (bir qadam = 12 kadr chastotada, 3 kadr kechikish, ±2°). Yoki tananing Y harakatidan <code>valueAtTime(time - 0.1)</code> bilan bogʻlang.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Spring: sumka yoki soch</div><p>Sumka (yoki soch tutami) qatlamining Anchor Point’ini osilish nuqtasiga (yelka tasmasi) qoʻying va uni tanaga Parent qiling. Qatlamni tanlab <span class="menu">Duik Bassel → Automation → Spring</span>. Effect Controls’da paydo boʻlgan parametrlarni sozlang: kuchliroq tebranish uchun elastiklikni oshiring, tez soʻnishi uchun dampingʻni oshiring. Natija: har qadamda sumka biroz «kech» qolib tebranadi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Xarakter: «charchagan yurish»</div><p>Project panelida Walk_Cycle’ni nusxalang (<kbd>Ctrl</kbd>+<kbd>D</kbd>) → <b>Walk_Tired</b>. Unda: C_Body Rotation — tana oldinga 15–20° egilgan; bosh pastga; qoʻllar tebranishi 2–3 marta kichik; qadam uzunligi ~30 % qisqa; sikl 24 emas <b>36 kadr</b> (keyframe’larni tanlab <kbd>Alt</kbd> bilan oxirgisini sudrab, vaqt boʻyicha 1,5 marta choʻzing). Tos tebranishi kichik — oyoq «sudralib» koʻtariladi.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Taqqoslash va render</div><p>Ikkinchi Scene kompozitsiyasida Walk_Tired ni joylang va siljish koeffitsiyentini <b>qayta hisoblang</b> (qadam kichik, kadr koʻp → tezlik ancha past). Ikkala variantni render qiling: <span class="menu">Composition → Add to Render Queue</span> → <code>L16_Familiya_walk.mp4</code> va <code>L16_Familiya_tired.mp4</code>. Ikkalasini yonma-yon koʻrib, xarakter farqini 3–4 jumlada yozing.</p></div></li>
+  </ol>
+  <div class="w-order" data-title="Yurish sikli ish ketma-ketligi"><script type="application/json">
+  ["Kompozitsiyani 25 fps, ish oraligʻini 0–24 kadr qilish","Contact pozalari: 0, 12 va 24 (= 0 nusxasi)","Passing pozalari: 6 va 18","Tos balandligi: Down (3, 15) pastga, Up (9, 21) yuqoriga","Barcha xossalarga loopOut(\"cycle\")","Boshqaruv null’iga value + [time * k, 0] va koeffitsiyentni moslash","Ikkilamchi harakatlar: bosh kechikishi, Spring"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tezkor tugmalar" data-sub="Trenajyor">
+  <h2>Personaj animatsiyasi uchun tezkor tugmalar</h2>
+  <div class="w-kbd" data-title="Pozalar va sikl tugmalari"><script type="application/json">
+  [{"k":"Ctrl+Alt+H","d":"Keyframe’ni Hold qilish / qaytarish"},
+   {"k":"F9","d":"Easy Ease"},
+   {"k":"Shift+F9","d":"Easy Ease In (kirishda sekinlashish)"},
+   {"k":"Ctrl+Shift+F9","d":"Easy Ease Out (chiqishda sekin boshlash)"},
+   {"k":"Page Down","d":"Bir kadr oldinga"},
+   {"k":"Page Up","d":"Bir kadr orqaga"},
+   {"k":"B / N","d":"Ish oraligʻi boshi / oxirini qoʻyish"},
+   {"k":"J / K","d":"Oldingi / keyingi keyframe’ga oʻtish"},
+   {"k":"U","d":"Barcha animatsiyalangan xossalarni koʻrsatish"},
+   {"k":"Alt+Shift+P","d":"Position’ga keyframe qoʻyish"},
+   {"k":"Ctrl+G (Timeline)","d":"Ma’lum vaqtga oʻtish (Go To Time)"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Sinov ishlari</h2>
+  <p class="lead-p">Yurish sikli — animatorning «tarozi toshi». Quyidagi 10 ta sinov har bir parametr harakatga qanday ta’sir qilishini his qildiradi. Avval bashorat qiling, keyin After Effects’da (yoki yuqoridagi namoyishlarda) tekshiring.</p>
+  <div class="w-trials" data-title="Pozalar va yurish sikli boʻyicha 10 ta sinov"><script type="application/json">
+[
+ {
+  "t": "Hold va Easy Ease’ni taqqoslang",
+  "time": "3 daq",
+  "task": "<ol><li>16.1 sakrash keyframe’larini tanlab <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> — Hold.</li><li><kbd>Space</kbd> bilan koʻring, soʻng <kbd>F9</kbd> bilan Easy Ease’ga oʻtkazib qayta koʻring.</li></ol>",
+  "observe": "Hold’da qaysi narsani yaxshiroq baholay olasiz: pozaning siluetinimi yoki harakat silliqliginimi?",
+  "predict": {
+   "q": "Hold rejimida animatsiya qanday koʻrinadi?",
+   "o": [
+    "Silliq, lekin sekin",
+    "Pozadan pozaga sakrab, kadrlar orasida qotib turadi",
+    "Umuman harakatlanmaydi"
+   ],
+   "a": 1
+  },
+  "result": "Hold’da personaj har kalit pozada «qotib», keyingisiga bir zumda sakraydi; Easy Ease’da oraliq kadrlar paydo boʻlib, harakat silliqlashadi.",
+  "why": "Hold — bu blocking bosqichining vositasi: interpolatsiya yashirgan muammolarni (siluet notoʻgʻri, poza zaif, vaqt yetmaydi) ochib beradi. Animator avval «nimani» va «qachon»ni tasdiqlaydi, keyin «qanday»ga oʻtadi. Pixar va Disney studiyalarida blocking odatda «stepped» (Hold) koʻrinishida koʻrib chiqiladi.",
+  "more": "Faqat 0:10 dagi choʻkkalash pozasini Linear qoldirib, qolganlarini Easy Ease qiling — farqni sezasizmi?"
+ },
+ {
+  "t": "Anticipation’ni olib tashlang",
+  "time": "3 daq",
+  "task": "<ol><li>0:10 dagi choʻkkalash keyframe’larini oʻchiring (yoki 0:00 pozasiga tenglashtiring).</li><li>Sakrashni koʻring.</li></ol>",
+  "observe": "Sakrash ishonarlimi? Kuch qayerdan kelayotgani sezilyaptimi?",
+  "predict": {
+   "q": "Choʻkkalashsiz sakrash qanday taassurot qoldiradi?",
+   "o": [
+    "Kuchliroq va tezroq",
+    "Personaj «ip bilan tortilgan»dek, kuchsiz va sun’iy",
+    "Farq sezilmaydi"
+   ],
+   "a": 1
+  },
+  "result": "Personaj goʻyo yuqoridan tortib olingandek koʻtariladi — mushak kuchi, ogʻirlik sezilmaydi.",
+  "why": "Anticipation (tayyorgarlik) — animatsiyaning 12 tamoyilidan biri: harakatdan oldin teskari yoʻnalishda kichik harakat. U tomoshabinga harakatni «oʻqish» imkonini beradi va fizik jihatdan ham toʻgʻri: sakrash uchun avval tizzalarni bukib energiya yigʻish kerak.",
+  "more": "Choʻkkalashni 2 marta chuqurroq qiling — sakrash balandroq koʻrinadimi?"
+ },
+ {
+  "t": "24-kadrni 0-kadrdan farqli qiling",
+  "time": "3 daq",
+  "task": "<ol><li>Walk_Cycle’da 24-kadrdagi C_Body Position Y ni 0-kadrdan 10 px pastroq qiling.</li><li><code>loopOut(\"cycle\")</code> bilan 5 soniya koʻring.</li></ol>",
+  "observe": "24, 48, 72… kadrlarda nima boʻladi?",
+  "predict": {
+   "q": "Oxirgi keyframe birinchisiga teng boʻlmasa, cycle qanday ishlaydi?",
+   "o": [
+    "AE avtomatik tuzatadi",
+    "Sikl ishlamaydi va animatsiya toʻxtaydi",
+    "Har sikl chegarasida tana bir zumda 10 px «sakraydi»"
+   ],
+   "a": 2
+  },
+  "result": "Har 24 kadrda tana bir kadr ichida keskin «sakrab» joyiga qaytadi — siklda choc koʻrinadi.",
+  "why": "<code>loopOut(\"cycle\")</code> birinchi va oxirgi keyframe oraligʻini aynan takrorlaydi: oxirgi kadrdan keyin darhol birinchi qiymat keladi. Ular teng boʻlmasa — uzilish. Shuning uchun kitobda «24-kadr 0-kadrning aniq nusxasi boʻlsin» deyilgan. Yuqoridagi loopOut namoyishida belgini oʻchirib, xuddi shu sakrashni koʻring.",
+  "more": "Endi <code>loopOut(\"pingpong\")</code> bilan sinang — sakrash yoʻqoladi, lekin yurish «orqaga» ketadi. Nima uchun yurish uchun yaramaydi?"
+ },
+ {
+  "t": "Tayanch oyoqqa Easy Ease qoʻying",
+  "time": "3 daq",
+  "task": "<ol><li>Joyida yurishda tayanch oyoq Position X keyframe’larini (0 va 12) tanlab <kbd>F9</kbd>.</li><li>Sahnada (Walker bilan) koʻring.</li></ol>",
+  "observe": "Oyoq yerda bir tekis turadimi?",
+  "predict": {
+   "q": "Tayanch oyoq harakati Easy Ease boʻlsa nima boʻladi?",
+   "o": [
+    "Oyoq yerda oldinga-orqaga «suzib» sirpanadi",
+    "Yurish silliqroq va tabiiyroq",
+    "Hech narsa oʻzgarmaydi"
+   ],
+   "a": 0
+  },
+  "result": "Walker bir tekis siljiydi, tayanch oyoq esa sekinlashib-tezlashadi — natijada oyoq yerda oldinga-orqaga sirpanadi.",
+  "why": "Yerga tekkan oyoqning dunyo koordinatasi oʻzgarmasligi kerak: <i>oyoq tezligi (joyida) = −Walker tezligi</i>. Walker Linear boʻlgani uchun oyoq ham Linear boʻlishi shart. Easy Ease faqat havodagi oyoq va tana uchun.",
+  "more": "Graph Editor’da (Speed Graph) tayanch oyoq tezligi gorizontal toʻgʻri chiziq ekanini tekshiring."
+ },
+ {
+  "t": "Siljish koeffitsiyentini notoʻgʻri bering",
+  "time": "3 daq",
+  "task": "<ol><li>Walker ifodasida 333 oʻrniga avval <b>200</b>, keyin <b>500</b> yozing.</li><li>Tayanch oyoq ostidagi belgiga qarang (yoki yuqoridagi sahna namoyishida slayderni suring).</li></ol>",
+  "observe": "Oyoq qaysi tomonga sirpanadi?",
+  "predict": {
+   "q": "Koeffitsiyent 200 boʻlsa (kerakli 333 dan kichik)?",
+   "o": [
+    "Tayanch oyoq yerda orqaga sirpanadi — «moonwalk»",
+    "Tayanch oyoq oldinga sirpanadi — «konkida»",
+    "Personaj sekinroq yuradi, sirpanish yoʻq"
+   ],
+   "a": 0
+  },
+  "result": "200 da tayanch oyoq yerda orqaga sirpanadi (yugurish yoʻlakchasidagidek, «moonwalk»); 500 da esa tana oyoqni oʻzi bilan oldinga sudrab ketadi («konkida»).",
+  "why": "Joyida yurishda tayanch oyoq precomp ichida har kadrda 13,3 px orqaga ketadi. Sahnadagi (dunyo) tezligi = Walker tezligi − 13,3. Koeffitsiyent 200 boʻlsa Walker kadrga 8 px yuradi: 8 − 13,3 = −5,3 px/kadr — oyoq yerda orqaga sirpanadi; 500 da 20 − 13,3 = +6,7 — oldinga. Nol boʻlishi uchun formula: <code>k = qadam ÷ (qadam kadrlari) × fps</code>. Uni ifoda ichida hisoblash (qadam, kadrlar oʻzgaruvchilari) xatoni kamaytiradi.",
+  "more": "Qadam uzunligini 160 dan 120 ga oʻzgartiring va toʻgʻri koeffitsiyentni hisoblang (120 ÷ 12 × 25 = 250)."
+ },
+ {
+  "t": "Sikl uzunligini 24 dan 16 ga qisqartiring",
+  "time": "4 daq",
+  "task": "<ol><li>Barcha keyframe’larni tanlab, <kbd>Alt</kbd> bilan oxirgisini 24-kadrdan 16-kadrga sudrang (vaqt boʻyicha siqish).</li><li>Ish oraligʻini 0–16 qilib koʻring.</li></ol>",
+  "observe": "Personaj xarakteri qanday oʻzgaradi? Siljish koeffitsiyenti nima boʻlishi kerak?",
+  "predict": {
+   "q": "16 kadrlik sikl qanday taassurot beradi?",
+   "o": [
+    "Xotirjam sayr",
+    "Charchagan yurish",
+    "Shoshilinch, tez yurish"
+   ],
+   "a": 2
+  },
+  "result": "Yurish tezlashadi va shoshilinch koʻrinadi; sirpanmaslik uchun koeffitsiyent 160 ÷ 8 × 25 = 500 boʻlishi kerak.",
+  "why": "Qadam chastotasi = 25 ÷ (sikl/2) — 24 kadrda 2,08 qadam/s, 16 kadrda 3,1 qadam/s. Timing — xarakterning eng kuchli vositasi: bir xil pozalar turli vaqtda butunlay boshqa kayfiyat beradi (16.2-jadval).",
+  "more": "32 kadr qilib koʻring — xotirjam sayr. 12 kadrda pozalar endi yugurishga mos kelmaydi — nima uchun?"
+ },
+ {
+  "t": "Tos tebranishini oʻchiring",
+  "time": "2 daq",
+  "task": "<ol><li>C_Body Position Y dagi Down/Up keyframe’larini oʻchiring (Y doimiy).</li><li>Yurishni koʻring.</li></ol>",
+  "observe": "Personaj qanday harakatlanadi?",
+  "predict": {
+   "q": "Tos balandligi oʻzgarmasa yurish qanday koʻrinadi?",
+   "o": [
+    "Muz ustida «sirgʻalib» ketayotgandek, ogʻirliksiz",
+    "Yanada tabiiy",
+    "Personaj yiqiladi"
+   ],
+   "a": 0
+  },
+  "result": "Personaj gʻildirakda ketayotgandek bir tekis suzadi — ogʻirlik, qadam zarbasi sezilmaydi.",
+  "why": "Real yurishda tos har qadamda ikki marta koʻtarilib tushadi (Down — ogʻirlik oyoqqa tushadi, Up — itarilish). Bu ogʻirlik (weight) taassurotini beradi. Tebranish amplitudasi xarakterni ham bildiradi: katta — shod, «sakrab» yurish; kichik — ehtiyotkor, yashirincha.",
+  "more": "Tebranishni 3 marta oshiring (30–40 px) — multfilm uslubidagi «bouncy» yurish."
+ },
+ {
+  "t": "Qoʻllarni oyoqlar bilan bir tomonga harakatlantiring",
+  "time": "3 daq",
+  "task": "<ol><li>0-kadrda oʻng oyoq oldinda boʻlganda <b>oʻng</b> qoʻlni ham oldinga qoʻying (kitob jadvalidagi qoidaga teskari).</li><li>12-kadrda ham shunday.</li></ol>",
+  "observe": "Yurish tabiiymi?",
+  "predict": {
+   "q": "Qoʻl va oyoq bir tomonda oldinga chiqsa nima koʻrinadi?",
+   "o": [
+    "Notabiiy, «tuya» yoki robot yurishi",
+    "Hech qanday farq yoʻq",
+    "Tezroq yurish"
+   ],
+   "a": 0
+  },
+  "result": "Harakat gʻalati, «yogʻoch» koʻrinadi — tana muvozanati yoʻqoladi.",
+  "why": "Odam yurganda yelkalar tosga <b>qarama-qarshi</b> buriladi (kontrapost) — bu aylanish momentini muvozanatlaydi. Shuning uchun oʻng oyoq oldinda boʻlsa, chap qoʻl oldinda. Ataylab buzilgan qoida komik yoki gʻayrioddiy xarakter uchun ishlatilishi mumkin.",
+  "more": "Qoʻl tebranishini oyoqdan 2 kadr kechiktiring — overlapping action yurishni yanada «tirik» qiladi."
+ },
+ {
+  "t": "Spring parametrlarini keskin oʻzgartiring",
+  "time": "3 daq",
+  "task": "<ol><li>Sumkadagi Duik Springʻda damping (soʻnish) ni minimal qiling.</li><li>Keyin maksimal qiling.</li></ol>",
+  "observe": "Sumka qadamdan keyin qancha vaqt tebranadi?",
+  "predict": {
+   "q": "Soʻnish (damping) juda kichik boʻlsa nima boʻladi?",
+   "o": [
+    "Sumka umuman qimirlamaydi",
+    "Sumka tanaga yopishib qoladi",
+    "Sumka toʻxtovsiz, xaotik tebranib, tebranishlar bir-biriga qoʻshiladi"
+   ],
+   "a": 2
+  },
+  "result": "Damping kichik — sumka har qadamdan keyin uzoq tebranadi, tebranishlar yigʻilib xaotik boʻladi; katta — deyarli darhol toʻxtaydi, harakat «qattiq».",
+  "why": "Spring — soʻnuvchi garmonik tebranish modeli: <i>x'' = −k·x − c·x'</i>. k (elastiklik) chastotani, c (damping) soʻnish tezligini belgilaydi. Yurishda tebranish har qadamda qayta «turtiladi»; soʻnish sekin boʻlsa, rezonans kabi yigʻiladi. Yuqoridagi sahna namoyishida sumka shu qonun bilan hisoblangan.",
+  "more": "Elastiklikni oshirib, tebranish chastotasini qadam chastotasiga yaqinlashtiring — rezonansni kuzating."
+ },
+ {
+  "t": "Duik Walk Cycle avtomatikasini sinang",
+  "time": "5 daq",
+  "task": "<ol><li>Rigʻlangan personaj nusxasida barcha kontrollerlarni tanlang.</li><li><span class=\"menu\">Duik Bassel → Automation → Walk Cycle</span> ni qoʻllang.</li><li>Effect Controls’da qadam uzunligi va tezlik slayderlarini oʻzgartiring.</li></ol>",
+  "observe": "Qoʻlda yaratilgan sikl bilan nimasi farq qiladi: ish vaqti, xarakter, nazorat?",
+  "predict": {
+   "q": "Avtomatik sikl qoʻlda yaratilganga nisbatan qanday?",
+   "o": [
+    "Tez yaratiladi, parametrli, lekin xarakteri «umumiy» — individual pozalar uchun qoʻl ishi kerak",
+    "Har doim qoʻlda yaratilgandan yaxshi",
+    "Faqat 3D personajlar bilan ishlaydi"
+   ],
+   "a": 0
+  },
+  "result": "Duik bir necha soniyada ishlaydigan, parametrli yurish beradi; lekin noyob xarakter (charchoq, magʻrurlik) uchun pozalarni baribir qoʻlda tahrirlash kerak boʻladi.",
+  "why": "Procedural (protsedural) animatsiya — formulalar bilan harakat yaratish; oʻyin dvigatellarida keng ishlatiladi. U tez va moslashuvchan, ammo «aktyorlik» (acting) — animatorning qoʻl ishi. Studiyalarda koʻpincha avtomatik siklni asos qilib, ustidan qoʻlda «layer» qoʻshiladi.",
+  "more": "Avtomatik va qoʻlda yaratilgan siklni yonma-yon render qilib, 3 ta farqni yozing."
+ }
+]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kutilgan natija" data-sub="Solishtiring">
+  <h2>Kutilgan natija — jonli namuna</h2>
+  <p>Topshiriq 16.2 natijasi joyida uzluksiz yurish (chapda), 16.3 natijasi — sahna boʻylab sirpanmasdan yurish (oʻngda, oyoq ostidagi nuqtalar yerda qimirlamaydi). Oʻz render’ingizni shu bilan solishtiring.</p>
+  <div class="grid c2">
+    <figure class="fig" style="margin:0"><canvas class="l16-cv" id="l16-res-a" aria-label="Joyida yurish namunasi"></canvas><figcaption><b>A.</b> Walk_Cycle: 24 kadr, loopOut("cycle")</figcaption></figure>
+    <figure class="fig" style="margin:0"><canvas class="l16-cv" id="l16-res-b" aria-label="Sahnada yurish namunasi"></canvas><figcaption><b>B.</b> Scene_Walk: value + [time * k, 0], oyoq izlari qimirlamaydi</figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn sm primary" type="button" id="l16-res-play">▶ Ijro</button><span style="color:var(--text-2);font-size:.9rem">Ikkalasi bir vaqtda ijro etiladi.</span></div>
+  <script>
+  (function(){
+    var a=document.getElementById('l16-res-a'), b=document.getElementById('l16-res-b'), btn=document.getElementById('l16-res-play'); if(!a||!b) return;
+    var LT=48,LS=46,SP=62,UA=34,FA=32, F=0, X=0, playing=false, raf=0, vis=true, last=0;
+    function ik2(hx,hy,tx,ty,L1,L2){ var dx=tx-hx,dy=ty-hy,d=Math.max(2.1,Math.min(L1+L2-.01,Math.hypot(dx,dy))); var base=Math.atan2(dy,dx), al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))); var a1=base-al; var kx=hx+Math.cos(a1)*L1, ky=hy+Math.sin(a1)*L1, a2=Math.atan2(ty-ky,tx-kx); return [[kx,ky],[kx+Math.cos(a2)*L2,ky+Math.sin(a2)*L2]]; }
+    function pose(p,S){ p=((p%1)+1)%1; var H=Math.sqrt(Math.pow((LT+LS)*0.985,2)-Math.pow(S*0.5,2)); var q=(p*2)%1, hip=[0,-H+5*Math.sin(2*Math.PI*q)];
+      function foot(ph){ ph=((ph%1)+1)%1; if(ph<0.5) return [0.5*S-ph/0.5*S,0,1]; var u=(ph-0.5)/0.5, sm=u*u*(3-2*u); return [-0.5*S+S*sm,-Math.sin(Math.PI*u)*14,0]; }
+      var fR=foot(p), fL=foot(p+0.5), sh=[hip[0]+4,hip[1]-SP];
+      function arm(ph){ var sw=-0.5*Math.cos(2*Math.PI*ph), ua=Math.PI/2-sw, e=[sh[0]+Math.cos(ua)*UA,sh[1]+Math.sin(ua)*UA], fa=ua-0.3; return [sh,e,[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]]; }
+      var lR=ik2(hip[0],hip[1],fR[0],fR[1],LT,LS), lL=ik2(hip[0],hip[1],fL[0],fL[1],LT,LS);
+      return {hip:hip,sh:sh,head:[sh[0]+2,sh[1]-26],lR:[hip,lR[0],lR[1],[lR[1][0]+15,lR[1][1]]],lL:[hip,lL[0],lL[1],[lL[1][0]+15,lL[1][1]]],aR:arm(p),aL:arm(p+0.5),fR:fR,fL:fL}; }
+    function pl(c,P,ox,oy,w,col){ c.strokeStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.beginPath(); c.moveTo(ox+P[0][0],oy+P[0][1]); for(var i=1;i<P.length;i++) c.lineTo(ox+P[i][0],oy+P[i][1]); c.stroke(); }
+    function fig(c,P,ox,oy,tx){ pl(c,P.aL,ox,oy,7,'#7C8BA8'); pl(c,P.lL,ox,oy,8,'#7C8BA8'); pl(c,[P.hip,P.sh],ox,oy,15,'#2F6FD6'); c.fillStyle='#F2C9A0'; c.beginPath(); c.arc(ox+P.head[0],oy+P.head[1],14,0,7); c.fill(); pl(c,P.lR,ox,oy,8,tx); pl(c,P.aR,ox,oy,7,tx); }
+    function prep(cv){ var w=cv.clientWidth||300, d=window.devicePixelRatio||1, H=220; cv.style.height=H+'px'; cv.width=Math.round(w*d); cv.height=Math.round(H*d); var c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return [c,w,H]; }
+    function draw(){ var tx=getComputedStyle(document.body).getPropertyValue('--text').trim(), ln=getComputedStyle(document.body).getPropertyValue('--line-2').trim(), acc=getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      var A=prep(a), c=A[0], gy=196; c.clearRect(0,0,A[1],A[2]); c.strokeStyle=ln; c.lineWidth=2; c.beginPath(); c.moveTo(0,gy); c.lineTo(A[1],gy); c.stroke(); fig(c,pose(F/24,90),A[1]/2,gy,tx);
+      c.fillStyle=acc; c.font='bold 13px Segoe UI,sans-serif'; c.fillText('kadr '+Math.floor(F)+' / 24',10,20);
+      var B=prep(b), d=B[0]; d.clearRect(0,0,B[1],B[2]); d.strokeStyle=ln; d.lineWidth=2; d.beginPath(); d.moveTo(0,gy); d.lineTo(B[1],gy); d.stroke();
+      var span=B[1]+120, wx=(X%span)-60, P=pose(F/24,90);
+      // izlar: dunyo koordinatasidagi qadam joylari
+      var step=90, base=Math.floor(X/span)*span; d.fillStyle=acc; for(var m=Math.floor(base/step)-2;m<Math.floor(base/step)+Math.ceil(span/step)+2;m++){ var sx=m*step+45-60-base; if(sx>-20&&sx<B[1]+20){ d.globalAlpha=.55; d.beginPath(); d.arc(sx+7,gy+5,3,0,7); d.fill(); d.globalAlpha=1; } }
+      fig(d,P,wx,gy,tx); }
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden){ last=0; return; } var dt=last?Math.min(.1,(ts-last)/1000):0; last=ts; F=(F+dt*25)%24; X+=dt*25*(90/12); draw(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden){ last=0; raf=requestAnimationFrame(loop);} }
+    btn.onclick=function(){ playing=!playing; btn.textContent=playing?'❚❚ Pauza':'▶ Ijro'; go(); };
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis=es[0].isIntersecting; go(); }).observe(a);
+    document.addEventListener('visibilitychange',go); window.addEventListener('resize',draw);
+    if(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ /* qo'lda ijro */ }
+    draw();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Koʻp uchraydigan xatolar</h2>
+  <div class="callout bad"><span class="ct">Sikl chegarasida «sakrash»</span><p><b>Sabab:</b> 24-kadr 0-kadrdan farq qiladi yoki ba’zi xossalarda 24-kadrda keyframe yoʻq. <b>Tuzatish:</b> 0-kadrdagi <i>barcha</i> keyframe’larni nusxalab 24-kadrga qoʻying; <code>loopOut("cycle")</code> har bir animatsiyalangan xossada boʻlsin.</p></div>
+  <div class="callout bad"><span class="ct">Oyoqlar yerda sirpanadi</span><p><b>Sabab:</b> siljish koeffitsiyenti qadam uzunligiga mos emas yoki tayanch oyoq keyframe’lari Easy Ease. <b>Tuzatish:</b> k = qadam ÷ 12 × 25; tayanch oyoq X — Linear; precomp masshtabini hisobga oling.</p></div>
+  <div class="callout bad"><span class="ct">Pozalar «suzib» ketadi</span><p><b>Sabab:</b> kalit pozada faqat ba’zi kontrollerlarga keyframe qoʻyilgan. <b>Tuzatish:</b> kalit pozalarda barcha kontrollerlarga keyframe (kitob tavsiyasi); Hold bilan tekshiring.</p></div>
+  <div class="callout bad"><span class="ct">Yurish «robot»dek</span><p><b>Sabab:</b> tos balandligi oʻzgarmaydi, qoʻllar oyoqlar bilan bir fazada, hamma narsa bir vaqtda harakatlanadi. <b>Tuzatish:</b> Down/Up 10–15 px, qoʻllar oyoqlarga qarama-qarshi, bosh va qoʻllarga 1–3 kadr kechikish (overlapping).</p></div>
+  <div class="callout bad"><span class="ct">loopOut ishlamaydi (ifoda xatosi)</span><p><b>Sabab:</b> xossada faqat bitta keyframe yoki <code>loopout</code> (kichik harf) yozilgan. <b>Tuzatish:</b> kamida 2 ta keyframe; ifoda katta-kichik harfga sezgir — <code>loopOut</code>.</p></div>
+  <div class="dodont">
+    <div class="do"><h4>Toʻgʻri</h4><ul><li>Blocking → Hold, keyin Easy Ease</li><li>Har qadamdan keyin <kbd>Page Down</kbd> bilan kadr-ba-kadr tekshirish</li><li>Koeffitsiyentni formula bilan hisoblash</li><li>Oldin joyida, keyin sahnada</li></ul></div>
+    <div class="dont"><h4>Notoʻgʻri</h4><ul><li>Darhol barcha kadrlarni «toʻgʻridan-toʻgʻri» animatsiya qilish</li><li>Walker’ga Easy Ease</li><li>Yurish va siljishni bitta precomp’da aralashtirish</li><li>Ikkilamchi harakatni asosiy harakatdan oldin qoʻshish</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual topshiriq</h2>
+  <p>Variantingizdagi harakatni pose to pose usulida yarating: (1) kalit pozalar Hold’da, (2) Easy Ease va breakdown, (3) sikl boʻlsa — <code>loopOut</code> va sahnada sirpanmasdan siljish, (4) kamida bitta ikkilamchi harakat.</p>
+  <div class="w-variant" data-title="Individual topshiriq variantlari"><script type="application/json">
+  ["Shod yurish (katta tos tebranishi, 20 kadrlik sikl) + sochga Spring","Charchagan yurish (36 kadr, tana egik) + sumka Spring","Yugurish sikli (16 kadr, parvoz fazasi) + sharf ikkilamchi harakati","Yashirincha yurish (sneak, 32 kadr, choʻkkalagan) + boshning ehtiyotkor burilishi","Uzunlikka sakrash: 6 kalit poza + qoʻnishdan keyin tiklanish","Zinadan koʻtarilish: 2 qadam, tos balandligi pogʻona-pogʻona","Gʻazablangan yurish (qisqa, keskin qadamlar, mushtlar) 20 kadr","Keksa odam yurishi (hassa bilan, 40 kadr)","Robot yurishi (Linear, Hold aralash) — ataylab mexanik","Bola sakrab-sakrab yurishi (skip) — notekis ritm","Ogʻir yuk koʻtarib yurish (tana orqaga egik, qadam qisqa)","Raqs qadami: 4 kalit poza, pingpong sikl"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+  <h2>Baholash mezonlari</h2>
+  <ul class="checklist">
+    <li data-pts="2">Sakrash: 5 ta kalit poza toʻgʻri vaqtlarda (0:00, 0:10, 0:14, 0:22, 1:06) va 1:14 tiklanish; Hold → Easy Ease bosqichlari bajarilgan</li>
+    <li data-pts="2">Yurish sikli 25 fps, 24 kadr: Contact (0, 12, 24), Passing (6, 18) pozalari jadvalga mos</li>
+    <li data-pts="1">Tos balandligi: Down (3, 15) past, Up (9, 21) yuqori, 10–15 px</li>
+    <li data-pts="1">Barcha animatsiyalangan xossalarda <code>loopOut("cycle")</code>, 5 s davomida uzilish yoʻq</li>
+    <li data-pts="2">Sahnada siljish: koeffitsiyent hisoblangan, oyoqlar sirpanmaydi; parallaks fon</li>
+    <li data-pts="1">Ikkilamchi harakat: bosh kechikishi va Spring (sumka/soch)</li>
+    <li data-pts="1">«Charchagan yurish» varianti render qilinib, oddiy yurish bilan taqqoslangan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Faylni saqlash va topshirish</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab16_Familiya/L16_Familiya.aep</code>; kompozitsiyalar: <b>Jump</b>, <b>Walk_Cycle</b>, <b>Walk_Tired</b>, <b>Scene_Walk</b>.</p></div>
+    <div class="feature"><div class="ic">MP4</div><h4>Video</h4><p><code>L16_Familiya_jump.mp4</code> (2 s), <code>L16_Familiya_walk.mp4</code> va <code>_tired.mp4</code> (har biri 8–10 s), H.264, 1920×1080, 25 fps.</p></div>
+    <div class="feature"><div class="ic">GIF</div><h4>Portfolio</h4><p>Joyida yurish siklini 1 sikl (24 kadr) uzunlikdagi cheksiz GIF qilib saqlang (Media Encoder → Animated GIF, Looping) — portfolio uchun klassik namuna.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Pose to pose usulida ish qanday tartibda olib boriladi?</summary><p>Avval harakatning <b>kalit pozalari</b> (key poses) yaratiladi — barcha kontrollerlarga keyframe qoʻyiladi; soʻng ular orasidagi <b>breakdown</b> pozalar qoʻshiladi (harakat yoʻli, yoylar); oxirida <b>timing va easing</b> sozlanadi (Easy Ease, Graph Editor). Studiya tilida: blocking → breakdown → spline → polish.</p></details>
+    <details class="qa"><summary>2. Kalit pozalar bosqichida Hold keyframe’lardan foydalanishning afzalligi nimada?</summary><p>Hold (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>) bilan animatsiya pozadan pozaga sakrab oʻtadi, oraliq interpolatsiya yoʻq. Shuning uchun animator faqat <b>pozalarning sifatini</b> (siluet, muvozanat, ifoda) va <b>vaqtini</b> baholaydi; silliq harakat zaif pozani «yashirmaydi». Pozalar tasdiqlangach keyframe’lar Easy Ease (<kbd>F9</kbd>) ga oʻtkaziladi.</p></details>
+    <details class="qa"><summary>3. Yurish siklining toʻrtta asosiy pozasini va ularning kadr raqamlarini ayting.</summary><p>25 fps, 24 kadrlik siklda: <b>Contact</b> — 0 (va 12, 24), <b>Down</b> — 3 (va 15), <b>Passing</b> — 6 (va 18), <b>Up</b> — 9 (va 21). 12–21 kadrlarda xuddi shu pozalar teskari oyoq bilan takrorlanadi; 24-kadr = 0-kadr. Down’da tos eng past, Up’da eng yuqori.</p></details>
+    <details class="qa"><summary>4. Siklni uzluksiz takrorlash uchun qanday ifoda ishlatiladi va qanday shart bajarilishi kerak?</summary><p><code>loopOut("cycle")</code> — har bir animatsiyalangan xossaga yoziladi. Shart: oxirgi keyframe (24-kadr) birinchisining (0-kadr) <b>aniq nusxasi</b> boʻlishi kerak, aks holda har sikl chegarasida sakrash koʻrinadi. Xossada kamida ikki keyframe boʻlishi lozim.</p></details>
+    <details class="qa"><summary>5. Yurayotgan personaj oyoqlari yerda sirpanmasligi uchun nima qilish kerak?</summary><p>Boshqaruv null’ining siljish tezligi qadam uzunligiga mos boʻlishi kerak: v = qadam ÷ bir qadam kadrlari. Masalan, 160 px / 12 kadr ≈ 13,3 px/kadr = 333 px/s → <code>value + [time * 333, 0]</code>. Siljish chiziqli boʻlishi (Linear yoki ifoda), joyida yurishdagi tayanch oyoq harakati ham Linear boʻlishi kerak. Natija kadr-ba-kadr tekshiriladi: tayanch oyoq yerga nisbatan qimirlamasligi lozim.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Oʻzini tekshirish" data-sub="Test">
+  <h2>Oʻzini tekshirish</h2>
+  <div class="w-quiz" data-title="Skeletal animation — 10 savol"><script type="application/json">
+  [{"q":"Pose to pose usulida birinchi navbatda nima yaratiladi?","o":["Kalit pozalar","Inbetween kadrlar","Ikkilamchi harakatlar","Render sozlamalari"],"a":0,"e":"Kalit pozalar — harakat skeleti; qolgan hamma narsa ular asosida quriladi."},
+   {"q":"Hold keyframe’ga oʻtkazish tugmasi?","o":["<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>","<kbd>F9</kbd>","<kbd>Ctrl</kbd>+<kbd>H</kbd>","<kbd>Alt</kbd>+<kbd>H</kbd>"],"a":0,"e":"F9 — Easy Ease; Ctrl+Alt+H — Toggle Hold Keyframe."},
+   {"q":"25 fps da 1:06 timecode nechanchi kadr?","o":["31","16","106","66"],"a":0,"e":"1 soniya = 25 kadr, + 6 = 31."},
+   {"q":"24 kadrlik yurish siklida Down pozalari qaysi kadrlarda?","o":["3 va 15","6 va 18","9 va 21","0 va 12"],"a":0,"e":"Contact 0/12, Down 3/15, Passing 6/18, Up 9/21."},
+   {"q":"Up pozasida tos qayerda?","o":["Eng yuqorida","Eng pastda","Oʻrtada","Yerda"],"a":0,"e":"Tayanch oyoq panjasi bilan itaradi — tana eng baland nuqtada."},
+   {"q":"Contact pozasida oʻng oyoq oldinda boʻlsa, qaysi qoʻl oldinda?","o":["Chap qoʻl","Oʻng qoʻl","Ikkalasi","Hech biri"],"a":0,"e":"Qoʻllar oyoqlarga qarama-qarshi harakatlanadi (kontrapost)."},
+   {"q":"Qadam 160 px, bir qadam 12 kadr, 25 fps. Sirpanmaslik uchun siljish?","o":["≈333 px/s","160 px/s","12 px/s","4000 px/s"],"a":0,"e":"160/12 ≈ 13,3 px/kadr × 25 = 333 px/s."},
+   {"q":"Sahna boʻylab yurishda Position X uchun qaysi loopOut turi «oʻsib boruvchi» takror beradi?","o":["offset","cycle","pingpong","continue"],"a":0,"e":"offset har takrorda oxirgi−birinchi farqni qoʻshadi."},
+   {"q":"Yurish va yugurishning asosiy farqi?","o":["Yugurishda ikkala oyoq yerdan uziladigan parvoz fazasi bor","Yugurishda qoʻllar harakatlanmaydi","Yurishda tos qimirlamaydi","Farqi faqat tezlikda"],"a":0,"e":"Yurishda har doim kamida bitta oyoq yerda."},
+   {"q":"Duik Bassel’ning qaysi avtomatikasi sumka yoki sochga soʻnuvchi tebranish beradi?","o":["Spring","Wheel","Walk Cycle","IK"],"a":0,"e":"Automation → Spring — ikkilamchi harakat uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ta’lim" data-sub="Fan dasturi, 12–13-mavzular">
+  <h2>Mustaqil ta’lim</h2>
+  <p>Fan dasturidagi <b>12-mavzu</b> (rigging va boshqaruv tizimi) va <b>13-mavzu</b> (FK/IK asosida personaj harakatlarini boshqarish) doirasida guruh topshirigʻi:</p>
+  <ol class="num-list">
+    <li><b>Yurish kutubxonasi.</b> Guruhdagi har bir talaba bitta personaj uchun turli xarakterdagi yurish sikli yaratadi (shod, charchagan, yashirincha, magʻrur, yugurish). Barchasi bir xil rig va bir xil qadam uzunligida — faqat timing va pozalar farq qiladi.</li>
+    <li><b>Tahlil jadvali.</b> Har bir sikl uchun: kadrlar soni, qadam uzunligi, tos amplitudasi, tana egilishi, qoʻl tebranishi burchagi va siljish koeffitsiyenti.</li>
+    <li><b>Video ma’lumotnoma.</b> Telefon bilan oʻzingizning yurishingizni yon tomondan (25 fps) suratga oling, Contact/Down/Passing/Up kadrlarini topib, animatsiyangiz bilan yonma-yon solishtiring.</li>
+    <li><b>Taqdimot.</b> 1 daqiqalik montaj: barcha yurishlar ketma-ket, har biri ostida xarakter nomi.</li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Pose to pose</b>Kalit pozalar → breakdown → inbetween → timing. Kalit pozalarda barcha kontrollerlarga keyframe.</div>
+    <div><b>Avval Hold, keyin Ease</b>Hold (Ctrl+Alt+H) pozalarni baholashga, Easy Ease (F9) silliq harakatga.</div>
+    <div><b>Yurish = 4 poza × 2</b>Contact 0, Down 3, Passing 6, Up 9 — va teskari oyoq bilan 12–21; 24 = 0.</div>
+    <div><b>loopOut("cycle")</b>Uzluksiz takror; shart — oxirgi keyframe birinchisiga teng.</div>
+    <div><b>Sirpanmaslik formulasi</b>v = qadam ÷ kadrlar; 160 ÷ 12 × 25 ≈ 333 px/s → value + [time * 333, 0].</div>
+    <div><b>Xarakter — timingʻda</b>Bir xil skelet: sikl uzunligi, tos tebranishi, egilish va ikkilamchi harakatlar bilan butunlay boshqa shaxs.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo'limlarni o'qib, mashqlarni bajarib chiqing.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Chop etish / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html"><small>← Oldingi dars</small><b>15-laboratoriya. Rigging asoslari: skelet tizimi va bogʻlamlar bilan ishlash</b></a><a class="next" href="17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html"><small>Keyingi dars →</small><b>17-laboratoriya. Forward kinematics va inverse kinematics asosida harakatni boshqarish</b></a></nav>
+<footer class="foot">Hakimov B.M. «Kompyuter animatsiyasi» darsligi va fan dasturi (KMA1506) asosida · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan laboratoriya qadamlari</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>
