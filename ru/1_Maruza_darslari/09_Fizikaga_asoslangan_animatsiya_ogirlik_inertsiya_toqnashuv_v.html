@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лекция 9. Анимация на основе физики: сила тяжести, инерция, столкновения и динамическое движение — Компьютерная анимация</title>
+<meta name="description" content="Почему мяч каждый раз подпрыгивает ниже, почему тяжёлый ящик трогается с места медленно и когда колесо выглядит так, будто «скользит»? На этом занятии вы проверите законы Ньютона в живых симуляциях и научитесь превращать их в выражения After Effects.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="fx">
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "fx", "title": "Анимация на основе физики: сила тяжести, инерция, столкновения и динамическое движение", "lead": "Почему мяч каждый раз подпрыгивает ниже, почему тяжёлый ящик трогается с места медленно и когда колесо выглядит так, будто «скользит»? На этом занятии вы проверите законы Ньютона в живых симуляциях и научитесь превращать их в выражения After Effects.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять три закона Ньютона на примерах анимационного движения", "показывать силу тяжести, массу, инерцию и импульс через характер движения", "рассчитывать высоту и длительность отскока по коэффициенту восстановления (e)", "применять формулы качения без проскальзывания и затухающих колебаний", "различать методы интегрирования Эйлера, полунеявный Эйлера и Верле", "создавать физическое движение в After Effects с помощью выражений, Duik Bassel и плагина Newton"], "plan": ["Суть анимации на основе физики и законы Ньютона", "Сила тяжести, инерция и импульс в анимации", "Столкновение, отскок и трение", "Пружины, колебания и затухающее движение; методы численного интегрирования", "Реализация физического движения в After Effects: выражения, Duik и плагин Newton"], "file": "09_Fizikaga_asoslangan_animatsiya_ogirlik_inertsiya_toqnashuv_v.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Fx</span><span>Компьютерная анимация</span></a>
+  <span class="crumb">/ Лекция / Лекция 9</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цвет темы" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Содержание">
+  <div class="toc-title">Содержание</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Освоено: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Лекция · Физика и VFX</span>
+  <h1>Анимация на основе физики: сила тяжести, инерция, столкновения и динамическое движение</h1>
+  <p class="lead">Почему мяч каждый раз подпрыгивает ниже, почему тяжёлый ящик трогается с места медленно и когда колесо выглядит так, будто «скользит»? На этом занятии вы проверите законы Ньютона в живых симуляциях и научитесь превращать их в выражения After Effects.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Лекция 9</b></span>
+    <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
+    <span class="chip">🛠 <b>Физика и VFX</b></span>
+    <span class="chip">🎓 60610300 – Компьютерный инжиниринг</span>
+  </div>
+  <div class="num">09</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Цель и план занятия</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу занятия вы…</h4><ul class="clean"><li>объяснять три закона Ньютона на примерах анимационного движения</li><li>показывать силу тяжести, массу, инерцию и импульс через характер движения</li><li>рассчитывать высоту и длительность отскока по коэффициенту восстановления (e)</li><li>применять формулы качения без проскальзывания и затухающих колебаний</li><li>различать методы интегрирования Эйлера, полунеявный Эйлера и Верле</li><li>создавать физическое движение в After Effects с помощью выражений, Duik Bassel и плагина Newton</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План</h4><ol class="plan"><li>Суть анимации на основе физики и законы Ньютона</li><li>Сила тяжести, инерция и импульс в анимации</li><li>Столкновение, отскок и трение</li><li>Пружины, колебания и затухающее движение; методы численного интегрирования</li><li>Реализация физического движения в After Effects: выражения, Duik и плагин Newton</li></ol></div></div></section>
+<style>
+.m09-code{position:relative;margin:14px 0;border-radius:14px;border:1px solid var(--line);background:#0E1220;overflow:hidden}
+.m09-code pre{margin:0;padding:16px 18px;padding-right:110px;overflow:auto;font:.86rem/1.6 var(--f-mono);color:#E6E9F5;white-space:pre}
+.m09-code .c{color:#7F8BA8}
+.m09-code .k{color:#FF9DAD}
+.m09-code .n{color:#FFC145}
+.m09-code .cp{position:absolute;top:8px;right:8px}
+.m09-code .lab{display:block;padding:8px 18px;font:700 .72rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:#FF9DAD;background:rgba(255,84,112,.10);border-bottom:1px solid rgba(255,255,255,.08)}
+.m09-cvw{width:100%;position:relative}
+.m09-cvw canvas{display:block;width:100%;border-radius:14px;touch-action:none}
+.m09-read{display:flex;flex-wrap:wrap;gap:8px}
+.m09-read .chip{font:600 .8rem var(--f-mono)}
+.m09-chk{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--text-2);cursor:pointer}
+.m09-chk input{accent-color:var(--accent);width:18px;height:18px}
+.m09-formula{font:600 1.05rem var(--f-mono);text-align:center;padding:14px;border-radius:14px;background:rgba(var(--accent-rgb),.10);border:1px dashed rgba(var(--accent-rgb),.45);margin:14px 0;overflow-wrap:anywhere}
+.m09-mini{font-size:.86rem;color:var(--text-2);margin:0}
+.m09-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--text-2)}
+.m09-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#m09-fig91 .ball{transition:none}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Основные термины</h2>
+  <p class="lead-p">Сначала повторите основные термины: нажмите на карточку — на обороте определение. Последние карточки выходят за рамки учебника, но они постоянно нужны на занятии.</p>
+  <div class="w-flip" data-title="15 основных терминов"><script type="application/json">
+  [
+   {"t":"Физическая симуляция","d":"Расчёт движения объекта на компьютере по законам физики."},
+   {"t":"Inertsiya","d":"Стремление тела сохранять состояние покоя или равномерного движения."},
+   {"t":"Импульс (количество движения)","d":"Произведение массы тела на его скорость: <b>p = m·v</b>. В замкнутой системе сохраняется."},
+   {"t":"Твёрдое тело (rigid body)","d":"Модель тела, форма которого не меняется: оно может только перемещаться и вращаться."},
+   {"t":"Мягкое тело (soft body)","d":"Модель тела, форма которого меняется при столкновениях и под действием сил."},
+   {"t":"Коэффициент восстановления (e)","d":"Отношение скоростей после и до столкновения (0 – абсолютно неупругое, 1 – абсолютно упругое). По-английски: <i>coefficient of restitution</i>."},
+   {"t":"Закон Гука","d":"Сила пружины пропорциональна её растяжению: <b>F = −k·x</b>."},
+   {"t":"Затухание (damping)","d":"Уменьшение амплитуды колебаний с течением времени."},
+   {"t":"Overshoot","d":"Выход движения за целевое значение с последующим возвратом к нему."},
+   {"t":"Метод Эйлера","d":"Простейший способ приближённо решать уравнения движения малыми шагами по времени: v += a·Δt, x += v·Δt."},
+   {"t":"Гравитация (gravity)","d":"Сила, притягивающая все тела вниз у поверхности Земли; ускорение свободного падения <b>g ≈ 9,8 м/с²</b>."},
+   {"t":"Ускорение (acceleration)","d":"Изменение скорости за единицу времени: a = Δv/Δt. Второй закон Ньютона: a = F/m."},
+   {"t":"Коэффициент трения (μ)","d":"Отношение силы трения к силе нормального давления: F<sub>тр</sub> = μ·N. Для льда мал, для ковра велик."},
+   {"t":"Интегрирование Верле","d":"Устойчивый метод, вычисляющий новую позицию по текущей и предыдущей: x<sub>n+1</sub> = 2x<sub>n</sub> − x<sub>n−1</sub> + a·Δt². Популярен в симуляциях ткани и верёвок."},
+   {"t":"Шаг по времени (Δt, timestep)","d":"Время, на которое симуляция «продвигается вперёд» за один шаг расчёта. Меньше Δt — точнее, но медленнее."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mohiyat va Nyuton qonunlari" data-sub="9.1-mavzu">
+  <h2>Суть анимации на основе физики и законы Ньютона</h2>
+  <p class="lead-p">Зритель знает законы физики не по формулам, а по <strong>повседневному опыту</strong>. Мы знаем, как прыгает мяч, как тащится тяжёлая коробка и как дверь качается и останавливается.</p>
+  <p>Если анимация нарушает эти законы, зритель сразу замечает ошибку, даже не умея сказать, что именно не так. Поэтому <strong>анимация на основе физики</strong> — построение движения в соответствии с реальными физическими законами — основа убедительной анимации.</p>
+
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Анимация на основе физики</strong> (physics-based animation) — анимация, в которой движение объектов строится на физических понятиях (масса, сила, скорость, ускорение, столкновение) или рассчитывается на их основе компьютером.</p></div>
+
+  <h3>Два способа создать физическое движение</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">✋</div><h4>Вручную (по ключевым кадрам)</h4><p>Аниматор, зная законы физики, сам строит движение: ключевые кадры, spacing, Graph Editor. Полный художественный контроль, можно добавить характер и гиперболизацию. Так делаются основные, <b>характерные движения</b>.</p></div>
+    <div class="feature"><div class="ic">⚙</div><h4>Симуляция (рассчитывает программа)</h4><p>Программа рассчитывает движение на каждом кадре по законам физики. Удобно для сложного, многотельного, случайного движения. <b>Вторичные движения</b> — волосы, одежда, висящие предметы, падающие вещи — выполняются симуляцией или выражениями.</p></div>
+  </div>
+  <p>На практике <strong>оба способа применяются вместе</strong>. Например, в фильмах Pixar и DreamWorks тело персонажа анимирует вручную аниматор, а волосы и одежду рассчитывает отдел симуляции (CFX – character effects).</p>
+
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В классической анимации законы физики часто «нарушают» нарочно: герой мультфильма зависает над обрывом, смотрит вниз и только потом падает. Это называют <strong>«мультяшной физикой»</strong>, она создаёт комический эффект. Но чтобы нарушить правило, нужно сначала хорошо его знать.</p></div>
+
+  <h3>Три закона Ньютона</h3>
+  <p>Основу классической механики составляют три закона Исаака Ньютона (опубликованы в 1687 году в труде «Математические начала натуральной философии» – <i>Principia</i>). Они объясняют почти любое анимационное движение.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Иллюстрация трёх законов Ньютона">
+      <defs>
+        <marker id="m09-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+        <linearGradient id="m09-gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8BA0"/><stop offset="1" stop-color="#E0284A"/></linearGradient>
+      </defs>
+      <g font-size="15">
+        <rect x="10" y="10" width="250" height="280" rx="16" class="svg-surface svg-stroke"/>
+        <text x="135" y="40" text-anchor="middle" class="svg-text" font-weight="700">1 · Инерция</text>
+        <line x1="30" y1="200" x2="240" y2="200" class="svg-stroke" stroke-width="2"/>
+        <g opacity=".25"><rect x="40" y="160" width="40" height="40" rx="6" fill="url(#m09-gb)"/></g>
+        <g opacity=".5"><rect x="95" y="160" width="40" height="40" rx="6" fill="url(#m09-gb)"/></g>
+        <rect x="150" y="160" width="40" height="40" rx="6" fill="url(#m09-gb)"/>
+        <line x1="195" y1="180" x2="235" y2="180" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#m09-ar)"/>
+        <text x="135" y="235" text-anchor="middle" class="svg-muted" font-size="13">нет силы → v = const</text>
+        <text x="135" y="258" text-anchor="middle" class="svg-muted" font-size="13">не останавливается мгновенно</text>
+
+        <rect x="275" y="10" width="250" height="280" rx="16" class="svg-surface svg-stroke"/>
+        <text x="400" y="40" text-anchor="middle" class="svg-text" font-weight="700">2 · F = m·a</text>
+        <line x1="295" y1="130" x2="505" y2="130" class="svg-stroke" stroke-width="2"/>
+        <rect x="330" y="105" width="26" height="25" rx="5" fill="url(#m09-gb)"/>
+        <line x1="296" y1="117" x2="326" y2="117" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#m09-ar)"/>
+        <line x1="362" y1="117" x2="470" y2="117" class="svg-stroke" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#m09-ar)"/>
+        <line x1="295" y1="215" x2="505" y2="215" class="svg-stroke" stroke-width="2"/>
+        <rect x="330" y="170" width="50" height="45" rx="6" fill="#8A4A5A"/>
+        <line x1="296" y1="192" x2="326" y2="192" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#m09-ar)"/>
+        <line x1="386" y1="192" x2="416" y2="192" class="svg-stroke" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#m09-ar)"/>
+        <text x="400" y="248" text-anchor="middle" class="svg-muted" font-size="13">одна и та же сила: лёгкий разгоняется быстро,</text>
+        <text x="400" y="268" text-anchor="middle" class="svg-muted" font-size="13">тяжёлый — медленно</text>
+
+        <rect x="540" y="10" width="250" height="280" rx="16" class="svg-surface svg-stroke"/>
+        <text x="665" y="40" text-anchor="middle" class="svg-text" font-weight="700">3 · Действие = противодействие</text>
+        <circle cx="630" cy="150" r="32" fill="url(#m09-gb)"/>
+        <circle cx="700" cy="150" r="32" fill="#8A4A5A"/>
+        <line x1="620" y1="150" x2="570" y2="150" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#m09-ar)"/>
+        <line x1="710" y1="150" x2="760" y2="150" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#m09-ar)"/>
+        <text x="580" y="130" class="svg-text" font-size="14">−F</text><text x="735" y="130" class="svg-text" font-size="14">+F</text>
+        <text x="665" y="230" text-anchor="middle" class="svg-muted" font-size="13">при столкновении оба тела</text>
+        <text x="665" y="250" text-anchor="middle" class="svg-muted" font-size="13">испытывают воздействие</text>
+      </g>
+    </svg>
+    <figcaption><b>Схема 9.1.</b> Законы Ньютона в анимации (дополнительная иллюстрация)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">Таблица 9.1. Законы Ньютона и их выражение в анимации</div>
+  <table><thead><tr><th>Закон</th><th>Содержание</th><th>В анимации</th></tr></thead><tbody>
+    <tr><td><b>Первый</b> (закон инерции)</td><td>Если на тело не действует сила, оно покоится или движется равномерно</td><td>Движение не начинается и не прекращается мгновенно; follow through, ease in/out</td></tr>
+    <tr><td><b>Второй</b> (F = m·a)</td><td>Ускорение прямо пропорционально силе и обратно пропорционально массе</td><td>Тяжёлый объект медленно разгоняется и медленно останавливается, лёгкий — наоборот</td></tr>
+    <tr><td><b>Третий</b> (действие и противодействие)</td><td>Каждому действию есть равное и противоположное противодействие</td><td>При прыжке нога отталкивается от земли; при столкновении воздействие испытывают оба тела; при выстреле оружие отдаёт назад</td></tr>
+  </tbody></table></div>
+
+  <h3>Кинематика: четыре основные формулы движения</h3>
+  <p>Больше всего аниматору нужны формулы равноускоренного движения. Они позволяют рассчитать <strong>spacing</strong> (расстояние между кадрами) между ключевыми кадрами:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Скорость</h4><div class="m09-formula">v = v₀ + a·t</div><p class="m09-mini">На каждом кадре скорость меняется на одну и ту же величину — поэтому при свободном падении расстояние между кадрами <b>растёт равномерно</b> (правило 1 : 3 : 5 : 7 …).</p></div>
+    <div class="card"><h4 style="margin-top:0">Путь</h4><div class="m09-formula">x = x₀ + v₀·t + ½·a·t²</div><p class="m09-mini">Расстояние пропорционально квадрату времени. Тело, падающее из состояния покоя, за вдвое большее время проходит в 4 раза больший путь.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">Практический совет</span><p>Тело, падающее из состояния покоя, за последовательные равные промежутки времени проходит пути в отношении <b>1 : 3 : 5 : 7</b> (правило Галилея). Если мяч на 1-м кадре упал на 4 px, то на следующих кадрах он упадёт на 12, 20, 28 px. Это правило очень пригодится при ручном рисовании шкалы timing/spacing.</p></div>
+
+  <div class="w-tf" data-title="Быстрая проверка"><script type="application/json">
+  [{"s":"Согласно первому закону Ньютона, движущееся тело само по себе замедляется, даже если на него не действует сила.","a":false,"e":"Нет: без силы тело сохраняет равномерное движение. В реальной жизни замедление происходит из-за трения и сопротивления воздуха (то есть сил)."},
+   {"s":"Под действием одной и той же силы тяжёлый объект разгоняется медленнее лёгкого.","a":true,"e":"a = F/m: чем больше масса, тем меньше ускорение."},
+   {"s":"Отдача оружия при выстреле — пример третьего закона Ньютона.","a":true,"e":"На оружие действует сила, равная силе, приложенной к пуле, но противоположная по направлению."},
+   {"s":"На практике волосы и одежду персонажа обычно анимируют вручную, покадрово.","a":false,"e":"Вторичные движения (волосы, одежда, висящие предметы) часто выполняются симуляцией или выражениями."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Ogʻirlik, inertsiya, impuls" data-sub="9.2-mavzu">
+  <h2>Сила тяжести, инерция и импульс в анимации</h2>
+
+  <h3>Сила тяжести и параболическая траектория</h3>
+  <p>У поверхности Земли все тела притягиваются вниз с ускорением примерно <strong>g ≈ 9,8 м/с²</strong>. Тело, брошенное горизонтально (без учёта сопротивления воздуха), движется <b>равномерно по горизонтали</b> и <b>равноускоренно по вертикали</b>. В результате его траектория — <strong>парабола</strong>.</p>
+  <div class="m09-formula">x(t) = v₀·cosθ·t &nbsp;&nbsp;|&nbsp;&nbsp; y(t) = v₀·sinθ·t − ½·g·t²</div>
+  <p>Поэтому в After Effects ключевые кадры Position брошенного мяча нужно соединять <b>не прямой линией</b>, а <b>изогнутым путём Безье</b>; а по вертикальной составляющей вверху должно быть замедление, внизу — ускорение.</p>
+
+  <div class="widget" id="m09-proj">
+    <div class="w-head"><span class="w-badge">Симуляция</span><span class="w-title">Брошенное тело: парабола и spacing</span></div>
+    <p class="w-desc">Выберите скорость и угол и нажмите «Бросить». Каждые 0,1 с тело оставляет след: на нижней линии горизонтальные промежутки <b>равны</b>, а на левой линии вертикальные промежутки <b>частые вверху и редкие внизу</b> — это физическая причина Easy Ease.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-proj-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Начальная скорость v₀ <output id="m09-proj-vo">12 м/с</output></label><input id="m09-proj-v" type="range" min="4" max="16" step="0.5" value="12"></div>
+        <div class="ctrl"><label>Угол броска θ <output id="m09-proj-ao">50°</output></label><input id="m09-proj-a" type="range" min="10" max="85" value="50"></div>
+        <div class="ctrl"><label>Планета (g)</label><div class="seg" id="m09-proj-g"><button type="button" class="on" data-g="9.81">Земля 9,81</button><button type="button" data-g="3.71">Марс 3,71</button><button type="button" data-g="1.62">Луна 1,62</button></div></div>
+        <div class="m09-read" id="m09-proj-r"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-proj-go">▶ Бросить</button><button class="btn" type="button" id="m09-proj-rs">↻ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Как показать массу и вес</h3>
+  <p>В анимации масса объекта ощущается по его <strong>характеру движения</strong>.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">▣</div><h4>Тяжёлый объект</h4><p>Долго трогается с места; скорость небольшая; останавливается долго и без колебаний; при приземлении почти не отскакивает, но сильно воздействует на окружение (сотрясение земли, пыль).</p></div>
+    <div class="feature"><div class="ic">○</div><h4>Лёгкий объект</h4><p>Быстро реагирует; чувствителен к сопротивлению воздуха (пёрышко, лист, бумага падают, покачиваясь и планируя); при столкновении много отскакивает.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">Таблица 9.2. Анимационные особенности объектов разной массы</div>
+  <table><thead><tr><th>Признак</th><th>Лёгкий объект (шарик, пёрышко)</th><th>Тяжёлый объект (ящик, камень)</th></tr></thead><tbody>
+    <tr><td>Начало движения</td><td>Быстрое, почти мгновенное</td><td>Медленное, с заметной подготовкой</td></tr>
+    <tr><td>Остановка</td><td>Быстрая, с множеством колебаний</td><td>Долгое скольжение или резкая, без колебаний</td></tr>
+    <tr><td>Отскок</td><td>Высокий, много раз</td><td>Низкий или отсутствует</td></tr>
+    <tr><td>Squash and stretch</td><td>Сильный</td><td>Очень слабый или отсутствует</td></tr>
+    <tr><td>Воздействие на окружение</td><td>Небольшое</td><td>Сильное: сотрясение, пыль, дрожание камеры</td></tr>
+  </tbody></table></div>
+
+  <div class="callout warn"><span class="ct">Важно: опыт Галилея</span><p>Без сопротивления воздуха тяжёлое и лёгкое тела падают <b>с одинаковым ускорением</b> (g не зависит от массы). В 1971 году астронавт «Аполлона-15» Дэвид Скотт уронил на Луне молоток и перо и показал, что они упали одновременно. Значит, в анимации массу мы показываем <b>не скоростью падения</b>, а через приземление, отскок, деформацию и воздействие на окружение. Перо падает медленно из-за сопротивления воздуха.</p></div>
+
+  <div class="widget" id="m09-mass">
+    <div class="w-head"><span class="w-badge">Сравнение</span><span class="w-title">Приземление лёгкого шарика и тяжёлого ящика</span></div>
+    <p class="w-desc">Оба объекта бросают с одной высоты. Включайте и выключайте сопротивление воздуха: когда время падения различается? Что «выдаёт» массу при приземлении?</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-mass-cv"></canvas></div></div>
+      <div class="controls">
+        <label class="m09-chk"><input type="checkbox" id="m09-mass-air"> Сопротивление воздуха (шарик замедляется)</label>
+        <label class="m09-chk"><input type="checkbox" id="m09-mass-fx" checked> Признаки веса: дрожание камеры + пыль</label>
+        <label class="m09-chk"><input type="checkbox" id="m09-mass-sq" checked> Squash &amp; stretch у шарика</label>
+        <p class="m09-mini" id="m09-mass-r">Шарик: e = 0,8 · Ящик: e = 0,1</p>
+        <div class="row"><button class="btn primary" type="button" id="m09-mass-go">▶ Бросить</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Импульс и передача движения</h3>
+  <p><strong>Импульс p = m·v</strong> в замкнутой системе сохраняется. Когда сталкиваются бильярдные шары, движущийся шар останавливается, а покоившийся уносит его скорость — это <b>передача импульса</b>.</p>
+  <p>В анимации этот принцип помогает сделать убедительными цепные реакции (домино, <b>колыбель Ньютона</b>, объекты, толкающие друг друга): <b>каждый следующий объект должен начать двигаться в тот момент, когда предыдущий перестал двигаться</b>.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Сохранение импульса</h4><div class="m09-formula">m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</div><p class="m09-mini">Суммарный импульс до и после столкновения одинаков (если нет внешней силы).</p></div>
+    <div class="card"><h4 style="margin-top:0">Импульс силы</h4><div class="m09-formula">F·Δt = Δp = m·Δv</div><p class="m09-mini">Одно и то же изменение импульса требует большой силы за короткое время или малой силы за долгое. Поэтому мягкое приземление (сгибание коленей) смягчает удар — и поэтому в анимации нужны <b>squash/сгибание при приземлении</b>.</p></div>
+  </div>
+
+  <div class="w-quiz" data-title="Быстрая проверка: 9.2"><script type="application/json">
+  [{"q":"Каким должен быть путь Position брошенного мяча в After Effects?","o":["Изогнутый путь Безье (парабола), замедление вверху","Прямая между двумя ключевыми кадрами, Linear","Прямая с Easy Ease","Движение только по X"],"a":0,"e":"Равномерное горизонтальное плюс равноускоренное вертикальное движение даёт параболу; в верхней точке вертикальная скорость близка к нулю."},
+   {"q":"Если в среде без сопротивления воздуха бросить шары массой 1 кг и 10 кг с одной высоты…","o":["Упадут одновременно","10-килограммовый упадёт в 10 раз быстрее","Раньше упадёт 1-килограммовый","10-килограммовый упадёт вдвое быстрее"],"a":0,"e":"Ускорение свободного падения g не зависит от массы (Галилей, опыт «Аполлона-15»)."},
+   {"q":"Что выглядит убедительно, когда ударяет первый шар в колыбели Ньютона?","o":["Первый шар останавливается, последний уносит его скорость","Все шары движутся вместе","Первый шар отскакивает назад, остальные не двигаются","Последний шар улетает вдвое быстрее"],"a":0,"e":"У шаров равной массы импульс и энергия передаются полностью: ударивший шар останавливается."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Toʻqnashuv va ishqalanish" data-sub="9.3-mavzu">
+  <h2>Столкновение, отскок и трение</h2>
+  <p>Столкновения делятся на два вида:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">⇄</div><h4>Упругое столкновение</h4><p>Кинетическая энергия сохраняется, тела отскакивают полностью (идеальный случай). e = 1.</p></div>
+    <div class="feature"><div class="ic">⤓</div><h4>Неупругое столкновение</h4><p>Часть энергии уходит на тепло, звук и деформацию. 0 ≤ e &lt; 1; e = 0 — тела слипаются (абсолютно неупругое).</p></div>
+  </div>
+  <p>У реальных тел степень отскока выражается <strong>коэффициентом восстановления (e)</strong>:</p>
+  <div class="m09-formula">e = (скорость после столкновения) / (скорость до столкновения)</div>
+  <p>Например, для баскетбольного мяча e примерно <b>0,75–0,85</b>, а для мокрой глины — <b>близко к 0</b>.</p>
+
+  <h3>Правило отскока: e² и e</h3>
+  <p>Для практики анимации отсюда следует важное правило: высота каждого следующего отскока прыгающего мяча равна <strong>e² от предыдущей</strong>, а <strong>время между отскоками сокращается в e раз</strong>. Например, при e = 0,7 высота второго отскока составляет около <b>49%</b> от первого. Это правило позволяет точно анимировать прыгающие объекты по расчёту.</p>
+  <details class="acc"><summary>Почему именно e² и e? (доказательство)</summary><div class="acc-body">
+    <p>Скорость падения зависит от высоты: <code>v = √(2gh)</code>. После удара о землю скорость становится <code>v′ = e·v</code>. Следующая высота <code>h′ = v′²/(2g) = e²·v²/(2g) = e²·h</code>. Время в воздухе <code>T = 2v/g</code> линейно зависит от скорости, поэтому <code>T′ = e·T</code>. Суммарное время всех отскоков не бесконечно: <code>T·(1 + e + e² + …) = T/(1−e)</code> — мяч останавливается за конечное время.</p>
+  </div></details>
+
+  <figure class="fig" id="m09-fig91">
+    <svg viewBox="0 0 800 360" role="img" aria-label="Затухающая траектория прыгающего мяча">
+      <text x="770" y="40" text-anchor="end" class="svg-text" font-size="20" font-weight="700">e = 0,7 → h(n+1) = e²·h(n)</text>
+      <g opacity=".35" style="fill:var(--accent)">
+        <circle cx="40" cy="281" r="9"/><circle cx="72.5" cy="176" r="9"/><circle cx="105" cy="101" r="9"/><circle cx="137.5" cy="56" r="9"/><circle cx="170" cy="41" r="9"/><circle cx="202.5" cy="56" r="9"/><circle cx="235" cy="101" r="9"/><circle cx="267.5" cy="176" r="9"/><circle cx="332.5" cy="212" r="9"/><circle cx="365" cy="173" r="9"/><circle cx="397.5" cy="164" r="9"/><circle cx="430" cy="185" r="9"/><circle cx="462.5" cy="236" r="9"/><circle cx="527.5" cy="228" r="9"/><circle cx="560" cy="226" r="9"/><circle cx="592.5" cy="254" r="9"/><circle cx="657.5" cy="253" r="9"/><circle cx="690" cy="271" r="9"/><circle cx="722.5" cy="268" r="9"/>
+      </g>
+      <path id="m09-fig91-p" d="M40 290 Q170 -190 300 290 Q391 54.8 482 290 Q545.7 174.8 609.4 290 Q654 233.5 698.6 290 Q729.8 262.3 761 290" fill="none" style="stroke:var(--accent)" stroke-width="3.5"/>
+      <line x1="20" y1="290" x2="790" y2="290" class="svg-stroke" stroke-width="3"/>
+      <g style="fill:var(--warn)"><ellipse cx="300" cy="284" rx="22" ry="8"/><ellipse cx="482" cy="284" rx="18" ry="7"/><ellipse cx="609.4" cy="285" rx="14" ry="6"/><ellipse cx="698.6" cy="286" rx="11" ry="5"/></g>
+      <g font-size="17" font-weight="700" class="svg-text" text-anchor="middle"><text x="170" y="30">100%</text><text x="391" y="160">49%</text><text x="545.7" y="222">24%</text><text x="654" y="252">12%</text><text x="730" y="258">6%</text></g>
+      <g font-size="15" class="svg-muted" text-anchor="middle"><text x="170" y="318">T</text><text x="391" y="318">T·0,7</text><text x="545.7" y="318">T·0,49</text><text x="654" y="318">T·0,34</text><text x="730" y="340">T·0,24</text></g>
+      <circle id="m09-fig91-b" cx="40" cy="281" r="11" style="fill:var(--accent)" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" type="button" id="m09-fig91-go">▶ Пуск</button></div>
+    <figcaption><b>Рис. 9.1.</b> Затухающая траектория прыгающего мяча: высота и длительность каждого отскока уменьшаются</figcaption>
+  </figure>
+
+  <div class="widget" id="m09-bounce">
+    <div class="w-head"><span class="w-badge">Симуляция</span><span class="w-title">Лаборатория прыгающего мяча</span></div>
+    <p class="w-desc">Меняйте коэффициент восстановления, гравитацию и сопротивление воздуха. В таблице справа <b>измеренные</b> высоты отскоков сравниваются с <b>теоретическими H·e²ⁿ</b>. Если включить сопротивление воздуха, появится расхождение с теорией — почему?</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-bounce-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Коэффициент восстановления e <output id="m09-bounce-eo">0.70</output></label><input id="m09-bounce-e" type="range" min="0" max="1" step="0.01" value="0.7"></div>
+        <div class="ctrl"><label>Гравитация g <output id="m09-bounce-go">9,8 м/с²</output></label><input id="m09-bounce-g" type="range" min="1" max="25" step="0.1" value="9.8"></div>
+        <div class="ctrl"><label>Сопротивление воздуха k <output id="m09-bounce-ko">0.00</output></label><input id="m09-bounce-k" type="range" min="0" max="1.5" step="0.01" value="0"></div>
+        <div class="ctrl"><label>Горизонтальная скорость <output id="m09-bounce-vo">1,2 м/с</output></label><input id="m09-bounce-v" type="range" min="0" max="3" step="0.1" value="1.2"></div>
+        <div class="seg" id="m09-bounce-pre"><button type="button" data-e="0.8">Баскетбольный мяч</button><button type="button" data-e="0.9">Суперболл</button><button type="button" data-e="0.55">Теннисный мяч</button><button type="button" data-e="0.05">Мокрая глина</button></div>
+        <label class="m09-chk"><input type="checkbox" id="m09-bounce-tr" checked> След траектории</label>
+        <label class="m09-chk"><input type="checkbox" id="m09-bounce-sq" checked> Squash &amp; stretch (зависит от скорости)</label>
+        <div class="m09-read" id="m09-bounce-r"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-bounce-pl">▶ Пуск</button><button class="btn" type="button" id="m09-bounce-rs">↻ Бросить заново</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Столкновение двух тел и импульс</h3>
+  <div class="widget" id="m09-coll">
+    <div class="w-head"><span class="w-badge">Симуляция</span><span class="w-title">Одномерное столкновение: масса, e и импульс</span></div>
+    <p class="w-desc">Шар слева ударяет покоящийся шар. Меняйте массы и e и наблюдайте скорости после столкновения. Столбцы внизу показывают, что импульс (p) сохраняется, а кинетическая энергия (E) сохраняется только при e = 1.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-coll-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Масса шара 1, m₁ <output id="m09-coll-m1o">1,0 кг</output></label><input id="m09-coll-m1" type="range" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="ctrl"><label>Масса шара 2, m₂ <output id="m09-coll-m2o">1,0 кг</output></label><input id="m09-coll-m2" type="range" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="ctrl"><label>Коэффициент восстановления e <output id="m09-coll-eo">1.00</output></label><input id="m09-coll-e" type="range" min="0" max="1" step="0.05" value="1"></div>
+        <div class="m09-read" id="m09-coll-r"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-coll-go">▶ Ударить</button></div>
+      </div>
+    </div>
+  </div>
+  <details class="acc"><summary>Формулы скоростей после столкновения</summary><div class="acc-body">
+    <p><code>v₁′ = (m₁v₁ + m₂v₂ − m₂·e·(v₁ − v₂)) / (m₁ + m₂)</code><br><code>v₂′ = (m₁v₁ + m₂v₂ + m₁·e·(v₁ − v₂)) / (m₁ + m₂)</code></p>
+    <p>Частные случаи: m₁ = m₂ и e = 1 → шар останавливается, второй берёт его скорость (бильярд). e = 0 → оба шара движутся вместе. m₂ ≫ m₁ → лёгкий шар отскакивает назад, как от стены.</p>
+  </div></details>
+
+  <h3>Трение</h3>
+  <p><strong>Сила трения</strong> направлена против движения и зависит от вида поверхности. Шайба на льду скользит далеко, а ящик на ковре быстро останавливается. В анимации темп, с которым скользящий объект теряет скорость, показывает свойства поверхности.</p>
+  <div class="m09-formula">F<sub>тр</sub> = μ·N = μ·m·g &nbsp;→&nbsp; a = −μ·g &nbsp;→&nbsp; тормозной путь s = v₀² / (2·μ·g)</div>
+  <p>Обратите внимание: при трении скольжения замедление <b>не зависит от массы</b> — только от поверхности (μ). Скорость убывает <b>линейно</b>, поэтому в AE последний ключевой кадр скользящего до остановки объекта — <b>Ease In</b> (график скорости спускается к нулю по прямой).</p>
+
+  <div class="widget" id="m09-fric">
+    <div class="w-head"><span class="w-badge">Сравнение</span><span class="w-title">Три вида поверхности: лёд, дерево, ковёр</span></div>
+    <p class="w-desc">Все три шайбы толкают с одной скоростью. Сравните тормозной путь и время остановки.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-fric-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Начальная скорость v₀ <output id="m09-fric-vo">4,0 м/с</output></label><input id="m09-fric-v" type="range" min="1" max="6" step="0.1" value="4"></div>
+        <div class="m09-read" id="m09-fric-r"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-fric-go">▶ Толкнуть</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Качение без проскальзывания</h3>
+  <p>Для вращающегося колеса или мяча должно выполняться <strong>условие качения без проскальзывания</strong>:</p>
+  <div class="m09-formula">пройденный путь = угол поворота (в радианах) × радиус &nbsp;⇔&nbsp; θ = s / r</div>
+  <p>Иначе колесо выглядит <b>«как будто вращается на месте»</b> или <b>«как будто скользит»</b>. За один полный оборот (2π рад = 360°) колесо смещается на длину своей окружности <b>2πr</b>. Точка на ободе описывает <b>циклоиду</b>: в момент касания земли она на мгновение останавливается, а наверху движется вдвое быстрее центра.</p>
+
+  <div class="widget" id="m09-wheel">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Колесо: качение, скольжение, буксование</span></div>
+    <p class="w-desc">Если «коэффициент вращения» = 1, угол в точности равен s/r — качение без проскальзывания. При 0 колесо скользит (торможение на льду), при 2 «буксует» на месте. Следите за следом красной точки.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-wheel-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Коэффициент вращения k (θ = k·s/r) <output id="m09-wheel-ko">1.00</output></label><input id="m09-wheel-k" type="range" min="0" max="2" step="0.05" value="1"></div>
+        <div class="ctrl"><label>Радиус r <output id="m09-wheel-ro">40 px</output></label><input id="m09-wheel-r" type="range" min="20" max="70" value="40"></div>
+        <label class="m09-chk"><input type="checkbox" id="m09-wheel-ez" checked> Easy Ease (движение с разгоном и торможением)</label>
+        <div class="m09-read" id="m09-wheel-rd"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-wheel-pl">▶ Пуск</button><button class="btn" type="button" id="m09-wheel-rs">↻ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout note"><span class="ct">Примечание</span><p>Чтобы колесо катилось в After Effects, запишите выражение для свойства Rotation: <code>(transform.position[0] / (Math.PI * 2 * radius)) * 360</code>, где <b>radius</b> — радиус колеса в пикселях. Тогда колесо будет автоматически вращаться в соответствии с пройденным расстоянием.</p></div>
+  <div class="m09-code"><span class="lab">Rotation · качение без проскальзывания</span><button class="btn sm cp" type="button">Копировать</button><pre><span class="k">var</span> radius = <span class="n">100</span>;            <span class="c">// радиус колеса (px)</span>
+<span class="k">var</span> x0 = <span class="n">200</span>;                <span class="c">// начальный X (здесь угол равен 0)</span>
+(transform.position[<span class="n">0</span>] - x0) / (<span class="n">2</span> * Math.PI * radius) * <span class="n">360</span></pre></div>
+
+  <div class="w-tf" data-title="Быстрая проверка: 9.3"><script type="application/json">
+  [{"s":"Если e = 0,6, высота второго отскока равна 60% от первого.","a":false,"e":"Высота меняется в e² = 0,36 раза, то есть составляет 36%; 60% — это отношение длительностей отскоков."},
+   {"s":"У мокрой глины коэффициент восстановления близок к 0.","a":true,"e":"Глина почти не отскакивает — энергия уходит на деформацию."},
+   {"s":"Колесо радиусом 50 px за один полный оборот должно сместиться примерно на 314 px.","a":true,"e":"2πr = 2·3,14·50 ≈ 314 px."},
+   {"s":"При трении скольжения тяжёлый ящик останавливается быстрее лёгкого.","a":false,"e":"Замедление a = μg не зависит от массы; разницу создаёт поверхность (μ)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Prujina, tebranish, integrallash" data-sub="9.4-mavzu">
+  <h2>Пружины, колебания и затухающее движение; методы численного интегрирования</h2>
+  <p>Многие природные движения имеют характер <strong>затухающих колебаний</strong>: качание антенны остановившегося автомобиля, мишень, в которую попала пуля, подвешенная лампа, живот спрыгнувшего персонажа. Такое движение описывается <strong>моделью пружины</strong>.</p>
+  <p>По <strong>закону Гука</strong> сила пружины равна <b>F = −k·x</b>, то есть пропорциональна растяжению и направлена к положению равновесия. Если добавить трение (затухание), движение принимает вид:</p>
+  <div class="m09-formula">x(t) = A · e^(−λt) · sin(ωt)</div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">A</div><h4>Амплитуда</h4><p>Величина начального отклонения: насколько сильно «трясёт».</p></div>
+    <div class="feature"><div class="ic">λ</div><h4>Коэффициент затухания</h4><p>Как быстро затухают колебания: большое λ — быстро успокаивается (тяжёлое, вязкое), малое λ — колеблется долго (лёгкое, упругое).</p></div>
+    <div class="feature"><div class="ic">ω</div><h4>Угловая частота</h4><p>Скорость колебаний: ω = 2π·f, где f — число колебаний в секунду. Для пружины ω = √(k/m): жёсткая пружина и лёгкий груз колеблются быстро.</p></div>
+  </div>
+  <p>Эта формула — основа очень популярного в моушн-графике выражения <strong>inertial bounce (инерционный отскок)</strong>. Оно автоматически заставляет объект, дойдя до ключевого кадра, немного выйти за цель (<b>overshoot</b>), а затем несколько раз качнуться и остановиться.</p>
+
+  <div class="widget" id="m09-damp">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Затухающие колебания: A, f, λ</span></div>
+    <p class="w-desc">Двигайте ползунки — график и антенна меняются сразу. При нажатии «Пуск» антенна слева колеблется точно по этой формуле, а по графику движется точка текущего времени. Красная пунктирная линия — «огибающая» ±A·e^(−λt).</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-damp-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Амплитуда A <output id="m09-damp-ao">40°</output></label><input id="m09-damp-a" type="range" min="5" max="60" value="40"></div>
+        <div class="ctrl"><label>Частота f (freq) <output id="m09-damp-fo">1,5 Гц</output></label><input id="m09-damp-f" type="range" min="0.3" max="5" step="0.1" value="1.5"></div>
+        <div class="ctrl"><label>Затухание λ (decay) <output id="m09-damp-do">1.5</output></label><input id="m09-damp-d" type="range" min="0" max="6" step="0.1" value="1.5"></div>
+        <p class="m09-mini" id="m09-damp-r"></p>
+        <div class="row"><button class="btn primary" type="button" id="m09-damp-pl">▶ Пуск</button><button class="btn" type="button" id="m09-damp-rs">↻ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Численное интегрирование</h3>
+  <p>Компьютер рассчитывает физическую систему не непрерывно, а <strong>малыми шагами по времени (Δt)</strong>. Простейший способ — <strong>метод Эйлера</strong>: на каждом шаге скорость обновляется по формуле <code>v = v + a·Δt</code>, а позиция — по формуле <code>x = x + v·Δt</code>. Метод быстрый, но при больших шагах может быть неточным и неустойчивым (пружина <b>«взрывается»</b>). Поэтому в игровых и симуляционных движках применяют полунеявный Эйлер (symplectic Euler), Верле и Рунге–Кутта. Эти методы важны и в системах реального времени, которые разбираются в лекции 14.</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="Aniq Euler">
+      <p><b>Явный Эйлер.</b> Сначала позиция обновляется по <i>старой</i> скорости, затем скорость. В пружине на каждом шаге немного энергии <b>добавляется</b> → амплитуда растёт, и система «взрывается».</p>
+      <div class="m09-code"><span class="lab">Explicit Euler</span><pre>a = F(x) / m;
+x = x + v * dt;   <span class="c">// со старой v</span>
+v = v + a * dt;</pre></div>
+    </div>
+    <div class="tab" data-label="Yarim yashirin Euler">
+      <p><b>Полунеявный (симплектический) Эйлер.</b> Меняется только порядок двух строк: сначала скорость, затем позиция по <i>новой</i> скорости. Энергия в среднем сохраняется — поэтому он лежит в основе многих игровых движков, например Box2D и PhysX.</p>
+      <div class="m09-code"><span class="lab">Semi-implicit Euler</span><pre>a = F(x) / m;
+v = v + a * dt;
+x = x + v * dt;   <span class="c">// с новой v</span></pre></div>
+    </div>
+    <div class="tab" data-label="Verlet">
+      <p><b>Интегрирование Верле.</b> Скорость не хранится отдельно — она «неявно» берётся из разности текущей и предыдущей позиций. Метод устойчив, и с ним очень легко работать с ограничениями (расстояния, верёвки, узлы ткани); он стал известен благодаря физике ragdoll Томаса Якобсена в игре «Hitman: Codename 47» (2000).</p>
+      <div class="m09-code"><span class="lab">Position Verlet</span><pre>a = F(x) / m;
+xNew  = 2*x - xPrev + a * dt*dt;
+xPrev = x;
+x     = xNew;</pre></div>
+    </div>
+    <div class="tab" data-label="Runge–Kutta (RK4)">
+      <p><b>RK4.</b> В пределах одного шага ускорение вычисляется 4 раза (в начале, дважды в середине, в конце) и берётся среднее. Очень точный, но каждый шаг в 4 раза дороже. Применяется в научных расчётах и в медленных, но точных симуляциях.</p>
+    </div>
+  </div>
+
+  <div class="widget" id="m09-integ">
+    <div class="w-head"><span class="w-badge">Симуляция</span><span class="w-title">Δt и ошибка интегрирования: «взорвётся» ли пружина?</span></div>
+    <p class="w-desc">Четыре одинаковые пружины (без затухания, k = 40, m = 1) рассчитываются четырьмя разными методами. В идеале амплитуда всегда должна оставаться одинаковой. Увеличивайте Δt: какой метод сломается первым? Число справа — отношение энергии к начальной.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-integ-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Шаг по времени Δt <output id="m09-integ-dto">1/60 с</output></label><input id="m09-integ-dt" type="range" min="0" max="5" step="1" value="1"></div>
+        <div class="m09-legend"><span><i style="background:#FF5470"></i>Explicit Euler</span><span><i style="background:#FFC145"></i>Semi-implicit</span><span><i style="background:#52B6FF"></i>Verlet</span><span><i style="background:#3DDC97"></i>RK4</span></div>
+        <p class="m09-mini">Варианты Δt: 1/120, 1/60, 1/30, 1/15, 1/8, 1/3 с. У этой пружины ω ≈ 6,3 рад/с; если ω·Δt &gt; 2 (Δt = 1/3 с), ломаются даже устойчивые методы.</p>
+        <div class="row"><button class="btn primary" type="button" id="m09-integ-pl">▶ Пуск</button><button class="btn" type="button" id="m09-integ-rs">↻ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Таблица 9.3. Виды физической симуляции</div>
+  <table><thead><tr><th>Вид симуляции</th><th>Моделируемые явления</th><th>Программные средства</th></tr></thead><tbody>
+    <tr><td>Твёрдые тела (rigid body)</td><td>Падение, столкновения, разрушение, домино</td><td>Bullet, PhysX, Havok, Newton (2D для AE)</td></tr>
+    <tr><td>Мягкие тела (soft body)</td><td>Желе, резина, мягкие ткани</td><td>Houdini Vellum, Blender Soft Body</td></tr>
+    <tr><td>Ткань (cloth)</td><td>Одежда, флаг, занавеска</td><td>Marvelous Designer, nCloth (Maya)</td></tr>
+    <tr><td>Жидкости (fluid)</td><td>Вода, вязкие жидкости, дым</td><td>Houdini FLIP, RealFlow, Blender Mantaflow</td></tr>
+    <tr><td>Частицы (particles)</td><td>Пыль, искры, дождь, снег</td><td>Trapcode Particular, CC Particle World, X-Particles</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">В индустрии</span><p>Как работает симуляция rigid body: на каждом кадре (1) собираются силы (гравитация, пружины) → (2) интегрируются скорость и позиция → (3) <b>обнаруживаются столкновения</b> (сначала ограничивающие объёмы – <i>broad phase</i>, затем точные формы – <i>narrow phase</i>) → (4) проникновения исправляются импульсом (учитываются e и μ). Система Rigid Body в Blender основана на библиотеке Bullet, физика Unity 3D — на PhysX, 2D-физика — на Box2D, а Unreal Engine 5 — на собственной системе Chaos. Чтобы очень быстрые тела не «пролетали сквозь» тонкую стену, используют <b>CCD</b> (continuous collision detection) или внутренние шаги (substeps).</p></div>
+
+  <div class="w-quiz" data-title="Быстрая проверка: 9.4"><script type="application/json">
+  [{"q":"Что произойдёт в формуле x(t) = A·e^(−λt)·sin(ωt), если увеличить λ?","o":["Колебания затухают быстрее","Колебания ускоряются (частота растёт)","Амплитуда увеличивается","Ничего не меняется"],"a":0,"e":"λ — коэффициент затухания: множитель e^(−λt) быстрее стремится к нулю."},
+   {"q":"Что делает пружина, рассчитанная явным методом Эйлера, при большом Δt?","o":["Амплитуда растёт, и она «взрывается»","Сразу останавливается","Даёт точный результат","Только замедляется"],"a":0,"e":"Явный Эйлер добавляет энергию на каждом шаге; при большом Δt ошибка быстро накапливается."},
+   {"q":"Какова главная особенность метода Верле?","o":["Новая позиция вычисляется по текущей и предыдущей позициям","Ускорение вычисляется 4 раза","Работает только в 2D","Δt не нужен"],"a":0,"e":"x_new = 2x − x_prev + a·Δt²; скорость хранится неявно, удобно работать с ограничениями."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="After Effects’da fizika" data-sub="9.5-mavzu">
+  <h2>Реализация физического движения в After Effects: выражения, Duik и плагин Newton</h2>
+  <h3>С помощью выражений</h3>
+  <p><strong>Самый дешёвый и гибкий способ</strong> имитировать физическое движение в After Effects — выражения (Expressions). Они рассчитывают значение свойства для каждого кадра по формуле. Чтобы добавить выражение, щёлкните по секундомеру рядом со свойством, удерживая <kbd>Alt</kbd> (или <span class="menu">Animation → Add Expression</span>, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd>). Ниже приведены самые распространённые выражения.</p>
+
+  <div class="table-wrap"><div class="cap">Таблица 9.4. Полезные выражения After Effects для физического движения</div>
+  <table><thead><tr><th>Задача</th><th>Выражение (основная идея)</th><th>Примечание</th></tr></thead><tbody>
+    <tr><td>Случайное дрожание</td><td><code>wiggle(частота, амплитуда)</code></td><td>Ветер, дрожь, тряска камеры</td></tr>
+    <tr><td>Постоянное вращение</td><td><code>time * 90</code></td><td>Вращение на 90° в секунду</td></tr>
+    <tr><td>Затухающие колебания</td><td><code>amp * Math.sin(freq * time * 2 * Math.PI) / Math.exp(decay * time)</code></td><td>Маятник, пружина; amp, freq, decay — параметры</td></tr>
+    <tr><td>Inertial bounce</td><td>Взять скорость последнего ключевого кадра и добавить к ней затухающую синусоиду</td><td>Перелёт и затухающее покачивание</td></tr>
+    <tr><td>Следование (с задержкой)</td><td><code>thisComp.layer("Ota").transform.position.valueAtTime(time − 0.1)</code></td><td>Follow through, хвост, цепь</td></tr>
+    <tr><td>Вращение колеса</td><td><code>position[0] / (2·π·r) · 360</code></td><td>Качение без проскальзывания</td></tr>
+  </tbody></table></div>
+
+  <div class="callout note"><span class="ct">Примечание</span><p>В CC 2018 выражения работают на движке <b>ExtendScript</b> (на основе JavaScript ES3). Если новые выражения из интернета используют современный синтаксис JavaScript (например, <code>let</code>, <code>const</code>, стрелочные функции <code>=&gt;</code>), в CC 2018 они дадут ошибку; их нужно переписать с <code>var</code> и обычными функциями. <i>Начиная с AE 16.0 (CC 2019) добавлен новый движок «JavaScript», он выбирается в <span class="menu">File → Project Settings → Expressions</span>.</i></p></div>
+
+  <h4>Inertial bounce — полное выражение (совместимо с CC 2018)</h4>
+  <p>Это выражение можно поставить на любое анимированное свойство (Position, Scale, Rotation). После последнего ключевого кадра оно берёт <b>скорость</b>, с которой объект пришёл в ключевой кадр, и добавляет к ней затухающую синусоиду: объект проскакивает цель и затухающе покачивается.</p>
+  <div class="m09-code"><span class="lab">Inertial bounce · ES3</span><button class="btn sm cp" type="button">Копировать</button><pre><span class="k">var</span> amp = <span class="n">0.06</span>;    <span class="c">// доля скорости, которая используется (сила overshoot)</span>
+<span class="k">var</span> freq = <span class="n">2.5</span>;    <span class="c">// колебаний в секунду</span>
+<span class="k">var</span> decay = <span class="n">5</span>;     <span class="c">// скорость затухания</span>
+<span class="k">var</span> n = <span class="n">0</span>;
+<span class="k">if</span> (numKeys &gt; <span class="n">0</span>) {
+  n = nearestKey(time).index;
+  <span class="k">if</span> (key(n).time &gt; time) n--;          <span class="c">// ключевой кадр перед текущим временем</span>
+}
+<span class="k">if</span> (n &gt; <span class="n">0</span> &amp;&amp; time &gt; key(n).time) {
+  <span class="k">var</span> t = time - key(n).time;            <span class="c">// время, прошедшее с ключевого кадра</span>
+  <span class="k">var</span> v = velocityAtTime(key(n).time - thisComp.frameDuration / <span class="n">10</span>);
+  value + v * amp * Math.sin(freq * t * <span class="n">2</span> * Math.PI) / Math.exp(decay * t);
+} <span class="k">else</span> {
+  value;
+}</pre></div>
+
+  <div class="widget" id="m09-ib">
+    <div class="w-head"><span class="w-badge">Симулятор выражений</span><span class="w-title">Inertial bounce: ключевой кадр → overshoot → успокоение</span></div>
+    <p class="w-desc">Квадрат движется между двумя ключевыми кадрами (0 с → 0,5 с). После последнего ключевого кадра срабатывает выражение выше. Ползунками меняйте amp/freq/decay — на графике Value Graph внизу серая линия показана без выражения, цветная — с выражением. Попробуйте также сменить интерполяцию ключевых кадров: при Easy Ease конечная скорость ≈ 0, поэтому колебания исчезают.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-ib-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>amp <output id="m09-ib-ao">0.06</output></label><input id="m09-ib-a" type="range" min="0" max="0.15" step="0.005" value="0.06"></div>
+        <div class="ctrl"><label>freq <output id="m09-ib-fo">2.5</output></label><input id="m09-ib-f" type="range" min="0.5" max="6" step="0.1" value="2.5"></div>
+        <div class="ctrl"><label>decay <output id="m09-ib-do">5</output></label><input id="m09-ib-d" type="range" min="1" max="12" step="0.5" value="5"></div>
+        <div class="ctrl"><label>Интерполяция ключевых кадров</label><div class="seg" id="m09-ib-in"><button type="button" class="on" data-m="lin">Linear</button><button type="button" data-m="eo">Ease Out на ключе 1</button><button type="button" data-m="ez">Easy Ease (F9)</button></div></div>
+        <div class="m09-read" id="m09-ib-r"></div>
+        <div class="row"><button class="btn primary" type="button" id="m09-ib-pl">▶ Пуск</button><button class="btn" type="button" id="m09-ib-rs">↻ Сначала</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout tip"><span class="ct">Практический совет</span><p>Inertial bounce зависит от <b>скорости</b>, с которой объект приходит в последний ключевой кадр. Поэтому если последний ключевой кадр — <b>Easy Ease</b> (скорость ≈ 0), колебания почти не видны. Если нужен overshoot, <b>сохраните входящую скорость</b> в последнем ключевом кадре: оставьте его Linear или примените только к первому ключевому кадру <span class="menu">Animation → Keyframe Assistant → Easy Ease Out</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>) — объект разгоняется и останавливается «с ударом». Это хорошо видно в симуляторе.</p></div>
+
+  <h4>Follow through — цепочка с valueAtTime</h4>
+  <div class="widget" id="m09-follow">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">valueAtTime(time − задержка): цепочка хвоста</span></div>
+    <p class="w-desc">Перетащите первую (большую) точку мышью или пальцем. Каждое следующее звено повторяет <b>запаздывающую</b> позицию предыдущего — это логика <code>valueAtTime(time − d)</code>. Увеличьте задержку или включите «Авто».</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="m09-cvw"><canvas id="m09-follow-cv"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Задержка d (на каждое звено) <output id="m09-follow-do">0,08 с</output></label><input id="m09-follow-d" type="range" min="0" max="0.3" step="0.01" value="0.08"></div>
+        <div class="ctrl"><label>Число звеньев <output id="m09-follow-no">8</output></label><input id="m09-follow-n" type="range" min="2" max="14" value="8"></div>
+        <label class="m09-chk"><input type="checkbox" id="m09-follow-auto" checked> Авто (ведущая сама рисует «8»)</label>
+        <div class="row"><button class="btn primary" type="button" id="m09-follow-pl">▶ Пуск</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="m09-code"><span class="lab">Position · следующий слой</span><button class="btn sm cp" type="button">Копировать</button><pre><span class="k">var</span> d = <span class="n">0.08</span>;                              <span class="c">// задержка (с)</span>
+<span class="k">var</span> leader = thisComp.layer(index - <span class="n">1</span>);       <span class="c">// слой выше</span>
+leader.transform.position.valueAtTime(time - d)</pre></div>
+
+  <div class="w-hotspot" data-title="Поле выражения на Timeline (AE CC 2018)">
+    <svg viewBox="0 0 1000 420" role="img" aria-label="Макет панели Timeline в After Effects и поля выражения">
+      <rect width="1000" height="420" fill="#1E1E1E"/>
+      <rect width="1000" height="32" fill="#2B2B2B"/>
+      <text x="16" y="21" fill="#D6D6D6" font-size="14" font-family="Segoe UI,sans-serif">× Comp 1 ≡</text>
+      <text x="16" y="58" fill="#7FB2FF" font-size="20" font-family="Consolas,monospace">0:00:01:12</text>
+      <rect x="0" y="72" width="1000" height="1" fill="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="14" fill="#CFCFCF">
+        <rect x="0" y="80" width="1000" height="30" fill="#2B2B2B"/>
+        <text x="14" y="100">▼</text><rect x="36" y="88" width="14" height="14" fill="#E0284A"/><text x="60" y="100">1</text><text x="84" y="100">★ Мяч</text>
+        <text x="40" y="136">▼ Transform</text>
+        <text x="60" y="166">Anchor Point</text><text x="250" y="166" fill="#58A6FF">0,0</text>
+        <rect x="0" y="178" width="470" height="30" fill="#2F3546"/>
+        <text x="40" y="198" fill="#FFC145">⏱</text><text x="60" y="198">Position</text><text x="250" y="198" fill="#58A6FF">960,0,540,0</text>
+        <text x="40" y="228">⤳</text><text x="60" y="228">Expression: Position</text>
+        <text x="215" y="228" fill="#58A6FF">=</text><text x="240" y="228" fill="#AFAFAF">↗</text><text x="265" y="228" fill="#AFAFAF">@</text><text x="290" y="228" fill="#AFAFAF">▸</text>
+        <text x="60" y="262">Scale</text><text x="250" y="262" fill="#58A6FF">100,0,100,0 %</text>
+        <text x="60" y="292">Rotation</text><text x="250" y="292" fill="#58A6FF">0x+0,0°</text>
+        <text x="60" y="322">Opacity</text><text x="250" y="322" fill="#58A6FF">100 %</text>
+      </g>
+      <rect x="470" y="72" width="1" height="348" fill="#3A3A3A"/>
+      <g fill="#888" font-size="12" font-family="Segoe UI,sans-serif"><text x="490" y="64">0s</text><text x="620" y="64">01s</text><text x="750" y="64">02s</text><text x="880" y="64">03s</text></g>
+      <rect x="480" y="84" width="500" height="22" rx="3" fill="#7A3B4A"/>
+      <path d="M560 186l7 7-7 7-7-7z M700 186l7 7-7 7-7-7z" fill="#E6E6E6"/>
+      <rect x="476" y="214" width="510" height="64" rx="4" fill="#111"/>
+      <text x="486" y="236" fill="#9FD38A" font-size="13" font-family="Consolas,monospace">var amp = 0.06; var freq = 2.5;</text>
+      <text x="486" y="256" fill="#9FD38A" font-size="13" font-family="Consolas,monospace">var decay = 5; …</text>
+      <rect x="668" y="72" width="2" height="348" fill="#4A90E2"/><path d="M661 72h16l-8 10z" fill="#4A90E2"/>
+      <rect x="0" y="390" width="1000" height="30" fill="#2B2B2B"/>
+      <text x="14" y="410" fill="#AFAFAF" font-size="13" font-family="Segoe UI,sans-serif">Toggle Switches / Modes</text>
+    </svg>
+    <script type="application/json">
+    [{"x":4,"y":47,"t":"Секундомер (Stopwatch)","d":"Простой щелчок включает анимацию по ключевым кадрам. <kbd>Alt</kbd> + щелчок добавляет выражение к этому свойству или удаляет его."},
+     {"x":15,"y":47,"t":"Свойство Position","d":"У свойства с выражением значение показано красным: теперь им управляет выражение. Ключевые кадры сохраняются и попадают в выражение через <code>value</code>."},
+     {"x":21.5,"y":54,"t":"Enable Expression (=)","d":"Кнопка для временного включения и выключения выражения без его удаления. Удобна для сравнения результата с выражением и без него."},
+     {"x":24,"y":54,"t":"Show Post-Expression Graph","d":"Показывает в Graph Editor график реального значения после выражения — чтобы увидеть колебания inertial bounce."},
+     {"x":26.5,"y":54,"t":"Pick Whip (@)","d":"Если перетащить значок спирали на другое свойство, ссылка на него (например, <code>thisComp.layer(\"Ota\").transform.position</code>) записывается автоматически."},
+     {"x":29,"y":54,"t":"Expression Language Menu (▸)","d":"Список готовых функций: Property → wiggle, valueAtTime, velocityAtTime, Interpolation → ease, linear и другие."},
+     {"x":70,"y":58,"t":"Поле выражения","d":"Здесь записывается текст выражения. При ошибке появляется жёлтый значок предупреждения, а рядом со слоем показывается текст ошибки."},
+     {"x":56,"y":46,"t":"Keyframe","d":"Основа для работы выражения: inertial bounce срабатывает именно после последнего ключевого кадра."},
+     {"x":67,"y":19,"t":"Индикатор текущего времени (CTI)","d":"Текущее время. Внутри выражения <code>time</code> возвращает именно это значение (в секундах)."}]
+    </script>
+  </div>
+
+  <h3>Автоматика Duik Bassel</h3>
+  <p>Раздел <b>Automation</b> в Duik Bassel предлагает готовые инструменты для физического движения. Они работают на выражениях, а их параметры настраиваются в панели <b>Effect Controls</b>.</p>
+  <div class="grid c4">
+    <div class="feature"><div class="ic">≋</div><h4>Spring</h4><p>Заставляет объект следовать за движением родителя с запаздыванием по законам инерции и пружины (антенна, ухо, волосы).</p></div>
+    <div class="feature"><div class="ic">◠</div><h4>Swing</h4><p>Маятникообразное качание.</p></div>
+    <div class="feature"><div class="ic">∿</div><h4>Wiggle</h4><p>Управляемое случайное движение.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Wheel</h4><p>Автоматически вращает колесо в соответствии с перемещением.</p></div>
+  </div>
+
+  <h3>Плагин Newton</h3>
+  <p><strong>Newton</strong> (компания Motion Boutique) — коммерческий <b>плагин 2D-физической симуляции</b> для After Effects. Он превращает слои-фигуры и текстовые слои композиции в твёрдые тела и рассчитывает гравитацию, столкновения, трение и отскок. Для каждого тела задаётся его тип:</p>
+  <div class="table-wrap"><div class="cap">Типы тел в плагине Newton</div>
+  <table><thead><tr><th>Тип</th><th>Поведение</th><th>Пример</th></tr></thead><tbody>
+    <tr><td><b>Dynamic</b></td><td>Подчиняется физике: падает, ударяется, отскакивает</td><td>Падающие буквы, камни</td></tr>
+    <tr><td><b>Static</b></td><td>Неподвижная стена, пол</td><td>Земля, стол, стена</td></tr>
+    <tr><td><b>Kinematic</b></td><td>Движется по ключевым кадрам и толкает остальные</td><td>Рука, поршень, вращающийся пропеллер</td></tr>
+    <tr><td><b>Dormant</b></td><td>Спит, пока в него не ударят</td><td>Костяшки домино, башня из стаканов</td></tr>
+  </tbody></table></div>
+  <p>Между телами также можно задавать различные <b>соединения (joints)</b> — дистанционное, шарнир, пружину, сварку. Результат симуляции возвращается в композицию как <b>обычные ключевые кадры</b> и затем может редактироваться вручную.</p>
+
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В самом After Effects тоже есть простые физические эффекты: <b>CC Ball Action</b> разбивает изображение на шарики и рассыпает их, <b>Shatter</b> («Разбить») разбивает изображение на 3D-осколки и разбрасывает их под действием гравитации, а <b>Particle Playground</b> позволяет воздействовать на частицы гравитацией и преградами.</p></div>
+
+  <div class="callout info"><span class="ct">Современные средства</span><p>В 3D и средах реального времени физика доступна «из коробки»: <b>Blender</b> – Rigid Body, Cloth, Soft Body, Mantaflow; <b>Cinema 4D</b> – Dynamics/Simulation (теги Rigid Body, Collider Body); <b>Maya</b> – Bullet, nCloth, nParticles; <b>Houdini</b> – RBD, Vellum, FLIP; <b>Unity</b> – компоненты Rigidbody и Collider; <b>Unreal Engine</b> – Chaos Physics. В 2D веб- и мобильной анимации <b>Rive</b> и «пружинные» анимации в CSS/JS (например, интерфейсы iOS) основаны именно на модели «пружина — затухание».</p></div>
+
+  <div class="w-kbd" data-title="Горячие клавиши AE для физической анимации"><script type="application/json">
+  [{"k":"Alt+Click","d":"По секундомеру: добавить/убрать выражение у свойства"},
+   {"k":"Alt+Shift+=","d":"Добавить выражение к выбранному свойству (Add Expression)"},
+   {"k":"E E","d":"Показать все выражения на слое"},
+   {"k":"U","d":"Показать анимированные свойства (с ключевыми кадрами)"},
+   {"k":"F9","d":"Easy Ease для выбранных ключевых кадров"},
+   {"k":"Shift+F3","d":"Включить/выключить Graph Editor"},
+   {"k":"P","d":"Показать свойство Position"},
+   {"k":"R","d":"Показать свойство Rotation"},
+   {"k":"Ctrl+D","d":"Копировать слой (Duplicate)"}]
+  </script></div>
+
+  <div class="callout note"><span class="ct">Цитата</span><p>«Анимация может объяснить всё, что способен представить человеческий разум». – Уолт Дисней. А знание законов физики делает это воображение убедительным для зрителя.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Закрепление</h2>
+  <div class="w-match" data-title="Понятие и формула"><script type="application/json">
+  [["Impuls","p = m·v"],["Nyutonning 2-qonuni","F = m·a"],["Закон Гука","F = −k·x"],["Высота следующего отскока","h′ = e²·h"],["Качение без проскальзывания","θ = s / r"],["Затухающие колебания","A·e^(−λt)·sin(ωt)"],["Explicit Euler","x += v·Δt; v += a·Δt"],["Сила трения","F = μ·N"]]
+  </script></div>
+  <div class="w-match" data-title="Инструмент Newton / Duik и его задача"><script type="application/json">
+  [["Dynamic","Подчиняется физике"],["Static","Неподвижный пол или стена"],["Kinematic","Движется по ключевым кадрам и толкает остальные"],["Dormant","Спит, пока в него не ударят"],["Duik Spring","Следование антенны, уха, волос"],["Duik Wheel","Вращение колеса в соответствии с перемещением"]]
+  </script></div>
+  <div class="w-order" data-title="Один шаг симуляции rigid body"><script type="application/json">
+  ["Собрать силы (гравитация, пружина, ветер)","Вычислить ускорение: a = F/m","Проинтегрировать скорость и позицию (Δt)","Обнаружить столкновения (broad → narrow phase)","Исправить проникновение и применить импульс (e, μ)","Записать результат в кадр и перейти к следующему шагу"]
+  </script></div>
+  <div class="w-order" data-title="Создание прыгающего мяча по расчёту"><script type="application/json">
+  ["Выбрать коэффициент восстановления e (например, 0,7)","Рассчитать высоты отскоков: H, H·e², H·e⁴ …","Рассчитать длительности: T, T·e, T·e² …","Определить кадры касания земли и верхней точки","В Position выполнить Separate Dimensions и расставить ключевые кадры Y","Дать Easy Ease вверху и резкий излом внизу","Добавить squash and stretch"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+  <h2>Итоговый тест</h2>
+  <div class="w-quiz" data-title="Итоговый тест — 12 вопросов"><script type="application/json">
+  [
+   {"q":"Почему анимация на основе физики считается основой убедительной анимации?","o":["Зритель знает физические закономерности по повседневному опыту и сразу замечает их нарушение","Потому что симуляция всегда быстрее ручной анимации","Потому что рендерить могут только физические движки","Потому что в мультфильмах законы физики всегда соблюдаются точно"],"a":0,"e":"Зритель пользуется не формулами, а опытом — он чувствует неверное движение, даже не умея сказать, что не так."},
+   {"q":"Какому закону соответствует то, что движение не должно начинаться и прекращаться мгновенно (ease in/out, follow through)?","o":["Первый закон Ньютона (инерция)","Третий закон Ньютона","Закон Гука","Сохранение импульса"],"a":0,"e":"Инерция: тело стремится сохранить своё состояние, чтобы изменить его, нужны время и сила."},
+   {"q":"Почему траектория тела, брошенного горизонтально, — парабола?","o":["Оно движется равномерно по горизонтали и равноускоренно по вертикали","Оно движется равномерно в обоих направлениях","Сопротивление воздуха искривляет его","Тело движется, вращаясь"],"a":0,"e":"x ~ t, y ~ t² — такая зависимость даёт параболу."},
+   {"q":"Если e = 0,8, сколько процентов от первого составляет высота второго отскока?","o":["64%","80%","40%","89%"],"a":0,"e":"h′ = e²·h = 0,64·h."},
+   {"q":"Если e = 0,8, сколько процентов от первого составляет длительность второго отскока?","o":["80%","64%","40%","100%"],"a":0,"e":"Время в воздухе линейно зависит от скорости: T′ = e·T."},
+   {"q":"Какой признак НЕ характерен для анимации тяжёлого объекта?","o":["Сильный squash and stretch и много отскоков","Медленное начало движения","Дрожание камеры и пыль при приземлении","Низкий отскок или его отсутствие"],"a":0,"e":"Сильный squash и много отскоков — признаки лёгкого упругого объекта (таблица 9.2)."},
+   {"q":"Если колесо радиусом 100 px сместилось на 628 px, примерно на сколько градусов оно должно повернуться?","o":["360°","180°","628°","90°"],"a":0,"e":"628 / (2π·100) ≈ 1 оборот = 360°."},
+   {"q":"Что регулирует параметр <code>decay</code> в выражении затухающих колебаний?","o":["Как быстро затухают колебания","Частоту колебаний","Начальную амплитуду","Направление колебаний"],"a":0,"e":"Деление на Math.exp(decay*time) уменьшает амплитуду по экспоненте."},
+   {"q":"Каков главный недостаток метода Эйлера?","o":["При большом Δt он неточен и неустойчив (пружина «взрывается»)","Считает очень медленно","Работает только в 3D","Не умеет вычислять скорость"],"a":0,"e":"Эйлер быстр и прост, но его ошибка растёт с Δt, и энергия «добавляется»."},
+   {"q":"Выражение из интернета выдало ошибку в CC 2018 из-за <code>let</code>. Что делать?","o":["Заменить <code>let</code>/<code>const</code> на <code>var</code>, а стрелочные функции — на обычные","Перенести выражение на Opacity","Увеличить fps композиции","Смягчить выражение с помощью <kbd>F9</kbd>"],"a":0,"e":"Движок ExtendScript в CC 2018 основан на ES3 — он не понимает современный синтаксис."},
+   {"q":"Какой тип тела в плагине Newton неподвижен, пока в него не ударят?","o":["Dormant","Static","Kinematic","Dynamic"],"a":0,"e":"Dormant — «спящее»; после удара ведёт себя как Dynamic. Static не двигается никогда."},
+   {"q":"Какой инструмент Duik Bassel создаёт запаздывающее следование антенны или уха за движением родителя?","o":["Spring","Wheel","Swing","Wiggle"],"a":0,"e":"Spring — следование на основе законов инерции и пружины."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Контрольные вопросы</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Почему важна анимация на основе физики? Чем отличается создание вручную от создания симуляцией?</summary><div class="acc-body"><p>Зритель знает физические закономерности по повседневному опыту; если их нарушить, он сразу заметит ошибку. Поэтому построение движения в соответствии с реальными физическими законами — основа убедительной анимации. При ручном (по ключевым кадрам) способе аниматор, зная законы, сам строит движение — полный художественный контроль; при симуляции движение рассчитывает программа — удобно для сложного, многотельного движения. На практике применяют оба способа вместе: основные, характерные движения — вручную, вторичные (волосы, одежда, висящие предметы, падающие вещи) — симуляцией или выражениями.</p></div></details>
+    <details class="qa"><summary>Как три закона Ньютона проявляются в анимации?</summary><div class="acc-body"><p><b>1-й закон (инерция):</b> движение не начинается и не прекращается мгновенно — follow through, ease in/out. <b>2-й закон (F = m·a):</b> тяжёлый объект медленно разгоняется и медленно останавливается, лёгкий — наоборот. <b>3-й закон (действие и противодействие):</b> при прыжке нога отталкивается от земли; при столкновении воздействие испытывают оба тела; при выстреле оружие отдаёт назад.</p></div></details>
+    <details class="qa"><summary>Почему траектория брошенного тела имеет форму параболы?</summary><div class="acc-body"><p>Если не учитывать сопротивление воздуха, тело движется равномерно по горизонтали (x = v·t) и равноускоренно по вертикали (y = v₀t − ½gt²) с ускорением g ≈ 9,8 м/с². Поскольку одна координата зависит от квадрата времени, путь — парабола. В After Effects это требует соединить ключевые кадры Position изогнутым путём Безье и дать вертикальной составляющей замедление вверху и ускорение внизу.</p></div></details>
+    <details class="qa"><summary>Сравните анимационные особенности тяжёлых и лёгких объектов.</summary><div class="acc-body"><p>Лёгкий объект (шарик, пёрышко): начинает движение быстро, почти мгновенно; останавливается быстро, с множеством колебаний; отскакивает высоко и много раз; сильный squash and stretch; слабое воздействие на окружение; чувствителен к сопротивлению воздуха. Тяжёлый объект (ящик, камень): начинает движение медленно, с заметной подготовкой; останавливается после долгого скольжения или резко, без колебаний; отскакивает низко или совсем не отскакивает; squash очень слабый; сильное воздействие на окружение — сотрясение, пыль, дрожание камеры.</p></div></details>
+    <details class="qa"><summary>Что такое коэффициент восстановления и как он влияет на высоту следующего отскока?</summary><div class="acc-body"><p>Коэффициент восстановления e — отношение скорости после столкновения к скорости до него (0 — неупругое, 1 — абсолютно упругое; баскетбольный мяч ≈ 0,75–0,85, мокрая глина ≈ 0). Высота следующего отскока равна e² от предыдущей, а время между отскоками сокращается в e раз. Например, при e = 0,7 второй отскок составляет ~49% от первого.</p></div></details>
+    <details class="qa"><summary>Как выражается условие качения без проскальзывания?</summary><div class="acc-body"><p>Пройденный путь = угол поворота (в радианах) × радиус, то есть θ = s/r. В градусах: θ = s/(2πr)·360. В After Effects на Rotation записывается выражение <code>(transform.position[0] / (Math.PI * 2 * radius)) * 360</code>. Если условие не выполняется, колесо выглядит так, будто вращается на месте или скользит.</p></div></details>
+    <details class="qa"><summary>Запишите формулу затухающих колебаний и объясните её параметры.</summary><div class="acc-body"><p>x(t) = A·e^(−λt)·sin(ωt). A — начальная амплитуда, λ — коэффициент затухания (как быстро затухают колебания), ω — угловая частота (ω = 2πf). Модель пружины — это закон Гука F = −k·x с добавленным трением. Выражение AE: <code>amp * Math.sin(freq * time * 2 * Math.PI) / Math.exp(decay * time)</code>. Эта формула — основа выражения inertial bounce.</p></div></details>
+    <details class="qa"><summary>В чём преимущество и недостаток метода Эйлера?</summary><div class="acc-body"><p>Преимущество — самый простой и быстрый: на каждом шаге v = v + a·Δt, x = x + v·Δt. Недостаток — при больших шагах по времени он неточен и неустойчив, например пружина «взрывается» (энергия искусственно растёт). Поэтому в игровых и симуляционных движках применяют полунеявный Эйлер (symplectic Euler), Верле и Рунге–Кутта.</p></div></details>
+    <details class="qa"><summary>Какие движения создают инструменты Spring и Swing в Duik Bassel?</summary><div class="acc-body"><p>Spring заставляет объект следовать за движением родителя с запаздыванием по законам инерции и пружины (антенна, ухо, волосы). Swing — маятникообразное качание. В разделе Automation есть также Wiggle (управляемое случайное движение) и Wheel (вращение колеса в соответствии с перемещением). Они работают на выражениях, параметры настраиваются в панели Effect Controls.</p></div></details>
+    <details class="qa"><summary>Какие типы тел существуют в плагине Newton?</summary><div class="acc-body"><p>Dynamic — подчиняется физике; Static — неподвижная стена, пол; Kinematic — движется по ключевым кадрам и толкает остальные; Dormant — спит, пока в него не ударят. Между телами задаются соединения (дистанционное, шарнир, пружина, сварка). Результат возвращается в композицию как обычные ключевые кадры.</p></div></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>Итоги</h2>
+  <div class="takeaways">
+    <div><b>Опыт — судья</b>Зритель чувствует физику: если закон нарушен, движение выглядит «ложным». Мультяшная физика — тоже осознанное нарушение правила.</div>
+    <div><b>Ньютон — три правила</b>Инерция → ease и follow through; F = m·a → масса проявляется в характере движения; действие = противодействие → толчок, отдача, столкновение.</div>
+    <div><b>Парабола и spacing</b>Брошенное тело: X равномерно, Y ускоренно; кадры частые вверху и редкие внизу.</div>
+    <div><b>Правило e² и e</b>Высота следующего отскока h·e², длительность T·e — отскок можно анимировать по расчёту.</div>
+    <div><b>Качение = s / r</b>Если угол колеса привязан к расстоянию, проскальзывание исчезает; в AE достаточно одного выражения.</div>
+    <div><b>Пружина и затухание</b>A·e^(−λt)·sin(ωt) — общая формула для антенны, маятника, inertial bounce и «пружинных» анимаций интерфейса.</div>
+    <div><b>Δt и интегрирование</b>Эйлер прост, но неустойчив; symplectic Euler, Верле и RK4 устойчивее — их используют игровые движки.</div>
+    <div><b>Три способа в AE</b>Выражения (дёшево, гибко), Duik Bassel Automation (готовые Spring/Swing/Wheel), Newton (полноценная 2D rigid body).</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function pal(){ var cs=getComputedStyle(document.body); function g(n,d){ var v=cs.getPropertyValue(n).trim(); return v||d; }
+    return {ac:g('--accent','#FF5470'),ac2:g('--accent-2','#FF9DAD'),tx:g('--text','#ECEEF6'),t2:g('--text-2','#B4B9CC'),mu:g('--muted','#7D8399'),ln:g('--line-2','rgba(255,255,255,.18)'),ln1:g('--line','rgba(255,255,255,.1)'),bg:g('--bg-2','#11141F'),ok:g('--ok','#3DDC97'),warn:g('--warn','#FFC145'),info:g('--info','#52B6FF'),bad:g('--bad','#FF6B7A')}; }
+  function Stage(id, ratio, minH){
+    var cv=$(id); if(!cv) return null; var ctx=cv.getContext('2d'); var o={cv:cv,ctx:ctx,w:0,h:0,draw:null};
+    function fit(){ var w=Math.max(260, cv.parentNode.clientWidth||300); if(w===o.w) return; var h=Math.max(minH||180, Math.round(w*ratio)); var d=window.devicePixelRatio||1;
+      cv.width=Math.round(w*d); cv.height=Math.round(h*d); cv.style.height=h+'px'; ctx.setTransform(d,0,0,d,0,0); o.w=w; o.h=h; if(o.draw) o.draw(); }
+    o.fit=fit; fit();
+    if(window.ResizeObserver) new ResizeObserver(function(){ fit(); }).observe(cv.parentNode); else window.addEventListener('resize',fit);
+    return o;
+  }
+  function Loop(root, step){
+    var on=false, raf=0, last=0, vis=false;
+    function frame(t){ raf=0; if(!on||!vis||document.hidden){ last=0; return; } var dt=last?Math.min(0.05,(t-last)/1000):0; last=t; step(dt); if(on) raf=requestAnimationFrame(frame); }
+    function kick(){ if(on&&vis&&!document.hidden&&!raf){ last=0; raf=requestAnimationFrame(frame); } }
+    if(window.IntersectionObserver){ new IntersectionObserver(function(es){ vis=es[0].isIntersecting; kick(); }).observe(root); } else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    return {play:function(){ on=true; kick(); }, pause:function(){ on=false; }, isOn:function(){ return on; }};
+  }
+  function playBtn(btn, loop, onPlay){ function sync(){ btn.textContent=loop.isOn()?'❚❚ Пауза':'▶ Пуск'; }
+    btn.addEventListener('click',function(){ if(loop.isOn()) loop.pause(); else { if(onPlay) onPlay(); loop.play(); } sync(); }); return sync; }
+  function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function f(n,d){ return (+n).toFixed(d==null?2:d); }
+  function chips(el, arr){ el.innerHTML=arr.map(function(a){ return '<span class="chip">'+a+'</span>'; }).join(''); }
+
+  /* Nusxa olish tugmalari */
+  Array.prototype.forEach.call(document.querySelectorAll('.m09-code .cp'),function(b){
+    b.addEventListener('click',function(){ var t=b.parentNode.querySelector('pre').innerText;
+      try{ if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ if(window.KG&&KG.toast) KG.toast('✓ Скопировано'); }).catch(function(){}); }catch(e){} });
+  });
+
+  /* 9.1-rasm: koptok animatsiyasi */
+  (function(){
+    var b=$('m09-fig91-b'), btn=$('m09-fig91-go'); if(!b) return;
+    var G=290, e=0.7, xs=[40], ws=[], hs=[], ts=[], w=260, h=240, T=0.9;
+    for(var i=0;i<5;i++){ ws.push(w); hs.push(h); ts.push(T); xs.push(xs[i]+w); w*=e; h*=e*e; T*=e; }
+    var total=ts.reduce(function(a,c){return a+c;},0), raf=0, t0=0;
+    function pos(t){ var acc=0; for(var i=0;i<5;i++){ if(t<=acc+ts[i]){ var s=(t-acc)/ts[i]; return [xs[i]+ws[i]*s, G-4*hs[i]*s*(1-s)]; } acc+=ts[i]; } return [xs[5],G]; }
+    function fr(now){ if(!t0) t0=now; var t=(now-t0)/1000; var p=pos(Math.min(t,total)); b.setAttribute('cx',p[0].toFixed(1)); b.setAttribute('cy',(p[1]-11).toFixed(1)); if(t<total) raf=requestAnimationFrame(fr); else { raf=0; btn.textContent='▶ Пуск'; } }
+    btn.addEventListener('click',function(){ if(raf) cancelAnimationFrame(raf); t0=0; btn.textContent='… идёт'; raf=requestAnimationFrame(fr); });
+  })();
+
+  /* Otilgan jism */
+  (function(){
+    var S=Stage('m09-proj-cv',0.62,220); if(!S) return; var root=$('m09-proj');
+    var vI=$('m09-proj-v'), aI=$('m09-proj-a'), g=9.81, t=0, flying=false, rd=$('m09-proj-r');
+    function P(){ var v=+vI.value, a=+aI.value*Math.PI/180; var T=2*v*Math.sin(a)/g; return {v:v,a:a,vx:v*Math.cos(a),vy:v*Math.sin(a),T:T,R:v*Math.cos(a)*T,H:Math.pow(v*Math.sin(a),2)/(2*g)}; }
+    function draw(){ var c=S.ctx, W=S.w, H=S.h, C=pal(), p=P(); c.clearRect(0,0,W,H);
+      var Rm=16*16/g, Hm=16*16/(2*g); var sc=Math.min((W-70)/Rm,(H-70)/Hm); var ox=46, oy=H-30;
+      function X(x){return ox+x*sc;} function Y(y){return oy-y*sc;}
+      c.strokeStyle=C.ln; c.lineWidth=2; c.beginPath(); c.moveTo(20,oy); c.lineTo(W-10,oy); c.moveTo(ox,oy+6); c.lineTo(ox,14); c.stroke();
+      var stepM=Math.pow(10,Math.floor(Math.log(Rm/4)/Math.LN10)); var bar=stepM*sc; c.fillStyle=C.mu; c.font='12px Segoe UI,sans-serif'; c.fillRect(W-20-bar,H-12,bar,3); c.textAlign='right'; c.fillText(stepM+' m',W-20,H-16);
+      c.setLineDash([5,5]); c.strokeStyle=C.mu; c.lineWidth=1.5; c.beginPath(); for(var i=0;i<=60;i++){ var tt=p.T*i/60; var x=p.vx*tt, y=p.vy*tt-0.5*g*tt*tt; if(i) c.lineTo(X(x),Y(y)); else c.moveTo(X(x),Y(y)); } c.stroke(); c.setLineDash([]);
+      var tc=flying?t:p.T*0.0, n=Math.floor(tc/0.1+1e-9);
+      for(var k=0;k<=n;k++){ var tk=k*0.1; if(tk>p.T) break; var xk=p.vx*tk, yk=p.vy*tk-0.5*g*tk*tk; c.fillStyle=C.ac; c.globalAlpha=.35; c.beginPath(); c.arc(X(xk),Y(yk),5,0,7); c.fill(); c.globalAlpha=1;
+        c.strokeStyle=C.info; c.lineWidth=2; c.beginPath(); c.moveTo(X(xk),oy+2); c.lineTo(X(xk),oy+10); c.stroke();
+        c.strokeStyle=C.warn; c.beginPath(); c.moveTo(ox-10,Y(yk)); c.lineTo(ox-2,Y(yk)); c.stroke(); }
+      var tb=Math.min(tc,p.T), bx=p.vx*tb, by=Math.max(0,p.vy*tb-0.5*g*tb*tb), vy=p.vy-g*tb;
+      c.fillStyle=C.ac; c.beginPath(); c.arc(X(bx),Y(by),9,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke();
+      var vs=sc*0.12; c.lineWidth=2.5; c.strokeStyle=C.info; c.beginPath(); c.moveTo(X(bx),Y(by)); c.lineTo(X(bx)+p.vx*vs,Y(by)); c.stroke();
+      c.strokeStyle=C.warn; c.beginPath(); c.moveTo(X(bx),Y(by)); c.lineTo(X(bx),Y(by)-vy*vs); c.stroke();
+      c.textAlign='left'; c.fillStyle=C.info; c.fillText('vx = '+f(p.vx,1)+' (постоянная)',12,18); c.fillStyle=C.warn; c.fillText('vy = '+f(vy,1)+' м/с',12,34);
+      chips(rd,['Время полёта '+f(p.T,2)+' s','Дальность '+f(p.R,1)+' m','Высота '+f(p.H,1)+' m','Скорость ×'+f(speed(),1)]);
+    }
+    function speed(){ var p=P(); return Math.max(1,p.T/3); }
+    S.draw=draw;
+    var L=Loop(root,function(dt){ t+=dt*speed(); if(t>=P().T){ t=P().T; L.pause(); $('m09-proj-go').textContent='▶ Бросить'; } draw(); });
+    $('m09-proj-go').addEventListener('click',function(){ t=0; flying=true; L.play(); });
+    $('m09-proj-rs').addEventListener('click',function(){ L.pause(); t=0; flying=false; $('m09-proj-go').textContent='▶ Бросить'; draw(); });
+    vI.oninput=function(){ $('m09-proj-vo').textContent=vI.value+' м/с'; if(!L.isOn()){ flying=false; } draw(); };
+    aI.oninput=function(){ $('m09-proj-ao').textContent=aI.value+'°'; if(!L.isOn()){ flying=false; } draw(); };
+    Array.prototype.forEach.call($('m09-proj-g').children,function(b){ b.onclick=function(){ Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);}); g=+b.dataset.g; flying=false; t=0; draw(); }; });
+    draw();
+  })();
+
+  /* Massa: sharcha va sandiq */
+  (function(){
+    var S=Stage('m09-mass-cv',0.58,220); if(!S) return; var root=$('m09-mass');
+    var air=$('m09-mass-air'), fx=$('m09-mass-fx'), sqI=$('m09-mass-sq'), rd=$('m09-mass-r');
+    var H0=3, objs, dust=[], shake=0, time=0, land={};
+    function reset(){ objs=[{n:'ball',y:H0,v:0,e:0.8,sq:0,done:false},{n:'box',y:H0,v:0,e:0.1,sq:0,done:false}]; dust=[]; shake=0; time=0; land={}; }
+    reset();
+    function step(dt){ var sub=6, h=dt/sub; for(var s=0;s<sub;s++){ time+=h; objs.forEach(function(o){ if(o.done) return; var a=-9.8; if(o.n==='ball'&&air.checked) a+= -2.6*o.v; o.v+=a*h; o.y+=o.v*h;
+        if(o.y<=0){ o.y=0; var vi=-o.v; if(!land[o.n]) land[o.n]=time; o.v=o.e*vi; o.sq=Math.min(.45,vi*.06);
+          if(o.n==='box'&&vi>1){ shake=fx.checked?10:0; if(fx.checked) for(var k=0;k<26;k++){ var sd=k%2?1:-1; dust.push({x:sd*(0.3+Math.random()*.1),y:0.02,vx:sd*(0.6+Math.random()*1.6),vy:Math.random()*0.9,l:0.9+Math.random()*.5,a:0,r:3+Math.random()*5}); } }
+          if(o.v<0.25){ o.v=0; o.done=true; } } }); }
+      objs.forEach(function(o){ o.sq*=Math.exp(-dt*18); });
+      shake*=Math.exp(-dt*9); if(shake<.2) shake=0;
+      dust.forEach(function(d){ d.a+=dt; d.x+=d.vx*dt; d.y+=d.vy*dt; d.vx*=Math.exp(-dt*2.5); d.vy*=Math.exp(-dt*2); }); dust=dust.filter(function(d){return d.a<d.l;});
+      draw(); if(objs[0].done&&objs[1].done&&!dust.length&&!shake){ L.pause(); $('m09-mass-go').textContent='▶ Бросить'; }
+    }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var gy=H-34, sc=(gy-40)/H0;
+      c.save(); if(shake) c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+      c.strokeStyle=C.ln; c.lineWidth=3; c.beginPath(); c.moveTo(10,gy); c.lineTo(W-10,gy); c.stroke();
+      var bx=W*0.3, kx=W*0.7; var b=objs[0], k=objs[1];
+      var r=16, st=sqI.checked; var sy=1, sx=1; if(st){ var sp=Math.min(.35,Math.abs(b.v)*.03); sy=1+sp-b.sq; sx=1/Math.max(.5,sy); }
+      c.save(); c.translate(bx, gy-b.y*sc-r*sy); c.scale(sx,sy); c.fillStyle=C.ac; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.arc(-5,-6,5,0,7); c.fill(); c.restore();
+      var bw=70, bh=56, ky=gy-k.y*sc-bh; c.fillStyle='#8B5A2B'; rr(c,kx-bw/2,ky,bw,bh,6); c.fill(); c.strokeStyle='#5C3A1A'; c.lineWidth=3; c.stroke(); c.beginPath(); c.moveTo(kx-bw/2,ky); c.lineTo(kx+bw/2,ky+bh); c.moveTo(kx+bw/2,ky); c.lineTo(kx-bw/2,ky+bh); c.stroke();
+      dust.forEach(function(d){ c.globalAlpha=Math.max(0,.55*(1-d.a/d.l)); c.fillStyle=C.mu; c.beginPath(); c.arc(kx+d.x*sc*0.9+ (d.x>0?bw/2-20:-bw/2+20), gy-d.y*sc, d.r*(1+d.a*2), 0, 7); c.fill(); }); c.globalAlpha=1;
+      c.restore();
+      c.fillStyle=C.t2; c.font='13px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText('Шарик · 0,1 кг',bx,H-12); c.fillText('Ящик · 40 кг',kx,H-12);
+      c.textAlign='left'; c.fillStyle=C.mu; c.fillText('h = '+H0+' m',12,24);
+      var s='Время приземления — шарик: '+(land.ball?f(land.ball,2)+' s':'…')+', ящик: '+(land.box?f(land.box,2)+' s':'…'); rd.textContent=s;
+    }
+    S.draw=draw; var L=Loop(root,step);
+    $('m09-mass-go').addEventListener('click',function(){ reset(); $('m09-mass-go').textContent='… падает'; L.play(); });
+    air.onchange=function(){ reset(); draw(); }; draw();
+  })();
+
+  /* Sakrovchi koptok */
+  (function(){
+    var S=Stage('m09-bounce-cv',0.66,240); if(!S) return; var root=$('m09-bounce');
+    var eI=$('m09-bounce-e'), gI=$('m09-bounce-g'), kI=$('m09-bounce-k'), vI=$('m09-bounce-v'), trI=$('m09-bounce-tr'), sqI=$('m09-bounce-sq'), rd=$('m09-bounce-r');
+    var Wm=8, H0=4.2, R=0.16, b, trail, apex, hits, rest, simT;
+    function reset(){ b={x:0.5,y:H0+R,vx:+vI.value,vy:0,sq:0,up:false}; trail=[]; apex=[]; hits=[]; rest=0; simT=0; }
+    reset();
+    function step(dt){ var e=+eI.value, g=+gI.value, k=+kI.value; var n=8, h=dt/n;
+      for(var i=0;i<n;i++){ simT+=h; var sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy); var ax=-k*sp*b.vx*0.3, ay=-g-k*sp*b.vy*0.3; var pvy=b.vy;
+        b.vx+=ax*h; b.vy+=ay*h; b.x+=b.vx*h; b.y+=b.vy*h;
+        if(pvy>0&&b.vy<=0&&b.up){ apex.push(b.y-R); b.up=false; }
+        if(b.y<R){ b.y=R; if(b.vy<0){ var vi=-b.vy; b.vy=e*vi; b.sq=Math.min(.5,vi*.07); b.vx*=0.985; hits.push(b.x); b.up=b.vy>0.15; if(b.vy<0.12) b.vy=0; } }
+        if(b.x>Wm-R){ b.x=Wm-R; b.vx=-Math.abs(b.vx)*e; } if(b.x<R){ b.x=R; b.vx=Math.abs(b.vx)*e; }
+        if(b.y<=R+1e-4&&b.vy===0){ b.vx*=Math.exp(-h*1.5); } }
+      b.sq*=Math.exp(-dt*16);
+      if(trI.checked){ trail.push([b.x,b.y]); if(trail.length>1400) trail.shift(); }
+      if(b.y<=R+1e-3&&Math.abs(b.vy)<1e-6&&Math.abs(b.vx)<0.05){ rest+=dt; if(rest>1.6) reset(); }
+      draw();
+    }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var pad=34, gy=H-26; var sc=Math.min((W-pad-10)/Wm,(gy-16)/(H0+R*2+0.2));
+      function X(x){return pad+x*sc;} function Y(y){return gy-y*sc;}
+      c.font='11px Segoe UI,sans-serif'; c.fillStyle=C.mu; c.strokeStyle=C.ln1; c.lineWidth=1; c.textAlign='right';
+      for(var m=0;m<=Math.floor(H0);m++){ c.beginPath(); c.moveTo(pad,Y(m)); c.lineTo(X(Wm),Y(m)); c.stroke(); c.fillText(m+' m',pad-4,Y(m)+4); }
+      var e=+eI.value; c.setLineDash([3,4]); c.strokeStyle=C.ok; for(var n=0;n<6;n++){ var th=H0*Math.pow(e,2*n); if(th<0.03) break; c.beginPath(); c.moveTo(X(Wm)-46,Y(th)); c.lineTo(X(Wm),Y(th)); c.stroke(); } c.setLineDash([]);
+      c.strokeStyle=C.ln; c.lineWidth=3; c.beginPath(); c.moveTo(pad,gy); c.lineTo(X(Wm),gy); c.stroke();
+      if(trI.checked&&trail.length>1){ c.strokeStyle=C.ac; c.globalAlpha=.45; c.lineWidth=2; c.beginPath(); trail.forEach(function(p,i){ if(i) c.lineTo(X(p[0]),Y(p[1])); else c.moveTo(X(p[0]),Y(p[1])); }); c.stroke(); c.globalAlpha=1;
+        c.fillStyle=C.warn; hits.forEach(function(x){ c.beginPath(); c.ellipse(X(x),gy,6,2.5,0,0,7); c.fill(); }); }
+      var r=R*sc, sx=1, sy=1, ang=0; if(sqI.checked){ var sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy); var st=Math.min(.3,sp*.025); ang=Math.atan2(-b.vy,b.vx); sx=1+st; sy=1/(1+st); }
+      c.save(); c.translate(X(b.x),Y(b.y)); if(sqI.checked&&b.sq>.01){ c.translate(0,r*b.sq*0.9); c.scale(1+b.sq,1-b.sq); } else { c.rotate(ang); c.scale(sx,sy); }
+      c.fillStyle=C.ac; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.restore();
+      var vt=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
+      chips(rd,['t = '+f(simT,1)+' s','v = '+f(vt,1)+' м/с','Отскоков: '+hits.length]);
+      var tb='<div class="table-wrap" style="margin:6px 0 0;width:100%"><table style="font-size:.8rem"><thead><tr><th>n</th><th>Измерено</th><th>H·e²ⁿ</th></tr></thead><tbody>';
+      for(var i=0;i<Math.min(5,apex.length);i++){ var th2=H0*Math.pow(e,2*(i+1)); tb+='<tr><td>'+(i+2)+'</td><td>'+f(apex[i],2)+' м</td><td>'+f(th2,2)+' м</td></tr>'; }
+      tb+='</tbody></table></div>'; rd.insertAdjacentHTML('beforeend',tb);
+    }
+    S.draw=draw; var L=Loop(root,step); var sync=playBtn($('m09-bounce-pl'),L);
+    $('m09-bounce-rs').addEventListener('click',function(){ reset(); if(!L.isOn()){ L.play(); sync(); } draw(); });
+    function lab(){ $('m09-bounce-eo').textContent=f(eI.value,2); $('m09-bounce-go').textContent=f(gI.value,1)+' м/с²'; $('m09-bounce-ko').textContent=f(kI.value,2); $('m09-bounce-vo').textContent=f(vI.value,1)+' м/с'; }
+    [eI,gI,kI].forEach(function(i){ i.oninput=function(){ lab(); draw(); }; }); vI.oninput=function(){ lab(); }; eI.onchange=function(){ reset(); draw(); };
+    Array.prototype.forEach.call($('m09-bounce-pre').children,function(bt){ bt.onclick=function(){ eI.value=bt.dataset.e; lab(); reset(); if(!L.isOn()){ L.play(); sync(); } draw(); }; });
+    lab(); draw(); if(!RM){ L.play(); sync(); }
+  })();
+
+  /* 1D toʻqnashuv */
+  (function(){
+    var S=Stage('m09-coll-cv',0.56,230); if(!S) return; var root=$('m09-coll');
+    var m1I=$('m09-coll-m1'), m2I=$('m09-coll-m2'), eI=$('m09-coll-e'), rd=$('m09-coll-r');
+    var st, Wm=10, V=2.5;
+    function rad(m){ return 0.32*Math.cbrt(m); }
+    function reset(){ var m1=+m1I.value,m2=+m2I.value; st={x1:1+rad(m1),x2:5.4,v1:V,v2:0,hit:false,t:0,m1:m1,m2:m2,e:+eI.value}; st.p0=m1*V; st.E0=.5*m1*V*V; }
+    reset();
+    function step(dt){ st.t+=dt; st.x1+=st.v1*dt; st.x2+=st.v2*dt; var r1=rad(st.m1), r2=rad(st.m2);
+      if(!st.hit&&st.x2-st.x1<=r1+r2){ var m1=st.m1,m2=st.m2,e=st.e,u1=st.v1,u2=st.v2; st.v1=(m1*u1+m2*u2-m2*e*(u1-u2))/(m1+m2); st.v2=(m1*u1+m2*u2+m1*e*(u1-u2))/(m1+m2); st.hit=true; st.x1=st.x2-r1-r2; }
+      draw(); if(st.t>4.5||(st.x1<-1&&st.x2>Wm+1)||(st.x1>Wm+1)){ L.pause(); $('m09-coll-go').textContent='▶ Ударить'; } }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var sc=(W-20)/Wm, ty=H*0.36; function X(x){return 10+x*sc;}
+      c.strokeStyle=C.ln; c.lineWidth=2; c.beginPath(); c.moveTo(10,ty+rad(5)*sc+4); c.lineTo(W-10,ty+rad(5)*sc+4); c.stroke();
+      var r1=rad(st.m1)*sc, r2=rad(st.m2)*sc, base=ty+rad(5)*sc+4;
+      c.fillStyle=C.ac; c.beginPath(); c.arc(X(st.x1),base-r1,r1,0,7); c.fill(); c.fillStyle=C.info; c.beginPath(); c.arc(X(st.x2),base-r2,r2,0,7); c.fill();
+      c.fillStyle='#fff'; c.font='bold 12px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText('m₁',X(st.x1),base-r1+4); c.fillText('m₂',X(st.x2),base-r2+4);
+      function arrow(x,y,v,col){ if(Math.abs(v)<.01) return; var L2=v*sc*0.35; c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2.5; c.beginPath(); c.moveTo(x,y); c.lineTo(x+L2,y); c.stroke(); c.beginPath(); c.moveTo(x+L2,y); c.lineTo(x+L2-Math.sign(L2)*8,y-5); c.lineTo(x+L2-Math.sign(L2)*8,y+5); c.fill(); }
+      arrow(X(st.x1),base-2*r1-12,st.v1,C.ac); arrow(X(st.x2),base-2*r2-12,st.v2,C.info);
+      var p1=st.m1*st.v1, p2=st.m2*st.v2, E=.5*st.m1*st.v1*st.v1+.5*st.m2*st.v2*st.v2;
+      var by=H*0.62, bh=H*0.3, bw=Math.min(46,W*0.08), max=Math.max(st.p0,1e-6);
+      function bar(x,lbl,parts,ref){ c.fillStyle=C.ln1; c.fillRect(x,by,bw,bh); var y=by+bh; parts.forEach(function(pt){ var hh=Math.max(0,pt[0])/ref*bh*0.9; c.fillStyle=pt[1]; c.fillRect(x,y-hh,bw,hh); y-=hh; }); c.fillStyle=C.t2; c.font='12px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText(lbl,x+bw/2,by+bh+14); }
+      var x0=W*0.12; bar(x0,'p oldin',[[st.p0,C.ac]],max); bar(x0+bw+18,'p hozir',[[Math.max(0,p1),C.ac],[Math.max(0,p2),C.info]],max);
+      bar(W*0.55,'E oldin',[[st.E0,C.ac]],st.E0); bar(W*0.55+bw+18,'E hozir',[[.5*st.m1*st.v1*st.v1,C.ac],[.5*st.m2*st.v2*st.v2,C.info]],st.E0);
+      if(p1<-0.01){ c.fillStyle=C.bad; c.font='11px Segoe UI,sans-serif'; c.textAlign='left'; c.fillText('p₁ < 0 (назад)',x0+2*bw+24,by+12); }
+      chips(rd,['v₁′ = '+f(st.v1,2)+' м/с','v₂′ = '+f(st.v2,2)+' м/с','Σp = '+f(p1+p2,2)+' (oldin '+f(st.p0,2)+')','E: '+Math.round(E/st.E0*100)+'%']);
+    }
+    S.draw=draw; var L=Loop(root,step);
+    $('m09-coll-go').addEventListener('click',function(){ reset(); $('m09-coll-go').textContent='… в движении'; L.play(); });
+    [['m1','m09-coll-m1o',' kg',1],['m2','m09-coll-m2o',' kg',1],['e','m09-coll-eo','',2]].forEach(function(a){ var i=$('m09-coll-'+a[0]); i.oninput=function(){ $(a[1]).textContent=f(i.value,a[3])+a[2]; if(!L.isOn()){ reset(); draw(); } }; });
+    draw();
+  })();
+
+  /* Ishqalanish */
+  (function(){
+    var S=Stage('m09-fric-cv',0.62,240); if(!S) return; var root=$('m09-fric'); var vI=$('m09-fric-v'), rd=$('m09-fric-r');
+    var lanes=[{n:'Muz',mu:0.1,c:'#7FD0FF'},{n:'Yogʻoch',mu:0.3,c:'#C98A55'},{n:'Gilam',mu:0.6,c:'#9C6ADE'}], t=0, g=9.8;
+    function stopT(l){ return +vI.value/(l.mu*g); } function stopS(l){ var v=+vI.value; return v*v/(2*l.mu*g); }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var v0=+vI.value; var Lm=stopS(lanes[0])*1.1+0.4; var sc=(W-30)/Lm; var lh=H*0.16;
+      lanes.forEach(function(l,i){ var y=12+i*(lh+6); c.fillStyle=l.c; c.globalAlpha=.18; rr(c,10,y,W-20,lh,8); c.fill(); c.globalAlpha=1; c.fillStyle=C.t2; c.font='12px Segoe UI,sans-serif'; c.textAlign='left'; c.fillText(l.n+'  μ='+l.mu,16,y+14);
+        var tt=Math.min(t,stopT(l)), x=0.2+v0*tt-0.5*l.mu*g*tt*tt; c.fillStyle=l.c; c.beginPath(); c.ellipse(15+x*sc,y+lh*0.62,12,8,0,0,7); c.fill(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=1.5; c.stroke();
+        c.strokeStyle=l.c; c.setLineDash([3,3]); c.beginPath(); c.moveTo(15+(0.2+stopS(l))*sc,y+4); c.lineTo(15+(0.2+stopS(l))*sc,y+lh-4); c.stroke(); c.setLineDash([]); });
+      var gy0=12+3*(lh+6)+14, gh=H-gy0-24, Tm=stopT(lanes[0]); var gx=40, gw=W-60;
+      c.strokeStyle=C.ln; c.lineWidth=1.5; c.beginPath(); c.moveTo(gx,gy0); c.lineTo(gx,gy0+gh); c.lineTo(gx+gw,gy0+gh); c.stroke();
+      c.fillStyle=C.mu; c.font='11px Segoe UI,sans-serif'; c.textAlign='right'; c.fillText('v',gx-6,gy0+10); c.fillText('t, с',gx+gw,gy0+gh+14);
+      lanes.forEach(function(l){ c.strokeStyle=l.c; c.lineWidth=2.5; c.beginPath(); c.moveTo(gx,gy0+gh-gh*0.95); c.lineTo(gx+stopT(l)/Tm*gw,gy0+gh); c.stroke(); });
+      var cx=gx+Math.min(t,Tm)/Tm*gw; c.strokeStyle=C.ac; c.lineWidth=1; c.beginPath(); c.moveTo(cx,gy0); c.lineTo(cx,gy0+gh); c.stroke();
+      chips(rd,lanes.map(function(l){ return l.n+': '+f(stopS(l),2)+' м · '+f(stopT(l),2)+' s'; }));
+    }
+    S.draw=draw; var L=Loop(root,function(dt){ t+=dt; if(t>stopT(lanes[0])+0.3){ L.pause(); $('m09-fric-go').textContent='▶ Толкнуть'; } draw(); });
+    $('m09-fric-go').addEventListener('click',function(){ t=0; $('m09-fric-go').textContent='… скользит'; L.play(); });
+    vI.oninput=function(){ $('m09-fric-vo').textContent=f(vI.value,1)+' м/с'; if(!L.isOn()) t=0; draw(); }; draw();
+  })();
+
+  /* Gʻildirak */
+  (function(){
+    var S=Stage('m09-wheel-cv',0.46,200); if(!S) return; var root=$('m09-wheel'); var kI=$('m09-wheel-k'), rI=$('m09-wheel-r'), ez=$('m09-wheel-ez'), rd=$('m09-wheel-rd');
+    var t=0, D=3, trace=[];
+    function pos(tt){ var s=Math.min(1,tt/D); return ez.checked? s*s*(3-2*s) : s; }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var r=+rI.value, k=+kI.value, gy=H-28, x0=r+16, x1=W-r-16, dist=x1-x0; var s=pos(t)*dist, cx=x0+s, th=k*s/r;
+      c.strokeStyle=C.ln; c.lineWidth=3; c.beginPath(); c.moveTo(6,gy); c.lineTo(W-6,gy); c.stroke();
+      c.fillStyle=C.mu; for(var x=10;x<W;x+=2*Math.PI*r/4){ c.fillRect(x,gy+4,2,6); }
+      if(trace.length>1){ c.strokeStyle=C.bad; c.setLineDash([4,4]); c.lineWidth=1.8; c.beginPath(); trace.forEach(function(p,i){ if(i) c.lineTo(p[0],p[1]); else c.moveTo(p[0],p[1]); }); c.stroke(); c.setLineDash([]); }
+      c.save(); c.translate(cx,gy-r); c.rotate(th); c.strokeStyle=C.tx; c.lineWidth=Math.max(4,r*0.16); c.beginPath(); c.arc(0,0,r-c.lineWidth/2,0,7); c.stroke(); c.lineWidth=2.5; c.strokeStyle=C.t2;
+      for(var i=0;i<6;i++){ c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(i*Math.PI/3)*(r-6),Math.sin(i*Math.PI/3)*(r-6)); c.stroke(); }
+      c.fillStyle=C.ac; c.beginPath(); c.arc(0,0,5,0,7); c.fill(); c.fillStyle=C.bad; c.beginPath(); c.arc(0,r-3,6,0,7); c.fill(); c.restore();
+      var px=cx-Math.sin(th)*(r-3), py=gy-r+Math.cos(th)*(r-3); if(!trace.length||Math.abs(trace[trace.length-1][0]-px)+Math.abs(trace[trace.length-1][1]-py)>1.5) trace.push([px,py]);
+      var deg=th*180/Math.PI, slip=(1-k);
+      chips(rd,['s = '+Math.round(s)+' px','θ = '+Math.round(deg)+'°','Идеальный θ = '+Math.round(s/r*180/Math.PI)+'°', k===1?'Без проскальзывания ✓':(k<1?'Скольжение: '+Math.round(slip*100)+'%':'Buksovka: '+Math.round(-slip*100)+'%')]);
+    }
+    S.draw=function(){ trace=[]; draw(); }; var L=Loop(root,function(dt){ t+=dt; if(t>D+0.8){ t=0; trace=[]; } draw(); }); var sync=playBtn($('m09-wheel-pl'),L);
+    $('m09-wheel-rs').addEventListener('click',function(){ t=0; trace=[]; draw(); });
+    kI.oninput=function(){ $('m09-wheel-ko').textContent=f(kI.value,2); trace=[]; draw(); }; rI.oninput=function(){ $('m09-wheel-ro').textContent=rI.value+' px'; trace=[]; draw(); }; ez.onchange=function(){ trace=[]; draw(); };
+    draw();
+  })();
+
+  /* Soʻnuvchi tebranish */
+  (function(){
+    var S=Stage('m09-damp-cv',0.56,220); if(!S) return; var root=$('m09-damp'); var aI=$('m09-damp-a'), fI=$('m09-damp-f'), dI=$('m09-damp-d'), rd=$('m09-damp-r');
+    var t=0, Tm=4;
+    function th(tt){ return +aI.value*Math.sin(+fI.value*tt*2*Math.PI)/Math.exp(+dI.value*tt); }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var lw=Math.min(W*0.3,170);
+      var bx=lw/2, by=H*0.7; c.fillStyle=C.t2; rr(c,bx-50,by,100,26,8); c.fill(); c.fillStyle=C.mu; c.beginPath(); c.arc(bx-30,by+28,10,0,7); c.arc(bx+30,by+28,10,0,7); c.fill();
+      var a=th(t)*Math.PI/180, Lh=H*0.5; c.save(); c.translate(bx+30,by); c.rotate(a); c.strokeStyle=C.tx; c.lineWidth=3; c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(-Math.sin(a)*Lh*0.15,-Lh*0.5,0,-Lh); c.stroke(); c.fillStyle=C.ac; c.beginPath(); c.arc(0,-Lh,7,0,7); c.fill(); c.restore();
+      var gx=lw+20, gw=W-gx-12, gy=H/2, gh=H*0.42, A=60; c.strokeStyle=C.ln; c.lineWidth=1; c.beginPath(); c.moveTo(gx,gy); c.lineTo(gx+gw,gy); c.moveTo(gx,gy-gh); c.lineTo(gx,gy+gh); c.stroke();
+      c.fillStyle=C.mu; c.font='11px Segoe UI,sans-serif'; c.textAlign='left'; c.fillText('θ(t)',gx+4,gy-gh+10); c.textAlign='right'; c.fillText('t = '+Tm+' s',gx+gw,gy+14);
+      var amp=+aI.value, d=+dI.value; c.setLineDash([4,4]); c.strokeStyle=C.bad; c.beginPath(); for(var i=0;i<=120;i++){ var tt=Tm*i/120, y=amp/Math.exp(d*tt)/A*gh; if(i) c.lineTo(gx+gw*i/120,gy-y); else c.moveTo(gx,gy-y);} c.stroke(); c.beginPath(); for(i=0;i<=120;i++){ tt=Tm*i/120; y=amp/Math.exp(d*tt)/A*gh; if(i) c.lineTo(gx+gw*i/120,gy+y); else c.moveTo(gx,gy+y);} c.stroke(); c.setLineDash([]);
+      c.strokeStyle=C.ac; c.lineWidth=2.5; c.beginPath(); for(i=0;i<=400;i++){ tt=Tm*i/400; var v=th(tt)/A*gh; if(i) c.lineTo(gx+gw*i/400,gy-v); else c.moveTo(gx,gy-v);} c.stroke();
+      var cx=gx+gw*Math.min(t,Tm)/Tm; c.fillStyle=C.warn; c.beginPath(); c.arc(cx,gy-th(t)/A*gh,5,0,7); c.fill();
+      rd.innerHTML='Текущий θ = <b>'+f(th(t),1)+'°</b> · время полузатухания t½ = ln2/λ = <b>'+(d>0?f(Math.LN2/d,2)+' s':'∞')+'</b> · амплитуда через 1 с: <b>'+f(amp*Math.exp(-d),1)+'°</b>';
+    }
+    S.draw=draw; var L=Loop(root,function(dt){ t+=dt; if(t>Tm+0.6) t=0; draw(); }); var sync=playBtn($('m09-damp-pl'),L);
+    $('m09-damp-rs').addEventListener('click',function(){ t=0; draw(); });
+    [['a','°',0],['f',' Hz',1],['d','',1]].forEach(function(z){ var i=$('m09-damp-'+z[0]); i.oninput=function(){ $('m09-damp-'+z[0]+'o').textContent=f(i.value,z[2])+z[1]; draw(); }; });
+    draw(); if(!RM){ L.play(); sync(); }
+  })();
+
+  /* Integrallash usullari */
+  (function(){
+    var S=Stage('m09-integ-cv',0.62,240); if(!S) return; var root=$('m09-integ'); var dI=$('m09-integ-dt');
+    var DTS=[1/120,1/60,1/30,1/15,1/8,1/3], NM=['1/120 с','1/60 с','1/30 с','1/15 с','1/8 с','1/3 с'], K=40, X0=1, st, acc=0, simT=0;
+    var cols=['#FF5470','#FFC145','#52B6FF','#3DDC97'], names=['Explicit Euler','Semi-implicit','Verlet','RK4'];
+    function reset(){ st=[0,1,2,3].map(function(){ return {x:X0,v:0}; }); acc=0; simT=0; }
+    reset();
+    function E(s){ return .5*s.v*s.v+.5*K*s.x*s.x; } var E0=.5*K*X0*X0;
+    function stepAll(dt){ var a;
+      var s=st[0]; a=-K*s.x; s.x+=s.v*dt; s.v+=a*dt;
+      s=st[1]; a=-K*s.x; s.v+=a*dt; s.x+=s.v*dt;
+      s=st[2]; a=-K*s.x; s.x+=s.v*dt+.5*a*dt*dt; var a2=-K*s.x; s.v+=.5*(a+a2)*dt;
+      s=st[3]; var x=s.x, v=s.v; function fa(xx){return -K*xx;} var k1x=v,k1v=fa(x),k2x=v+k1v*dt/2,k2v=fa(x+k1x*dt/2),k3x=v+k2v*dt/2,k3v=fa(x+k2x*dt/2),k4x=v+k3v*dt,k4v=fa(x+k3x*dt);
+      s.x=x+dt/6*(k1x+2*k2x+2*k3x+k4x); s.v=v+dt/6*(k1v+2*k2v+2*k3v+k4v);
+      st.forEach(function(q){ if(!isFinite(q.x)||Math.abs(q.x)>1e6){ q.x=1e6*Math.sign(q.x||1); q.v=0; q.boom=true; } }); }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var rh=(H-20)/4, cx=W*0.42, sc=W*0.17;
+      st.forEach(function(s,i){ var y=10+i*rh+rh*0.55; var bx=cx+Math.max(-2.2,Math.min(2.2,s.x))*sc;
+        c.strokeStyle=C.ln1; c.lineWidth=1; c.beginPath(); c.moveTo(cx-X0*sc,y-14); c.lineTo(cx-X0*sc,y+14); c.moveTo(cx+X0*sc,y-14); c.lineTo(cx+X0*sc,y+14); c.stroke();
+        c.fillStyle=C.mu; c.fillRect(8,y-16,6,32); var x0=14, n=12; c.strokeStyle=C.t2; c.lineWidth=1.6; c.beginPath(); c.moveTo(x0,y); for(var k=1;k<n;k++){ c.lineTo(x0+(bx-14-x0)*k/n, y+(k%2?-8:8)); } c.lineTo(bx-14,y); c.stroke();
+        c.fillStyle=cols[i]; rr(c,bx-14,y-13,28,26,6); c.fill();
+        c.font='12px Segoe UI,sans-serif'; c.textAlign='left'; c.fillStyle=C.t2; c.fillText(names[i],16,y-rh*0.38);
+        var r=E(s)/E0; c.textAlign='right'; c.fillStyle=s.boom||r>3?C.bad:(r<0.7?C.warn:C.ok); c.fillText(s.boom?'ВЗОРВАЛОСЬ!':('E/E₀ = '+(r>99?'>99':f(r,2))),W-8,y+4); });
+      c.fillStyle=C.mu; c.textAlign='right'; c.fillText('t = '+f(simT,1)+' s',W-8,14);
+    }
+    S.draw=draw; var L=Loop(root,function(dt){ var h=DTS[+dI.value]; acc+=dt; var guard=0; while(acc>=h&&guard<400){ stepAll(h); acc-=h; simT+=h; guard++; } if(simT>20) reset(); draw(); }); var sync=playBtn($('m09-integ-pl'),L);
+    $('m09-integ-rs').addEventListener('click',function(){ reset(); draw(); });
+    dI.oninput=function(){ $('m09-integ-dto').textContent=NM[+dI.value]; reset(); draw(); };
+    draw();
+  })();
+
+  /* Inertial bounce simulyatori */
+  (function(){
+    var S=Stage('m09-ib-cv',0.7,260); if(!S) return; var root=$('m09-ib'); var aI=$('m09-ib-a'), fI=$('m09-ib-f'), dI=$('m09-ib-d'), rd=$('m09-ib-r'), mode='lin';
+    var D=600, K1=0.5, Tm=2.2, t=0;
+    function base(tt){ var s=Math.max(0,Math.min(1,tt/K1)); if(mode==='lin') return s; if(mode==='eo') return s*s; return s*s*(3-2*s); }
+    function vEnd(){ return mode==='lin'?D/K1:(mode==='eo'?2*D/K1:0); }
+    function val(tt){ var v=base(tt)*D; if(tt>K1){ var tp=tt-K1; v+=vEnd()*(+aI.value)*Math.sin(+fI.value*tp*2*Math.PI)/Math.exp(+dI.value*tp); } return v; }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var top=H*0.38, x0=40, x1=W-70, sc=(x1-x0)/D;
+      c.strokeStyle=C.ln1; c.setLineDash([4,4]); c.beginPath(); c.moveTo(x0,14); c.lineTo(x0,top-10); c.moveTo(x1,14); c.lineTo(x1,top-10); c.stroke(); c.setLineDash([]);
+      c.fillStyle=C.mu; c.font='11px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText('key 1',x0,top-1); c.fillText('key 2',x1,top-1);
+      var gx=x0+base(t)*D*sc; c.globalAlpha=.3; c.fillStyle=C.t2; rr(c,gx-18,top*0.5-18,36,36,6); c.fill(); c.globalAlpha=1;
+      var px=x0+val(t)*sc; c.fillStyle=C.ac; rr(c,px-20,top*0.5-20,40,40,7); c.fill();
+      var gy0=top+14, gh=H-gy0-26, gw=W-80, vmin=-0.1*D, vmax=1.25*D; function GX(tt){return 40+tt/Tm*gw;} function GY(v){return gy0+gh-(v-vmin)/(vmax-vmin)*gh;}
+      c.strokeStyle=C.ln; c.lineWidth=1; c.beginPath(); c.moveTo(40,gy0); c.lineTo(40,gy0+gh); c.lineTo(40+gw,gy0+gh); c.stroke();
+      c.strokeStyle=C.ln1; c.beginPath(); c.moveTo(40,GY(D)); c.lineTo(40+gw,GY(D)); c.stroke(); c.fillStyle=C.mu; c.textAlign='right'; c.fillText(D+' px',36,GY(D)+4); c.fillText('0',36,GY(0)+4); c.textAlign='center'; c.fillText(Tm+' s',40+gw,gy0+gh+14); c.fillText('Value Graph (Position X)',40+gw/2,gy0+gh+14);
+      c.strokeStyle=C.mu; c.lineWidth=2; c.beginPath(); for(var i=0;i<=300;i++){ var tt=Tm*i/300, v=base(tt)*D; if(i) c.lineTo(GX(tt),GY(v)); else c.moveTo(GX(tt),GY(v)); } c.stroke();
+      c.strokeStyle=C.ac; c.lineWidth=2.5; c.beginPath(); for(i=0;i<=300;i++){ tt=Tm*i/300; v=val(tt); if(i) c.lineTo(GX(tt),GY(v)); else c.moveTo(GX(tt),GY(v)); } c.stroke();
+      c.fillStyle=C.warn; [0,K1].forEach(function(k){ var x=GX(k), y=GY(base(k)*D); c.beginPath(); c.moveTo(x,y-6); c.lineTo(x+6,y); c.lineTo(x,y+6); c.lineTo(x-6,y); c.fill(); });
+      c.strokeStyle=C.info; c.lineWidth=1.5; c.beginPath(); c.moveTo(GX(t),gy0); c.lineTo(GX(t),gy0+gh); c.stroke();
+      var mx=0; for(i=0;i<200;i++){ tt=K1+i*0.01; mx=Math.max(mx,val(tt)-D); }
+      chips(rd,['Скорость в последнем ключе: '+Math.round(vEnd())+' px/с','Макс. overshoot ≈ '+Math.round(mx)+' px']);
+    }
+    S.draw=draw; var L=Loop(root,function(dt){ t+=dt; if(t>Tm+0.4) t=0; draw(); }); var sync=playBtn($('m09-ib-pl'),L);
+    $('m09-ib-rs').addEventListener('click',function(){ t=0; draw(); });
+    [['a',3],['f',1],['d',1]].forEach(function(z){ var i=$('m09-ib-'+z[0]); i.oninput=function(){ $('m09-ib-'+z[0]+'o').textContent=(+i.value).toFixed(z[1]).replace(/\.?0+$/,'')||'0'; draw(); }; });
+    Array.prototype.forEach.call($('m09-ib-in').children,function(b){ b.onclick=function(){ Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);}); mode=b.dataset.m; draw(); }; });
+    draw();
+  })();
+
+  /* Ergashish zanjiri */
+  (function(){
+    var S=Stage('m09-follow-cv',0.6,230); if(!S) return; var root=$('m09-follow'); var dI=$('m09-follow-d'), nI=$('m09-follow-n'), au=$('m09-follow-auto');
+    var hist=[], now=0, lead={x:.5,y:.5}, drag=false;
+    function sample(tt){ if(!hist.length) return lead; if(tt<=hist[0].t) return hist[0]; for(var i=hist.length-1;i>0;i--){ if(hist[i-1].t<=tt){ var a=hist[i-1], b=hist[i], u=(tt-a.t)/((b.t-a.t)||1); return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}; } } return hist[0]; }
+    function draw(){ var c=S.ctx,W=S.w,H=S.h,C=pal(); c.clearRect(0,0,W,H); var n=+nI.value, d=+dI.value; var pts=[];
+      for(var i=0;i<n;i++){ var p=sample(now-i*d); pts.push([p.x*W,p.y*H]); }
+      c.strokeStyle=C.ln; c.lineWidth=2; c.beginPath(); pts.forEach(function(p,i){ if(i) c.lineTo(p[0],p[1]); else c.moveTo(p[0],p[1]); }); c.stroke();
+      for(i=n-1;i>=0;i--){ var r=Math.max(5,18-i*(13/n)); c.fillStyle=i?C.ac2:C.ac; c.globalAlpha=i?0.5+0.5*(1-i/n):1; c.beginPath(); c.arc(pts[i][0],pts[i][1],r,0,7); c.fill(); } c.globalAlpha=1;
+      c.fillStyle=C.mu; c.font='12px Segoe UI,sans-serif'; c.textAlign='left'; c.fillText(drag?'перетаскивание…':'перетащите большую точку',10,18);
+    }
+    function tick(dt){ now+=dt; if(au.checked&&!drag){ var w=now*0.9; lead={x:.5+.36*Math.sin(w),y:.5+.3*Math.sin(2*w)}; } hist.push({t:now,x:lead.x,y:lead.y}); while(hist.length>2&&hist[1].t<now-5) hist.shift(); draw(); }
+    S.draw=draw; var L=Loop(root,tick); var sync=playBtn($('m09-follow-pl'),L);
+    var cv=S.cv; cv.style.cursor='grab';
+    function pt(e){ var r=cv.getBoundingClientRect(); return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}; }
+    cv.addEventListener('pointerdown',function(e){ var p=pt(e); if(Math.hypot((p.x-lead.x)*S.w,(p.y-lead.y)*S.h)<40){ drag=true; cv.setPointerCapture(e.pointerId); lead=p; if(!L.isOn()){ L.play(); sync(); } } });
+    cv.addEventListener('pointermove',function(e){ if(drag) lead=pt(e); });
+    cv.addEventListener('pointerup',function(){ drag=false; }); cv.addEventListener('pointercancel',function(){ drag=false; });
+    dI.oninput=function(){ $('m09-follow-do').textContent=f(dI.value,2)+' s'; draw(); }; nI.oninput=function(){ $('m09-follow-no').textContent=nI.value; draw(); };
+    for(var i=0;i<30;i++) tick(1/30);
+    draw(); if(!RM){ L.play(); sync(); }
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Ваш результат на занятии</h2>
+  <p style="color:var(--text-2);margin:0">Результаты сохраняются в этом браузере. Прочитайте все разделы и выполните упражнения.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Мои личные заметки</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Печать / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
+</section>
+<nav class="pager"><a class="prev" href="08_Rigging_va_skeletal_animation_skelet_tizimi_boglamlar_va_def.html"><small>← Предыдущее занятие</small><b>Лекция 8. Риггинг и скелетная анимация: система скелета, связи и деформация</b></a><a class="next" href="10_Particle_systems_tutun_olov_yomgir_chang_va_portlash_effektl.html"><small>Следующее занятие →</small><b>Лекция 10. Системы частиц: создание эффектов дыма, огня, дождя, пыли и взрыва</b></a></nav>
+<footer class="foot">По учебнику «Компьютерная анимация» и программе курса (KMA1506) Hakimov B.M. · Андижанский государственный университет · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Раздел'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' раздел(ов)'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Вкладка '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Тест','Проверьте свои знания');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Вопрос '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Верно!</b> ':'<b>Неверно.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Назад'); var nextBtn=el('button','btn sm primary','Далее →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Далее →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Тест'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Отлично! Вы хорошо освоили тему.':p>=71?'Хороший результат. Ещё раз просмотрите вопросы, в которых допустили ошибки.':p>=56?'Удовлетворительно. Прочитайте тему ещё раз.':'Прочитайте тему заново и пройдите тест ещё раз.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' правильных ответов (из'+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Пройти заново</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Предыдущий результат: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Верно / Неверно','Верно ли утверждение?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">Верно</button><button class="btn sm" type="button" data-v="0">Неверно</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'Верно':'Неверно')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Верно/Неверно'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Заново'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Сопоставление','Найдите пару');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Нажмите элемент в левом столбце, затем соответствующий ему элемент в правом столбце.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите из левого столбца'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Последовательность','Расположите в правильном порядке');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Перетащите элементы или используйте кнопки ↑ ↓, чтобы расположить их в правильном порядке, затем нажмите «Проверить».'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Правильный порядок!</b> Отлично.':'<b>'+got+' / '+data.length+'</b> элементов на своём месте. Переставьте те, что отмечены красным.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Последовательность'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Основные термины','Нажмите на карточку, чтобы увидеть определение');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Открыть все'), b=el('button','btn sm','Закрыть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Полный список горячих клавиш</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Какая клавиша?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Верно: <b>'+right+'</b> / '+total+'</span><span>Подряд: <b>'+streak+'</b></span><span>Рекорд: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Горячие клавиши'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Карта интерфейса','Изучайте, нажимая на точки');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Выберите точку</b><p>Нажимайте пронумерованные точки на рисунке — здесь появится назначение каждого элемента.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' изучено'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Индивидуальное задание','Найдите свой вариант');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Ваш порядковый номер в журнале:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="например, 7"><button class="btn primary sm" type="button">Показать</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Введите число');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Ваш вариант: номер '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+', при циклическом повторении списка соответствует варианту '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('вариант',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('вариант',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' выполнено'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Начать</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Продолжить';return;} bs[0].textContent='Пауза'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Начать';toast('⏰ Время вышло!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Начать'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>прочитано разделов</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>выполнено упражнений</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>общий результат в упражнениях</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>выполнено шагов лабораторной работы</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Удалить все результаты и отметки в этом занятии?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Открыть все</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Выполнено: <b>'+d+' / '+data.length+'</b>'+(p?' · Верные предсказания: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Предсказания опытов'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Закрыть все':'Открыть все'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Опыт '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Задание — выполните</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — объяснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предскажете, обучение будет эффективнее. Всё равно открыть объяснение?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

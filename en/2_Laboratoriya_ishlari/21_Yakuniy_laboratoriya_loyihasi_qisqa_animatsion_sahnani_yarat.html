@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Work 21. Final lab project: creating, rendering and presenting a short animated scene — Computer Animation</title>
+<meta name="description" content="You will combine everything you learned in the course into one 20–40 second clip: from the idea and logline to the storyboard and animatic, from the Master composition and precomp structure to rendering, Collect Files and a 5-minute defense.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L21", "kind": "lab", "num": 21, "prog": "ae", "title": "Final lab project: creating, rendering and presenting a short animated scene", "lead": "You will combine everything you learned in the course into one 20–40 second clip: from the idea and logline to the storyboard and animatic, from the Master composition and precomp structure to rendering, Collect Files and a 5-minute defense.", "duration": "2 academic hours (80 minutes) + independent work", "goals": ["plan a project in the pre-production, production and post-production stages (logline, script, storyboard, animatic, Gantt plan)", "build a modular structure in After Effects: folders, 00_MASTER and precomps for scenes, characters, backgrounds and effects", "animate in the order key poses → breakdown → easing, and add a camera rig, a physics/particle effect and motion blur", "sync sound to the waveform (LL) and give the whole clip one color style with an Adjustment Layer + Lumetri Color", "render H.264 in Adobe Media Encoder and prepare PNG frames and a Collect Files archive", "score your project against the 100-point criteria and prepare a 5-minute professional presentation and a portfolio page"], "plan": ["Planning the project: idea, script, storyboard and animatic", "Production: scene, character, camera, lighting and effects", "Finishing: sound, color correction, render and presentation"], "equipment": "A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); a microphone for recording sound (optional); music and sound effects (from free sources whose license allows use); Adobe Media Encoder CC 2018; a working folder: “Yakuniy_Loyiha_Familiya”.", "file": "21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>Computer Animation</span></a>
+  <span class="crumb">/ Lab work / Lab work 21</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme color" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Progress: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lab work · Adobe After Effects</span>
+  <h1>Final lab project: creating, rendering and presenting a short animated scene</h1>
+  <p class="lead">You will combine everything you learned in the course into one 20–40 second clip: from the idea and logline to the storyboard and animatic, from the Master composition and precomp structure to rendering, Collect Files and a 5-minute defense.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Lab Work 21</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes) + independent work</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – Computer Engineering</span>
+  </div>
+  <div class="num">21</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goal and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>plan a project in the pre-production, production and post-production stages (logline, script, storyboard, animatic, Gantt plan)</li><li>build a modular structure in After Effects: folders, 00_MASTER and precomps for scenes, characters, backgrounds and effects</li><li>animate in the order key poses → breakdown → easing, and add a camera rig, a physics/particle effect and motion blur</li><li>sync sound to the waveform (LL) and give the whole clip one color style with an Adjustment Layer + Lumetri Color</li><li>render H.264 in Adobe Media Encoder and prepare PNG frames and a Collect Files archive</li><li>score your project against the 100-point criteria and prepare a 5-minute professional presentation and a portfolio page</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Planning the project: idea, script, storyboard and animatic</li><li>Production: scene, character, camera, lighting and effects</li><li>Finishing: sound, color correction, render and presentation</li></ol></div></div><div class="callout note"><span class="ct">Equipment and software needed</span><p>A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); a microphone for recording sound (optional); music and sound effects (from free sources whose license allows use); Adobe Media Encoder CC 2018; a working folder: “Yakuniy_Loyiha_Familiya”.</p></div></section>
+<style>
+.l21-cv{display:block;width:100%;touch-action:none;border-radius:14px}
+.l21-stage{display:block!important;place-items:stretch!important;padding:0;min-height:0!important}
+.l21-read{font:600 .84rem/1.6 var(--f-mono);color:var(--text-2)}
+.l21-read b{color:var(--accent)}
+.widget[id^="l21-"] select,.widget[id^="l21-"] .inp{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.widget[id^="l21-"] .controls{min-width:0}
+.l21-code{position:relative;margin:18px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg-2);overflow:hidden}
+.l21-code pre{margin:0;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--f-mono);color:var(--text)}
+.l21-code pre code{background:none;padding:0;font:inherit}
+.l21-code .cp{position:absolute;top:6px;right:8px}
+.l21-code .lbl{display:block;padding:8px 18px;font:700 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface-2)}
+.l21-cm{color:var(--muted)}
+.l21-focus:focus{outline:2px solid var(--accent);outline-offset:3px}
+#l21-sb-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+#l21-sb-frames .fr{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:6px;cursor:pointer;font-size:.78rem;color:var(--text-2);min-width:0}
+#l21-sb-frames .fr.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.35)}
+#l21-sb-frames .fr.play{border-color:var(--ok)}
+#l21-sb-frames .fr svg{display:block;width:100%;height:auto;border-radius:6px;background:#0F172A}
+#l21-sb-frames .fr b{display:block;color:var(--text);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#l21-tree-box ul{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line-2)}
+#l21-tree-box>ul{padding-left:0;border:0}
+#l21-tree-box li{margin:3px 0}
+#l21-tree-box .nd{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:600 .86rem var(--f-body);color:var(--text)}
+#l21-tree-box .nd.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+#l21-tree-box .nd .ty{font:700 .7rem var(--f-mono);padding:1px 6px;border-radius:5px;background:var(--surface-2);color:var(--muted)}
+#l21-tree-box .nd.bad{border-color:var(--bad)}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Key terms</h2>
+  <p class="lead-p">In the final project you work with professional studio terms. Click a card — the definition is on the back.</p>
+  <div class="w-flip" data-title="12 project terms"><script type="application/json">
+  [
+   {"t":"Pre-production","d":"The stage before production: idea, logline, script, storyboard, animatic, style frames and plan."},
+   {"t":"Logline","d":"Expressing the content of the clip in one sentence: <i>who</i> + <i>does what</i> + <i>what obstacle/change</i>."},
+   {"t":"Storyboard","d":"A frame-by-frame drawn plan of the clip: in each frame the composition, motion arrows, camera and duration."},
+   {"t":"Animatik","d":"A rough video assembled over time from the storyboard frames (with music/sound) — for checking rhythm and duration before work starts."},
+   {"t":"Production pipeline","d":"The chain of stages from the idea to the finished video, and the result (deliverable) of each stage."},
+   {"t":"00_MASTER kompozitsiya","d":"The main composition where all scenes are assembled over time; the render is made from it."},
+   {"t":"Precomp (nested composition)","d":"A composition used as a layer inside another composition: <span class=\"menu\">Layer → Pre-compose</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>)."},
+   {"t":"Breakdown pose","d":"An in-between pose that defines the path and character of the motion between two key poses."},
+   {"t":"Waveform","d":"The waveform of an audio layer; in the Timeline it opens with <kbd>L</kbd> <kbd>L</kbd> — to see the beats by eye."},
+   {"t":"Adjustment Layer","d":"An empty layer that applies an effect to all layers below it (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>)."},
+   {"t":"H.264 / MP4","d":"The most common compressed video codec and container; the main format for YouTube, social media and the defense."},
+   {"t":"Collect Files","d":"<span class=\"menu\">File → Dependencies → Collect Files</span>: copying the project and all its source files into one folder."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Brief theory</h2>
+  <p><strong>Purpose of the work.</strong> To combine the knowledge and skills gained during the course and independently create a final animated scene of <b>20–40 seconds</b> from the idea to the finished video, render it in the correct format and defend it.</p>
+  <p>The final project <b>repeats the professional animation production process on a small scale</b>. Studios (Pixar, Disney and others) have the same three stages — only hundreds of people work on each of them. You, as one person or a small team, play the role of every “department”.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Animation production pipeline: three stages">
+      <defs><marker id="l21-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="15">
+        <rect x="16" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="16" y="30" width="240" height="46" rx="18" fill="#60A5FA"/><text x="136" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">1 · PRE-PRODUCTION</text>
+        <g class="svg-text"><text x="36" y="108">• Idea, logline</text><text x="36" y="136">• Script (½ page)</text><text x="36" y="164">• Storyboard of 8–12 frames</text><text x="36" y="192">• Animatic + music</text><text x="36" y="220">• Style, plan (Gantt)</text></g>
+        <text x="136" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 25 % of the time</text>
+        <rect x="280" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="280" y="30" width="240" height="46" rx="18" style="fill:var(--accent)"/><text x="400" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">2 · PRODUCTION</text>
+        <g class="svg-text"><text x="300" y="108">• Project structure</text><text x="300" y="136">• Scene precomps</text><text x="300" y="164">• Rig, camera, lighting</text><text x="300" y="192">• Animation (pose → ease)</text><text x="300" y="220">• Physics / particles</text></g>
+        <text x="400" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 55 % of the time</text>
+        <rect x="544" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="544" y="30" width="240" height="46" rx="18" fill="#F59E0B"/><text x="664" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">3 · POST-PRODUCTION</text>
+        <g class="svg-text"><text x="564" y="108">• Sound and sync</text><text x="564" y="136">• Color (Lumetri)</text><text x="564" y="164">• Render (AME, H.264)</text><text x="564" y="192">• Collect Files, PNG</text><text x="564" y="220">• Presentation, portfolio</text></g>
+        <text x="664" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 20 % of the time</text>
+      </g>
+      <path d="M258 150 H276" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#l21-ar)"/><path d="M522 150 H540" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#l21-ar)"/>
+    </svg>
+    <figcaption><b>Diagram.</b> The animation production pipeline and the approximate distribution of time in the final project (recommended)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">Table 21.1. Mandatory requirements for the final project</div><table>
+    <thead><tr><th>№</th><th>Requirement</th><th>Related lab works</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Duration 20–40 s, 1920×1080, 25 fps</td><td>1–4</td></tr>
+      <tr><td>2</td><td>Keyframe animation and easing (tuned in the Graph Editor)</td><td>5–6</td></tr>
+      <tr><td>3</td><td>At least one rigged character or rigged object</td><td>14–17</td></tr>
+      <tr><td>4</td><td>3D scene: camera movement, lighting and shadows</td><td>2, 8–13</td></tr>
+      <tr><td>5</td><td>At least one physical motion or a particle effect</td><td>19–20</td></tr>
+      <tr><td>6</td><td>Text or title animation (name, author)</td><td>7</td></tr>
+      <tr><td>7</td><td>Sound: music and/or sound effects</td><td>21</td></tr>
+      <tr><td>8</td><td>Final video in MP4 (H.264) format and the project folder (Collect Files)</td><td>21</td></tr>
+    </tbody></table></div>
+  <div class="callout tip"><span class="ct">Practical tip</span><p>At 25 fps, 20 s = <b>500 frames</b>, 40 s = <b>1000 frames</b>. So choose a “small but finished” idea: 2–3 scenes, 1 character, 1 clear event. Even professional animators stress that the most common mistake in a course project is <i>an idea that is too big</i>.</p></div>
+
+  <h3>Logline, script and storyboard</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Logline</h4><p>One sentence: “<i>A sleepy student</i> (who) <i>so as not to be late for the exam</i> (goal) <i>flies across the city</i> (action), <i>but…</i> (twist)”. If you cannot say it in one sentence, the idea is not ready yet.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Script (½ page)</h4><p>Scene numbers, place/time, action (in the present tense), narrator text. For example: “SCENE 2. STREET. MORNING. The student hurries on a bicycle and looks at his watch — 08:59.”</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Storyboard</h4><p>8–12 frames; in each one the shot type (wide/medium/close-up), motion arrows, camera movement and time (in seconds). Stick figures are fine — what matters is clarity.</p></div>
+  </div>
+  <div class="callout def"><span class="ct">Animatic — why?</span><p><strong>An animatic</strong> is a rough video assembled over time from the storyboard frames. It lets you check the clip's <b>rhythm and duration</b> before work starts. At Pixar and Disney the animatic is reassembled many times — deleting a scene in the animatic takes a minute, while deleting it from finished animation means losing weeks of work.</p></div>
+</section>
+
+<section class="sec" data-tocuz="21.1 Pre-production" data-sub="Namunaviy topshiriq">
+  <h2>Lab assignment 21.1. Pre-production</h2>
+  <div class="timer" data-min="25" data-label="21.1 — gʻoya, ssenariy, storyboard va animatik uchun"></div>
+  <p>Do the steps below one after another. After finishing each step, tick the number on the left.</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Idea and logline</div>
+      <p>Choose a topic (for example: <b>“A Student's Day”</b>, <b>“How a Computer Works”</b>, <b>“Andijan – an Ancient City”</b>, <b>a public-service ad</b>). Write its content as a one-sentence <b>logline</b>.</p>
+      <p>Check questions: Who (or what) is the main hero? What does he want? What change or climax is there? Does it fit into 20–40 s? Where in this idea will you meet the 8 requirements of the course (Table 21.1)?</p>
+      <p>Create the working folder: <code>Yakuniy_Loyiha_Familiya</code>, and inside it <code>01_Pre</code>, <code>02_AE</code>, <code>03_Manbalar</code>, <code>04_Audio</code>, <code>05_Render</code>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Script</div>
+      <p>Write the scenes, actions and (if any) the narrator text <b>on half a page</b>. For each scene: number, place, action, approximate duration. If there is narrator text, check it at about 2–2.5 words per second (30 s ≈ 60–75 words).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Storyboard</div>
+      <p>Draw a <b>storyboard of 8–12 frames</b> and mark the <b>time</b> under each frame. On paper (16:9 frames) or in the browser builder below. Alternate the shot types (wide → medium → close-up) and show camera movement with an arrow.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Animatic</div>
+      <p>Scan or photograph the storyboard frames, place them over time in After Effects and review them together with the music. Fix the rhythm.</p>
+      <p>Quick method: import the frame images with <span class="menu">File → Import → File…</span> (<kbd>Ctrl</kbd>+<kbd>I</kbd>) <b>with sequence numbers</b>, select them all and drag them onto the new composition button → in the <b>New Composition from Selection</b> window check <i>Sequence Layers</i> (Overlap off). Fit the length of each layer to the storyboard time (<kbd>Alt</kbd>+<kbd>]</kbd> — trim the end of the layer to the current time). Add the music and watch with <kbd>Space</kbd>.</p></div></li>
+  </ol>
+
+  <div class="widget" id="l21-sb">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Storyboard and animatic builder</span></div>
+    <p class="w-desc">Select frames, change their type, camera movement, text and duration, and reorder them with ← →. “▶ Animatic” — the frames play over time with the music beats (BPM). The indicator below: whether the total duration is within 20–40 s and how many cuts land on the beat.</p>
+    <div class="demo">
+      <div class="stage l21-stage" style="display:grid!important;gap:0"><canvas class="l21-cv" id="l21-sb-cv" aria-label="Animatic preview window"></canvas><canvas class="l21-cv" id="l21-sb-tl" aria-label="Animatic timeline" style="border-top:1px solid var(--line);border-radius:0 0 14px 14px"></canvas></div>
+      <div class="controls">
+        <div id="l21-sb-frames"></div>
+        <div class="row"><button class="btn sm" type="button" id="l21-sb-l">←</button><button class="btn sm" type="button" id="l21-sb-r">→</button><button class="btn sm" type="button" id="l21-sb-add">＋ Frame</button><button class="btn sm" type="button" id="l21-sb-del">✕ Delete</button></div>
+        <div class="ctrl"><label>Shot type</label><select id="l21-sb-type"><option value="ws">Wide shot</option><option value="ms">Medium shot</option><option value="cu">Close-up</option><option value="ti">Title / text</option><option value="fx">Effect (particles)</option></select></div>
+        <div class="ctrl"><label>Camera</label><select id="l21-sb-cam"><option value="st">Static</option><option value="zi">Zoom-in (dolly in)</option><option value="zo">Zoom-out</option><option value="pr">Pan right</option><option value="pl">Pan left</option></select></div>
+        <div class="ctrl"><label>Note</label><input class="inp" id="l21-sb-tx" maxlength="40"></div>
+        <div class="ctrl"><label>Duration <output id="l21-sb-do">3.0 s</output></label><input id="l21-sb-d" type="range" min="0.5" max="8" step="0.1" value="3"></div>
+        <div class="ctrl"><label>Music tempo <output id="l21-sb-bo">120 BPM</output></label><input id="l21-sb-b" type="range" min="60" max="160" value="120"></div>
+        <div class="l21-read" id="l21-sb-i"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-sb-p">▶ Animatic</button><button class="btn sm" type="button" id="l21-sb-snap">Snap cuts to the beat</button><button class="btn sm" type="button" id="l21-sb-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var DEF=[['ws','st','Dawn in Andijan, city wide shot',3.3],['ti','zi','“A Student\'s Day”',2.6],['ms','pr','The student wakes up',3.2],['cu','zi','Time: 08:59!',1.4],['ms','pl','He runs out',2.8],['fx','st','Dust on the road, particles',2.7],['ws','zo','The university building',3.4],['ti','st','Author: Surname',3]];
+    var F,sel=0,bpm=120,play=false,t=0,raf=0,last=0,vis=false;
+    var cv=document.getElementById('l21-sb-cv'),tl=document.getElementById('l21-sb-tl'),c=cv.getContext('2d'),tc=tl.getContext('2d'),W=300,H=170,TH=64,box=document.getElementById('l21-sb-frames');
+    var Ty=document.getElementById('l21-sb-type'),Cm=document.getElementById('l21-sb-cam'),Tx=document.getElementById('l21-sb-tx'),D=document.getElementById('l21-sb-d'),I=document.getElementById('l21-sb-i'),pB=document.getElementById('l21-sb-p');
+    function reset(){F=DEF.map(function(a){return {ty:a[0],cam:a[1],tx:a[2],d:a[3]};});sel=0;t=0;}
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function tot(){return F.reduce(function(s,f){return s+f.d;},0);}
+    function thumb(f){var s='<svg viewBox="0 0 160 90">';
+      if(f.ty==='ws')s+='<rect y="58" width="160" height="32" fill="#2F5D3A"/><rect x="18" y="34" width="22" height="24" fill="#64748B"/><rect x="48" y="24" width="26" height="34" fill="#475569"/><rect x="84" y="38" width="20" height="20" fill="#64748B"/><rect x="112" y="20" width="28" height="38" fill="#334155"/><circle cx="130" cy="14" r="7" fill="#FDE68A"/><circle cx="66" cy="62" r="3" fill="#34D399"/>';
+      else if(f.ty==='ms')s+='<rect y="70" width="160" height="20" fill="#2F5D3A"/><circle cx="80" cy="30" r="10" fill="#34D399"/><path d="M80 40v22M80 62l-10 16M80 62l10 16M80 46l-12 10M80 46l12 10" stroke="#34D399" stroke-width="5" stroke-linecap="round"/>';
+      else if(f.ty==='cu')s+='<circle cx="80" cy="50" r="30" fill="#34D399"/><circle cx="70" cy="44" r="5" fill="#fff"/><circle cx="92" cy="44" r="5" fill="#fff"/><path d="M68 62q12 8 24 0" stroke="#0B0D14" stroke-width="3" fill="none"/>';
+      else if(f.ty==='ti')s+='<rect x="20" y="36" width="120" height="18" rx="4" fill="#34D399"/><rect x="40" y="60" width="80" height="6" rx="3" fill="#94A3B8"/>';
+      else s+='<g fill="#FBBF24">'+[[30,60],[50,40],[70,55],[95,30],[115,52],[130,38],[60,72],[100,70]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>';}).join('')+'</g><path d="M20 80 Q80 20 140 80" stroke="#F59E0B" stroke-width="2" fill="none" stroke-dasharray="4 4"/>';
+      if(f.cam==='zi')s+='<path d="M10 10l14 10M150 10l-14 10M10 80l14-10M150 80l-14-10" stroke="#fff" stroke-width="2"/>';
+      if(f.cam==='zo')s+='<path d="M24 20l-14-10M136 20l14-10M24 70l-14 10M136 70l14 10" stroke="#fff" stroke-width="2"/>';
+      if(f.cam==='pr')s+='<path d="M110 82h36m-8-5 8 5-8 5" stroke="#fff" stroke-width="2" fill="none"/>';
+      if(f.cam==='pl')s+='<path d="M50 82h-36m8-5-8 5 8 5" stroke="#fff" stroke-width="2" fill="none"/>';
+      return s+'</svg>';}
+    function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    function list(){box.innerHTML='';F.forEach(function(f,i){var d=document.createElement('div');d.className='fr'+(i===sel?' sel':'');d.innerHTML=thumb(f)+'<b>'+(i+1)+'. '+esc(f.tx)+'</b>'+f.d.toFixed(1).replace('.',',')+' s';d.onclick=function(){sel=i;t=start(i);sync();list();drawAll();};box.appendChild(d);});}
+    function start(i){var s=0;for(var k=0;k<i;k++)s+=F[k].d;return s;}
+    function sync(){var f=F[sel];if(!f)return;Ty.value=f.ty;Cm.value=f.cam;Tx.value=f.tx;D.value=f.d;document.getElementById('l21-sb-do').textContent=f.d.toFixed(1).replace('.',',')+' s';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),dp=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*9/16);cv.width=W*dp;cv.height=H*dp;cv.style.height=H+'px';c.setTransform(dp,0,0,dp,0,0);tl.width=W*dp;tl.height=TH*dp;tl.style.height=TH+'px';tc.setTransform(dp,0,0,dp,0,0);drawAll();}
+    function cur(){var s=0;for(var i=0;i<F.length;i++){if(t<s+F[i].d)return [i,(t-s)/F[i].d];s+=F[i].d;}return [F.length-1,1];}
+    function drawAll(){var q=cur(),f=F[q[0]],k=q[1];if(!f)return;
+      c.save();c.fillStyle='#0F172A';c.fillRect(0,0,W,H);var z=1,px=0;if(f.cam==='zi')z=1+.25*k;if(f.cam==='zo')z=1.25-.25*k;if(f.cam==='pr')px=-W*.08*k+W*.04;if(f.cam==='pl')px=W*.08*k-W*.04;
+      c.translate(W/2+px,H/2);c.scale(z,z);c.translate(-W/2,-H/2);
+      var img=new Image();var key=f.ty+f.cam;
+      if(!cache[key]){var im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(thumb(f).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));cache[key]=im;im.onload=function(){drawAll();};}
+      if(cache[key].complete)c.drawImage(cache[key],0,0,W,H);
+      if(f.ty==='fx'){c.fillStyle='#FBBF24';for(var p=0;p<30;p++){var a=(p*47+t*60)%W,b=H-((p*31+t*90)%H);c.globalAlpha=.6;c.beginPath();c.arc(a,b,2.5,0,7);c.fill();}c.globalAlpha=1;}
+      c.restore();
+      c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-30,W,30);c.fillStyle='#fff';c.font='700 13px system-ui,Segoe UI,sans-serif';c.fillText((q[0]+1)+'. '+f.tx,10,H-10);
+      c.fillStyle='#fff';c.textAlign='right';c.fillText(tc2(t)+' / '+tc2(tot()),W-10,20);c.textAlign='left';
+      // flash on beat
+      var bt=60/bpm,ph=(t%bt)/bt;if(play&&ph<.12){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,W,H);}
+      // timeline
+      tc.clearRect(0,0,W,TH);var T=Math.max(tot(),1),sc=(W-20)/Math.max(T,40);tc.fillStyle='rgba(52,211,153,.12)';tc.fillRect(10+20*sc,0,20*sc,TH);
+      tc.strokeStyle=col('--line-2');for(var b2=0;b2*bt<Math.max(T,40);b2++){var x=10+b2*bt*sc;tc.globalAlpha=b2%4===0?.9:.35;tc.beginPath();tc.moveTo(x,TH-14);tc.lineTo(x,TH-(b2%4===0?2:8));tc.stroke();}tc.globalAlpha=1;
+      var s0=0,on=0;F.forEach(function(g,i){var x=10+s0*sc,w=g.d*sc;tc.fillStyle=i===q[0]?col('--accent'):i%2?'#64748B':'#475569';tc.fillRect(x+1,10,Math.max(1,w-2),26);tc.fillStyle=i===q[0]?'#0B0D14':'#fff';tc.font='700 10px system-ui,sans-serif';if(w>16)tc.fillText(i+1,x+5,27);s0+=g.d;if(i<F.length-1){var r=(s0%bt)/bt;if(r<.08||r>.92)on++;}});
+      var hx=10+t*sc;tc.strokeStyle='#F87171';tc.lineWidth=2;tc.beginPath();tc.moveTo(hx,4);tc.lineTo(hx,TH-2);tc.stroke();tc.lineWidth=1;
+      tc.fillStyle=col('--muted');tc.font='600 10px system-ui,sans-serif';tc.fillText('20 s',10+20*sc+2,TH-18);tc.fillText('40 s',10+40*sc-24,TH-18);
+      var TT=tot();I.innerHTML='Total: <b style="color:'+(TT>=20&&TT<=40?'var(--ok)':'var(--bad)')+'">'+TT.toFixed(1)+' s</b> ('+Math.round(TT*25)+' frames @25 fps) '+(TT<20?'— too short':TT>40?'— too long':'— just right')+'<br>Frames: <b>'+F.length+'</b> '+(F.length<8||F.length>12?'(recommended 8–12)':'✓')+' · cuts landing on the beat: <b>'+on+' / '+(F.length-1)+'</b>';}
+    var cache={};
+    function tc2(s){var m=Math.floor(s/60),ss=(s%60);return m+':'+(ss<10?'0':'')+ss.toFixed(1);}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>=tot()){t=0;}var q=cur();if(q[0]!==sel){sel=q[0];list();sync();}drawAll();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pause':'▶ Animatic';last=0;kick();};
+    Ty.onchange=function(){F[sel].ty=Ty.value;list();drawAll();};Cm.onchange=function(){F[sel].cam=Cm.value;list();drawAll();};
+    Tx.oninput=function(){F[sel].tx=Tx.value;list();drawAll();};
+    D.oninput=function(){F[sel].d=+D.value;document.getElementById('l21-sb-do').textContent=(+D.value).toFixed(1).replace('.',',')+' s';list();drawAll();};
+    document.getElementById('l21-sb-b').oninput=function(){bpm=+this.value;document.getElementById('l21-sb-bo').textContent=bpm+' BPM';drawAll();};
+    document.getElementById('l21-sb-l').onclick=function(){if(sel>0){F.splice(sel-1,0,F.splice(sel,1)[0]);sel--;list();drawAll();}};
+    document.getElementById('l21-sb-r').onclick=function(){if(sel<F.length-1){F.splice(sel+1,0,F.splice(sel,1)[0]);sel++;list();drawAll();}};
+    document.getElementById('l21-sb-add').onclick=function(){if(F.length>=14)return;F.splice(sel+1,0,{ty:'ms',cam:'st',tx:'New frame',d:2});sel++;list();sync();drawAll();};
+    document.getElementById('l21-sb-del').onclick=function(){if(F.length<=2)return;F.splice(sel,1);sel=Math.min(sel,F.length-1);t=Math.min(t,tot()-.01);list();sync();drawAll();};
+    document.getElementById('l21-sb-snap').onclick=function(){var bt=60/bpm,s=0;F.forEach(function(f){var e=s+f.d,r=Math.max(1,Math.round(e/bt))*bt;f.d=Math.max(bt,r-s);s+=f.d;});list();sync();drawAll();};
+    document.getElementById('l21-sb-z').onclick=function(){reset();play=false;pB.textContent='▶ Animatic';list();sync();drawAll();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    reset();list();sync();size();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Observe</span><p>The “Snap cuts to the beat” button moves the end of each frame to the nearest musical beat — just like when you pull the end of a layer to a beat in AE by looking at the waveform. At 120 BPM one beat = 0.5 s = 12.5 frames (25 fps). So when choosing a tempo, some are “convenient” for 25 fps: 100 BPM → 0.6 s = 15 frames, 150 BPM → 0.4 s = 10 frames.</p></div>
+
+  <h3>Project schedule (Gantt plan)</h3>
+  <p>Professional studios set a deadline for every stage and track them in a <b>Gantt chart</b>. In the demo below, plan the days for your own project: the tasks depend on each other (the animatic cannot start before the storyboard is done). If you overshoot the deadline (the defense day), a red line warns you.</p>
+  <div class="widget" id="l21-gt">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Project Gantt plan and the “today” line</span></div>
+    <p class="w-desc">Change the duration (in days) of each task. Tasks marked “Parallel” (for example, choosing the sound) start at the same time as the previous one. With the “Today” slider see where you stand in the plan; watch how much buffer is left.</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-gt-cv" aria-label="Gantt chart"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Time until the defense <output id="l21-gt-mo">16 days</output></label><input id="l21-gt-m" type="range" min="7" max="28" value="16"></div>
+        <div class="ctrl"><label>Today <output id="l21-gt-to">Day 0</output></label><input id="l21-gt-t" type="range" min="0" max="16" step="0.5" value="0"></div>
+        <div id="l21-gt-list" style="display:grid;gap:6px"></div>
+        <div class="l21-read" id="l21-gt-i"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-gt-p">▶ Advance days</button><button class="btn sm" type="button" id="l21-gt-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var DEF=[['Idea + logline',1,0,'#60A5FA'],['Ssenariy',1,0,'#60A5FA'],['Storyboard',2,0,'#60A5FA'],['Animatik',1,0,'#60A5FA'],['Choosing the sound',1,1,'#A78BFA'],['Structure + scenes',2,0,'acc'],['Animatsiya',4,0,'acc'],['Effects',1,0,'acc'],['Sound + color',1,0,'#F59E0B'],['Render + archive',1,0,'#F59E0B'],['Presentation',1,0,'#F59E0B']];
+    var T,ded=16,today=0,play=false,raf=0,last=0,vis=false,acc=0;
+    var cv=document.getElementById('l21-gt-cv'),c=cv.getContext('2d'),W=300,H=330,L=document.getElementById('l21-gt-list'),I=document.getElementById('l21-gt-i');
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function reset(){T=DEF.map(function(a){return {n:a[0],d:a[1],par:a[2],c:a[3]};});}
+    function sched(){var end=0,prevS=0;T.forEach(function(x){x.s=x.par?prevS:end;x.e=x.s+x.d;if(!x.par){prevS=x.s;}end=Math.max(end,x.e);});return end;}
+    function build(){L.innerHTML='';T.forEach(function(x,i){var r=document.createElement('div');r.className='ctrl';r.innerHTML='<label>'+x.n+(x.par?' <span style="color:var(--muted)">(parallel)</span>':'')+' <output>'+x.d+' d</output></label><input type="range" min="0.5" max="6" step="0.5" value="'+x.d+'">';var s=r.querySelector('input');s.oninput=function(){x.d=+s.value;r.querySelector('output').textContent=x.d+' d';draw();};L.appendChild(r);});}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),dp=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*dp;cv.height=H*dp;cv.style.height=H+'px';c.setTransform(dp,0,0,dp,0,0);draw();}
+    function draw(){var end=sched(),pad=10,lw=Math.min(130,W*.36),span=Math.max(end,ded)+1,sc=(W-lw-pad*2)/span,rh=(H-46)/T.length,acn=col('--accent');c.clearRect(0,0,W,H);
+      c.font='600 11px system-ui,Segoe UI,sans-serif';
+      for(var d=0;d<=span;d++){var x=lw+pad+d*sc;c.strokeStyle=col('--line');c.beginPath();c.moveTo(x,20);c.lineTo(x,H-24);c.stroke();if(d%2===0){c.fillStyle=col('--muted');c.fillText(d,x-3,14);}}
+      T.forEach(function(t,i){var y=24+i*rh;c.fillStyle=col('--text-2');c.fillText(t.n.length>18?t.n.slice(0,17)+'…':t.n,pad,y+rh*.62);var x=lw+pad+t.s*sc,w=t.d*sc;var done=Math.max(0,Math.min(1,(today-t.s)/t.d));c.fillStyle=t.c==='acc'?acn:t.c;c.globalAlpha=.35;c.fillRect(x,y+rh*.18,w,rh*.64);c.globalAlpha=1;c.fillRect(x,y+rh*.18,w*done,rh*.64);});
+      var dx=lw+pad+ded*sc;c.strokeStyle=end>ded?'#F87171':'#34D399';c.lineWidth=2.5;c.beginPath();c.moveTo(dx,18);c.lineTo(dx,H-20);c.stroke();c.fillStyle=c.strokeStyle;c.fillText('defense',Math.min(dx-18,W-48),H-6);
+      var tx=lw+pad+today*sc;c.strokeStyle=col('--text');c.setLineDash([4,3]);c.beginPath();c.moveTo(tx,18);c.lineTo(tx,H-20);c.stroke();c.setLineDash([]);c.lineWidth=1;c.fillStyle=col('--text');c.fillText('today',Math.max(lw,tx-14),H-6);
+      var cur=T.filter(function(t){return today>=t.s&&today<t.e;}).map(function(t){return t.n;});
+      I.innerHTML='Plan: <b>'+end.toFixed(1)+' d</b> · deadline <b>'+ded+' d</b> · buffer <b style="'+(ded-end>=1?'var(--ok)':ded-end>=0?'var(--warn)':'var(--bad)')+'">'+(ded-end).toFixed(1)+' d</b><br>To be done today: <b>'+(cur.join(', ')||'—')+'</b>';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;today+=dt*1.5;if(today>ded){today=ded;play=false;pB.textContent='▶ Advance days';}document.getElementById('l21-gt-t').value=today;document.getElementById('l21-gt-to').textContent=today.toFixed(1)+' d';draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    var pB=document.getElementById('l21-gt-p');pB.onclick=function(){play=!play;if(play&&today>=ded)today=0;pB.textContent=play?'⏸ Pause':'▶ Advance days';last=0;kick();};
+    document.getElementById('l21-gt-m').oninput=function(){ded=+this.value;document.getElementById('l21-gt-mo').textContent=ded+' d';document.getElementById('l21-gt-t').max=ded;draw();};
+    document.getElementById('l21-gt-t').oninput=function(){today=+this.value;document.getElementById('l21-gt-to').textContent=today+' d';draw();};
+    document.getElementById('l21-gt-z').onclick=function(){reset();ded=16;today=0;play=false;pB.textContent='▶ Advance days';document.getElementById('l21-gt-m').value=16;document.getElementById('l21-gt-mo').textContent='16 days';document.getElementById('l21-gt-t').value=0;document.getElementById('l21-gt-to').textContent='Day 0';build();draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    reset();build();size();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Practical tip</span><p>Always leave a <b>10–20 % buffer</b> in the plan: rendering, a codec problem, a computer restart or “one more small fix” always takes more time than expected. Do the animation not “scene by scene to completion” but first <b>blocking of all scenes</b> (key poses), then polish everything — that way the clip is whole even if time runs out.</p></div>
+</section>
+
+<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="Namunaviy topshiriq">
+  <h2>Lab assignment 21.2. Creating the scenes</h2>
+  <p>In the production stage the project is organized <strong>modularly</strong>: each scene is a separate composition, the character is a separate rigged composition, and the background and effects are separate parts. In the main (<strong>“Master”</strong>) composition they are assembled over time. This approach makes changes easier and reduces mistakes.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 420" role="img" aria-label="Final project structure: the Project panel and the 00_MASTER Timeline">
+      <rect x="10" y="10" width="360" height="400" rx="12" fill="#2B2D31"/>
+      <text x="28" y="40" font-family="Segoe UI,sans-serif" font-size="14" fill="#9AA0A6" font-weight="700">Project</text>
+      <g font-family="Segoe UI,sans-serif" font-size="16" fill="#ECEEF2">
+        <text x="30" y="80">▸ 📁 01_Manbalar</text><text x="30" y="114">▾ 📁 02_Kompozitsiyalar</text>
+        <text x="62" y="148" fill="#F5D76E" font-weight="700">◆ 00_MASTER</text>
+        <text x="94" y="182">◆ Sahna_01</text><text x="126" y="214" fill="#C9CDD4">◆ Personaj_RIG</text><text x="126" y="246" fill="#C9CDD4">◆ Fon_Parallaks</text>
+        <text x="94" y="280">◆ Sahna_02</text><text x="126" y="312" fill="#C9CDD4">◆ FX_Zarrachalar</text>
+        <text x="94" y="346">◆ Sahna_03</text><text x="126" y="378" fill="#C9CDD4">◆ Titrlar</text>
+        <text x="30" y="402">▸ 📁 03_Audio</text>
+      </g>
+      <rect x="390" y="10" width="400" height="400" rx="12" fill="#2B2D31"/>
+      <text x="408" y="42" font-family="Segoe UI,sans-serif" font-size="16" fill="#fff" font-weight="700">00_MASTER — Timeline</text>
+      <g id="l21-fig-tl">
+        <rect x="408" y="78" width="130" height="32" rx="8" fill="#6C8CC4"/><text x="473" y="99" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_01</text>
+        <rect x="528" y="122" width="120" height="32" rx="8" fill="#B8846A"/><text x="588" y="143" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_02</text>
+        <rect x="640" y="166" width="132" height="32" rx="8" fill="#7FA27A"/><text x="706" y="187" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_03</text>
+        <rect x="408" y="236" width="364" height="32" rx="8" fill="#8A6CC0"/><text x="590" y="257" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Adjustment Layer: Lumetri Color</text>
+        <rect x="408" y="282" width="364" height="32" rx="8" fill="#3D8C8A"/><text x="590" y="303" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Musiqa.wav ∿∿∿∿∿∿∿∿∿∿</text>
+        <line x1="533" y1="66" x2="533" y2="330" stroke="#5B9BF0" stroke-dasharray="3 4"/><line x1="644" y1="66" x2="644" y2="330" stroke="#5B9BF0" stroke-dasharray="3 4"/>
+        <text x="533" y="350" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#9AA0A6">transition</text><text x="644" y="350" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#9AA0A6">transition</text>
+        <rect id="l21-fig-cti" x="407" y="62" width="2" height="270" fill="#F87171"/>
+      </g>
+      <text x="408" y="392" font-family="Segoe UI,sans-serif" font-size="12.5" fill="#9AA0A6">The Adjustment and the music — at the top/bottom, across the whole clip</text>
+    </svg>
+    <figcaption><b>Figure 21.1.</b> Final project structure: the Master composition and the scene, character, background and effect compositions inside it</figcaption>
+  </figure>
+  <script>(function(){var r=document.getElementById('l21-fig-cti');if(!r||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var vis=false;new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)requestAnimationFrame(f);}).observe(r.ownerSVGElement);function f(t){if(!vis||document.hidden)return;r.setAttribute('x',407+((t/22)%364));requestAnimationFrame(f);}})();</script>
+
+  <div class="timer" data-min="40" data-label="21.2 — tuzilma va sahnalar (darsda boshlanadi, uyda davom etadi)"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Structure</div>
+      <p>Create the structure of folders and compositions in the <b>Project</b> panel as in the picture. New folder: <span class="menu">File → New → New Folder</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>). New composition: <span class="menu">Composition → New Composition</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) — <b>1920×1080, Square Pixels, 25 fps</b>, duration: depends on the scene; for <code>00_MASTER</code> the whole clip (for example, 0:00:30:00).</p>
+      <p>Naming rule: a numeric prefix (<code>00_</code>, <code>01_</code>) keeps the order; no spaces or Cyrillic letters (<code>Sahna_01</code>, <code>Personaj_RIG</code>) — so there are no problems on another computer or on render farms.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Scenes</div>
+      <p>Create each scene according to the storyboard in a <b>separate composition</b>: background, character, camera, lighting. It is useful to make the animatic layer a <i>Guide Layer</i> in the scene composition (<span class="menu">Layer → Guide Layer</span>) — it is visible but is not rendered.</p>
+      <p>In a 3D scene: turn on the 3D switch for the layers, <span class="menu">Layer → New → Camera</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>), <span class="menu">Layer → New → Light</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>) — Casts Shadows: On, and on the layer that receives the shadow Material Options → Accepts Shadows: On.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Animation</div>
+      <p>First <b>key poses (Hold)</b>, then <b>breakdown</b> and <b>easing</b>. Do the camera movement through a <b>rig</b>.</p>
+      <ul class="clean">
+        <li><b>Blocking:</b> set the keyframes and switch them to Hold — <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> (<span class="menu">Animation → Toggle Hold Keyframe</span>). The motion then looks “jumpy” and you judge only the <i>pose and timing</i>.</li>
+        <li><b>Breakdown:</b> in-between poses between the keys that define the path of the motion.</li>
+        <li><b>Spline and easing:</b> return the keys to Bezier (<kbd>Ctrl</kbd>+click), Easy Ease <kbd>F9</kbd>, then tune the Speed/Value graph in the <b>Graph Editor</b> (<kbd>Shift</kbd>+<kbd>F3</kbd>).</li>
+        <li><b>Camera rig:</b> <span class="menu">Layer → New → Null Object</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>), make it 3D and <i>Parent</i> the camera to it — by moving/rotating the Null you get a smooth dolly, orbit and pan.</li>
+      </ul></div></li>
+    <li><div class="st-card"><div class="st-title">Effects</div>
+      <p>Add a physical motion and/or a particle effect (for example, <b>CC Particle World</b>, <b>CC Particle Systems II</b> or an expression for a bounce), and turn on <b>motion blur</b>: the Motion Blur switch on the layer + the “Enable Motion Blur” button at the top of the Timeline. In the composition settings, Shutter Angle 180° gives blur close to the film standard.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Collecting</div>
+      <p>Place the scenes one after another in the <code>00_MASTER</code> composition and add transitions (<b>cut</b>, <b>fade to black</b>, <b>motion transition</b>). Quick method: select the scenes in the Project panel in order and drag them into the Timeline, then <span class="menu">Animation → Keyframe Assistant → Sequence Layers</span> — the layers are placed one after another (with Overlap — for a cross-over transition).</p></div></li>
+  </ol>
+
+  <div class="widget" id="l21-tree">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Precomp tree: structure checker</span></div>
+    <p class="w-desc">On the left is the tree of your project's compositions. Select a node: on the right you will see its description, size and <b>which compositions use it</b>. The “Edit Personaj_RIG” button shows how a change to one precomp spreads to all the scenes that use it. “Wrong structure” shows the case where everything is in one composition.</p>
+    <div class="demo">
+      <div class="stage" style="display:block;padding:14px;place-items:stretch;min-height:300px"><div id="l21-tree-box"></div></div>
+      <div class="controls">
+        <div class="seg" id="l21-tree-m"><button type="button" class="on" data-m="ok">Modular structure</button><button type="button" data-m="bad">Wrong structure</button></div>
+        <div class="card" id="l21-tree-i" style="padding:14px 16px"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-tree-e">Edit Personaj_RIG</button><button class="btn sm" type="button" id="l21-tree-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OK={n:'00_MASTER',t:'comp',d:'The main composition: 1920×1080, 25 fps, 0:00:30:00. Only scenes, transitions, the Adjustment Layer and audio. The render is made only from this one.',c:[
+      {n:'Sahna_01',t:'comp',d:'Scene 1: the city at dawn. 0–10 s.',c:[{n:'Personaj_RIG',t:'rig',d:'A rigged character (Duik / Puppet / Parent). It is edited in one place — it updates in every scene.'},{n:'Fon_Parallaks',t:'comp',d:'3D background layers, camera + Null rig.'}]},
+      {n:'Sahna_02',t:'comp',d:'Scene 2: running and dust. 10–20 s.',c:[{n:'Personaj_RIG',t:'rig',d:'The very same rig — a reference, not a copy.'},{n:'FX_Zarrachalar',t:'fx',d:'CC Particle World: dust/sparks, Motion Blur on.'}]},
+      {n:'Sahna_03',t:'comp',d:'Scene 3: the university and the title. 20–30 s.',c:[{n:'Titrlar',t:'text',d:'Name and author, text animation (Text Animator).'}]},
+      {n:'Adjustment (Lumetri)',t:'adj',d:'At the very top: one color style for the whole clip.'},
+      {n:'Musiqa.wav',t:'audio',d:'From a source whose license allows it; the source is shown in the title.'}]};
+    var BAD={n:'Comp 1',t:'comp',d:'Everything in one composition: 214 layers, unnamed. To change the character\'s hand you have to edit it in 3 places (the copy in each scene). Changing the order of the scenes means moving hundreds of keys. It is very hard to find a mistake.',c:[{n:'Shape Layer 1 … 57',t:'bad',d:'Unnamed layers.'},{n:'Character (copy 1)',t:'bad',d:'A copy for scene 1.'},{n:'Character (copy 2)',t:'bad',d:'For scene 2 — slightly different from copy 1!'},{n:'Character (copy 3)',t:'bad',d:'Scene 3 — an old version.'},{n:'Particle World (3 of them)',t:'bad',d:'Each one is set up separately.'},{n:'audio_final_final2.wav',t:'bad',d:'The source name is not clear.'}]};
+    var mode='ok',sel='00_MASTER',edited=false,root=document.getElementById('l21-tree-box'),info=document.getElementById('l21-tree-i');
+    var TY={comp:'COMP',rig:'RIG',fx:'FX',text:'TXT',adj:'ADJ',audio:'WAV',bad:'⚠'};
+    function render(){var T=mode==='ok'?OK:BAD;root.innerHTML='';root.appendChild(node(T));show(find(T,sel)||T);}
+    function find(n,name){if(n.n===name)return n;for(var i=0;n.c&&i<n.c.length;i++){var r=find(n.c[i],name);if(r)return r;}return null;}
+    function uses(T,name,path,out){(T.c||[]).forEach(function(ch){if(ch.n===name)out.push(T.n);uses(ch,name,path,out);});return out;}
+    function node(n){var ul=document.createElement('ul'),li=document.createElement('li'),b=document.createElement('span');b.className='nd'+(n.n===sel?' sel':'')+(n.t==='bad'?' bad':'');b.innerHTML='<span class="ty">'+TY[n.t]+'</span>'+n.n+(edited&&n.n==='Personaj_RIG'?' <span style="color:var(--ok)">● updated</span>':'');b.tabIndex=0;b.onclick=function(){sel=n.n;render();};b.onkeydown=function(e){if(e.key==='Enter'){sel=n.n;render();}};li.appendChild(b);if(n.c)n.c.forEach(function(ch){li.appendChild(node(ch));});ul.appendChild(li);return ul;}
+    function show(n){var T=mode==='ok'?OK:BAD,u=uses(T,n.n,[],[]);info.innerHTML='<h4 style="margin:0 0 6px">'+n.n+'</h4><p style="margin:0 0 6px;color:var(--text-2);font-size:.92rem">'+n.d+'</p><div class="l21-read">Used in: <b>'+(u.length?u.join(', '):'— (top level)')+'</b></div>';}
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-tree-m button'),function(b){b.onclick=function(){mode=b.dataset.m;sel=mode==='ok'?'00_MASTER':'Comp 1';edited=false;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});render();};});
+    document.getElementById('l21-tree-e').onclick=function(){if(mode!=='ok'){info.insertAdjacentHTML('beforeend','<p style="color:var(--bad);margin:8px 0 0">In this structure the character is 3 separate copies — you have to edit each one by hand.</p>');return;}edited=true;sel='Personaj_RIG';render();info.insertAdjacentHTML('beforeend','<p style="color:var(--ok);margin:8px 0 0">One edit → updated automatically in Sahna_01 and Sahna_02.</p>');};
+    document.getElementById('l21-tree-z').onclick=function(){mode='ok';sel='00_MASTER';edited=false;Array.prototype.forEach.call(document.querySelectorAll('#l21-tree-m button'),function(c,i){c.classList.toggle('on',i===0);});render();};
+    render();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Extra: working with precomps</span><p>Select the layers and use <span class="menu">Layer → Pre-compose</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>): “Move all attributes into the new composition” — effects and keys move inside too. To open a precomp, double-click the layer; with the <b>Composition Navigator</b> in the Timeline (the “breadcrumb” row at the top) you go in and out. For 3D layers inside a precomp to see the main camera, turn on the <b>Collapse Transformations</b> switch on the precomp layer. To control nested properties from outside, use <b>Master Properties</b> in Essential Graphics (CC 2018, 15.1).</p></div>
+
+  <h3>From key pose to easing: a live example</h3>
+  <div class="widget" id="l21-ps">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Blocking → breakdown → spline: one jump in three stages</span></div>
+    <p class="w-desc">A single ball's jump (2 s, 25 fps). <b>Hold</b> — key poses only (blocking), <b>Linear</b> — linear in-betweens without breakdowns, <b>Spline</b> — breakdown + easing (on the ground — ease-out/ease-in, in the air — slowing down). Turn on motion blur and the “onion skin” (trail of previous frames) and compare. Compare your own work in AE with this result.</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-ps-cv" aria-label="Stages of the jump"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l21-ps-m"><button type="button" data-m="hold">1 · Hold (blocking)</button><button type="button" data-m="lin">2 · Linear</button><button type="button" class="on" data-m="spl">3 · Spline + ease</button></div>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-mb" checked> Motion Blur (shutter 180°)</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-on"> Onion skin (5 previous frames)</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-sq" checked> Squash &amp; stretch</label>
+        <div class="l21-read" id="l21-ps-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-ps-p">⏸ Pause</button><button class="btn sm" type="button" id="l21-ps-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l21-ps-cv'),c=cv.getContext('2d'),W=300,H=240,mode='spl',fr=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0,acc=0;
+    var MB=document.getElementById('l21-ps-mb'),ON=document.getElementById('l21-ps-on'),SQ=document.getElementById('l21-ps-sq'),R=document.getElementById('l21-ps-r');
+    var K=[[0,0,0],[12,1,.5],[25,0,1],[37,.55,1.5],[50,0,2]]; // kadr, balandlik(0-1), x(0-2)
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';c.setTransform(d,0,0,d,0,0);draw();}
+    function at(f){f=Math.max(0,Math.min(50,f));for(var i=0;i<K.length-1;i++){if(f<=K[i+1][0]){var a=K[i],b=K[i+1],u=(f-a[0])/(b[0]-a[0]);
+      if(mode==='hold')return {y:a[1],x:a[2],sq:1};
+      var x=a[2]+(b[2]-a[2])*u,y;
+      if(mode==='lin')y=a[1]+(b[1]-a[1])*u;else{var up=b[1]>a[1];y=up?a[1]+(b[1]-a[1])*(1-(1-u)*(1-u)):a[1]+(b[1]-a[1])*u*u;}
+      var sq=1;if(mode==='spl'&&SQ.checked){var near=Math.min(Math.abs(f-0),Math.abs(f-25),Math.abs(f-50));if(near<1.2)sq=.7;else{var v=Math.abs(up?2*(1-u):2*u)*(b[1]-a[1]);sq=1+Math.min(.25,Math.abs(v)*.25);}}
+      return {y:y,x:x,sq:sq};}}return {y:0,x:2,sq:1};}
+    function ball(p,alpha){var gy=H-30,r=16,X=30+p.x/2*(W-60),Y=gy-r-p.y*(H-90);c.save();c.globalAlpha=alpha;c.translate(X,Y+r*(1-1/Math.sqrt(p.sq))*(p.sq<1?1:0));c.scale(1/Math.sqrt(p.sq),p.sq);c.fillStyle=col('--accent');c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore();}
+    function draw(){c.clearRect(0,0,W,H);var gy=H-30;c.strokeStyle=col('--line-2');c.beginPath();c.moveTo(10,gy);c.lineTo(W-10,gy);c.stroke();
+      c.fillStyle=col('--muted');c.font='600 11px system-ui,sans-serif';K.forEach(function(k){var x=30+k[2]/2*(W-60);c.fillRect(x-1,gy+4,2,8);c.fillText(k[0],x-6,gy+24);});
+      if(ON.checked){for(var o=5;o>=1;o--)ball(at(Math.floor(fr)-o*2),.08+.05*(5-o));}
+      if(MB.checked&&mode!=='hold'){for(var s=0;s<6;s++)ball(at(fr-s*.1),.12);}
+      ball(at(mode==='hold'?Math.floor(fr):fr),1);
+      c.fillStyle=col('--text');c.font='700 12px system-ui,sans-serif';c.fillText('Frame '+Math.floor(fr)+' / 50  ·  '+(fr/25).toFixed(2)+' s',10,18);
+      R.innerHTML={hold:'<b>Blocking</b>: key poses only. Are the timing and the pose clear? There is no motion yet — that is normal.',lin:'<b>Linear</b>: constant speed — the ball looks like a “robot”; the impact with the ground and the peak are not felt.',spl:'<b>Spline + ease</b>: it slows down at the peak (ease) and speeds up at the ground — a feeling of weight appears.'}[mode];}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;fr=(fr+dt*25)%51;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-ps-m button'),function(b){b.onclick=function(){mode=b.dataset.m;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    MB.onchange=ON.onchange=SQ.onchange=draw;
+    var pB=document.getElementById('l21-ps-p');pB.textContent=play?'⏸ Pause':'▶ Play';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pause':'▶ Play';last=0;kick();};
+    document.getElementById('l21-ps-z').onclick=function(){fr=0;draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>Useful expressions</h3>
+  <p>To add an expression to a property: <kbd>Alt</kbd> + click the stopwatch. The ones below will be needed most often in the final project.</p>
+  <div class="l21-code"><span class="lbl">Position — bounce after the keyframe</span><button class="btn sm cp" type="button">Copy</button><pre><code>// After the last keyframe the object “bounces” and stops
+amp = 0.06;  freq = 3.0;  decay = 5.0;   // amplitude, frequency, decay
+n = 0;
+if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }
+if (n == 0) { value; } else {
+  t = time - key(n).time;
+  v = velocityAtTime(key(n).time - thisComp.frameDuration/10);
+  value + v*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);
+}</code></pre></div>
+  <div class="l21-code"><span class="lbl">Rotation — wobble / camera shake</span><button class="btn sm cp" type="button">Copy</button><pre><code>wiggle(2, 1.5)          // 2 times per second, ±1.5° — a light “handheld camera” effect
+// For Position: wiggle(1, 8)  — slow, ±8 px drift</code></pre></div>
+  <div class="l21-code"><span class="lbl">Rotation — constant rotation of a wheel / propeller</span><button class="btn sm cp" type="button">Copy</button><pre><code>time * 360   // 1 turn per second; faster: time * 720
+// Repeating a loop (for a loop made with keys):
+// loopOut("cycle")</code></pre></div>
+
+  <div class="w-kbd" data-title="Shortcuts for the final project"><script type="application/json">
+  [{"k":"Ctrl+N","d":"New composition"},{"k":"Ctrl+Shift+C","d":"Pre-compose (nested composition)"},{"k":"Ctrl+Alt+Y","d":"Create an Adjustment Layer"},{"k":"Ctrl+Alt+Shift+Y","d":"Create a Null Object"},{"k":"Ctrl+Alt+H","d":"Switch a keyframe to Hold"},{"k":"F9","d":"Easy Ease"},{"k":"Shift+F3","d":"Open/close the Graph Editor"},{"k":"L L","d":"Show the audio waveform"},{"k":"Ctrl+M","d":"Add to Render Queue"},{"k":"Ctrl+Alt+M","d":"Add to the Adobe Media Encoder queue"},{"k":"Alt+]","d":"Trim the end of a layer to the current time"},{"k":"Ctrl+Alt+S","d":"Save a frame (Save Frame As → File)"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="Namunaviy topshiriq">
+  <h2>Lab assignment 21.3. Finishing, render and presentation</h2>
+  <p>In the finishing stage the sound is added and the animation is synced to it. If you select the audio layer in the Timeline and press <kbd>L</kbd><kbd>L</kbd>, the <b>waveform</b> appears — this is handy for matching movements to the music beats. To give the whole clip one color style, put an <b>Adjustment Layer</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) at the very top and apply a <b>Lumetri Color</b> or <b>Curves</b> effect to it. Then the clip is rendered and prepared for the defense.</p>
+  <div class="timer" data-min="20" data-label="21.3 — tovush, rang, render va arxiv"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Sound</div>
+      <p>Import the music and sound effects (<kbd>Ctrl</kbd>+<kbd>I</kbd>, into the <code>03_Audio</code> folder), place them in <code>00_MASTER</code>, open the waveform with <kbd>L</kbd><kbd>L</kbd> and match the main movements to the beats. Balance the loudness with <b>Audio Levels</b> (<kbd>L</kbd> once): music is usually around −12…−18 dB, the narrator/main effects louder than it; at the end fade the music out to −∞ over 1–2 s.</p>
+      <p>Putting a marker on a beat: during playback (<kbd>0</kbd> — RAM preview, AE CC 2018) press <kbd>*</kbd> (the asterisk on the Num pad) and a marker appears on the audio layer — then you “snap” the keyframes to the markers (drag with <kbd>Shift</kbd>).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Color</div>
+      <p>Add an Adjustment Layer at the very top of the <code>00_MASTER</code> composition (<span class="menu">Layer → New → Adjustment Layer</span>) and give the overall color style with <span class="menu">Effect → Color Correction → Lumetri Color</span>: Basic Correction (Temperature, Exposure, Contrast), Creative (Vibrance, Faded Film), Vignette. Soften the strength of the effect with the Opacity of the adjustment layer.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Render</div>
+      <p><span class="menu">Composition → Add to Adobe Media Encoder Queue</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>), preset: <b>H.264 – Match Source – High bitrate</b>. Save the output file to <code>05_Render</code>, name: <code>Familiya_Yakuniy_1080p25.mp4</code>. Start the queue with the green ▶ button.</p>
+      <p>Also save <b>the 3 best frames of the scene as PNG</b>: place the CTI on a frame and use <span class="menu">Composition → Save Frame As → File…</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>), and in the Output Module set Format: <b>PNG Sequence</b> (a single frame).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Archive</div>
+      <p>Use <span class="menu">File → Dependencies → Collect Files</span> (“Собрать файлы” in the Russian interface) to gather the project with all its sources into one folder. Collect Source Files: <b>All</b>. AE creates a new folder: a copy of the project (.aep), a <code>(Footage)</code> folder and a report (Report .txt). Before that you can clean out unused compositions with <span class="menu">File → Dependencies → Reduce Project</span>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Presentation</div>
+      <p>Prepare a <b>5-minute</b> defense: the idea, the storyboard, the technologies used, the problems you met and their solutions, and a showing of the final video. Use the structure in the “Presentation plan” section below.</p></div></li>
+  </ol>
+
+  <div class="callout note"><span class="ct">Note</span><p>Get music and sound effects only from sources <b>whose license allows use</b> (for example, <b>YouTube Audio Library</b> or collections under a <b>Creative Commons</b> license) and show the source in the titles.</p></div>
+
+  <div class="widget" id="l21-au">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Syncing to the waveform + the Lumetri style</span></div>
+    <p class="w-desc">Below is the music waveform (LL) and the beats. The ball's “impact” keyframes (yellow diamonds) must match the beats: <b>drag</b> a diamond or press “Snap to the beat”. During “Play” each beat flashes on screen — if it is in sync, the impact and the flash happen at the same time. The sliders on the right imitate Lumetri Color on the Adjustment Layer (simplified).</p>
+    <div class="demo">
+      <div class="stage l21-stage" style="display:grid!important;gap:0"><canvas class="l21-cv" id="l21-au-v" aria-label="Clip frame"></canvas><canvas class="l21-cv" id="l21-au-w" aria-label="Audio waveform and keyframes" style="border-top:1px solid var(--line);border-radius:0 0 14px 14px"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Temperature <output id="l21-au-to">0</output></label><input id="l21-au-t" type="range" min="-50" max="50" value="0"></div>
+        <div class="ctrl"><label>Exposure <output id="l21-au-eo">0</output></label><input id="l21-au-e" type="range" min="-1" max="1" step="0.05" value="0"></div>
+        <div class="ctrl"><label>Contrast <output id="l21-au-co">0</output></label><input id="l21-au-c" type="range" min="-50" max="80" value="0"></div>
+        <div class="ctrl"><label>Vibrance (Saturation) <output id="l21-au-so">0</output></label><input id="l21-au-s" type="range" min="-100" max="80" value="0"></div>
+        <div class="ctrl"><label>Vignette <output id="l21-au-vo">0</output></label><input id="l21-au-vg" type="range" min="0" max="1" step="0.05" value="0"></div>
+        <div class="l21-read" id="l21-au-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-au-p">▶ Play</button><button class="btn sm" type="button" id="l21-au-sn">Snap to the beat</button><button class="btn sm" type="button" id="l21-au-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var V=document.getElementById('l21-au-v'),Wf=document.getElementById('l21-au-w'),v=V.getContext('2d'),w=Wf.getContext('2d'),W=300,VH=170,WH=90,DUR=6,BPM=100,bt=60/BPM,t=0,play=false,vis=false,raf=0,last=0,drag=-1;
+    var BEATS=[];for(var b=0;b*bt<=DUR;b++)BEATS.push(b*bt);
+    var DEFK=[0.45,1.05,1.95,2.62,3.5,4.1,5.0];var KEYS=DEFK.slice();
+    var S={t:0,e:0,c:0,s:0,vg:0};
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=V.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);VH=Math.round(W*.5);V.width=W*d;V.height=VH*d;V.style.height=VH+'px';v.setTransform(d,0,0,d,0,0);Wf.width=W*d;Wf.height=WH*d;Wf.style.height=WH+'px';w.setTransform(d,0,0,d,0,0);draw();}
+    function amp(x){var a=.15+.1*Math.sin(x*37)*Math.sin(x*7.1);BEATS.forEach(function(bb,i){var d=x-bb;if(d>=0&&d<.25)a+=(i%4===0?.85:.55)*Math.exp(-d*14);});return Math.min(1,Math.abs(a));}
+    function ballY(tt){var ks=KEYS.slice().sort(function(a,b){return a-b;});var prev=0,next=null;for(var i=0;i<ks.length;i++){if(ks[i]<=tt)prev=ks[i];else{next=ks[i];break;}}if(next===null)next=prev+.6;if(tt<ks[0]){next=ks[0];prev=0;}var u=(tt-prev)/(next-prev);return 4*u*(1-u);}
+    function px(tt){return 10+tt/DUR*(W-20);}
+    function filt(){var f='brightness('+(1+S.e*.6)+') contrast('+(1+S.c/100)+') saturate('+(1+S.s/100)+')';if(S.t)f+=' sepia('+(Math.abs(S.t)/200)+') hue-rotate('+(S.t<0?180:0)+'deg)';return f;}
+    function draw(){
+      v.save();v.filter=filt();var g=v.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#3B82F6');g.addColorStop(1,'#A7F3D0');v.fillStyle=g;v.fillRect(0,0,W,VH);v.fillStyle='#2F5D3A';v.fillRect(0,VH*.78,W,VH*.22);
+      var by=ballY(t),r=VH*.08,X=W*.2+((t/DUR)*W*.6),Y=VH*.78-r-by*VH*.55;var near=KEYS.some(function(k){return Math.abs(k-t)<.04;});v.fillStyle='#F97316';v.beginPath();v.ellipse(X,Y+(near?r*.25:0),r*(near?1.25:1),r*(near?.75:1),0,0,7);v.fill();
+      var nb=BEATS.some(function(bb){return t-bb>=0&&t-bb<.08;});if(play&&nb){v.fillStyle='rgba(255,255,255,.35)';v.fillRect(0,0,W,VH);}
+      v.restore();if(S.vg>0){var vg=v.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.3,W/2,VH/2,Math.max(W,VH)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+S.vg+')');v.fillStyle=vg;v.fillRect(0,0,W,VH);}
+      v.fillStyle='#fff';v.font='700 12px system-ui,sans-serif';v.fillText((t).toFixed(2)+' s · '+'frame '+Math.floor(t*25),10,18);
+      // waveform
+      w.clearRect(0,0,W,WH);w.fillStyle=col('--surface-2');w.fillRect(0,0,W,WH);var mid=WH*.62;w.fillStyle='#3D8C8A';for(var x=10;x<W-10;x+=2){var a=amp((x-10)/(W-20)*DUR)*WH*.34;w.fillRect(x,mid-a,1.5,a*2);}
+      w.strokeStyle=col('--line-2');BEATS.forEach(function(bb){w.beginPath();w.moveTo(px(bb),mid-WH*.36);w.lineTo(px(bb),WH-2);w.stroke();});
+      var hit=0;KEYS.forEach(function(k,i){var on=BEATS.some(function(bb){return Math.abs(bb-k)<1/25+1e-6;});if(on)hit++;var x2=px(k);w.fillStyle=on?'#34D399':'#FBBF24';w.beginPath();w.moveTo(x2,6);w.lineTo(x2+7,14);w.lineTo(x2,22);w.lineTo(x2-7,14);w.closePath();w.fill();});
+      w.strokeStyle='#F87171';w.lineWidth=2;w.beginPath();w.moveTo(px(t),0);w.lineTo(px(t),WH);w.stroke();w.lineWidth=1;
+      document.getElementById('l21-au-r').innerHTML='Tempo: <b>'+BPM+' BPM</b> → a beat every <b>'+bt.toFixed(2)+' s</b> = <b>'+(bt*25).toFixed(0)+' frames</b><br>Impacts on the beat (±1 frame): <b style="'+(hit===KEYS.length?'var(--ok)':'var(--warn)')+'">'+hit+' / '+KEYS.length+'</b>';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>DUR)t=0;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    function tx(e){var r=Wf.getBoundingClientRect();return Math.max(0,Math.min(DUR,(e.clientX-r.left-10)/(W-20)*DUR));}
+    Wf.addEventListener('pointerdown',function(e){var tt=tx(e),best=-1,bd=1e9;KEYS.forEach(function(k,i){var d=Math.abs(px(k)-px(tt));if(d<bd){bd=d;best=i;}});if(bd<14){drag=best;Wf.setPointerCapture(e.pointerId);}else{t=tt;draw();}});
+    Wf.addEventListener('pointermove',function(e){if(drag<0)return;KEYS[drag]=Math.round(tx(e)*25)/25;draw();});
+    Wf.addEventListener('pointerup',function(){drag=-1;});
+    var pB=document.getElementById('l21-au-p');pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pause':'▶ Play';last=0;kick();};
+    document.getElementById('l21-au-sn').onclick=function(){KEYS=KEYS.map(function(k){return Math.round(k/bt)*bt;});draw();};
+    [['t','l21-au-t','l21-au-to'],['e','l21-au-e','l21-au-eo'],['c','l21-au-c','l21-au-co'],['s','l21-au-s','l21-au-so'],['vg','l21-au-vg','l21-au-vo']].forEach(function(q){var el=document.getElementById(q[1]);el.oninput=function(){S[q[0]]=+el.value;document.getElementById(q[2]).textContent=el.value;draw();};});
+    document.getElementById('l21-au-z').onclick=function(){KEYS=DEFK.slice();t=0;S={t:0,e:0,c:0,s:0,vg:0};['l21-au-t','l21-au-e','l21-au-c','l21-au-s','l21-au-vg'].forEach(function(id){document.getElementById(id).value=0;document.getElementById(id.replace(/-(t|e|c|s|vg)$/,function(m){return m==='-vg'?'-vo':m+'o';})).textContent='0';});draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(V);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(V.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>Render and export: what to choose?</h3>
+  <div class="table-wrap"><div class="cap">Additional table. Export formats for the final project</div><table>
+    <thead><tr><th>Purpose</th><th>Format / codec</th><th>From where</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><b>Defense, YouTube, portfolio</b></td><td>MP4, H.264, 1920×1080, 25 fps, High bitrate</td><td>Media Encoder (preset “Match Source – High bitrate”)</td><td>The required format (Table 21.1, requirement 8)</td></tr>
+      <tr><td><b>Archive / further editing</b></td><td>QuickTime (.mov), an intermediate-quality codec (for example, Apple ProRes or Animation)</td><td>Render Queue (<kbd>Ctrl</kbd>+<kbd>M</kbd>) → Output Module</td><td>The file is large, but no quality is lost</td></tr>
+      <tr><td><b>An element with a transparent background</b></td><td>QuickTime, a codec with an alpha channel (Animation / ProRes 4444), Channels: RGB + Alpha</td><td>Render Queue</td><td>For placing a title or a logo over another video</td></tr>
+      <tr><td><b>Frames (portfolio, presentation)</b></td><td>PNG</td><td>Composition → Save Frame As → File</td><td>The 3 best frames</td></tr>
+      <tr><td><b>A short loop (social media)</b></td><td>MP4 (or GIF — low quality, large size)</td><td>Media Encoder</td><td>MP4 is preferred if possible</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="l21-rn">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Render calculator: size, bitrate and number of frames</span></div>
+    <p class="w-desc">Choose the duration, fps, size and bitrate — the final file size, the number of frames and the size when uncompressed (every frame in full) are calculated. The formula: <code>size (MB) ≈ bitrate (Mbit/s) × duration (s) / 8</code> (audio is added). The quality window below shows that at a low bitrate “blocks” (compression artifacts) appear in a fast-moving scene.</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-rn-cv" aria-label="Compression quality demo"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Duration <output id="l21-rn-do">30 s</output></label><input id="l21-rn-d" type="range" min="5" max="60" value="30"></div>
+        <div class="seg" id="l21-rn-f"><button type="button" data-f="24">24 fps</button><button type="button" class="on" data-f="25">25</button><button type="button" data-f="30">30</button><button type="button" data-f="60">60</button></div>
+        <div class="seg" id="l21-rn-s"><button type="button" data-w="1280" data-h="720">720p</button><button type="button" class="on" data-w="1920" data-h="1080">1080p</button><button type="button" data-w="3840" data-h="2160">4K</button></div>
+        <div class="ctrl"><label>Video bitrate (VBR, target) <output id="l21-rn-bo">10 Mbit/s</output></label><input id="l21-rn-b" type="range" min="1" max="40" value="10"></div>
+        <div class="l21-read" id="l21-rn-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-rn-p">⏸ Pause</button><button class="btn sm" type="button" id="l21-rn-z">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l21-rn-cv'),c=cv.getContext('2d'),W=300,H=200,dur=30,fps=25,rw=1920,rh=1080,br=10,t=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0;
+    var off=document.createElement('canvas'),o=off.getContext('2d');
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*9/16);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';c.setTransform(d,0,0,d,0,0);draw();}
+    function need(){return 8*(rw*rh)/(1920*1080)*(fps/25);} // shartli «yetarli» bitreyt
+    function draw(){var q=Math.min(1,br/need()),bs=Math.max(1,Math.round((1-q)*14)+1);var sw=Math.max(8,Math.round(W/bs)),sh=Math.max(5,Math.round(H/bs));off.width=sw;off.height=sh;
+      var g=o.createLinearGradient(0,0,sw,sh);g.addColorStop(0,'#7C3AED');g.addColorStop(1,'#0EA5E9');o.fillStyle=g;o.fillRect(0,0,sw,sh);
+      for(var i=0;i<14;i++){o.fillStyle='hsl('+(i*26+t*40)%360+',80%,60%)';o.beginPath();o.arc((sw*(.5+.42*Math.sin(t*1.3+i))),(sh*(.5+.4*Math.cos(t*1.7+i*1.3))),sw*.05,0,7);o.fill();}
+      o.fillStyle='#fff';o.font='bold '+Math.round(sh*.14)+'px sans-serif';o.textAlign='center';o.fillText('FINAL',sw/2,sh*.58);
+      c.imageSmoothingEnabled=false;c.drawImage(off,0,0,W,H);c.imageSmoothingEnabled=true;
+      c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-26,W,26);c.fillStyle='#fff';c.font='700 12px system-ui,sans-serif';c.fillText('Quality (approximate): '+(q>.95?'yaxshi':q>.6?'medium — artifacts':'low — blocks are visible'),10,H-9);
+      var frames=dur*fps,mb=(br*dur)/8+(0.32*dur)/8,raw=rw*rh*3*frames/1048576;
+      document.getElementById('l21-rn-r').innerHTML='Frames: <b>'+frames+'</b><br>MP4 size ≈ <b>'+mb.toFixed(1)+' MB</b> (video '+br+' + audio 320 kbit/s)<br>Uncompressed RGB: ≈ <b>'+(raw/1024).toFixed(1)+' GB</b> — H.264 is about <b>'+Math.round(raw/mb)+'×</b> smaller';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    document.getElementById('l21-rn-d').oninput=function(){dur=+this.value;document.getElementById('l21-rn-do').textContent=dur+' s';draw();};
+    document.getElementById('l21-rn-b').oninput=function(){br=+this.value;document.getElementById('l21-rn-bo').textContent=br+' Mbit/s';draw();};
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-f button'),function(b){b.onclick=function(){fps=+b.dataset.f;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-s button'),function(b){b.onclick=function(){rw=+b.dataset.w;rh=+b.dataset.h;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    var pB=document.getElementById('l21-rn-p');pB.textContent=play?'⏸ Pause':'▶ Play';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ Pause':'▶ Play';last=0;kick();};
+    document.getElementById('l21-rn-z').onclick=function(){dur=30;fps=25;rw=1920;rh=1080;br=10;document.getElementById('l21-rn-d').value=30;document.getElementById('l21-rn-do').textContent='30 s';document.getElementById('l21-rn-b').value=10;document.getElementById('l21-rn-bo').textContent='10 Mbit/s';Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-f button'),function(x){x.classList.toggle('on',x.dataset.f==='25');});Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-s button'),function(x){x.classList.toggle('on',x.dataset.w==='1920');});draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Practical tip</span><p>The bitrate figures (sufficient quality) in the calculator are <b>approximate</b> — the real requirement depends on the complexity of the scene: flat-color motion graphics come out clean even at a low bitrate, while particles, noise and gradients need more. So start from the “High bitrate” preset in AME and check the result in full screen.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Experiments</h2>
+  <p class="lead-p">Do the 10 tests below on your own project (or a copy of it). In each one first <b>predict</b> the result, then observe it in the program and compare it with the explanation. A few of them are “try making a mistake on purpose” tests.</p>
+  <div class="w-trials" data-title="10 tests on the final project"><script type="application/json">
+[
+ {
+  "t": "Shorten one frame in the animatic to 1 second",
+  "time": "4 min",
+  "task": "<ol><li>In the animatic composition select the longest storyboard frame.</li><li>Place the CTI 1 s after its start and trim the end with <kbd>Alt</kbd>+<kbd>]</kbd>.</li><li>Move the following layers to the left (or use <span class=\"menu\">Animation → Keyframe Assistant → Sequence Layers</span>).</li><li>Watch it with the music using <kbd>Space</kbd>.</li></ol>",
+  "observe": "The overall rhythm of the clip and whether this scene “reads” — does the viewer have time to understand what happened?",
+  "predict": {
+   "q": "How is the shortened frame perceived?",
+   "o": [
+    "The rhythm speeds up, but if the frame is too short the event is “not read”",
+    "Nothing changes",
+    "The music speeds up automatically"
+   ],
+   "a": 0
+  },
+  "result": "The clip comes alive, but in frames shorter than 1 s the viewer cannot catch the meaning; the music does not change, only a mismatch with the picture may appear.",
+  "why": "This is exactly what the animatic is for: checking the duration <b>before</b> drawing/animating. A general rule — a frame must be long enough for the viewer to see the main motion once and understand it; for frames with text, enough time to read the text aloud twice.",
+  "more": "Now move the cut to the nearest musical beat and feel the difference."
+ },
+ {
+  "t": "Change the character inside a precomp in one place",
+  "time": "3 min",
+  "task": "<ol><li><code>Open the Personaj_RIG</code> composition (double-click it in the Project panel).</li><li>Change the color of the character's clothes (Fill or Effect → Generate → Fill).</li><li><code>Open Sahna_01</code> and <code>Sahna_02</code> in turn.</li></ol>",
+  "observe": "What is the character's color in both scenes?",
+  "predict": {
+   "q": "What happens to the character in Sahna_02?",
+   "o": [
+    "It changes only in Sahna_01",
+    "It updates automatically in both scenes",
+    "AE gives an error"
+   ],
+   "a": 1
+  },
+  "result": "The character's color updates instantly in all the scenes where the character is used.",
+  "why": "A precomp is not a copy but a <b>reference</b> (instance). One source composition is used in several places; changing it spreads everywhere. This is the main advantage of a modular structure: “fix it in one place — it is fixed everywhere”. If one of the scenes needs a different character, make a separate copy of the precomp in the Project panel with <kbd>Ctrl</kbd>+<kbd>D</kbd>.",
+  "more": "In a scene, compare the character layer in front of the 3D camera with and without <i>Collapse Transformations</i>."
+ },
+ {
+  "t": "Check the blocking with Hold keyframes",
+  "time": "4 min",
+  "task": "<ol><li>Select all the keys of the main motion in the scene.</li><li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> — Toggle Hold Keyframe.</li><li>Play it; then switch back with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> again.</li></ol>",
+  "observe": "How does the motion look, and what becomes easier to judge?",
+  "predict": {
+   "q": "What is seen in Hold mode?",
+   "o": [
+    "The object moves smoothly",
+    "The object is not visible at all",
+    "The object “jumps” from key to key, with no in-between motion"
+   ],
+   "a": 2
+  },
+  "result": "At each keyframe the object stays frozen until the next key and then instantly “jumps”.",
+  "why": "Hold interpolation does not calculate in-between values. This is the blocking stage of the professional <b>pose-to-pose</b> method: first you judge only whether the <i>poses</i> and <i>timing</i> are right, and the smoothness of the motion does not distract you. If the poses are good, you go on to breakdown and spline.",
+  "more": "In blocking, try halving the number of frames between the keys — how does the character of the motion change?"
+ },
+ {
+  "t": "Strengthen Easy Ease in the Graph Editor",
+  "time": "4 min",
+  "task": "<ol><li>Select the Position keys of the ball or the character and press <kbd>F9</kbd> (Easy Ease).</li><li><kbd>Shift</kbd>+<kbd>F3</kbd> — Graph Editor, Speed Graph mode.</li><li>Select a key and drag the handle, or in <span class=\"menu\">Animation → Keyframe Velocity</span> set Influence = <b>80 %</b>.</li></ol>",
+  "observe": "The “hill” shape on the Speed graph and the start/stop of the motion.",
+  "predict": {
+   "q": "What happens when Influence goes up from 33 % to 80 %?",
+   "o": [
+    "The motion becomes linear",
+    "The start and stop are even softer, the speed peak in the middle is sharper",
+    "The duration of the animation gets longer"
+   ],
+   "a": 1
+  },
+  "result": "The object starts more slowly and stops more slowly, and passes faster in the middle; the duration does not change.",
+  "why": "Influence determines for how long the speed stays near 0 around a key. Since the distance and time between the keys are the same, if it slows down at the ends it must move faster in the middle (the area under the Speed graph = the distance traveled). This is a strong ease-in-out, like <code>cubic-bezier(.8,0,.2,1)</code> in CSS.",
+  "more": "Make only one side (Outgoing) 80 % and leave the other at 0 % — see the ease-out."
+ },
+ {
+  "t": "Render with Motion Blur off and on",
+  "time": "5 min",
+  "task": "<ol><li>Pick a fast-moving scene (a jump, particles).</li><li>Turn off <b>Enable Motion Blur</b> at the top of the Timeline and save one frame as PNG with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>.</li><li>Turn it on and save the same frame again. Place both side by side.</li></ol>",
+  "observe": "The edges of a fast-moving object and the “strobe” feeling.",
+  "predict": {
+   "q": "How does a single frame look when Motion Blur is on?",
+   "o": [
+    "The object is sharper",
+    "The frame gets darker",
+    "The object is stretched and blurred along its direction of motion"
+   ],
+   "a": 2
+  },
+  "result": "In the frame with blur on, the object is blurred along its direction of motion; when played, the motion looks smoother, with no “jumpiness”.",
+  "why": "A real camera shutter stays open during the frame (a 180° shutter = half of the frame time), so a fast object leaves a trail on the film. AE imitates this by blending several samples within the frame (Samples Per Frame). Fast motion without blur looks like a “strobe” at 25 fps. The drawback is that render time goes up.",
+  "more": "In the composition settings (Advanced) compare Shutter Angle at 90° and 360°."
+ },
+ {
+  "t": "Shift the music by 3 frames on purpose",
+  "time": "3 min",
+  "task": "In <ol><li><code>00_MASTER</code> select the audio layer and open the waveform with <kbd>L</kbd><kbd>L</kbd>.</li><li>Move the layer 3 frames to the right with <kbd>Alt</kbd>+<kbd>PgDn</kbd> (each press = 1 frame).</li><li>Watch the impacts/cuts in playback, then move it back with <kbd>Alt</kbd>+<kbd>PgUp</kbd>.</li></ol>",
+  "observe": "The difference between the impact in the picture and the beat in the music.",
+  "predict": {
+   "q": "Is a shift of 3 frames (0.12 s) noticeable?",
+   "o": [
+    "Yes, the impact looks “late” or “early” relative to the beat",
+    "No, a person never notices it",
+    "AE fixes it automatically"
+   ],
+   "a": 0
+  },
+  "result": "Most viewers get a feeling that the motion is “detached” from the music, especially on sharp beats.",
+  "why": "A person notices an audio-visual mismatch within just a few frames (the same applies to lip sync). That is why animators often place an important movement <b>1–2 frames before</b> the beat — the eye needs a little time to process the picture, and the impact is felt as “at the same time” as the beat.",
+  "more": "Now deliberately move it 1 frame earlier and compare which one feels “more right”."
+ },
+ {
+  "t": "Put the Adjustment Layer between the layers",
+  "time": "3 min",
+  "task": "<ol><li>Move the Adjustment Layer with Lumetri Color applied from the very top of <code>00_MASTER</code> to <b>below the title layer</b>.</li><li>Play it and compare the color of the title and the scenes.</li></ol>",
+  "observe": "Which layers does the color correction affect?",
+  "predict": {
+   "q": "If the Adjustment Layer is below the title, does the title's color change?",
+   "o": [
+    "Yes, it affects every layer",
+    "It affects only the title",
+    "No, it affects only the layers below it"
+   ],
+   "a": 2
+  },
+  "result": "The title stays in its original color, while the scenes below it are color corrected.",
+  "why": "The effect of an Adjustment Layer is applied to the composite of <b>only the layers below it</b>. That is why it is put at the very top for the overall color style; a title/logo whose brand colors must stay exact can be deliberately left above it. By shortening the adjustment layer in time you can also apply the color correction to just one scene.",
+  "more": "Draw a mask on the adjustment layer — the color correction then reaches only part of the frame."
+ },
+ {
+  "t": "Render in Media Encoder with two different bitrates",
+  "time": "8 min",
+  "task": "<ol><li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> — add the clip to the AME queue twice.</li><li>The 1st: <b>H.264 – Match Source – High bitrate</b>. The 2nd: the same, but in Video → Bitrate Settings set Target Bitrate = <b>2 Mbps</b>.</li><li>Render both and compare the file sizes and the quality of the fastest-moving scene.</li></ol>",
+  "observe": "The ratio of the file sizes, and the “blocks” (artifacts) in gradients and particles.",
+  "predict": {
+   "q": "Which flaw is more visible in the 2 Mbps file?",
+   "o": [
+    "The sound disappears",
+    "Blocks and “muddy” areas in fast motion, particles and gradients",
+    "The frame rate drops to 12 fps"
+   ],
+   "a": 1
+  },
+  "result": "The 2 Mbps file is several times smaller, but compression artifacts are clearly visible in fast motion and gradients; fps and sound do not change.",
+  "why": "H.264 keeps the similarity between frames and encodes only the difference. In fast-changing frames there is a lot of difference — if the bitrate is not enough, the codec “roughens” the detail with blocks. Size ≈ bitrate × time / 8. A high bitrate for the defense and portfolio; for uploading to the internet, follow the platform's recommendations.",
+  "more": "Do the same test on a flat-color (motion graphics) scene — the difference will be smaller. Why?"
+ },
+ {
+  "t": "Move a source file on purpose and fix it with Collect Files",
+  "time": "5 min",
+  "task": "<ol><li>Save and close the project. Move one image from <code>03_Manbalar</code> to another folder.</li><li>Open the project — what do you see? Find the file in the Project panel and reconnect it with <span class=\"menu\">File → Replace Footage → File…</span>.</li><li>Now run <span class=\"menu\">File → Dependencies → Collect Files</span> (Collect Source Files: All) and open the resulting folder after moving it elsewhere.</li></ol>",
+  "observe": "How missing footage is marked, and the contents of the Collect Files folder.",
+  "predict": {
+   "q": "What happens if you open the project after the source has been moved?",
+   "o": [
+    "AE finds the file automatically",
+    "The project does not open",
+    "The footage is marked “Missing” and a colored test image appears in its place"
+   ],
+   "a": 2
+  },
+  "result": "AE warns you, the file is marked in the Project panel with an italic name, and a colored “missing” picture appears in the composition. The Collect Files folder, on the other hand, opens on any computer without problems.",
+  "why": "An <code>.aep</code> file does not contain the sources — it stores only the <b>path (reference)</b> to them. Collect Files gathers a copy of the project and all the used sources into one <code>(Footage)</code> folder and makes the paths relative. That is why it is required before handing in (Table 21.1, requirement 8).",
+  "more": "Open the report (.txt) file: it also lists which effects and fonts were used."
+ },
+ {
+  "t": "Score the project against the 100-point criteria, you and your partner",
+  "time": "10 min",
+  "task": "<ol><li>Watch the final MP4 with sound, in full screen.</li><li>Mark yourself in the “Grading criteria” list below.</li><li>Your partner should also score separately (Peer Review). Discuss the criteria where the scores differ by more than 10 points.</li></ol>",
+  "observe": "In which criteria do the scores differ the most?",
+  "predict": {
+   "q": "In which criterion do students usually “inflate” the score of their own work the most?",
+   "o": [
+    "Animation quality (timing, easing) — because the author has got used to their own motion",
+    "Technical requirements (fps, size) — they are measured exactly",
+    "Sound — because nobody checks it"
+   ],
+   "a": 0
+  },
+  "result": "Scores usually differ a lot in the subjective criteria (animation quality, composition) and almost not at all in the technical ones (1920×1080, 25 fps, MP4).",
+  "why": "Because the author has watched their own animation hundreds of times, they stop noticing flaws in the timing. An outside eye (Peer Review / Animation Review) and the <i>“fresh eyes”</i> methods — watching the clip in a mirror image (flipped horizontally) or after a 1-day rest — reveal mistakes. The technical criteria are measured exactly, so closing them out fully first is easy points.",
+  "more": "Ask your partner to watch the clip without sound and tell its content in 1 sentence — does it match your logline?"
+ }
+]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Common mistakes</h2>
+  <div class="callout bad"><span class="ct">Mistake: the rendered video is short or ends with black frames</span><p><b>Cause:</b> the composition duration or the Work Area is longer/shorter than the clip. <b>Fix:</b> in <code>00_MASTER</code> mark the start/end of the Work Area with <kbd>B</kbd> / <kbd>N</kbd> or use <span class="menu">Composition → Trim Comp to Work Area</span>; in AME check the Work Area setting: “Entire Composition” or “Work Area”.</p></div>
+  <div class="callout bad"><span class="ct">Mistake: “Missing footage” on another computer, fonts replaced</span><p><b>Cause:</b> the sources are outside the project folder or Collect Files was not done; the font is not installed there. <b>Fix:</b> Collect Files (All); check the list of fonts in the report; if necessary, turn important titles into shapes with <span class="menu">Layer → Create → Create Shapes from Text</span>.</p></div>
+  <div class="callout bad"><span class="ct">Mistake: the clip is 29.97 fps, 1080×1080 or “stretched”</span><p><b>Cause:</b> the scene compositions were created with different settings, and in AME a preset other than Match Source was chosen. <b>Fix:</b> set all compositions to 1920×1080, Square Pixels, 25 fps in <span class="menu">Composition → Composition Settings</span> (<kbd>Ctrl</kbd>+<kbd>K</kbd>); in AME use “Match Source”.</p></div>
+  <div class="dodont">
+    <div class="do"><h4>Correct</h4><ul><li>First blocking for all the scenes, then polish.</li><li>Every day use <span class="menu">File → Increment and Save</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) — <code>_v01, _v02…</code> versions.</li><li>Camera movements through a Null rig, with Easy Ease.</li><li>The music license and source are in the title.</li></ul></div>
+    <div class="dont"><h4>Incorrect</h4><ul><li>Everything in one “Comp 1”, unnamed layers.</li><li>Camera keys are Linear — a sharp “robot” movement.</li><li>Music found on the internet without permission.</li><li>Rendering on the last night — no time to fix mistakes.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual task variants</h2>
+  <p>Choose a variant (or the teacher gives you one). Each variant must fulfill all 8 requirements of Table 21.1.</p>
+  <div class="w-variant" data-title="Final project topics"><script type="application/json">
+  ["“A Student's Day” — from dawn to the lecture hall (character rig, camera dolly, dust particles)","“How a Computer Works” — a journey inside the processor (3D scene, camera flight, signal particles)","“Andijan – an Ancient City” — a title with a national pattern, a parallax background, a 3D camera","Public-service ad: “Save Water” — a droplet character, a liquid/particle effect","Public-service ad: “Traffic Rules” — a rigged pedestrian, a traffic light, a camera","“The Cotton Road” — from the capsule to the fabric, motion graphics and an infographic","“My Profession — Computer Engineer” — an explainer, synced to a narrator's voice","“The Change of Seasons” — one tree, 4 seasons, leaf/snow particles","“The Robot and the Flower” — a rigged robot, lighting and shadows, an emotional story","“A Journey to Space” — a rocket, star particles, camera shake (wiggle)","“Morning at the Teahouse” — a national setting, a steam effect, a camera pan","Your own idea (agreed with the teacher)"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 ball">
+  <h2>Grading criteria</h2>
+  <p>Table 21.2 of the book (100 points). Tick every item in the list to score your own work — the points add up automatically.</p>
+  <div class="table-wrap"><div class="cap">Table 21.2. Criteria for grading the final project (100 points)</div><table>
+    <thead><tr><th>Criterion</th><th>Score</th></tr></thead>
+    <tbody><tr><td>Quality of the idea, script and storyboard</td><td>15</td></tr><tr><td>Animation quality (timing, easing, 12 principles)</td><td>25</td></tr><tr><td>Character rig and movement</td><td>15</td></tr><tr><td>Camera, composition and lighting</td><td>15</td></tr><tr><td>Effects (physics, particles)</td><td>10</td></tr><tr><td>Sound and synchronization</td><td>10</td></tr><tr><td>Technical requirements and presentation (defense)</td><td>10</td></tr></tbody></table></div>
+  <h4>Self-assessment checklist (detailed)</h4>
+  <ul class="checklist">
+    <li data-pts="5">The logline is clear in one sentence; the topic fits 20–40 s</li>
+    <li data-pts="5">A half-page script (scenes, actions, narrator text)</li>
+    <li data-pts="5">A storyboard of 8–12 frames with times, and an animatic</li>
+    <li data-pts="10">Timing and spacing: weight and rhythm are felt in the movements</li>
+    <li data-pts="10">Easing is tuned in the Graph Editor; no Linear “robot” motion</li>
+    <li data-pts="5">At least 4 of the 12 principles are clearly applied (anticipation, squash &amp; stretch, follow through, arcs…)</li>
+    <li data-pts="10">A rigged character or object (Parent / Puppet / Duik)</li>
+    <li data-pts="5">The character's movement is expressive and natural</li>
+    <li data-pts="5">3D camera movement through a Null rig, smooth</li>
+    <li data-pts="5">Composition: a visual center, the rule of thirds, the shot types alternate</li>
+    <li data-pts="5">Lighting and shadows (Casts/Accepts Shadows) are applied</li>
+    <li data-pts="10">A physical motion or a particle effect, motion blur on</li>
+    <li data-pts="5">Music/sound effects synced to the beats (waveform LL)</li>
+    <li data-pts="5">The audio loudness is balanced; the license source is in the title</li>
+    <li data-pts="5">MP4 (H.264), 1920×1080, 25 fps; 3 PNG frames; a Collect Files archive</li>
+    <li data-pts="5">A 5-minute defense: idea, storyboard, technologies, problems and solutions, video</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="Fayllar, himoya, portfolio">
+  <h2>Saving, handing in and presenting the file</h2>
+  <div class="grid c2">
+    <div class="card">
+      <h4 style="margin-top:0">Folder structure to hand in</h4>
+      <pre style="margin:0;padding:12px 14px;overflow-x:auto;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);font:13px/1.6 var(--f-mono)"><code style="background:none;padding:0">Yakuniy_Loyiha_Familiya/
+├─ 01_Pre/        logline.txt, ssenariy.pdf,
+│                 storyboard.pdf, animatik.mp4
+├─ 02_AE/         Familiya_Yakuniy_v07.aep
+├─ 03_Manbalar/   rasmlar, vektor, shriftlar
+├─ 04_Audio/      musiqa.wav, sfx/, LITSENZIYA.txt
+├─ 05_Render/     Familiya_Yakuniy_1080p25.mp4
+│                 kadr_01.png … kadr_03.png
+└─ Familiya_Yakuniy folder/   ← the result of Collect Files
+   ├─ Familiya_Yakuniy.aep
+   ├─ (Footage)/
+   └─ Familiya_Yakuniy Report.txt</code></pre>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Naming rules</h4>
+      <ul class="clean">
+        <li>Latin letters, <code>_</code> instead of a space; no Cyrillic or special characters.</li>
+        <li>Version number: <code>_v01</code>, <code>_v02</code> (AE: <span class="menu">File → Increment and Save</span>).</li>
+        <li>The parameters in the render name: <code>_1080p25</code>.</li>
+        <li>Not “final_final2” — a version number.</li>
+      </ul>
+      <h4>To bring to the defense</h4>
+      <ul class="clean"><li>MP4 (a flash drive + a cloud copy), PNG frames, the storyboard.</li><li>A presentation (5–7 slides) or directly the storyboard + the video.</li></ul>
+    </div>
+  </div>
+
+  <h3>5-minute defense plan</h3>
+  <div class="timeline">
+    <div class="tl"><span class="yr">0:00–0:30</span><h4>Idea</h4><p>The logline and why this topic. The target audience.</p></div>
+    <div class="tl"><span class="yr">0:30–1:30</span><h4>Storyboard and animatic</h4><p>3–4 key frames; what changed after the animatic.</p></div>
+    <div class="tl"><span class="yr">1:30–2:30</span><h4>Technologies</h4><p>The precomp tree, the rig, the camera Null, particles, expressions — where each of the 8 requirements of Table 21.1 was fulfilled.</p></div>
+    <div class="tl"><span class="yr">2:30–3:30</span><h4>Problems and solutions</h4><p>2–3 real problems (for example, render time, sync) and how they were solved — this is the most heavily graded part.</p></div>
+    <div class="tl"><span class="yr">3:30–5:00</span><h4>Final video</h4><p>In full screen, with sound; answering questions.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">For the portfolio</span><p>After the defense, put the work in your portfolio (Behance, ArtStation or a personal site): a title, a 1-sentence description, your role, the tools (After Effects CC 2018, Media Encoder), 3 PNG frames, the storyboard picture and the video. A “breakdown” — a short video showing how the layers and the rig work — is especially valued for technical animator positions.</p></div>
+
+  <div class="w-hotspot" data-title="Adobe Media Encoder CC 2018: the queue and the preset">
+    <svg viewBox="0 0 1000 520" role="img" aria-label="Layout of the Adobe Media Encoder window">
+      <rect width="1000" height="520" fill="#1E1E1E"/><rect width="1000" height="28" fill="#2B2B2B"/>
+      <text x="14" y="19" font-family="Segoe UI,sans-serif" font-size="13" fill="#CFCFCF">File   Edit   Preset   Window   Help</text>
+      <rect x="6" y="36" width="290" height="476" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="16" y="56" fill="#E6E6E6">Preset Browser</text>
+        <text x="20" y="86" fill="#9A9A9A">▾ System Presets</text><text x="36" y="110" fill="#CFCFCF">▾ Video</text><text x="52" y="134" fill="#CFCFCF">▾ H.264</text>
+        <rect x="52" y="144" width="236" height="24" rx="3" fill="#3B6FD8"/><text x="60" y="161" fill="#fff">Match Source – High bitrate</text>
+        <text x="60" y="190" fill="#CFCFCF">Match Source – Medium bitrate</text><text x="60" y="214" fill="#CFCFCF">YouTube 1080p Full HD</text><text x="36" y="246" fill="#CFCFCF">▸ QuickTime</text><text x="36" y="270" fill="#CFCFCF">▸ Image Sequence (PNG)</text></g>
+      <rect x="304" y="36" width="690" height="250" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="314" y="56" fill="#E6E6E6">Queue</text>
+        <rect x="930" y="42" width="54" height="26" rx="4" fill="#2E9E68"/><text x="950" y="60" fill="#fff">▶</text>
+        <rect x="314" y="80" width="670" height="70" rx="4" fill="#2C2C2C"/>
+        <text x="328" y="104" fill="#E6E6E6">▾ Familiya_Yakuniy.aep — 00_MASTER</text>
+        <text x="350" y="132" fill="#4AA3FF">H.264</text><text x="430" y="132" fill="#4AA3FF">Match Source – High bitrate</text><text x="660" y="132" fill="#4AA3FF">…/05_Render/Familiya_Yakuniy_1080p25.mp4</text>
+        <text x="314" y="180" fill="#9A9A9A">Renderer: Mercury Playback Engine GPU Acceleration</text>
+        <rect x="314" y="200" width="670" height="12" rx="6" fill="#333"/><rect x="314" y="200" width="420" height="12" rx="6" fill="#4AA3FF"/>
+        <text x="314" y="236" fill="#9A9A9A">Encoding: 00:00:18 / 00:00:30   ·   Elapsed 00:01:12</text></g>
+      <rect x="304" y="294" width="690" height="218" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="314" y="314" fill="#E6E6E6">Export Settings (when you click a preset)</text>
+        <text x="324" y="344" fill="#CFCFCF">Format: H.264        Preset: Match Source – High bitrate</text>
+        <text x="324" y="370" fill="#CFCFCF">Video: 1920×1080 · 25 fps · Progressive · Square Pixels (1.0)</text>
+        <text x="324" y="396" fill="#CFCFCF">Bitrate Encoding: VBR, 1 pass · Target 10 Mbps · Maximum 12 Mbps</text>
+        <text x="324" y="422" fill="#CFCFCF">Audio: AAC · 48 kHz · Stereo · 320 kbps</text>
+        <text x="324" y="448" fill="#CFCFCF">☐ Use Maximum Render Quality      ☐ Render at Maximum Depth</text>
+        <text x="324" y="482" fill="#9A9A9A">Estimated File Size: ~ 39 MB</text></g>
+    </svg>
+    <script type="application/json">
+    [{"x":17,"y":31,"t":"H.264 Match Source – High bitrate","d":"The preset from the book: it keeps the composition's size and fps (1920×1080, 25) exactly, with a high bitrate. A preset can be dragged onto an item in the Queue."},
+     {"x":17,"y":51,"t":"Other formats","d":"QuickTime — an intermediate/archive file or a file with an alpha channel; Image Sequence (PNG) — a sequence of frames."},
+     {"x":40,"y":20,"t":"Queue item","d":"A composition added from AE with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> (Dynamic Link — no intermediate render is made from AE)."},
+     {"x":72,"y":25,"t":"Output File","d":"The output path and name — change them by clicking the blue text. Save to the <code>05_Render</code> folder."},
+     {"x":96,"y":11,"t":"Start Queue","d":"The green ▶ — starts rendering the queue (<kbd>Enter</kbd>)."},
+     {"x":50,"y":76,"t":"Bitrate Settings","d":"VBR — variable bitrate; Target — the average, Maximum — the highest. Size ≈ bitrate × duration / 8."},
+     {"x":40,"y":93,"t":"Estimated File Size","d":"The estimated size matches the formula in the render calculator."}]
+    </script>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Control questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>What is an animatic and why is it needed in the pre-production stage?</summary><p>An animatic is a rough video assembled over time from storyboard frames (often with music or a narrator's voice). It lets you check the rhythm and duration of the clip before work starts: which frame is too long or short, whether the cuts match the music, whether the story is clear. Changing a scene in the animatic takes a few minutes, while in finished animation it means losing many hours of work. In AE the frame images are imported, placed one after another with Sequence Layers and watched with the music.</p></details>
+    <details class="qa"><summary>What are the advantages of organizing a project modularly (separate compositions)?</summary><p>Each scene, the character (rig), the background and the effects are in separate compositions, assembled over time in 00_MASTER. The advantages: changes are easy — since a precomp is a reference, a fix in one place spreads everywhere; mistakes are fewer and found quickly; changing the order of the scenes means moving a single layer; the work can be divided in a team; the Timeline is clean and readable; if needed, a separate scene can be rendered or reused.</p></details>
+    <details class="qa"><summary>How can you match the animation to the music beats?</summary><p>Select the audio layer in the Timeline and press <kbd>L</kbd><kbd>L</kbd> — the waveform opens and the beats are seen as peaks. During playback you can put a marker on the beats with <kbd>*</kbd> (Num). Then the keyframes of the main movements (impact, cut, title appearance) are moved to the beats (or 1–2 frames before them); dragging with <kbd>Shift</kbd> snaps a key to the marker and the CTI. Audio Levels balances the loudness. If the tempo is known, the beat interval = 60/BPM seconds (at 100 BPM, 0.6 s = 15 frames @25 fps).</p></details>
+    <details class="qa"><summary>How do you give the whole clip a color style with an Adjustment Layer?</summary><p>At the very top of the 00_MASTER composition, put <span class="menu">Layer → New → Adjustment Layer</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) and stretch it to the length of the whole clip. Apply a Lumetri Color or Curves effect to it: temperature, exposure, contrast, saturation, vignette. The effect of an Adjustment Layer affects only the layers below it — so it sits at the very top (or deliberately below the title). You can soften its strength with Opacity, and to apply it to just one scene, shorten the layer.</p></details>
+    <details class="qa"><summary>What is the Collect Files command used for?</summary><p>The .aep project file does not contain the sources (images, video, audio), it stores only their paths on the disk. <span class="menu">File → Dependencies → Collect Files</span> gathers a copy of the project and all the used sources into one folder (with <code>(Footage)</code>) and creates a report file (the effects and fonts used). As a result the project opens on another computer without a “Missing footage” error — required for handing in, archiving and team work.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>Self-check</h2>
+  <div class="w-quiz" data-title="Self-check — 10 questions"><script type="application/json">
+  [
+   {"q":"Which are the mandatory technical parameters of the final project?","o":["20–40 s, 1920×1080, 25 fps","10 s, 1280×720, 30 fps","60 s, 4K, 60 fps","Any duration, 1080×1080"],"a":0,"e":"Table 21.1, requirement 1."},
+   {"q":"What is a logline?","o":["Expressing the content of the clip in one sentence","A line in the Timeline","The render queue","The audio waveform"],"a":0,"e":"Who + does what + what obstacle/change — in one sentence."},
+   {"q":"How many frames is the storyboard recommended to have?","o":["8–12","2–3","30–40","1"],"a":0,"e":"Assignment 21.1, step 3: 8–12 frames, with a time in each."},
+   {"q":"What is the correct order of work in animation?","o":["Key poses (Hold) → breakdown → easing","Easing → key poses → breakdown","Only Linear keys","First the render, then the animation"],"a":0,"e":"Pose-to-pose: blocking, breakdown, spline/polish."},
+   {"q":"Which key opens the audio waveform?","o":["<kbd>L</kbd> <kbd>L</kbd>","<kbd>U</kbd> <kbd>U</kbd>","<kbd>E</kbd> <kbd>E</kbd>","<kbd>T</kbd>"],"a":0,"e":"L — Audio Levels, LL — Waveform."},
+   {"q":"Which layers does an Adjustment Layer affect?","o":["Only the layers below it","Only the layers above it","Only one selected layer","Other compositions too"],"a":0,"e":"That is why it is placed at the very top for the overall color."},
+   {"q":"Which render path and preset does the book recommend?","o":["Composition → Add to Adobe Media Encoder Queue, H.264 – Match Source – High bitrate","File → Export → GIF","Render Queue → AVI Uncompressed","File → Save As → MOV"],"a":0,"e":"Assignment 21.3, step 3."},
+   {"q":"If you change a precomp, what happens in the other scenes that use it?","o":["It updates automatically in all of them","Nothing changes","It updates only in 00_MASTER","AE makes a copy"],"a":0,"e":"A precomp is a reference (instance), not a copy."},
+   {"q":"Which criterion has the highest score in the grading criteria?","o":["Animation quality (timing, easing, 12 principles) — 25 points","Effects — 10 points","Sound — 10 points","Idea — 15 points"],"a":0,"e":"Table 21.2: animation quality — 25, idea/rig/camera — 15 each, effects/sound/technical — 10 each."},
+   {"q":"Which source is right for music?","o":["A source whose license allows it (YouTube Audio Library, Creative Commons), and the source is shown in the title","Any popular song","Audio cut from other clips","It is not necessary to show the source"],"a":0,"e":"The note in the book: only a license that allows it, the source in the title."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="18-mavzu">
+  <h2>Independent study</h2>
+  <p>Topic <b>18 of independent study</b> in the course syllabus: <i>“Creating a short final animated project, organizing the finished work as a portfolio and preparing a professional presentation”</i> (6 hours, in small groups). Also topic 17: <i>“Rendering an animated scene, optimizing render parameters and exporting the final video in the appropriate formats”</i>.</p>
+  <ol class="num-list">
+    <li><b>Divide the roles</b> (2–4 people): director/script, character and rig, camera/lighting/effects, sound and render. Each member's contribution must be clearly written in the report (course syllabus: individual contribution is taken into account).</li>
+    <li><b>Portfolio page:</b> your best 4–6 works from the course (from the lab works) + the final project — for each a title, 1 sentence, the tools, 1–3 frames.</li>
+    <li><b>Breakdown video (15–30 s):</b> the “inside” of the final clip — the precomp tree, the rig, the Graph Editor, the particle settings.</li>
+    <li><b>Export package:</b> MP4 1080p25 (for the defense), a 9:16 short version (for social media, optional), 3 PNG, a Collect Files archive.</li>
+    <li><b>Peer Review:</b> score another group's clip by Table 21.2 and write 3 concrete suggestions for improvement.</li>
+  </ol>
+  <div class="callout warn"><span class="ct">Academic integrity</span><p>If you use other people's work (a template, a character, music), show the source and the license. If you used generative AI tools (for example, for a background or an idea), say so openly at the defense and do the main animation yourself.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Kurs xulosasi" data-sub="Darslik yakuni">
+  <h2>Summary</h2>
+  <p>This textbook has presented the theoretical foundations and practical technologies of computer animation as a coherent system: from the psychophysiological basis of the illusion of motion and the history of animation, through the laws of time, space and motion, 2D and 3D technologies, modeling, materials and lighting, character animation, rigging and kinematics, physical simulation, particle systems, camera and composition, to rendering and interactive and real-time systems.</p>
+  <p>The lab works are organized step by step in the Adobe After Effects CC 2018 environment, and the student independently travels the path from the movement of simple geometric shapes to a final animated project that includes a rigged character, camera movements, physical effects and particle systems. In every work the software tools are closely tied to the principles of animation: the student learns not only “which button to press” but also “why it must be done exactly this way”.</p>
+  <p>Computer animation is a rapidly developing field: real-time engines, artificial intelligence tools, and virtual and augmented reality technologies open up new possibilities every year. Even so, the natural laws of motion, timing and spacing, composition and the art of storytelling remain an unchanging foundation. The knowledge and skills gained from the textbook allow students to master new technologies independently on this foundation and apply them effectively in their professional work.</p>
+  <div class="takeaways">
+    <div><b>Small but finished</b>20–40 s, 2–3 scenes, one clear event — with all 8 mandatory requirements.</div>
+    <div><b>The animatic is insurance</b>Check the rhythm and duration before work starts; cuts matched to the beat.</div>
+    <div><b>Modular structure</b>00_MASTER + scene/rig/background/FX precomps: fix it in one place — it is fixed everywhere.</div>
+    <div><b>Pose → breakdown → ease</b>Blocking with Hold, then spline and the Graph Editor.</div>
+    <div><b>Sound and color</b>LL waveform, Audio Levels; at the very top an Adjustment Layer + Lumetri Color.</div>
+    <div><b>Render and archive</b>AME: H.264 – Match Source – High bitrate; 3 PNG; Collect Files.</div>
+    <div><b>Defense and portfolio</b>5 minutes: idea, storyboard, technology, problem-solution, video; license and contributions stated openly.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.l21-code .cp'),function(b){
+    b.addEventListener('click',function(){var c=b.parentNode.querySelector('code');var t=c?c.innerText:'';
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){b.textContent='✓ Copied';setTimeout(function(){b.textContent='Copy';},1500);}).catch(function(){}); } }catch(e){} });
+  });
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Your result in the lesson</h2>
+  <p style="color:var(--text-2);margin:0">Results are saved in this browser. Read all the sections and do the exercises.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Print / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="20_Particle_systems_yordamida_tutun_yomgir_olov_yoki_chang_effe.html"><small>← Previous lesson</small><b>Lab 20. Creating smoke, rain, fire or dust effects with particle systems</b></a><span class="ph"></span></nav>
+<footer class="foot">Based on B. M. Hakimov's textbook "Computer Animation" and the course program (KMA1506) · Andijan State University · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Up">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Check your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b>':'<b>Incorrect.</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'A good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic once more.':'Read the topic again and take the test once more.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of'+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Retake</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result:'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'False')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Again'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put them in the right order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the correct order, then click "Check".'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Great.':'<b>'+got+' / '+data.length+'</b> items are in place. Rearrange the ones marked in red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Open all'), b=el('button','btn sm','Close all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>List of all shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>In a row: <b>'+streak+'</b></span><span>Record: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Learn by clicking the dots');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Choose a dot</b><p>Click the numbered dots on the picture — the function of each element is shown here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual task','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g. 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant — number'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' corresponds, counting the list cyclically, to variant'+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('option',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('option',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' completed'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' pts</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Resume';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time is up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall result in the exercises</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>lab steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks in this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Do each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Open all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Close all':'Open all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — do it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is it so? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

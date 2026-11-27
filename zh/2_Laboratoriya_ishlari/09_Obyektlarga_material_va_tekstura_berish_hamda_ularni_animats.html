@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验课 9。为对象赋予材质和纹理，并将其用于动画场景 — 计算机动画</title>
+<meta name="description" content="你将用同一个橙色方块做出纸张、塑料、金属和橡胶；用 Fractal Noise 和 Cell Pattern「培育」出云、大理石和细胞纹理，并让它们在被灯光照亮、不断旋转的 3D 板上动起来。">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="3d">
+<script type="application/json" id="lesson-meta">{"id": "L09", "kind": "lab", "num": 9, "prog": "3d", "title": "为对象赋予材质和纹理，并将其用于动画场景", "lead": "你将用同一个橙色方块做出纸张、塑料、金属和橡胶；用 Fractal Noise 和 Cell Pattern「培育」出云、大理石和细胞纹理，并让它们在被灯光照亮、不断旋转的 3D 板上动起来。", "duration": "2 学时（80 分钟）", "goals": ["你能通过 Material Options（Diffuse、Specular Intensity、Specular Shininess、Metal）模拟哑光、塑料、金属和橡胶材质", "你能把 AE 的参数与 PBR 中的颜色、roughness、metallic 和 transparency 对应起来", "你能用 Fractal Noise、Cell Pattern 和 Gradient Ramp 创建程序纹理", "你能用 Evolution、Offset Turbulence 和 Cycle Evolution 让纹理动起来并循环播放", "你能把带纹理的合成作为材质应用到 3D 图层上，并配合灯光和摄像机渲染"], "plan": ["调整并比较 Material Options 参数", "创建程序纹理：Fractal Noise、Cell Pattern、Gradient Ramp", "让纹理动起来并用于场景"], "equipment": "电脑（Windows 10，内存至少 8 GB，建议配独立显卡）；Adobe After Effects CC 2018 (15.1)；木材、金属或布料纹理图片（JPG，2048 px）；工作文件夹：「Lab09_Familiya」", "file": "09_Obyektlarga_material_va_tekstura_berish_hamda_ularni_animats.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">3D</span><span>计算机动画</span></a>
+  <span class="crumb">/ 实验课 / 实验课 9</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题颜色" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验课 · 3D 场景</span>
+  <h1>为对象赋予材质和纹理，并将其用于动画场景</h1>
+  <p class="lead">你将用同一个橙色方块做出纸张、塑料、金属和橡胶；用 Fractal Noise 和 Cell Pattern「培育」出云、大理石和细胞纹理，并让它们在被灯光照亮、不断旋转的 3D 板上动起来。</p>
+  <div class="meta">
+    <span class="chip">📘 <b>实验课 9</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛠 <b>3D 场景</b></span>
+    <span class="chip">🎓 60610300 – 计算机工程</span>
+  </div>
+  <div class="num">09</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课，你将能够……</h4><ul class="clean"><li>通过 Material Options（Diffuse、Specular Intensity、Specular Shininess、Metal）模拟哑光、塑料、金属和橡胶材质</li><li>把 AE 的参数与 PBR 中的颜色、roughness、metallic 和 transparency 对应起来</li><li>用 Fractal Noise、Cell Pattern 和 Gradient Ramp 创建程序纹理</li><li>用 Evolution、Offset Turbulence 和 Cycle Evolution 让纹理动起来并循环播放</li><li>把带纹理的合成作为材质应用到 3D 图层上，并配合灯光和摄像机渲染</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>调整并比较 Material Options 参数</li><li>创建程序纹理：Fractal Noise、Cell Pattern、Gradient Ramp</li><li>让纹理动起来并用于场景</li></ol></div></div><div class="callout note"><span class="ct">所需设备和软件</span><p>电脑（Windows 10，内存至少 8 GB，建议配独立显卡）；Adobe After Effects CC 2018 (15.1)；木材、金属或布料纹理图片（JPG，2048 px）；工作文件夹：「Lab09_Familiya」</p></div></section>
+<style>
+  .l09-cv{display:block;width:100%;border-radius:12px;touch-action:none}
+  #l09-mat .stage,#l09-scene .stage{min-height:0}
+  .l09-sq{display:block;width:100%;max-width:300px;aspect-ratio:1;border-radius:12px;margin:auto}
+  .l09-read{font:600 .84rem var(--f-mono);color:var(--text-2);display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 2px;justify-content:center}
+  .l09-read b{color:var(--accent)}
+  .l09-col{display:grid;gap:8px;width:100%;padding:12px;place-items:center}
+  .l09-pre{position:relative;margin:10px 0}
+  .l09-pre pre{margin:0;padding:14px 16px;border-radius:12px;background:#15171f;color:#E6E6E6;overflow:auto;font:.86rem/1.55 var(--f-mono);border:1px solid var(--line)}
+  .l09-pre .btn{position:absolute;right:8px;top:8px}
+  .l09-pre .c{color:#7FA07F}
+  #l09-scene .l09-3d{position:relative;width:100%;height:340px;overflow:hidden;border-radius:12px;perspective:800px}
+  #l09-scene .l09-bg{position:absolute;inset:0;width:100%;height:100%}
+  #l09-scene .l09-cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  #l09-scene .l09-slab{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+  #l09-scene .l09-face{position:absolute;backface-visibility:hidden}
+  #l09-scene canvas.l09-face{display:block}
+  .l09-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+  .l09-swatches span{font:600 .72rem var(--f-body);color:var(--text-2);text-align:center}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>核心术语</h2>
+  <p class="lead-p">点击卡片，背面是释义。最后三个是教材之外的补充，但有助于理解任务。</p>
+  <div class="w-flip" data-title="12 个核心术语"><script type="application/json">
+  [
+   {"t":"Material Options","d":"After Effects 3D 图层的材质参数组（俄语界面中为「Параметры материала」）。只有场景中有灯光时才起作用。快速展开：<kbd>A</kbd><kbd>A</kbd>。"},
+   {"t":"Diffuse","d":"漫反射强度（%）：图层受光一侧有多亮。"},
+   {"t":"Specular Intensity","d":"高光（亮斑）的亮度（%）。0% 表示没有高光，是哑光表面。"},
+   {"t":"Specular Shininess","d":"高光大小：数值小——高光宽而柔和（橡胶），数值大——高光小而锐利（抛光表面）。"},
+   {"t":"Metal","d":"高光颜色与图层颜色的接近程度：100% 表示高光是图层的颜色（金属），0% 表示是灯光的颜色（塑料）。"},
+   {"t":"程序纹理","d":"不是由图片，而是由算法（效果）生成的纹理：尺寸不受限制，不会损失画质，参数还可以做动画。"},
+   {"t":"Fractal Noise","d":"<span class=\"menu\">Effect → Noise &amp; Grain → Fractal Noise</span> – 噪点图案生成器，可做出云、烟、大理石等效果。"},
+   {"t":"Complexity","d":"Fractal Noise 中的层数（倍频数）——细节程度。"},
+   {"t":"Evolution","d":"图案随时间的「演变」——做动画的核心参数。例如 <code>time*90</code>。"},
+   {"t":"Cell Pattern","d":"<span class=\"menu\">Effect → Generate → Cell Pattern</span> – 细胞（Voronoi）图案：Bubbles、Crystals、Plates、Tubular……"},
+   {"t":"Colorama","d":"<span class=\"menu\">Effect → Color Correction → Colorama</span> – 按 Output Cycle 色环把灰度映射成彩色（渐变映射）。"},
+   {"t":"Pre-compose","d":"把选中的图层打包成嵌套合成（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>）。纹理合成之后可以当作「材质」重复使用。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>理论简述</h2>
+  <h3>1. Material Options——材质要和灯光配合起作用</h3>
+  <p>在 After Effects 中，材质要和灯光配合起作用：<strong>如果场景里没有灯光，Material Options 的参数完全不会产生任何效果</strong>。模拟不同的材质，主要靠三个参数——<strong>Diffuse</strong>、<strong>Specular Intensity</strong>和<strong>Specular Shininess</strong>——再加上 <strong>Metal</strong> 参数。</p>
+  <div class="table-wrap"><div class="cap">表 9.1 用 Material Options 模拟材质（参考数值）</div>
+  <table><thead><tr><th>材质</th><th>Diffuse</th><th>Specular Intensity</th><th>Specular Shininess</th><th>Metal</th></tr></thead><tbody>
+    <tr><td>哑光纸张、石膏</td><td>80%</td><td>0–10%</td><td>5%</td><td>0%</td></tr>
+    <tr><td>光亮塑料</td><td>60%</td><td>70%</td><td>60%</td><td>0%</td></tr>
+    <tr><td>抛光金属</td><td>40%</td><td>100%</td><td>80%</td><td>100%</td></tr>
+    <tr><td>哑光金属</td><td>50%</td><td>60%</td><td>20%</td><td>100%</td></tr>
+    <tr><td>橡胶</td><td>70%</td><td>15%</td><td>10%</td><td>0%</td></tr>
+  </tbody></table></div>
+  <p>留意表中的规律：<strong>金属的 Diffuse 很低</strong>（颜色主要通过反射显现），<strong>光亮表面的 Shininess 很高</strong>（高光小而锐利），<strong>哑光表面的 Specular 几乎为 0</strong>。</p>
+
+  <h3>2. AE 参数与 PBR：同一个思路，两种说法（补充）</h3>
+  <p>课程大纲中提到了「颜色、roughness、metallic、transparency」这几个参数。它们是 Blender、Cinema 4D、Unreal 和 Substance 中现代 <strong>PBR</strong> 材质的主要滑块。AE CC 2018 的材质更简单（Phong 模型），但两者可以互相「翻译」：</p>
+  <div class="table-wrap"><div class="cap">表 9.A PBR 参数 → AE CC 2018 中的大致对应项</div>
+  <table><thead><tr><th>PBR（Blender Principled BSDF 等）</th><th>含义</th><th>在 AE CC 2018 中</th></tr></thead><tbody>
+    <tr><td>Base Color</td><td>基础颜色（反照率）</td><td>Solid 的颜色 / 纹理合成</td></tr>
+    <tr><td>Roughness 0…1</td><td>表面粗糙度：0 为镜面，1 为哑光</td><td>成反比关系：<em>Specular Shininess</em>（roughness 低 ≈ Shininess 高）+ Specular Intensity</td></tr>
+    <tr><td>Metallic 0/1</td><td>金属或绝缘体（电介质）</td><td><em>Metal</em> 0/100% + 较低的 Diffuse</td></tr>
+    <tr><td>Transmission / Alpha</td><td>透明度、折射（IOR）</td><td><em>Opacity</em>（<kbd>T</kbd>）和 <em>Light Transmission</em>（彩色阴影）；没有真正的折射</td></tr>
+    <tr><td>Emission</td><td>自身发光</td><td><em>Accepts Lights = Off</em> + Glow 效果</td></tr>
+    <tr><td>Normal / Bump</td><td>微细凹凸</td><td>Bevel Alpha、CC Glass，或在纹理里「画」出明暗</td></tr>
+  </tbody></table></div>
+
+  <div class="widget" id="l09-pbr">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">PBR 球体：颜色、roughness、metallic、transparency</span></div>
+    <p class="w-desc">调节课程大纲中的四个参数。提高 Transparency 后，背景（棋盘格）会透过球体显现并发生<em>折射</em>——用 IOR 改变折射的强度。下面一行是该材质在 AE 的 Material Options 中的大致数值。</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l09-col"><canvas class="l09-sq" id="l09-pbr-cv" aria-label="PBR 球体"></canvas><div class="l09-read" id="l09-pbr-ae"></div></div></div>
+      <div class="controls">
+        <div class="seg" id="l09-pbr-pre"><button data-p="0">纸张</button><button data-p="1">塑料</button><button data-p="2">铬</button><button data-p="3">铝</button><button data-p="4">橡胶</button><button data-p="5">玻璃</button></div>
+        <div class="ctrl"><label>颜色（Base Color） <output id="l09-pbr-c-o">#F07A2A</output></label><input type="color" id="l09-pbr-c" value="#f07a2a"></div>
+        <div class="ctrl"><label>Roughness <output id="l09-pbr-r-o">0,30</output></label><input type="range" id="l09-pbr-r" min="2" max="100" value="30"></div>
+        <div class="ctrl"><label>Metallic <output id="l09-pbr-m-o">0,00</output></label><input type="range" id="l09-pbr-m" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>Transparency <output id="l09-pbr-t-o">0,00</output></label><input type="range" id="l09-pbr-t" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>IOR <output id="l09-pbr-i-o">1,45</output></label><input type="range" id="l09-pbr-i" min="100" max="250" value="145"></div>
+        <div class="row"><button class="btn primary sm" type="button" id="l09-pbr-play">▶ 播放</button><button class="btn sm" type="button" id="l09-pbr-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>3. 程序纹理</h3>
+  <p>除了图片纹理，After Effects 还能用效果创建<strong>程序纹理</strong>。它们<strong>尺寸不受限制</strong>，<strong>不会损失画质</strong>，并且<strong>参数可以做动画</strong>。这些效果位于 <span class="menu">Effect → Noise &amp; Grain</span>（Fractal Noise）和 <span class="menu">Effect → Generate</span>（Cell Pattern、Gradient Ramp、Checkerboard、Grid）两组中。</p>
+  <div class="table-wrap"><div class="cap">表 9.2 Fractal Noise 效果的主要参数</div>
+  <table><thead><tr><th>参数</th><th>作用</th></tr></thead><tbody>
+    <tr><td>Fractal Type</td><td>噪点的结构：Basic、Turbulent Smooth、Dynamic、Max、Rocky 等</td></tr>
+    <tr><td>Noise Type</td><td>插值方式：Block、Linear、Soft Linear、Spline</td></tr>
+    <tr><td>Contrast / Brightness</td><td>对比度和亮度</td></tr>
+    <tr><td>Transform → Scale</td><td>图案的缩放比例</td></tr>
+    <tr><td>Complexity</td><td>层数（倍频数）——细节程度</td></tr>
+    <tr><td>Evolution</td><td>图案随时间的「演变」——做动画的核心参数</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4>它是怎么工作的？（补充）</h4><p>Fractal Noise 是若干个 Ken Perlin 式梯度噪声的<strong>倍频</strong>之和：每往后一层，大小约缩小一半，强度也约减半。<em>Complexity</em> 是倍频的数量；<em>Sub Settings → Sub Influence, Sub Scaling</em> 控制后续倍频的强度和缩放。<em>Evolution</em> 让图案沿第三个（时间）维度移动，所以它会平滑地「翻涌」。</p></div>
+    <div class="card"><h4>Cell Pattern 和 Gradient Ramp</h4><p><strong>Cell Pattern</strong> 是 Voronoi 图：随机点，以及每个像素到最近点的距离。类型有 Bubbles、Crystals、Plates、Mixed Crystals、Pillow、Tubular 等。它也有 <em>Evolution</em>。<strong>Gradient Ramp</strong> 是两种颜色之间的线性（Linear）或径向渐变；可用来给纹理上色、打出「光」以及当作蒙版。</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="程序纹理：云、大理石、细胞、渐变">
+      <defs>
+        <filter id="l09-f-cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="6" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1"/><feComponentTransfer><feFuncR type="table" tableValues="0 1"/></feComponentTransfer></filter>
+        <filter id="l09-f-gray" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="6" seed="4"/><feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="2.6" intercept="-0.75"/><feFuncG type="linear" slope="2.6" intercept="-0.75"/><feFuncB type="linear" slope="2.6" intercept="-0.75"/></feComponentTransfer></filter>
+        <filter id="l09-f-marble" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.012 0.03" numOctaves="5" seed="8"/><feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"/><feComponentTransfer><feFuncR type="table" tableValues="0.97 0.93 0.42 0.95 0.97 0.62 0.96"/><feFuncG type="table" tableValues="0.97 0.94 0.47 0.95 0.97 0.66 0.96"/><feFuncB type="table" tableValues="0.98 0.96 0.6 0.97 0.98 0.76 0.97"/></feComponentTransfer></filter>
+        <radialGradient id="l09-cell" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0B3B1E"/><stop offset=".55" stop-color="#2E8A6A"/><stop offset="1" stop-color="#7FE3F7"/></radialGradient>
+        <linearGradient id="l09-ramp" x1="0" x2="1"><stop offset="0" stop-color="#FFD21F"/><stop offset="1" stop-color="#E5382A"/></linearGradient>
+        <clipPath id="l09-clip3"><rect x="420" y="30" width="170" height="170" rx="10"/></clipPath>
+      </defs>
+      <rect x="20" y="30" width="170" height="170" rx="10" filter="url(#l09-f-gray)"/>
+      <rect x="220" y="30" width="170" height="170" rx="10" filter="url(#l09-f-marble)"/>
+      <g clip-path="url(#l09-clip3)"><rect x="420" y="30" width="170" height="170" fill="#7FE3F7"/>
+        <g fill="url(#l09-cell)"><circle cx="438" cy="48" r="22"/><circle cx="482" cy="40" r="19"/><circle cx="530" cy="58" r="24"/><circle cx="578" cy="40" r="20"/><circle cx="452" cy="98" r="21"/><circle cx="500" cy="92" r="17"/><circle cx="548" cy="110" r="22"/><circle cx="590" cy="92" r="18"/><circle cx="430" cy="146" r="19"/><circle cx="478" cy="140" r="23"/><circle cx="527" cy="160" r="18"/><circle cx="575" cy="150" r="22"/><circle cx="452" cy="192" r="20"/><circle cx="505" cy="196" r="21"/><circle cx="560" cy="198" r="17"/></g></g>
+      <rect x="610" y="30" width="170" height="170" rx="10" fill="url(#l09-ramp)"/>
+      <g font-size="15" font-weight="700" class="svg-text" text-anchor="middle"><text x="105" y="230">Fractal Noise</text><text x="305" y="230">Fractal Noise + Colorama</text><text x="505" y="230">Cell Pattern</text><text x="695" y="230">Gradient Ramp</text></g>
+      <g font-size="13" class="svg-muted" text-anchor="middle"><text x="105" y="250">（云）</text><text x="305" y="250">（大理石）</text><text x="505" y="250">（细胞）</text><text x="695" y="250">（Linear Ramp）</text></g>
+    </svg>
+    <figcaption><b>图 9.1。</b>程序纹理：Fractal Noise（云、大理石）、Cell Pattern（细胞）和 Gradient Ramp。这张图本身也是程序生成的——用 SVG 的 <code>feTurbulence</code> 滤镜绘制</figcaption>
+  </figure>
+
+  <h3>4. 让纹理动起来</h3>
+  <p>纹理动起来后，场景就活了：云在飘，水在流，屏幕在闪烁。在 Fractal Noise 的 <strong>Evolution</strong> 参数里写上表达式 <code>time*90</code>，图案就会不断变化；如果给 <strong>Offset Turbulence</strong> 做动画，图案就会朝某个方向「流动」。做好的纹理合成可以放到 3D 图层上，再给它加灯光和材质。</p>
+  <div class="callout note"><span class="ct">注意</span><p>要让 Fractal Noise 的 Evolution 循环，请勾选 <strong>Evolution Options → Cycle Evolution</strong>，并给 <strong>Cycle (in Revolutions)</strong> 设一个值。这样图案过一段时间就会准确回到起始状态——这对循环背景是必需的。</p></div>
+  <div class="callout info"><span class="ct">你知道吗？循环的计算</span><p>用 <code>time*90</code> 时，Evolution 每秒增加 90°，也就是 4 秒转 1 圈（360°）。如果 <em>Cycle = 1</em>，图案每 4 秒重复一次；要做 10 秒的循环背景，就写 <code>time*36</code> 并设 Cycle = 1（或写 <code>time*72</code> 并设 Cycle = 2）。公式：<b>循环时长 = Cycle × 360 / 速度</b>。</p></div>
+</section>
+
+<script>
+(function(){
+  var cv=document.getElementById('l09-pbr-cv'), ctx=cv.getContext('2d'), RES=220; cv.width=RES; cv.height=RES; var img=ctx.createImageData(RES,RES);
+  var C=document.getElementById('l09-pbr-c'), R=document.getElementById('l09-pbr-r'), M=document.getElementById('l09-pbr-m'), T=document.getElementById('l09-pbr-t'), I=document.getElementById('l09-pbr-i'), ae=document.getElementById('l09-pbr-ae'), pb=document.getElementById('l09-pbr-play');
+  var PRE=[['#EDE6DA',95,0,0,145],['#E2342B',22,0,0,145],['#E8EAEE',6,100,0,145],['#C9CDD3',50,100,0,145],['#2E3035',88,0,0,145],['#DDEBF2',3,0,92,150]];
+  var ang=2.3, playing=false, visible=false, raf=0;
+  function hex(h){ return [1,3,5].map(function(i){ return Math.pow(parseInt(h.substr(i,2),16)/255,2.2); }); }
+  function bg(x,y){ var c=((Math.floor((x+2)*4)+Math.floor((y+2)*4))%2)?0.55:0.12; return [c*0.95,c*0.9,c]; }
+  function f(v){ return v.toFixed(2).replace('.',','); }
+  function render(){
+    var a=hex(C.value), r=R.value/100, m=M.value/100, tr=T.value/100*(1-m), ior=I.value/100, d=img.data;
+    var L=[Math.cos(ang)*0.7,0.55,Math.sin(ang)*0.5+0.45], ll=Math.hypot(L[0],L[1],L[2]); L=[L[0]/ll,L[1]/ll,L[2]/ll];
+    var f0d=Math.pow((ior-1)/(ior+1),2), F0=[0,1,2].map(function(q){ return f0d+(a[q]-f0d)*m; });
+    var al=r*r, a2=al*al, k=(r+1)*(r+1)/8;
+    var H=[L[0],L[1],L[2]+1], hl=Math.hypot(H[0],H[1],H[2]); H=[H[0]/hl,H[1]/hl,H[2]/hl];
+    for(var py=0;py<RES;py++) for(var px=0;px<RES;px++){
+      var i=(py*RES+px)*4, x=(px+0.5)/RES*2.2-1.1, y=-((py+0.5)/RES*2.2-1.1), rr=x*x+y*y, c;
+      if(rr>1){ c=bg(x,y); }
+      else { var z=Math.sqrt(1-rr), N=[x,y,z], NL=Math.max(0,N[0]*L[0]+N[1]*L[1]+N[2]*L[2]), NV=Math.max(1e-3,z), NH=Math.max(0,N[0]*H[0]+N[1]*H[1]+N[2]*H[2]), VH=Math.max(0,H[2]);
+        var dd=NH*NH*(a2-1)+1, D=a2/(Math.PI*dd*dd), G=(NV/(NV*(1-k)+k))*(NL/(NL*(1-k)+k)), fw=Math.pow(1-VH,5), fe=Math.pow(1-NV,5);
+        /* sinish: koʻrish nuri (0,0,-1) normal orqali, sfera ichidan oʻtib orqa fonga */
+        var eta=1/ior, cosi=z, k2=1-eta*eta*(1-cosi*cosi), tx=0, ty=0;
+        if(k2>0){ var tz=-eta+0; tx=-(eta*0 )+ (eta*cosi-Math.sqrt(k2))*x; ty=(eta*cosi-Math.sqrt(k2))*y; }
+        var bgc=bg(x+tx*1.4,y+ty*1.4);
+        var Rv=[2*z*x,2*z*y,2*z*z-1], sky=Rv[1]>0?[0.6+0.3*Rv[1],0.68+0.3*Rv[1],0.85]:[0.14,0.12,0.11];
+        c=[0,1,2].map(function(q){ var F=F0[q]+(1-F0[q])*fw, spec=NL>0?D*F*G/(4*NL*NV):0, kd=(1-F)*(1-m)*(1-tr);
+          var Fe=F0[q]+(Math.max(1-r,F0[q])-F0[q])*fe, env=sky[q]*(1-r*0.6)+0.35*r;
+          var trans=tr*(1-Fe)*(bgc[q]*0.9*(a[q]*0.4+0.6));
+          return (kd*a[q]/Math.PI+spec)*NL*3+kd*a[q]*0.07+Fe*env*(m>0.5?1:0.9)+trans; });
+      }
+      for(var q=0;q<3;q++){ var v=Math.max(0,c[q]); v=v/(1+v*0.3); d[i+q]=Math.min(255,Math.pow(v,1/2.2)*255); } d[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    document.getElementById('l09-pbr-c-o').textContent=C.value.toUpperCase(); document.getElementById('l09-pbr-r-o').textContent=f(r); document.getElementById('l09-pbr-m-o').textContent=f(M.value/100); document.getElementById('l09-pbr-t-o').textContent=f(T.value/100); document.getElementById('l09-pbr-i-o').textContent=f(ior);
+    var dif=Math.round(80-40*m-20*(1-r)*(1-m)), si=Math.round(Math.min(100,(1-r)*100*(m?1:0.9)+5)), ss=Math.round(Math.max(3,(1-r)*90)), op=Math.round(100-T.value*0.9*(1-m));
+    ae.innerHTML='<span>AE ≈ Diffuse <b>'+dif+'%</b></span><span>Spec. Int. <b>'+si+'%</b></span><span>Shininess <b>'+ss+'%</b></span><span>Metal <b>'+(M.value>50?100:0)+'%</b></span><span>Opacity <b>'+op+'%</b></span>';
+  }
+  function loop(){ raf=0; if(!playing||!visible||document.hidden) return; ang+=0.025; render(); raf=requestAnimationFrame(loop); }
+  function kick(){ if(playing&&visible&&!document.hidden&&!raf) raf=requestAnimationFrame(loop); }
+  pb.addEventListener('click',function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; kick(); });
+  function set(p){ C.value=p[0].toLowerCase(); R.value=p[1]; M.value=p[2]; T.value=p[3]; I.value=p[4]; render(); }
+  document.getElementById('l09-pbr-reset').addEventListener('click',function(){ playing=false; pb.textContent='▶ 播放'; ang=2.3; set(['#F07A2A',30,0,0,145]); document.querySelectorAll('#l09-pbr-pre button').forEach(function(x){x.classList.remove('on');}); });
+  [C,R,M,T,I].forEach(function(e){ e.addEventListener('input',render); });
+  document.querySelectorAll('#l09-pbr-pre button').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('#l09-pbr-pre button').forEach(function(x){x.classList.toggle('on',x===b);}); set(PRE[+b.dataset.p]); }); });
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ visible=es[0].isIntersecting; kick(); }).observe(cv); } else visible=true;
+  document.addEventListener('visibilitychange',kick);
+  render();
+})();
+</script>
+
+<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="Brauzerda sinab koʻring">
+  <h2>实时演示：先试一试再做任务</h2>
+
+  <div class="widget" id="l09-mat">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">任务 9.1 模拟器：5 个方块，5 种材质</span></div>
+    <p class="w-desc">五个完全相同的橙色 3D 方块，左上方一盏 Spot Light（100%，Cone 90°）和 15% 的 Ambient。每个方块都设了表 9.1 中的数值。「▶ 播放」——灯光在 0–4 秒内从左向右移动（第 4 步）：观察高光如何移动。选中一个方块即可修改它的数值。</p>
+    <div class="demo" style="grid-template-columns:1fr">
+      <div class="stage" style="place-items:stretch"><canvas class="l09-cv" id="l09-mat-cv" aria-label="五个材质方块"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l09-mat-sel"><button class="on" data-i="0">哑光纸张</button><button data-i="1">光亮塑料</button><button data-i="2">抛光金属</button><button data-i="3">哑光金属</button><button data-i="4">橡胶</button></div>
+        <div class="grid c4" style="gap:12px">
+          <div class="ctrl"><label>Diffuse <output id="l09-mat-d-o"></output></label><input type="range" id="l09-mat-d" min="0" max="100"></div>
+          <div class="ctrl"><label>Specular Int. <output id="l09-mat-si-o"></output></label><input type="range" id="l09-mat-si" min="0" max="100"></div>
+          <div class="ctrl"><label>Shininess <output id="l09-mat-ss-o"></output></label><input type="range" id="l09-mat-ss" min="0" max="100"></div>
+          <div class="ctrl"><label>Metal <output id="l09-mat-m-o"></output></label><input type="range" id="l09-mat-m" min="0" max="100"></div>
+        </div>
+        <div class="ctrl"><label>时间（灯光 Position） <output id="l09-mat-t-o">0.0 秒</output></label><input type="range" id="l09-mat-t" min="0" max="400" value="60"></div>
+        <div class="row"><label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="l09-mat-light" checked> Spot Light 已开启</label><button class="btn primary sm" type="button" id="l09-mat-play">▶ 播放</button><button class="btn sm" type="button" id="l09-mat-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="l09-noise">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">程序纹理工作站：Fractal Noise · Cell Pattern · Gradient Ramp</span></div>
+    <p class="w-desc">试一试任务 9.2 的参数。「云」和「大理石」按钮会填入教材里的数值。设置 Evolution 的速度（<code>time*N</code>），打开 Cycle Evolution，再点「▶ 播放」——右上角的计数器会显示图案何时回到起始状态。</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l09-col"><canvas class="l09-sq" id="l09-noise-cv" aria-label="程序纹理"></canvas><div class="l09-read" id="l09-noise-read"></div></div></div>
+      <div class="controls">
+        <div class="seg" id="l09-noise-pre"><button class="on" data-p="cloud">云</button><button data-p="marble">大理石</button><button data-p="cell">Cell: Crystals</button><button data-p="ramp">Gradient Ramp</button></div>
+        <div class="ctrl"><label>Fractal Type</label><select id="l09-noise-ft"><option value="basic">Basic</option><option value="turb" selected>Turbulent Smooth</option><option value="dyn">Dynamic</option><option value="max">Max</option><option value="rocky">Rocky</option></select></div>
+        <div class="ctrl"><label>Noise Type</label><select id="l09-noise-nt"><option value="block">Block</option><option value="linear">Linear</option><option value="soft" selected>Soft Linear</option><option value="spline">Spline</option></select></div>
+        <div class="ctrl"><label>Contrast <output id="l09-noise-k-o">120</output></label><input type="range" id="l09-noise-k" min="20" max="400" value="120"></div>
+        <div class="ctrl"><label>Complexity <output id="l09-noise-cx-o">6</output></label><input type="range" id="l09-noise-cx" min="1" max="10" value="6"></div>
+        <div class="ctrl"><label>Scale / Size <output id="l09-noise-s-o">100</output></label><input type="range" id="l09-noise-s" min="20" max="300" value="100"></div>
+        <div class="ctrl"><label>Evolution 速度：time* <output id="l09-noise-e-o">90</output></label><input type="range" id="l09-noise-e" min="0" max="360" step="6" value="90"></div>
+        <div class="row" style="gap:12px;flex-wrap:wrap"><label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="l09-noise-cyc"> Cycle Evolution</label><label class="row" style="gap:6px;font-size:.88rem">Cycle <input type="number" id="l09-noise-cn" class="inp" min="1" max="5" value="1" style="width:56px"></label><label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="l09-noise-col"> Colorama</label></div>
+        <div class="row"><button class="btn primary sm" type="button" id="l09-noise-play">▶ 播放</button><button class="btn sm" type="button" id="l09-noise-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="l09-scene">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">任务 9.3 的结果示例：带纹理的动画场景</span></div>
+    <p class="w-desc">流动的云背景（Evolution = <code>time*60</code>），一块 40 px 厚、材质为「光亮塑料」的大理石板，配一盏 Spot 灯光；5 秒内它绕 Y 轴旋转 60°，摄像机缓缓靠近。拖动时间条或点击播放——拿你自己的渲染结果与它对照。</p>
+    <div class="demo" style="grid-template-columns:1fr">
+      <div class="stage" style="place-items:stretch"><div class="l09-3d"><canvas class="l09-bg" id="l09-scene-bg" aria-label="云背景"></canvas><div class="l09-cam" id="l09-scene-cam"><div class="l09-slab" id="l09-scene-slab"></div></div></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>时间 <output id="l09-scene-t-o">0.0 秒</output></label><input type="range" id="l09-scene-t" min="0" max="500" value="150"></div>
+        <div class="row" style="gap:12px;flex-wrap:wrap"><div class="seg" id="l09-scene-mat"><button data-m="paper">哑光</button><button class="on" data-m="plastic">光亮塑料</button><button data-m="metal">金属</button></div><label class="row" style="gap:6px;font-size:.88rem"><input type="checkbox" id="l09-scene-ex" checked> C4D 挤出（40 px）</label></div>
+        <div class="row"><button class="btn primary sm" type="button" id="l09-scene-play">▶ 播放</button><button class="btn sm" type="button" id="l09-scene-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* ---- umumiy: Perlin shovqin ---- */
+  var P=[]; for(var i=0;i<256;i++) P[i]=i; var sd=13; for(var j=255;j>0;j--){ sd=(sd*16807)%2147483647; var r=sd%(j+1), t=P[j]; P[j]=P[r]; P[r]=t; } for(var k=0;k<256;k++) P[256+k]=P[k];
+  function fade(t){ return t*t*t*(t*(t*6-15)+10); }
+  function grad(h,x,y,z){ var hh=h&15, u=hh<8?x:y, v=hh<4?y:(hh===12||hh===14?x:z); return ((hh&1)?-u:u)+((hh&2)?-v:v); }
+  function lerp(t,a,b){ return a+t*(b-a); }
+  function perlin(x,y,z,interp){ var X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255; x-=Math.floor(x); y-=Math.floor(y); z-=Math.floor(z);
+    var u,v,w; if(interp==='block'){ u=v=0; w=fade(z); } else if(interp==='linear'){ u=x; v=y; w=z; } else if(interp==='soft'){ u=x*x*(3-2*x); v=y*y*(3-2*y); w=fade(z); } else { u=fade(x); v=fade(y); w=fade(z); }
+    if(interp==='block'){ x=0.5; y=0.5; }
+    var A=P[X]+Y,AA=P[A]+Z,AB=P[A+1]+Z,B=P[X+1]+Y,BA=P[B]+Z,BB=P[B+1]+Z;
+    return lerp(w,lerp(v,lerp(u,grad(P[AA],x,y,z),grad(P[BA],x-1,y,z)),lerp(u,grad(P[AB],x,y-1,z),grad(P[BB],x-1,y-1,z))),lerp(v,lerp(u,grad(P[AA+1],x,y,z-1),grad(P[BA+1],x-1,y,z-1)),lerp(u,grad(P[AB+1],x,y-1,z-1),grad(P[BB+1],x-1,y-1,z-1)))); }
+  function fractal(x,y,z,type,oct,interp){ var s=0,a=0.5,f=1,tot=0,mx=0;
+    for(var o=0;o<oct;o++){ var n=perlin(x*f+o*19.1,y*f+o*7.3,z+o*3.1,interp), v;
+      if(type==='turb'||type==='dyn') v=Math.abs(n)*1.6; else if(type==='rocky') v=1-Math.abs(n)*1.8; else v=n+0.5;
+      if(type==='max'){ mx=Math.max(mx,(n+0.5)*a*2); } else s+=a*v; tot+=a; a*=0.5; f*=2.0; }
+    if(type==='max') return mx; var r=s/tot; if(type==='dyn') r=r*r*1.6; if(type==='rocky') r=Math.pow(Math.max(0,r),1.8); return r; }
+  function vis(el,cb){ if('IntersectionObserver' in window) new IntersectionObserver(function(es){ cb(es[0].isIntersecting); }).observe(el); else cb(true); }
+  function fitCanvas(cv,ratio,maxH){ var w=cv.parentNode.clientWidth||600, dpr=window.devicePixelRatio||1, h=Math.round(Math.min(maxH||9999,w*ratio)); cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px'; var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [w,h]; }
+
+  /* ---- 1) Besh material kvadrati ---- */
+  (function(){
+    var cv=document.getElementById('l09-mat-cv'), ctx=cv.getContext('2d'), WH=[0,0];
+    var M=[[80,5,5,0,'哑光纸张、石膏'],[60,70,60,0,'光亮塑料'],[40,100,80,100,'抛光金属'],[50,60,20,100,'哑光金属'],[70,15,10,0,'Rezina']], DEF=JSON.parse(JSON.stringify(M));
+    var sel=0, el={d:document.getElementById('l09-mat-d'),si:document.getElementById('l09-mat-si'),ss:document.getElementById('l09-mat-ss'),m:document.getElementById('l09-mat-m')}, T=document.getElementById('l09-mat-t'), lt=document.getElementById('l09-mat-light'), pb=document.getElementById('l09-mat-play');
+    var playing=false, visible=false, raf=0, last=0, base=[0.95,0.45,0.08], RES=64;
+    var off=document.createElement('canvas'); off.width=RES; off.height=RES; var octx=off.getContext('2d'), img=octx.createImageData(RES,RES);
+    function draw(){
+      var w=WH[0], h=WH[1]; if(!w) return; var css=getComputedStyle(document.body), tx=css.getPropertyValue('--text').trim(), mu=css.getPropertyValue('--muted').trim(), acc=css.getPropertyValue('--accent').trim();
+      ctx.fillStyle='#14161d'; ctx.fillRect(0,0,w,h);
+      var t=T.value/100, lx=-0.9+1.8*(t/4), Lp=[lx*w*0.55+w/2,h*0.05,w*0.22];
+      var gap=w*0.025, sq=Math.min((w-gap*6)/5,h-(w<520?28:58)), y0=12;
+      for(var n=0;n<5;n++){ var m=M[n], D=m[0]/100, SI=m[1]/100, SS=m[2]/100, ME=m[3]/100, x0=gap+n*(sq+gap), d=img.data;
+        var sp=2+Math.pow(SS,1.7)*300, sc=[1+(base[0]-1)*ME,1+(base[1]-1)*ME,1+(base[2]-1)*ME];
+        for(var py=0;py<RES;py++) for(var px=0;px<RES;px++){ var i=(py*RES+px)*4, wx=x0+(px+0.5)/RES*sq, wy=y0+(py+0.5)/RES*sq, c;
+          if(!lt.checked){ c=[base[0]*0.15*0.15+0.0,base[1]*0.15*0.15,base[2]*0.15*0.15]; }
+          else { var Lv=[Lp[0]-wx,Lp[1]-wy,Lp[2]], ll=Math.hypot(Lv[0],Lv[1],Lv[2]); Lv=[Lv[0]/ll,Lv[1]/ll,Lv[2]/ll];
+            var Vv=[w/2-wx,h*0.45-wy,w*1.4], vl=Math.hypot(Vv[0],Vv[1],Vv[2]); Vv=[Vv[0]/vl,Vv[1]/vl,Vv[2]/vl];
+            var NL=Math.max(0,Lv[2]), H=[Lv[0]+Vv[0],Lv[1]+Vv[1],Lv[2]+Vv[2]], hl=Math.hypot(H[0],H[1],H[2]), NH=Math.max(0,H[2]/hl);
+            var dist=ll/(w*0.4), att=1/(1+dist*dist*0.4), cone=Math.max(0,Math.min(1,(NL-0.12)/0.25))*att*1.6;
+            var s=Math.pow(NH,sp)*SI*(1+SS*2);
+            c=[0,1,2].map(function(q){ return base[q]*(0.15*0.35+D*NL*cone*0.9)+sc[q]*s*cone*1.3; }); }
+          for(var q=0;q<3;q++){ var v=c[q]; v=v/(1+v*0.35); d[i+q]=Math.min(255,Math.pow(Math.max(0,v),1/2.2)*255); } d[i+3]=255; }
+        octx.putImageData(img,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(off,x0,y0,sq,sq);
+        if(n===sel){ ctx.strokeStyle=acc; ctx.lineWidth=3; ctx.strokeRect(x0-3,y0-3,sq+6,sq+6); }
+        ctx.fillStyle=n===sel?acc:'#d8dbe6'; ctx.font=(w<520?'10px':'13px')+' Segoe UI, sans-serif'; ctx.textAlign='center';
+        var nm=w<520?['Qogʻoz','Plastik','金属','哑光金属','Rezina'][n]:m[4].split(', ')[0]; ctx.fillText(nm,x0+sq/2,y0+sq+16); if(w>=520){ ctx.fillStyle='#8f95a8'; ctx.fillText(m[0]+'/'+m[1]+'/'+m[2]+'/'+m[3],x0+sq/2,y0+sq+34); }
+      }
+      ctx.textAlign='left'; if(lt.checked){ ctx.fillStyle='#FFE9C4'; ctx.shadowColor='#FFE9C4'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(Math.max(8,Math.min(w-8,Lp[0])),10,6,0,7); ctx.fill(); ctx.shadowBlur=0; }
+      else { ctx.fillStyle='#ff9a9a'; ctx.font='13px Segoe UI, sans-serif'; ctx.fillText('没有灯光：Material Options 不起作用',10,h-8); }
+      document.getElementById('l09-mat-t-o').textContent=t.toFixed(1).replace('.',',')+' s';
+    }
+    function sync(){ var m=M[sel]; el.d.value=m[0]; el.si.value=m[1]; el.ss.value=m[2]; el.m.value=m[3]; out(); }
+    function out(){ ['d','si','ss','m'].forEach(function(k){ document.getElementById('l09-mat-'+k+'-o').textContent=el[k].value+'%'; }); }
+    ['d','si','ss','m'].forEach(function(k,ix){ el[k].addEventListener('input',function(){ M[sel][ix]=+el[k].value; out(); draw(); }); });
+    document.querySelectorAll('#l09-mat-sel button').forEach(function(b){ b.addEventListener('click',function(){ sel=+b.dataset.i; document.querySelectorAll('#l09-mat-sel button').forEach(function(x){x.classList.toggle('on',x===b);}); sync(); draw(); }); });
+    cv.addEventListener('click',function(e){ var r=cv.getBoundingClientRect(), n=Math.floor((e.clientX-r.left)/r.width*5); if(n>=0&&n<5){ document.querySelectorAll('#l09-mat-sel button')[n].click(); } });
+    T.addEventListener('input',draw); lt.addEventListener('change',draw);
+    function loop(ts){ raf=0; if(!playing||!visible||document.hidden) return; var dt=last?Math.min(50,ts-last):16; last=ts; var v=+T.value+dt/10; if(v>400) v=0; T.value=v; draw(); raf=requestAnimationFrame(loop); }
+    function kick(){ if(playing&&visible&&!document.hidden&&!raf){ last=0; raf=requestAnimationFrame(loop);} }
+    pb.addEventListener('click',function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; kick(); });
+    document.getElementById('l09-mat-reset').addEventListener('click',function(){ playing=false; pb.textContent='▶ 播放'; M=JSON.parse(JSON.stringify(DEF)); T.value=60; lt.checked=true; sync(); draw(); });
+    function fit(){ var w=cv.parentNode.clientWidth||600, sq=(w-w*0.025*6)/5; WH=fitCanvas(cv,(sq+(w<520?40:62))/w,400); draw(); }
+    if(window.ResizeObserver) new ResizeObserver(fit).observe(cv.parentNode); else window.addEventListener('resize',fit);
+    vis(cv,function(v){ visible=v; kick(); }); document.addEventListener('visibilitychange',kick);
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    sync(); fit();
+  })();
+
+  /* ---- 2) Tekstura stansiyasi ---- */
+  (function(){
+    var cv=document.getElementById('l09-noise-cv'), ctx=cv.getContext('2d'), RES=150; cv.width=RES; cv.height=RES; var img=ctx.createImageData(RES,RES);
+    var FT=document.getElementById('l09-noise-ft'), NT=document.getElementById('l09-noise-nt'), K=document.getElementById('l09-noise-k'), CX=document.getElementById('l09-noise-cx'), S=document.getElementById('l09-noise-s'), E=document.getElementById('l09-noise-e'), CY=document.getElementById('l09-noise-cyc'), CN=document.getElementById('l09-noise-cn'), COL=document.getElementById('l09-noise-col'), rd=document.getElementById('l09-noise-read'), pb=document.getElementById('l09-noise-play');
+    var mode='cloud', time=0, playing=false, visible=false, raf=0, last=0, pts=[];
+    var s2=5; for(var q=0;q<60;q++){ s2=(s2*16807)%2147483647; var a=s2/2147483647; s2=(s2*16807)%2147483647; pts.push([a,s2/2147483647,q*1.7]); }
+    var MARB=[[0.96,0.96,0.97],[0.9,0.91,0.93],[0.95,0.95,0.96],[0.42,0.47,0.6],[0.94,0.95,0.96],[0.83,0.85,0.88],[0.97,0.97,0.98],[0.6,0.64,0.74],[0.95,0.96,0.97]];
+    function cmap(v){ v=Math.max(0,Math.min(0.999,v)); var n=MARB.length-1, f=v*n, i=Math.floor(f), t=f-i; return [0,1,2].map(function(c){ return MARB[i][c]+(MARB[i+1][c]-MARB[i][c])*t; }); }
+    function evoDeg(){ var e=+E.value*time; if(CY.checked){ var per=360*Math.max(1,+CN.value); e=e%per; } return e; }
+    function render(){
+      var d=img.data, sc=3.2/(S.value/100), con=K.value/100, oct=+CX.value, e=evoDeg(), ez;
+      /* Cycle Evolution: evolution aylana boʻylab (sin/cos) yuradi – shuning uchun aniq qaytadi */
+      var ang=e/360*2*Math.PI/Math.max(1,+CN.value), ex=CY.checked?Math.cos(ang)*0.9:0, ey=CY.checked?Math.sin(ang)*0.9:0; ez=CY.checked?0:e/360*1.2;
+      for(var py=0;py<RES;py++) for(var px=0;px<RES;px++){ var i=(py*RES+px)*4, x=px/RES*sc, y=py/RES*sc, v, c;
+        if(mode==='ramp'){ var t=px/RES; c=[1,0.82-0.6*t,0.12+0.04*t]; }
+        else if(mode==='cell'){ var md=9, md2=9, sz=sc*0.7; for(var p=0;p<pts.length;p++){ var cx=(pts[p][0]+0.03*Math.sin(e*0.0175+pts[p][2]))*sz, cy=(pts[p][1]+0.03*Math.cos(e*0.0175+pts[p][2]))*sz; for(var ox=-1;ox<=1;ox++) for(var oy=-1;oy<=1;oy++){ var dx=x-cx-ox*sz, dy=y-cy-oy*sz, dd=dx*dx+dy*dy; if(dd<md){md2=md;md=dd;} else if(dd<md2) md2=dd; } }
+          v=Math.min(1,(Math.sqrt(md2)-Math.sqrt(md))*6/sz); v=(v-0.5)*con+0.5; c=[0.5*v,0.85*v+0.05,0.95*v+0.1]; c=[Math.max(0,1-v)*0.05+v*0.5, v*0.9, v]; }
+        else { v=fractal(x+ex,y+ey,ez,FT.value,oct,NT.value); v=(v-0.5)*con+0.5; c=COL.checked?cmap(v):[v,v,v]; }
+        d[i]=Math.max(0,Math.min(255,c[0]*255)); d[i+1]=Math.max(0,Math.min(255,c[1]*255)); d[i+2]=Math.max(0,Math.min(255,c[2]*255)); d[i+3]=255; }
+      ctx.putImageData(img,0,0);
+      ['k','cx','s','e'].forEach(function(k){ document.getElementById('l09-noise-'+k+'-o').textContent=document.getElementById('l09-noise-'+k).value; });
+      var per=CY.checked&&+E.value>0?(360*Math.max(1,+CN.value)/(+E.value)):0;
+      rd.innerHTML='<span>t = <b>'+time.toFixed(1).replace('.',',')+' 秒</b></span><span>Evolution = <b>'+Math.floor(e/360)+'x +'+Math.round(e%360)+'°</b></span>'+(per?'<span>循环周期：<b>'+per.toFixed(1).replace('.',',')+' 秒</b></span>':(CY.checked?'':'<span>Cycle 已关闭——图案<b>不会重复</b></span>'));
+    }
+    var PRES={cloud:{ft:'turb',nt:'soft',k:120,cx:6,s:100,col:false},marble:{ft:'rocky',nt:'spline',k:100,cx:6,s:110,col:true},cell:{k:100,s:100},ramp:{}};
+    function setMode(m){ mode=m; var p=PRES[m]; if(p.ft){ FT.value=p.ft; NT.value=p.nt; CX.value=p.cx; COL.checked=p.col; } if(p.k) K.value=p.k; if(p.s) S.value=p.s; var dis=(m==='cell'||m==='ramp'); [FT,NT,CX,COL].forEach(function(x){ x.disabled=dis; }); render(); }
+    document.querySelectorAll('#l09-noise-pre button').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('#l09-noise-pre button').forEach(function(x){x.classList.toggle('on',x===b);}); setMode(b.dataset.p); }); });
+    [FT,NT,COL,CY].forEach(function(x){ x.addEventListener('change',render); }); [K,CX,S,E,CN].forEach(function(x){ x.addEventListener('input',render); });
+    function loop(ts){ raf=0; if(!playing||!visible||document.hidden) return; var dt=last?Math.min(80,ts-last):16; last=ts; time+=dt/1000; render(); raf=requestAnimationFrame(loop); }
+    function kick(){ if(playing&&visible&&!document.hidden&&!raf){ last=0; raf=requestAnimationFrame(loop);} }
+    pb.addEventListener('click',function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; kick(); });
+    document.getElementById('l09-noise-reset').addEventListener('click',function(){ playing=false; pb.textContent='▶ 播放'; time=0; E.value=90; CY.checked=false; CN.value=1; document.querySelectorAll('#l09-noise-pre button').forEach(function(x,i){x.classList.toggle('on',i===0);}); setMode('cloud'); });
+    vis(cv,function(v){ visible=v; kick(); }); document.addEventListener('visibilitychange',kick);
+    setMode('cloud');
+  })();
+
+  /* ---- 3) Teksturali sahna ---- */
+  (function(){
+    var root=document.getElementById('l09-scene'), bg=document.getElementById('l09-scene-bg'), bctx=bg.getContext('2d'), cam=document.getElementById('l09-scene-cam'), slab=document.getElementById('l09-scene-slab'), T=document.getElementById('l09-scene-t'), EX=document.getElementById('l09-scene-ex'), pb=document.getElementById('l09-scene-play');
+    var BW=96, BH=54, bimg=bctx.createImageData(BW,BH); bg.width=BW; bg.height=BH;
+    var SW=260, SH=170, TH=40, mat='plastic', playing=false, visible=false, raf=0, last=0;
+    /* marmar teksturasi (bir marta) */
+    var tex=document.createElement('canvas'); tex.width=192; tex.height=126; var tctx=tex.getContext('2d'), ti=tctx.createImageData(192,126), MB=[[0.96,0.96,0.97],[0.9,0.91,0.93],[0.95,0.95,0.96],[0.42,0.47,0.6],[0.94,0.95,0.96],[0.83,0.85,0.88],[0.97,0.97,0.98],[0.6,0.64,0.74],[0.95,0.96,0.97]];
+    for(var y=0;y<126;y++) for(var x=0;x<192;x++){ var v=fractal(x/60,y/60,0.3,'rocky',6,'spline'); v=Math.max(0,Math.min(0.999,v)); var n=MB.length-1, f=v*n, i=Math.floor(f), t=f-i, o=(y*192+x)*4; for(var c=0;c<3;c++) ti.data[o+c]=(MB[i][c]+(MB[i+1][c]-MB[i][c])*t)*255; ti.data[o+3]=255; }
+    tctx.putImageData(ti,0,0);
+    var turl=tex.toDataURL();
+    function face(w,h,tr,cls,img){ var d=document.createElement('div'); d.className='l09-face'; d.style.cssText='width:'+w+'px;height:'+h+'px;left:'+(-w/2)+'px;top:'+(-h/2)+'px;transform:'+tr+';background:'+(img?'url('+turl+') center/cover':'#9aa0ad'); var sh=document.createElement('div'); sh.style.cssText='position:absolute;inset:0;pointer-events:none'; d.appendChild(sh); d._sh=sh; slab.appendChild(d); return d; }
+    var F={}; function build(){ slab.innerHTML=''; var th=EX.checked?TH:2;
+      F.front=face(SW,SH,'translateZ('+th/2+'px)',0,1); F.back=face(SW,SH,'rotateY(180deg) translateZ('+th/2+'px)',0,1);
+      F.right=face(th,SH,'rotateY(90deg) translateZ('+SW/2+'px)'); F.left=face(th,SH,'rotateY(-90deg) translateZ('+SW/2+'px)');
+      F.top=face(SW,th,'rotateX(90deg) translateZ('+SH/2+'px)'); F.bottom=face(SW,th,'rotateX(-90deg) translateZ('+SH/2+'px)'); }
+    var MAT={paper:[0.8,0.05,5],plastic:[0.6,0.7,60],metal:[0.4,1,80]};
+    function render(){
+      var t=T.value/100, ease=t/5, ry=-30+60*(ease*ease*(3-2*ease)), zoom=1+0.35*(t/5);
+      /* bulut fon: time*60 */
+      var e=t*60/360*1.2, d=bimg.data; for(var y=0;y<BH;y++) for(var x=0;x<BW;x++){ var v=fractal(x/BW*3+t*0.05,y/BH*1.8,e,'turb',5,'soft'); v=Math.max(0,Math.min(1,(v-0.5)*1.2+0.5)); var o=(y*BW+x)*4, sky=[0.18+0.1*y/BH,0.36+0.12*y/BH,0.72]; d[o]=(sky[0]+(0.95-sky[0])*v)*255; d[o+1]=(sky[1]+(0.96-sky[1])*v)*255; d[o+2]=(sky[2]+(1-sky[2])*v)*255; d[o+3]=255; }
+      bctx.putImageData(bimg,0,0);
+      var sc=Math.min(1,root.querySelector('.l09-3d').clientWidth/420)*zoom;
+      cam.style.transform='scale('+sc.toFixed(3)+') rotateX(-12deg)'; slab.style.transform='rotateY('+ry.toFixed(2)+'deg)';
+      var m=MAT[mat], L=[-0.55,-0.5,0.65], rr=ry*Math.PI/180;
+      function shade(nx,ny,nz,el,front){ var x=nx*Math.cos(rr)+nz*Math.sin(rr), z=-nx*Math.sin(rr)+nz*Math.cos(rr); var NL=Math.max(0,x*L[0]+ny*L[1]+z*L[2]); var b=0.15+m[0]*NL*1.5; el.style.filter='brightness('+b.toFixed(2)+')'+(mat==='metal'?' saturate(.6) sepia(.15)':'');
+        if(front){ var hx=50+(-x*0+(-L[0]-x)*60), spot=Math.pow(Math.max(0,NL),2)*m[1]; var pos=Math.round(50-ry*1.6); var sz=Math.round(120-m[2]); el._sh.style.background='radial-gradient(circle at '+pos+'% 30%, rgba(255,255,255,'+(spot*0.9).toFixed(2)+') 0%, rgba(255,255,255,0) '+Math.max(12,sz)+'%)'; } else el._sh.style.background='none'; }
+      shade(0,0,1,F.front,1); shade(0,0,-1,F.back,1); shade(1,0,0,F.right); shade(-1,0,0,F.left); shade(0,-1,0,F.top); shade(0,1,0,F.bottom);
+      document.getElementById('l09-scene-t-o').textContent=t.toFixed(1).replace('.',',')+' 秒  ·  Y Rotation '+Math.round(ry+30)+'°';
+    }
+    function loop(ts){ raf=0; if(!playing||!visible||document.hidden) return; var dt=last?Math.min(60,ts-last):16; last=ts; var v=+T.value+dt/10; if(v>500) v=0; T.value=v; render(); raf=requestAnimationFrame(loop); }
+    function kick(){ if(playing&&visible&&!document.hidden&&!raf){ last=0; raf=requestAnimationFrame(loop);} }
+    pb.addEventListener('click',function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; kick(); });
+    document.getElementById('l09-scene-reset').addEventListener('click',function(){ playing=false; pb.textContent='▶ 播放'; T.value=150; EX.checked=true; mat='plastic'; document.querySelectorAll('#l09-scene-mat button').forEach(function(x){x.classList.toggle('on',x.dataset.m==='plastic');}); build(); render(); });
+    T.addEventListener('input',render); EX.addEventListener('change',function(){ build(); render(); });
+    document.querySelectorAll('#l09-scene-mat button').forEach(function(b){ b.addEventListener('click',function(){ mat=b.dataset.m; document.querySelectorAll('#l09-scene-mat button').forEach(function(x){x.classList.toggle('on',x===b);}); render(); }); });
+    if(window.ResizeObserver) new ResizeObserver(render).observe(root.querySelector('.l09-3d'));
+    vis(root,function(v){ visible=v; kick(); }); document.addEventListener('visibilitychange',kick);
+    build(); render();
+  })();
+})();
+</script>
+
+<section class="sec" data-tocuz="Topshiriq 9.1: materiallar" data-sub="Namunaviy topshiriq">
+  <h2>实验任务 9.1 创建材质样本表</h2>
+  <div class="timer" data-min="20" data-label="9.1-topshiriq uchun"></div>
+  <p>工作文件夹 <code>Lab09_Familiya</code>（里面有 <code>AE</code>、<code>Tekstura</code>、<code>Render</code>）。纹理图片（木材、金属、布料，JPG 2048 px）放进 <code>Tekstura</code> 文件夹。项目文件：<code>Lab09_Familiya.aep</code>。</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">场景</div>
+      <p><kbd>Ctrl</kbd>+<kbd>N</kbd>：<code>Materiallar</code>，<strong>1920×1080</strong>，25 fps，5 秒。用 <kbd>Ctrl</kbd>+<kbd>Y</kbd> 新建一个 <strong>300×300 px</strong> 的方形 Solid，颜色为<strong>同一种橙色</strong>（例如 #F07A1A）。再用 <kbd>Ctrl</kbd>+<kbd>D</kbd> 复制 4 个。把它们全部的 3D 开关打开。</p>
+      <p>把它们排成一行：X = 360、660、960、1260、1560；Y = 500；Z = 0。快捷做法：选中这五个，用 <span class="menu">Window → Align</span> → <em>Distribute Horizontally</em>。渲染器可以用 Classic 3D（或 Cinema 4D）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">灯光</div>
+      <p><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>：Light Type = <strong>Spot</strong>，<strong>Intensity 100%</strong>，<strong>Cone Angle 90°</strong>，Cone Feather 50%，颜色为白色。把它放在<strong>左上方</strong>：Position ≈ 300, 100, −700；Point of Interest 设为方块的中心（960, 500, 0）。</p>
+      <p>第二盏灯：Light Type = <strong>Ambient</strong>，<strong>Intensity 15%</strong>——这样处在阴影里的部分不会变成全黑。</p></div></li>
+    <li><div class="st-card"><div class="st-title">材质</div>
+      <p>逐个选中方块，按 <kbd>A</kbd><kbd>A</kbd> → <strong>Material Options</strong>，输入表 9.1 中的数值（Diffuse / Specular Intensity / Specular Shininess / Metal）：</p>
+      <div class="table-wrap"><table><thead><tr><th>方块</th><th>Diffuse</th><th>Spec. Intensity</th><th>Spec. Shininess</th><th>Metal</th></tr></thead><tbody>
+        <tr><td>1 – 哑光纸张</td><td>80%</td><td>5%</td><td>5%</td><td>0%</td></tr>
+        <tr><td>2 – 光亮塑料</td><td>60%</td><td>70%</td><td>60%</td><td>0%</td></tr>
+        <tr><td>3 – 抛光金属</td><td>40%</td><td>100%</td><td>80%</td><td>100%</td></tr>
+        <tr><td>4 – 哑光金属</td><td>50%</td><td>60%</td><td>20%</td><td>100%</td></tr>
+        <tr><td>5 – 橡胶</td><td>70%</td><td>15%</td><td>10%</td><td>0%</td></tr>
+      </tbody></table></div>
+      <p>在每个方块下方写上材质名称：用 Type Tool 在每个方块下面加文字（白色，32 px）。文字不必设成 3D——它不受灯光影响，始终清晰可读。</p></div></li>
+    <li><div class="st-card"><div class="st-title">动画</div>
+      <p>选中 Spot Light，按 <kbd>P</kbd> → Position：0:00 时 X = 200（左侧），0:04 时 X = 1720（右侧），Y 和 Z 不变。Point of Interest 也要相应移动，或者关掉 <em>Auto-Orient</em>。</p>
+      <p>RAM Preview（<kbd>Numpad 0</kbd>）——观察高光如何移动：塑料和抛光金属上有一个小而锐利的亮点在「跑」，哑光金属上是一大片柔和的亮斑，纸张和橡胶上几乎只有亮度在变。上面的模拟器演示的就是同一个过程。</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 9.2: protsedurali teksturalar" data-sub="Namunaviy topshiriq">
+  <h2>实验任务 9.2 程序纹理集</h2>
+  <div class="timer" data-min="20" data-label="9.2-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">云纹理</div>
+      <p>新建合成 <code>Teksturalar</code>（1920×1080，10 秒）。<kbd>Ctrl</kbd>+<kbd>Y</kbd>——建一个与合成同样大小的 Solid，命名为 <code>Bulut</code>。<span class="menu">Effect → Noise &amp; Grain → Fractal Noise</span>（俄语界面为「Шум и зерно → Фрактальный шум」）。在 Effect Controls（<kbd>F3</kbd>）中：<strong>Fractal Type = Turbulent Smooth</strong>，<strong>Contrast = 120</strong>，<strong>Complexity = 6</strong>。</p>
+      <p>可选，想要偏蓝的天空：<span class="menu">Effect → Color Correction → Tint</span>（Map Black To：深蓝，Map White To：白色）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">大理石纹理</div>
+      <p>再建第二个 Solid，命名为 <code>Marmar</code>：Fractal Noise——<strong>Fractal Type = Rocky</strong>，<strong>Noise Type = Spline</strong>。然后 <span class="menu">Effect → Color Correction → Colorama</span>：在 <strong>Output Cycle</strong> 部分把 <em>Use Preset Palette = None</em>，再把色环上的三角形标记改成<strong>白色 – 灰色 – 蓝色</strong>（双击标记可选颜色；在色环内部点击可添加新标记，把标记拖到环外即可删除）。</p>
+      <p>想让纹路拉得更长，可以关闭 Fractal Noise → Transform → <em>Uniform Scaling</em>，并设 Scale Width = 300、Scale Height = 60。</p></div></li>
+    <li><div class="st-card"><div class="st-title">细胞</div>
+      <p>再建第三个 Solid，命名为 <code>Yacheyka</code>：<span class="menu">Effect → Generate → Cell Pattern</span>（俄语界面为「Генерировать → Ячеистый узор」）：<strong>Cell Pattern = Crystals</strong>，<strong>Size = 60</strong>。要上色，就在上面再加 Colorama 或 Tint。第四个（可选）：<span class="menu">Effect → Generate → Gradient Ramp</span>——Start Color 为黄色，End Color 为红色，Ramp Shape = Linear Ramp。</p></div></li>
+    <li><div class="st-card"><div class="st-title">保存</div>
+      <p>把每个纹理单独做成一个合成：选中图层，用 <strong>Pre-compose</strong>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>）→ <em>Move all attributes into the new composition</em> → 命名为 <code>TX_Bulut</code>、<code>TX_Marmar</code>、<code>TX_Yacheyka</code>。下一个任务会把它们当作材质使用。</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 9.3: teksturali sahna" data-sub="Namunaviy topshiriq">
+  <h2>实验任务 9.3 带纹理的动画场景</h2>
+  <div class="timer" data-min="25" data-label="9.3-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">背景</div>
+      <p>新建合成 <code>Sahna_Tekstura</code>（1920×1080，5 秒）。从 Project 面板把 <code>TX_Bulut</code> 拖进来作为最底层（背景）。进入 <code>TX_Bulut</code>（双击），按住 <kbd>Alt</kbd> 点击 Fractal Noise → <strong>Evolution</strong> 的秒表，写入表达式：</p>
+      <div class="l09-pre"><button class="btn sm" type="button" data-copy="l09-code1">复制</button><pre id="l09-code1"><span class="c">// Evolution：每秒 60°——云缓缓「翻涌」</span>
+time*60</pre></div>
+      <p>为了让云朝一个方向「流动」，也要给 <strong>Offset Turbulence</strong> 写一个表达式：</p>
+      <div class="l09-pre"><button class="btn sm" type="button" data-copy="l09-code2">复制</button><pre id="l09-code2"><span class="c">// Offset Turbulence：从起点开始，沿 X 轴每秒向右移动 40 px</span>
+[value[0] + time*40, value[1]]</pre></div></div></li>
+    <li><div class="st-card"><div class="st-title">带纹理的对象</div>
+      <p>教材中的任务：把 <code>TX_Marmar</code> 合成设成 3D，用 <strong>Cinema 4D renderer</strong> 把它变成一块<strong>40 px 厚的板</strong>，<em>或者</em>在 Classic 3D 中保留一块平板。</p><p>实际上有三种做法：<strong>(a)</strong> Classic 3D——把 <code>TX_Marmar</code> 设成 3D 图层，<kbd>S</kbd> → Scale 约 40%（平板，最快）；<strong>(b)</strong> 实验课 8 中的拼装法——正反两面用 <code>TX_Marmar</code>，4 个侧面用 40 px 宽的灰色 Solid，全部链接到同一个 3D Null（在任何渲染器里都能看到厚度）；<strong>(c)</strong> Cinema 4D renderer——用 Shape Layer 画一个矩形，Geometry Options → Extrusion Depth = 40（见下面的「重要」框）。</p></p></div></li>
+    <li><div class="st-card"><div class="st-title">材质</div>
+      <p>给板（正反面）设上<strong>「光亮塑料」</strong>的数值：Diffuse 60%，Specular Intensity 70%，Specular Shininess 60%，Metal 0%。用 <strong>Spot</strong> 灯光（Intensity 100–120%，Cone Angle 70–90°）从左上方照亮，Ambient 15%。背景（<code>TX_Bulut</code>）保持 2D；如果设成了 3D，就要 <em>Accepts Lights = Off</em>，否则云也会变暗。</p></div></li>
+    <li><div class="st-card"><div class="st-title">动画</div>
+      <p>板（或它的 Null）的 <strong>Y Rotation</strong>：0:00 时 −30°，0:05 时 30°（共转 <strong>60°</strong>），<kbd>F9</kbd>。摄像机（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>，50 mm）——<kbd>P</kbd> → Position Z：0:00 时 −2200，0:05 时 −1700（<strong>缓慢推近</strong>）。旋转时检查高光是否在大理石表面上滑动。</p>
+      <p>渲染：<kbd>Ctrl</kbd>+<kbd>M</kbd> → Output Module：QuickTime H.264（或 AVI → 再用 Media Encoder），文件名 <code>Lab09_Familiya_Sahna</code>。结果应与上面的「9.3 结果示例」一致。</p></div></li>
+  </ol>
+  <div class="callout warn"><span class="ct">重要：C4D renderer 与合成图层</span><p>在 CC 2018 中，Cinema 4D renderer 只能给<strong>文字和形状</strong>图层做挤出。预合成（大理石）图层不能直接加厚，而且 Track Matte 和混合模式在 C4D renderer 中会失效。所以教材给出了「或者在 Classic 3D 中保留一块平板」这个替代办法；要表现 40 px 的厚度，实验课 8 的拼装法最可靠。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>小实验</h2>
+  <p class="lead-p">请在 After Effects 中完成下面 10 个小实验。每个实验只改一个参数：先预测结果，再验证，并与说明对照。</p>
+  <div class="w-trials" data-title="关于材质和纹理的 10 个小实验"><script type="application/json">
+  [
+   {"t":"关掉灯光，再修改 Material Options","time":"3 分钟",
+    "task":"<ol><li>在 9.1 场景中，关掉 Spot 和 Ambient 灯光的眼睛图标。</li><li>把「光亮塑料」方块的 Specular Intensity 从 0 拖到 100%，并把 Diffuse 设为 0%。</li></ol>",
+    "observe":"方块的外观会变化吗？",
+    "predict":{"q":"没有灯光且 Diffuse = 0% 时，方块会是什么样？","o":["完全变黑","什么都不变——仍是橙色","变成透明"],"a":1},
+    "result":"什么都没变：五个方块都是同样的橙色，Material Options 的数值不起作用。",
+    "why":"教材的核心规则：<b>材质要和灯光配合起作用</b>。如果场景里没有灯光图层，AE 就按图层自身的颜色绘制 3D 图层，不做光照。材质参数是光照公式中的系数（k<sub>d</sub>、k<sub>s</sub>、n）；光为零时，它们就没有可乘的对象了。"},
+   {"t":"只修改 Specular Shininess","time":"3 分钟",
+    "task":"<ol><li>把灯光打开。「光亮塑料」方块的 Specular Intensity 保持 70%。</li><li>把 Specular Shininess 依次设为 5% → 30% → 60% → 95%，每次都看一看高光。</li></ol>",
+    "observe":"高光亮斑的大小和边缘。",
+    "predict":{"q":"Shininess 增大时，高光会怎样变化？","o":["变大并变模糊","变小并变锐利","Rangi oʻzgaradi"],"a":1},
+    "result":"5% 时，高光是一片几乎盖满整个方块的柔和亮斑；95% 时，它是一个边缘清晰的小亮点。",
+    "why":"Shininess 是 Phong 公式 (R·V)<sup>n</sup> 中的指数 <i>n</i>。当 <i>n</i> 很大时，只有非常接近镜面反射方向的点才会保持明亮——高光就缩小了。用 PBR 的话说，这就是<b>低 roughness</b>：光滑的表面。橡胶和纸张的 Shininess 设得低，抛光表面设得高。"},
+   {"t":"比较 Metal 0% 和 100%","time":"3 分钟",
+    "task":"<ol><li>Spot Light 的颜色保持白色。</li><li>在「抛光金属」方块上把 Metal 设为 0%，再改回 100%。</li></ol>",
+    "observe":"高光的颜色。",
+    "predict":{"q":"Metal = 100% 时，高光是什么颜色？","o":["白色（灯光的颜色）","橙色（图层的颜色）","黑色"],"a":1},
+    "result":"Metal 0% 时高光是纯白的（像塑料），100% 时高光染上图层的橙色——方块看起来像铜或金子。",
+    "why":"在现实世界中，绝缘体（塑料、清漆）反射光时不改变光的颜色——高光是白色的。金属则会吸收某些波长，把反射染成自己的颜色。AE 中的 <b>Metal</b> 就是把高光颜色从灯光颜色向图层颜色混合的参数，是 PBR 中 <b>Metallic</b> 的简化版。"},
+   {"t":"Accepts Lights = Off","time":"2 分钟",
+    "task":"<ol><li>在「橡胶」方块上设置 Material Options → Accepts Lights = Off。</li><li>移动 Spot Light（拖动时间）。</li></ol>",
+    "observe":"方块会对灯光的移动作出反应吗？",
+    "predict":{"q":"Accepts Lights = Off 的方块是什么样？","o":["始终是饱满不变的颜色——对灯光毫无反应","完全黑色","只在阴影里可见"],"a":0},
+    "result":"方块是完整的橙色，「像是在发光」，即使灯光移动也不会改变。",
+    "why":"关闭 Accepts Lights 的图层不参与光照计算。这对<b>自发光</b>（emission）的表面很方便，比如屏幕、霓虹灯、背景天空。任务 9.3 中的云背景正需要这样设置。"},
+   {"t":"切换 Fractal Type","time":"4 分钟",
+    "task":"<ol><li><code>Bulut</code> 这个 Solid：依次切换 Fractal Type：Basic → Turbulent Smooth → Dynamic → Max → Rocky。</li><li>每种看 2–3 秒，写下它让你想到什么。</li></ol>",
+    "observe":"图案的结构：柔和的斑块、细细的纹路、锐利的边缘。",
+    "predict":{"q":"哪一种类型会产生类似大理石纹路的锐利线条？","o":["Basic","Rocky","Turbulent Smooth"],"a":1},
+    "result":"Basic——柔和、低对比度的斑块；Turbulent Smooth——「浓密」的云；Dynamic——对比强烈、像在沸腾；Max——明亮的斑点；Rocky——边缘锐利的线条，是石头/大理石的纹理。",
+    "why":"Fractal Type 决定每个倍频中的噪点值如何处理：Turbulent 类型取 |noise|（把负的部分「翻折」过来——于是出现褶皱），而 Rocky 把值反转并变锐利（类似 1 − |noise|），所以在零值附近会形成细细的明亮山脊——也就是纹路。"},
+   {"t":"Complexity = 1 和 10","time":"3 分钟",
+    "task":"<ol><li>在云纹理上设置 Complexity = 1。</li><li>然后设为 10，留意 Info 面板中的渲染时间（或预览速度）。</li></ol>",
+    "observe":"细小的细节和预览速度。",
+    "predict":{"q":"Complexity = 1 时，图案是什么样？","o":["只有大块柔和的斑块，没有细小的细节","非常细的颗粒状噪点","平整的灰色背景"],"a":0},
+    "result":"1 时——只有一层大尺度的平滑斑块；10 时——大的形状里出现非常细小的细节，但预览会明显变慢。",
+    "why":"Complexity 是叠加的倍频数量。每一个后续倍频的尺度约缩小一半，也更弱。第 6 个之后的倍频通常比一个像素还小，几乎看不出来，却会增加计算时间。教材中的 Complexity = 6 是画质与速度之间的平衡点。"},
+   {"t":"Evolution 表达式与循环","time":"4 分钟",
+    "task":"<ol><li>在 Evolution 里写入 <code>time*90</code>。对比 0 秒和 4 秒的画面（<kbd>Page Up/Down</kbd>）。</li><li>打开 <b>Evolution Options → Cycle Evolution</b>，Cycle (in Revolutions) = 1。再次对比 0 秒和 4 秒。</li></ol>",
+    "observe":"4 秒时的画面和 0 秒时的一样吗？",
+    "predict":{"q":"Cycle Evolution 关闭、使用 time*90 时，4 秒时的图案与 0 秒时的相同吗？","o":["是的，完全相同","不，不一样——即使 Evolution 转了 360°，图案也不会重复","合成变成黑色"],"a":1},
+    "result":"Cycle 关闭时：4 秒（Evolution = 1x+0°）的图案与 0 秒的不同。打开 Cycle = 1 后，4 秒时图案准确回到起始状态——循环没有接缝。",
+    "why":"通常 Evolution 在噪点空间中沿直线前进——不会返回。打开 Cycle Evolution 后，路径变成一个<b>闭合的圆</b>，转完设定的圈数后回到起点。循环周期 = Cycle × 360° / 速度 = 1 × 360 / 90 = 4 秒。在上面的「纹理工作站」里可以通过计数器看到这一点。",
+    "more":"要做一个 10 秒的无缝背景，需要什么表达式和 Cycle？（答案：time*36，Cycle = 1。）"},
+   {"t":"用 Offset Turbulence 做「流动」","time":"3 分钟",
+    "task":"<ol><li>暂时关掉 Evolution 的表达式。</li><li>在 Transform → Offset Turbulence 中写入 <code>[value[0]+time*40, value[1]]</code> 并播放。</li><li>然后把两个表达式一起打开。</li></ol>",
+    "observe":"图案的形状会变，还是只是在平移？",
+    "predict":{"q":"只给 Offset Turbulence 做动画时，会看到什么？","o":["图案保持形状，朝一个方向移动","图案在原地「翻涌」","图案变大"],"a":0},
+    "result":"只有 Offset：云像「冻住」了一样向右移动（像传送带）。与 Evolution 一起：既移动又变形——这是最自然的云的运动。",
+    "why":"Offset Turbulence 在平面内<b>移动</b>噪点场（平移），而 Evolution 则<b>改变</b>它（沿第三维度的切片）。真实的云既会随风飘移，也会改变形状——所以两者要一起用。"},
+   {"t":"Cell Pattern 的类型和 Size","time":"3 分钟",
+    "task":"<ol><li><code>Yacheyka</code> 这个 Solid：把 Cell Pattern 依次设为 Crystals → Bubbles → Plates → Tubular。</li><li>回到 Crystals，试试 Size = 20、60、150。</li></ol>",
+    "observe":"细胞的形状和数量。",
+    "predict":{"q":"把 Size 从 60 降到 20 会怎样？","o":["细胞变大","细胞变小，数量变多","Rang oʻzgaradi"],"a":1},
+    "result":"Size 小——细胞又小又多（沙子、皮肤），Size 大——细胞很大（石板）。Crystals 是带棱角的晶体，Bubbles 是圆形气泡，Plates 是平板，Tubular 是管状。",
+    "why":"Cell Pattern 是 Voronoi 图：平面上的随机点，以及每个像素到最近点（或到两个最近点之差）的距离。Size 是点与点之间的平均距离。各种类型决定如何把这个距离转换成颜色/高度。"},
+   {"t":"测试带纹理板的高光","time":"4 分钟",
+    "task":"<ol><li>在 9.3 场景中，把板的材质从「光亮塑料」改成「哑光纸张」的数值（80/5/5/0）。</li><li>再改成「抛光金属」的数值（40/100/80/100）。</li><li>每次都看板旋转到 30° 的那一帧。</li></ol>",
+    "observe":"大理石图案有多清晰，高光是什么样？",
+    "predict":{"q":"在哪种材质上大理石图案最清楚？","o":["抛光金属","哑光纸张","三种都一样"],"a":1},
+    "result":"用哑光数值时，大理石图案均匀而清晰；塑料上有一道白色高光在上面滑动（像抛光石头的感觉）；金属上图案变暗，高光染上橙色/大理石的颜色，看起来像「金属板」，而不是「石头」。",
+    "why":"纹理的颜色会乘以 Diffuse 分量：Diffuse 低（金属）时，图案会变暗淡。真实的大理石是绝缘体（Metal 0），抛光后 roughness 低（Shininess 高）。材质和纹理要一起选：纹理决定「画的是什么」，材质决定「怎样发光」。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>常见错误</h2>
+  <div class="dodont">
+    <div class="do"><h4>正确做法</h4><ul>
+      <li>先加灯光，再调 Material Options</li>
+      <li>在相同的颜色和相同的灯光下比较材质</li>
+      <li>把纹理 Pre-compose 并命名保存（TX_…）</li>
+      <li>循环背景用 Cycle Evolution + 匹配的速度</li>
+      <li>背景图层用 Accepts Lights = Off，或保持 2D</li>
+    </ul></div>
+    <div class="dont"><h4>错误做法</h4><ul>
+      <li>在没有灯光的场景里和 Material Options「较劲」</li>
+      <li>金属的 Diffuse 保持 100%——金属就变成了「塑料」</li>
+      <li>把 Complexity 设成 10，然后抱怨预览很慢</li>
+      <li>给 Evolution 打关键帧 0 → 360°，却指望它能循环</li>
+      <li>试图在 C4D renderer 里用 Track Matte 加纹理</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">错误：五个方块看起来都一样</span><p><strong>原因：</strong>没有灯光，或方块不是 3D，或 Accepts Lights = Off。<strong>解决：</strong>加上 Spot + Ambient 灯光，并检查 3D 开关和 Accepts Lights。</p></div>
+  <div class="callout bad"><span class="ct">错误：完全看不到高光</span><p><strong>原因：</strong>灯光在方块后面或太偏向一侧；摄像机不在高光的镜面反射方向上；Specular Intensity = 0。<strong>解决：</strong>把灯光放到前上方，加宽 Spot 的光锥（Cone Angle 90°），再试着让它随时间移动。</p></div>
+  <div class="callout bad"><span class="ct">错误：背景纹理的循环出现「跳变」</span><p><strong>原因：</strong>没有打开 Cycle Evolution，或循环周期与合成的长度不匹配。<strong>解决：</strong>打开 Cycle Evolution；让周期 = Cycle × 360 / 速度 等于合成长度（例如 10 秒 → <code>time*36</code>，Cycle 1）。</p></div>
+  <div class="callout bad"><span class="ct">错误：云背景也被灯光照暗了</span><p><strong>原因：</strong>背景是 3D 图层，且 Accepts Lights = On。<strong>解决：</strong>让背景保持 2D，或设 Accepts Lights = Off。</p></div>
+  <div class="callout bad"><span class="ct">错误：Colorama 做出的是「彩虹」而不是大理石</span><p><strong>原因：</strong>Output Cycle 里还保留着默认的 Hue Cycle 调色板。<strong>解决：</strong>设 Use Preset Palette = None，把标记改成白色/灰色/蓝色，或把多余的标记拖到外面删除。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+  <h2>快捷键</h2>
+  <div class="w-kbd" data-title="处理材质和纹理的快捷键（AE CC 2018）"><script type="application/json">
+  [{"k":"A A","d":"展开 Material Options 组"},
+   {"k":"F3","d":"Effect Controls 面板"},
+   {"k":"Ctrl+Shift+C","d":"Pre-compose（纹理合成）"},
+   {"k":"Ctrl+Y","d":"新建 Solid"},
+   {"k":"Ctrl+Alt+Shift+L","d":"新建灯光"},
+   {"k":"Ctrl+Alt+Shift+C","d":"新建摄像机"},
+   {"k":"Alt+点击（秒表）","d":"给属性添加 Expression"},
+   {"k":"E","d":"显示图层上的效果"},
+   {"k":"Ctrl+M","d":"添加到 Render Queue"},
+   {"k":"Numpad 0","d":"RAM Preview"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>个人任务</h2>
+  <p>按你的题目变体制作一个 6–8 秒的场景：至少 <strong>3 种不同的材质</strong>（用 Material Options），至少 <strong>2 个程序纹理</strong>（其中一个做成动画并循环），以及灯光或摄像机的运动。成片中材质的差别必须清晰可见。</p>
+  <div class="w-variant" data-title="个人任务的各个变体"><script type="application/json">
+  ["在大理石基座上旋转的金牌","云天背景上的金属标志","带霓虹字的夜间橱窗（emission + Glow）","木桌上的塑料球和橡胶球","火焰（Fractal Noise + Colorama）和铸铁大锅","水面（Turbulent + Offset）和小船","晶体（Cell Pattern）洞壁和一盏提灯","熔岩流（Rocky + 红黄色 Colorama）","太空星云背景和金属卫星","静物：（金属）茶壶和（光亮陶瓷）茶碗","铺有民族图案地毯上的铜托盘","冬日窗户：结霜（Cell）的玻璃和一盏暖灯","集市摊位：甜瓜、石榴、铜器","书柜：皮革封面、纸张、烫金字","智能手机屏幕（emission）和哑光机身"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>评分标准</h2>
+  <ul class="checklist">
+    <li data-pts="1">5 个同色的 3D 方块，配 Spot（100%，90°）和 Ambient（15%）灯光</li>
+    <li data-pts="2">每个方块都正确填入了表 9.1 的数值，并标上了名称</li>
+    <li data-pts="1">灯光在 0–4 秒内从左向右移动，能看出高光的差别</li>
+    <li data-pts="2">云、大理石（带 Colorama）和 Crystals（Size 60）纹理分别放在独立的预合成中</li>
+    <li data-pts="1">云背景用 Evolution = time*60 做了动画</li>
+    <li data-pts="2">大理石板用「光亮塑料」材质，配 Spot 灯光，5 秒内旋转 60°，摄像机推近</li>
+    <li data-pts="1">渲染文件和各个文件命名正确，并按时提交</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>保存并提交文件</h2>
+  <ul class="clean">
+    <li><strong>项目：</strong> <code>Lab09_Familiya.aep</code>；要连同外部纹理图片一起打包，用 <span class="menu">File → Dependencies → Collect Files…</span>。</li>
+    <li><strong>合成：</strong> <code>Materiallar</code>、<code>TX_Bulut</code>、<code>TX_Marmar</code>、<code>TX_Yacheyka</code>、<code>Sahna_Tekstura</code>。</li>
+    <li><strong>渲染文件：</strong> <code>Lab09_Familiya_Materiallar.mp4</code>（4 秒）、<code>Lab09_Familiya_Sahna.mp4</code>（5 秒）——H.264，1920×1080，25 fps。单帧：<span class="menu">Composition → Save Frame As → File…</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>）——PNG，用于材质表。</li>
+    <li><strong>报告：</strong>5 种材质的截图，每种配一句说明；程序纹理的参数。</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>思考题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Material Options 的参数在什么情况下起作用？</summary><p>只有当场景中有<strong>光源</strong>（并且图层是 3D 且 Accepts Lights = On）时才起作用。材质要和灯光配合：没有灯光时，AE 按图层自身颜色绘制 3D 图层，Diffuse、Specular、Metal 的数值不会改变任何东西。</p></details>
+    <details class="qa"><summary>2. 哑光材质和金属材质在 Material Options 中有什么区别？</summary><p><strong>哑光</strong>（纸张、石膏）：Diffuse 高（约 80%），Specular Intensity 很低（0–10%），Shininess 低（5%），Metal 0%。<strong>金属</strong>：Diffuse 低（40–50%），Specular Intensity 高（60–100%），Metal 100%——高光是图层的颜色。抛光金属的 Shininess 高（80%）——高光小而锐利；哑光金属的低（20%）——高光宽而柔和。</p></details>
+    <details class="qa"><summary>3. Fractal Noise 效果的 Complexity 和 Evolution 参数分别控制什么？</summary><p><strong>Complexity</strong> 是层数（倍频数），也就是细节程度：越多，加入的细小细节越多，但渲染会变慢。<strong>Evolution</strong> 是图案随时间的「演变」，做动画的核心参数：改变它，图案就会平滑变化（例如 <code>time*90</code>）。</p></details>
+    <details class="qa"><summary>4. 程序纹理相比图片纹理有哪些优势？</summary><p>尺寸不受限制，在任何缩放比例下都<strong>不会损失画质</strong>（不会出现像素化），没有平铺接缝，文件体积几乎为零，<strong>参数可以做动画</strong>（Evolution、Offset、Contrast），而且很容易用一个效果得到几十种变化。缺点是很难完全还原真实照片的细节（木纹、布上的污渍），并且需要计算时间。</p></details>
+    <details class="qa"><summary>5. 要让纹理动画循环，需要怎么做？</summary><p>在 Fractal Noise 中打开 <strong>Evolution Options → Cycle Evolution</strong>，并给 <strong>Cycle (in Revolutions)</strong> 设一个值。这样转完设定的圈数后，图案就会准确回到起始状态。选择 Evolution 的速度，使循环周期等于合成长度：周期 = Cycle × 360° / 速度（例如 4 秒用 <code>time*90</code>，Cycle = 1）。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>自测</h2>
+  <div class="w-quiz" data-title="自测（10 题）"><script type="application/json">
+  [{"q":"根据表 9.1，「抛光金属」的 Specular Shininess 值是多少？","o":["80%","5%","20%","60%"],"a":0,"e":"抛光金属：40 / 100 / 80 / 100。"},
+   {"q":"橡胶的哪组数值是正确的（Diffuse / Spec. Int. / Shininess / Metal）？","o":["70 / 15 / 10 / 0","60 / 70 / 60 / 0","50 / 60 / 20 / 100","80 / 5 / 5 / 0"],"a":0,"e":"橡胶——漫反射高，几乎没有高光。"},
+   {"q":"Fractal Noise 位于哪一组效果中？","o":["Effect → Noise & Grain","Effect → Generate","Effect → Color Correction","Effect → Stylize"],"a":0,"e":"Cell Pattern、Gradient Ramp、Checkerboard、Grid 都在 Generate 组中。"},
+   {"q":"Fractal Noise 中的 <b>Noise Type</b> 决定什么？","o":["插值方式：Block、Linear、Soft Linear、Spline","噪点的结构：Basic、Rocky……","倍频的数量","图案的颜色"],"a":0,"e":"结构由 Fractal Type 决定；倍频由 Complexity 决定。"},
+   {"q":"使用表达式 <code>time*90</code> 且 Cycle = 1 时，图案多少秒重复一次？","o":["4 s","1 s","90 s","360 s"],"a":0,"e":"360° / 90°·s⁻¹ = 4 秒。"},
+   {"q":"要让图案朝某个方向「流动」，应该给哪个参数做动画？","o":["Offset Turbulence","Complexity","Contrast","Noise Type"],"a":0,"e":"Offset Turbulence 在平面内移动图案场。"},
+   {"q":"用哪个效果把大理石纹理染成白-灰-蓝色？","o":["Colorama (Output Cycle)","Gradient Ramp","Glow","Fill"],"a":0,"e":"任务 9.2，第 2 步。"},
+   {"q":"PBR 中的<b>低 roughness</b>大致对应 AE 里的哪项设置？","o":["较高的 Specular Shininess（以及较高的 Specular Intensity）","Yuqori Diffuse","Metal = 0%","Accepts Shadows = Off"],"a":0,"e":"光滑的表面——小而锐利的高光——高 Shininess。"},
+   {"q":"怎样做才能不让云背景被灯光照暗？","o":["Accepts Lights = Off，或让背景保持 2D","Specular Intensity = 100%","Complexity = 1","Metal = 100%"],"a":0,"e":"关闭 Accepts Lights 的图层不参与光照计算。"},
+   {"q":"把纹理图层分离成单独合成的命令是什么？","o":["Pre-compose (Ctrl+Shift+C)","Duplicate (Ctrl+D)","Split Layer (Ctrl+Shift+D)","不是 Precompose，而是 Parent"],"a":0,"e":"Pre-compose——这样之后可以把纹理当作材质重复使用。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Uyga vazifa">
+  <h2>自主学习</h2>
+  <p>课程大纲第 7 个主题：<strong>「为动画场景开发并应用材质、纹理和着色器参数」</strong>（6 学时，小组完成）。</p>
+  <ol class="num-list">
+    <li><strong>AE ↔ PBR 对照表。</strong>在 Blender（免费）中用 Principled BSDF 重现表 9.1 中的五种材质：为每种找出 Base Color、Metallic、Roughness 的数值，并与 AE 的结果并排截图。</li>
+    <li><strong>程序材质。</strong>在 Blender 的 Shader Editor 中，用 <em>Noise Texture → ColorRamp → Base Color</em> 和 <em>Voronoi Texture → Bump → Normal</em> 节点做出大理石和石板路材质；写下它与 AE 中 Fractal Noise/Cell Pattern 的异同。</li>
+    <li><strong>循环背景集。</strong>在 AE 中做 3 个无缝循环背景（5 秒、8 秒、10 秒）——为每个计算并写下 Evolution 的速度和 Cycle 的值。</li>
+    <li><strong>纹理贴图。</strong>用一张木材照片（2048 px），在 Photoshop 或免费工具中做出黑白的 bump/roughness 贴图，并解释它们有何不同。</li>
+  </ol>
+</section>
+
+<script>
+(function(){
+  document.querySelectorAll('#l09-code1,#l09-code2').forEach(function(pre){ var b=pre.parentNode.querySelector('[data-copy]'); if(!b) return;
+    b.addEventListener('click',function(){ var t=pre.innerText.split('\n').filter(function(l){ return l.indexOf('//')!==0; }).join('\n'); try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ 已复制'; setTimeout(function(){b.textContent='复制';},1500); }).catch(function(){}); }catch(e){} }); });
+})();
+</script>
+<section class="final" id="natija">
+  <h2>你在本课的成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在这个浏览器里。请读完所有部分并完成练习。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的个人笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 打印 / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="08_3D_obyektlarni_modellashtirish_va_ularni_animatsiyaga_tayyor.html"><small>← 上一课</small><b>实验课 8。3D 对象建模及动画前的准备</b></a><a class="next" href="10_Yoruglik_manbalari_bilan_ishlash_va_sahna_yoritilishini_sozl.html"><small>下一课 →</small><b>实验课 10。使用光源与调整场景照明</b></a></nav>
+<footer class="foot">依据 Hakimov B.M. 的《计算机动画》教材和课程大纲（KMA1506）· 安集延国立大学 · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="回到顶部">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'部分'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 部分'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一个'); var nextBtn=el('button','btn sm primary','下一个 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'下一个 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'太棒了！你已经很好地掌握了这个主题。':p>=71?'成绩不错。请回顾一下答错的题。':p>=56?'还算及格。请把这个主题再读一遍。':'请重新阅读这个主题，再做一次测验。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'对 / 错','这个说法对吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">对</button><button class="btn sm" type="button" data-v="0">错</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'对':'错')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'对/错'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 重试'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'配对','找出配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点左列的一项，再点右列中与它对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先在左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','按正确的顺序排好');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项，或用 ↑ ↓ 按钮把它们排成正确的顺序，然后点「检查」。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b>太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的几项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'核心术语','点击卡片查看释义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看释义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键列表</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">是哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连续答对：<b>'+streak+'</b></span><span>纪录：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面地图','点击圆点来学习');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','找到你的题目变体');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的变体 — 序号 '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 按列表循环对应第 '+(k+1)+' 个变体。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('变体',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('变体',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读部分</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实验步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要清除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">小实验</span><span class="w-title">'+esc(w.dataset.title||'动手试一试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在软件里完成每个小实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>说明</b>，并写下你自己的结论。所有标记都保存在这个浏览器里。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手做</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——说明</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和说明</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果会更好。还是要打开说明吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

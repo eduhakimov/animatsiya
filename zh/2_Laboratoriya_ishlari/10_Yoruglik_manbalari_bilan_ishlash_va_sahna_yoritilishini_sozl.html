@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验课10：使用光源与调整场景照明 —— 计算机动画</title>
+<meta name="description" content="光是场景的「第二导演」：它塑造形状、深度和氛围。本次实验中，你将在实时光线追踪演示里试用 After Effects 的四种灯光，搭建三点布光，并制作一个有闪烁灯泡和驶过车灯的夜景。">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="3d">
+<script type="application/json" id="lesson-meta">{"id": "L10", "kind": "lab", "num": 10, "prog": "3d", "title": "使用光源与调整场景照明", "lead": "光是场景的「第二导演」：它塑造形状、深度和氛围。本次实验中，你将在实时光线追踪演示里试用 After Effects 的四种灯光，搭建三点布光，并制作一个有闪烁灯泡和驶过车灯的夜景。", "duration": "2个学时（80分钟）", "goals": ["能够区分 After Effects 中的 Parallel、Spot、Point 和 Ambient 灯光，并有目的地调整 Light Settings 参数", "能够解释 Falloff、平方反比定律以及 Radius / Falloff Distance 之间的关系", "能够用 Key、Fill 和 Back（轮廓）灯搭建三点布光，并估算光比", "能够开启阴影（Casts Shadows、Shadow Darkness、Shadow Diffusion），并控制硬阴影和软阴影", "能够通过色温（开尔文）以及 high-key / low-key 风格营造场景氛围", "能够用 wiggle() 表达式、Position 动画以及 CC Light Sweep、Lens Flare 和 Glow 效果制作灯光动画"], "plan": ["了解灯光类型及其参数", "搭建三点布光", "制作灯光动画并使用灯光效果"], "equipment": "电脑（Windows 10，至少8 GB内存，建议配独立显卡）；Adobe After Effects CC 2018 (15.1) 软件；角色或物体图片（透明背景的 PNG）；工作文件夹：「Lab10_Familiya」。", "file": "10_Yoruglik_manbalari_bilan_ishlash_va_sahna_yoritilishini_sozl.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">3D</span><span>计算机动画</span></a>
+  <span class="crumb">/ 实验课 / 实验课10</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题颜色" title="深色／浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验课 · 3D场景</span>
+  <h1>使用光源与调整场景照明</h1>
+  <p class="lead">光是场景的「第二导演」：它塑造形状、深度和氛围。本次实验中，你将在实时光线追踪演示里试用 After Effects 的四种灯光，搭建三点布光，并制作一个有闪烁灯泡和驶过车灯的夜景。</p>
+  <div class="meta">
+    <span class="chip">📘 <b>实验课10</b></span>
+    <span class="chip">⏱ <b>2个学时（80分钟）</b></span>
+    <span class="chip">🛠 <b>3D场景</b></span>
+    <span class="chip">🎓 60610300 – 计算机工程</span>
+  </div>
+  <div class="num">10</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够……</h4><ul class="clean"><li>能够区分 After Effects 中的 Parallel、Spot、Point 和 Ambient 灯光，并有目的地调整 Light Settings 参数</li><li>能够解释 Falloff、平方反比定律以及 Radius / Falloff Distance 之间的关系</li><li>能够用 Key、Fill 和 Back（轮廓）灯搭建三点布光，并估算光比</li><li>能够开启阴影（Casts Shadows、Shadow Darkness、Shadow Diffusion），并控制硬阴影和软阴影</li><li>能够通过色温（开尔文）以及 high-key / low-key 风格营造场景氛围</li><li>能够用 wiggle() 表达式、Position 动画以及 CC Light Sweep、Lens Flare 和 Glow 效果制作灯光动画</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>了解灯光类型及其参数</li><li>搭建三点布光</li><li>制作灯光动画并使用灯光效果</li></ol></div></div><div class="callout note"><span class="ct">所需设备与软件</span><p>电脑（Windows 10，至少8 GB内存，建议配独立显卡）；Adobe After Effects CC 2018 (15.1) 软件；角色或物体图片（透明背景的 PNG）；工作文件夹：「Lab10_Familiya」。</p></div></section>
+<style>
+.l10-code{position:relative;margin:14px 0}
+.l10-code pre{margin:0;padding:16px 18px;padding-right:120px;border-radius:14px;background:#12141c;color:#e6e8f0;border:1px solid var(--line);overflow-x:auto;font:.9rem/1.6 var(--f-mono);white-space:pre}
+.l10-code pre code{background:none;padding:0;color:inherit;font:inherit;overflow-wrap:normal}
+.l10-code .cm{color:#7f8aa8}.l10-code .kw{color:#ffb86b}.l10-code .st{color:#9be28a}.l10-code .nu{color:#7fd0ff}
+.l10-code .btn{position:absolute;top:10px;right:10px}
+.l10-cv{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:#0b0d14}
+.l10-stage{place-items:stretch!important;padding:10px;min-height:0!important}
+.l10-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.l10-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.l10-row2,.l10-row3{grid-template-columns:1fr}}
+.l10-ctrl[aria-disabled="true"]{opacity:.38;pointer-events:none}
+.l10-chk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text-2);cursor:pointer}
+.l10-info{font-size:.88rem;color:var(--text-2);padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.l10-info b{color:var(--accent)}
+.l10-kel{height:22px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(90deg,#ff8a12,#ffb357 15%,#ffd6a6 30%,#fff1e0 45%,#fffaf4 52%,#e6ecff 65%,#c9d6ff 82%,#a9c0ff)}
+.l10-lights{display:grid;gap:8px}
+.l10-lt{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.l10-lt .dot{width:14px;height:14px;border-radius:50%}
+.l10-lt input[type=range]{grid-column:1/-1;width:100%}
+.l10-sweep{position:relative;display:grid;place-items:center;height:150px;border-radius:14px;background:radial-gradient(ellipse at 50% 120%,#1d2a4a,#07080d 70%);overflow:hidden}
+.l10-sweep .tx{font:800 clamp(2rem,7vw,3.6rem)/1 var(--f-display);letter-spacing:.08em;color:#2a3350;position:relative;background:linear-gradient(100deg,#3a4466 0%,#3a4466 40%,#fff 50%,#3a4466 60%,#3a4466 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.l10-sweep.run .tx{animation:l10sweep 2.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes l10sweep{0%{background-position:100% 0}70%,100%{background-position:0% 0}}
+.l10-flare{position:absolute;inset:0;pointer-events:none}
+.l10-flare i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){.l10-sweep.run .tx{animation:none;background-position:50% 0}}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>核心术语</h2>
+  <p class="lead-p">在开始处理灯光前先掌握这些术语：点击卡片，背面有定义和实用提示。</p>
+  <div class="w-flip" data-title="14个核心术语"><script type="application/json">
+  [
+   {"t":"灯光图层（Light Layer）","d":"After Effects 中用于照亮3D场景的专用图层。<span class=\"menu\">Layer → New → Light</span>，<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>。只照亮3D图层。"},
+   {"t":"Parallel（平行光）","d":"来自无限远光源的平行光线，就像太阳。不会随距离衰减，阴影方向一致。"},
+   {"t":"Spot（聚光灯）","d":"锥形的定向光——投影仪、手电筒、舞台聚光灯。通过 Cone Angle 和 Cone Feather 控制。"},
+   {"t":"Point（点光源）","d":"从一点向四面八方扩散的光——灯泡、蜡烛。可以随距离衰减（Falloff）。"},
+   {"t":"Ambient（环境光）","d":"没有方向、均匀照亮一切的「背景」光。不产生阴影，也无法表现形状，只能提亮暗部。"},
+   {"t":"Area light（面光源）","d":"有面积的光源（柔光箱、窗户）。Blender、Maya、Cinema 4D 和 Unreal 中都有；AE CC 2018 中没有。光源越大，阴影越柔和。"},
+   {"t":"Intensity","d":"灯光强度，以百分比表示。默认100 %，也可以高于100 %；负值会「吸走」光线（使画面变暗）。"},
+   {"t":"Cone Angle / Cone Feather","d":"Spot 光束的锥角（度）及其边缘柔和度（%）。Feather 为0 %时光斑边缘锐利，为100 %时过渡柔和。"},
+   {"t":"Falloff","d":"随距离衰减：None（不衰减）、Smooth（从 Radius 到 Falloff Distance 平滑衰减）、Inverse Square Clamped（物理的 1/d² 定律）。"},
+   {"t":"平方反比定律","d":"点光源的照度与距离的平方成反比：E = I / d²。距离增加一倍，光线减弱为四分之一。"},
+   {"t":"Casts / Accepts Shadows","d":"阴影需要三方配合：灯光上的 <b>Casts Shadows</b>、物体图层 Material Options 中的 <b>Casts Shadows: On</b>，以及接收阴影的图层上的 <b>Accepts Shadows: On</b>。"},
+   {"t":"Shadow Darkness / Diffusion","d":"阴影的浓度（%）及边缘柔和度（px）。Diffusion 为0时是硬阴影，数值越大阴影越柔和、越分散。"},
+   {"t":"色温（开尔文）","d":"用 K 表示光的颜色：蜡烛约1900 K（深橙色），白炽灯约3200 K，日光约5600 K，阴天6500–7500 K（偏蓝）。"},
+   {"t":"三点布光","d":"由 Key（主光）、Fill（补光，柔化阴影）和 Back/Rim（背光，勾勒轮廓）组成的布光方案，是电影和3D图形的基础。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="1-reja · nazariy ma’lumot">
+  <h2>理论简述：灯光类型与参数</h2>
+  <p class="lead-p">After Effects CC 2018 中有<strong>四种灯光</strong>：<b>Parallel、Spot、Point 和 Ambient</b>。创建灯光后，可以在 <span class="menu">Layer → Light Settings</span> 窗口（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>）或 Timeline 中的 <b>Light Options</b> 组里更改灯光类型和参数。</p>
+
+  <div class="callout warn"><span class="ct">重要</span><p>灯光只对<b>3D图层</b>起作用。图层要成为3D图层，必须打开 Timeline 中的立方体图标（<b>3D Layer</b> 开关）。如果场景里没有任何灯光，AE 会用「标准」均匀照明显示3D图层；一旦添加第一盏灯，这种标准照明就会关闭——所以场景突然变暗也不必奇怪。</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="四种灯光类型示意图">
+      <defs>
+        <radialGradient id="l10-gp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD27A" stop-opacity=".95"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="l10-gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".85"/><stop offset="1" stop-color="#FFE7B0" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="l10-ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FB7FF" stop-opacity=".35"/><stop offset="1" stop-color="#9FB7FF" stop-opacity=".12"/></linearGradient>
+      </defs>
+      <g font-size="15">
+        <rect x="10" y="10" width="180" height="230" rx="14" class="svg-surface svg-stroke"/>
+        <g stroke="#FFC145" stroke-width="2.4" stroke-linecap="round"><path d="M40 40 l40 120"/><path d="M75 40 l40 120"/><path d="M110 40 l40 120"/><path d="M145 40 l40 120" opacity=".5"/></g>
+        <rect x="30" y="170" width="140" height="8" rx="4" class="svg-muted" style="fill:currentColor"/>
+        <rect x="70" y="140" width="30" height="30" rx="4" style="fill:var(--accent)"/><path d="M100 170 l40 0 l-10 -30 l-30 0z" fill="#000" opacity=".35"/>
+        <text x="100" y="212" text-anchor="middle" class="svg-text" font-weight="700">Parallel</text><text x="100" y="231" text-anchor="middle" class="svg-muted" font-size="13">太阳，不衰减</text>
+
+        <rect x="206" y="10" width="180" height="230" rx="14" class="svg-surface svg-stroke"/>
+        <path d="M296 36 L246 170 L346 170 Z" fill="url(#l10-gs)"/><circle cx="296" cy="34" r="9" fill="#FFC145"/>
+        <rect x="226" y="170" width="140" height="8" rx="4" class="svg-muted" style="fill:currentColor"/>
+        <ellipse cx="296" cy="172" rx="50" ry="6" fill="#FFE7B0" opacity=".8"/>
+        <text x="296" y="212" text-anchor="middle" class="svg-text" font-weight="700">Spot</text><text x="296" y="231" text-anchor="middle" class="svg-muted" font-size="13">锥形，Cone Angle</text>
+
+        <rect x="402" y="10" width="180" height="230" rx="14" class="svg-surface svg-stroke"/>
+        <circle cx="492" cy="92" r="70" fill="url(#l10-gp)"/><circle cx="492" cy="92" r="9" fill="#FFC145"/>
+        <g stroke="#FFC145" stroke-width="2" opacity=".7" stroke-linecap="round"><path d="M492 70v-22M492 114v22M470 92h-22M514 92h22M476 76l-14-14M508 108l14 14M508 76l14-14M476 108l-14 14"/></g>
+        <rect x="422" y="170" width="140" height="8" rx="4" class="svg-muted" style="fill:currentColor"/>
+        <text x="492" y="212" text-anchor="middle" class="svg-text" font-weight="700">Point</text><text x="492" y="231" text-anchor="middle" class="svg-muted" font-size="13">灯泡，向四面八方</text>
+
+        <rect x="598" y="10" width="190" height="230" rx="14" class="svg-surface svg-stroke"/>
+        <rect x="610" y="22" width="166" height="150" rx="10" fill="url(#l10-ga)"/>
+        <rect x="618" y="170" width="150" height="8" rx="4" class="svg-muted" style="fill:currentColor"/>
+        <rect x="676" y="130" width="34" height="40" rx="4" style="fill:var(--accent)" opacity=".55"/>
+        <text x="693" y="212" text-anchor="middle" class="svg-text" font-weight="700">Ambient</text><text x="693" y="231" text-anchor="middle" class="svg-muted" font-size="13">无方向，无阴影</text>
+      </g>
+      <text x="400" y="285" text-anchor="middle" class="svg-muted" font-size="14">Parallel 和 Spot：方向 + Point of Interest；Point：只看位置；Ambient：位置也无关紧要</text>
+    </svg>
+    <figcaption><b>示意图。</b> After Effects CC 2018 中的四种光源</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">表10.1 灯光参数</div>
+    <table><thead><tr><th>参数</th><th>作用</th><th>适用类型</th></tr></thead><tbody>
+      <tr><td><b>Intensity</b></td><td>亮度（%）</td><td>全部</td></tr>
+      <tr><td><b>Color</b></td><td>灯光颜色</td><td>全部</td></tr>
+      <tr><td><b>Cone Angle / Cone Feather</b></td><td>光锥的角度及其边缘的柔和度</td><td>Spot</td></tr>
+      <tr><td><b>Falloff</b>（None / Smooth / Inverse Square Clamped）</td><td>随距离衰减</td><td>Spot、Point</td></tr>
+      <tr><td><b>Radius / Falloff Distance</b></td><td>衰减开始和结束的距离</td><td>Spot、Point</td></tr>
+      <tr><td><b>Casts Shadows、Shadow Darkness、Shadow Diffusion</b></td><td>阴影及其浓度和柔和度</td><td>Parallel、Spot、Point</td></tr>
+    </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="feature"><div class="ic">☀</div><h4>定向类型</h4><p><b>Parallel</b> 和 <b>Spot</b> 有两个节点：<b>Position</b>（光源）和 <b>Point of Interest</b>（光束所指的点）。所以与其旋转灯光，不如把 Point of Interest 放到物体上更方便。</p></div>
+    <div class="feature"><div class="ic">●</div><h4>点光源与背景类型</h4><p><b>Point</b> 只有 <b>Position</b>，向四面八方发光。<b>Ambient</b> 连位置都无关：所有表面受光相同，所以它永远不会产生立体感。</p></div>
+  </div>
+
+  <h3>随距离衰减与平方反比定律</h3>
+  <p>现实中，点光源发出的光沿球面扩散；球的表面积为 <b>4πd²</b>，所以单位面积上的能量与距离的平方成反比：<b>E = I / d²</b>。距离增加一倍，照度降为四分之一；增加两倍，降为九分之一。在 After Effects 中，这条定律由 <b>Inverse Square Clamped</b> 模式实现：在 <b>Radius</b> 之内灯光保持全强度（「clamped」即受限制，不会变得无限亮），之后按 1/d² 衰减。在 <b>Smooth</b> 模式下，灯光从 Radius 开始，在 <b>Falloff Distance</b> 范围内平滑降到零，便于艺术化控制。</p>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>平方反比定律也是摄影师的基本规则：把灯从离模特1米移到2米，曝光会减少2档（降为四分之一）。所以靠近的光源会让背景迅速变暗（戏剧化、low-key），而远处的强光源则使场景照明更均匀。</p></div>
+
+  <div class="widget" id="l10-fall">
+    <div class="w-head"><span class="w-badge">互动演示</span><span class="w-title">Falloff 曲线：None、Smooth、Inverse Square Clamped</span></div>
+    <p class="w-desc">选择一种模式，并调整 Radius 和 Falloff Distance。下方的「地面」条显示光线离开光源（在左侧）后如何变暗。用物体距离滑块可以读出精确数值。</p>
+    <div class="demo"><div class="stage l10-stage"><canvas class="l10-cv" id="l10-fall-cv" width="640" height="360" aria-label="Falloff 图表"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l10-fall-mode"><button type="button" data-m="none">None</button><button type="button" class="on" data-m="smooth">Smooth</button><button type="button" data-m="isq">Inverse Square Clamped</button></div>
+        <div class="ctrl"><label>Radius <output id="l10-fall-ro">200 px</output></label><input id="l10-fall-r" type="range" min="0" max="800" value="200"></div>
+        <div class="ctrl"><label>Falloff Distance <output id="l10-fall-fo">500 px</output></label><input id="l10-fall-f" type="range" min="0" max="1200" value="500"></div>
+        <div class="ctrl"><label>物体距离 <output id="l10-fall-do">600 px</output></label><input id="l10-fall-d" type="range" min="0" max="1500" value="600"></div>
+        <div class="l10-info" id="l10-fall-info"></div>
+      </div></div>
+  </div>
+
+  <h3>色温——灯光的「情绪」</h3>
+  <p>灯光颜色常用<b>开尔文（K）</b>标度表示。它是物理学中「绝对黑体」加热时发出光的颜色：温度低时是深橙红色，温度高时是白色偏蓝。注意，在艺术家的说法里正好相反：<b>低 K 称为「暖」色</b>，<b>高 K 称为「冷」色</b>。</p>
+  <div class="l10-kel" aria-hidden="true"></div>
+  <div class="table-wrap" style="margin-top:12px"><div class="cap">补充表格：大致色温及其在 AE 中的 HEX 对应值</div>
+    <table><thead><tr><th>光源</th><th>温度</th><th>大致颜色</th><th>氛围</th></tr></thead><tbody>
+      <tr><td>烛火</td><td>≈1900 K</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#FF8912;vertical-align:-2px"></span> #FF8912</td><td>亲密、神秘、夜晚</td></tr>
+      <tr><td>白炽灯（摄影棚钨丝灯）</td><td>≈3200 K</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#FFC48A;vertical-align:-2px"></span> #FFC48A</td><td>家、温暖、傍晚</td></tr>
+      <tr><td>日出／日落</td><td>≈2500–3500 K</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#FFB46B;vertical-align:-2px"></span> #FFB46B</td><td>「黄金时刻」、浪漫</td></tr>
+      <tr><td>日光（daylight）</td><td>≈5600 K</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#FFF1E4;vertical-align:-2px;border:1px solid var(--line)"></span> #FFF1E4</td><td>中性、真实</td></tr>
+      <tr><td>阴天、阴影处</td><td>≈6500–7500 K</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#E6EBFF;vertical-align:-2px;border:1px solid var(--line)"></span> #E6EBFF</td><td>清冷、阴郁</td></tr>
+      <tr><td>晴朗蓝天</td><td>≈10000 K +</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#C9D6FF;vertical-align:-2px"></span> #C9D6FF</td><td>寒冷、夜晚、「月光」</td></tr>
+    </tbody></table></div>
+  <div class="callout tip"><span class="ct">实用提示</span><p>经典的电影手法：<b>暖色 Key + 冷色 Fill</b>（或反过来）。实验任务10.2 中的 #FFE2C0（暖色）和 #C8D8FF（偏冷）正是基于这一思路：色彩对比比无色对比更能表现立体感。</p></div>
+
+  <h3>阴影：硬阴影与软阴影</h3>
+  <p>产生阴影需要满足三个条件：(1) 灯光上 <b>Casts Shadows: On</b>；(2) 投射阴影的图层 <span class="menu">Material Options → Casts Shadows: On</span>（默认是 <b>Off</b>！）；(3) 接收阴影的图层上 <b>Accepts Shadows: On</b>。<b>Shadow Darkness</b> 决定阴影的浓度（100 %为纯黑），<b>Shadow Diffusion</b> 决定阴影边缘的柔和度（px）。现实中阴影的柔和度取决于光源的<b>视觉大小</b>：小而远的光源（太阳、裸灯泡）产生硬阴影；大而近的光源（阴天、柔光箱、窗户）产生软阴影。这正是面光源在3D软件中备受青睐的原因。</p>
+
+  <div class="w-hotspot" data-title="Light Settings 窗口（AE CC 2018）">
+    <svg viewBox="0 0 1000 620" role="img" aria-label="Light Settings 对话框示意">
+      <rect width="1000" height="620" rx="8" fill="#232323"/>
+      <rect width="1000" height="40" rx="8" fill="#323232"/><text x="22" y="26" fill="#E6E6E6" font-size="17" font-family="Segoe UI,sans-serif">Light Settings</text><text x="968" y="27" fill="#bbb" font-size="18" font-family="Segoe UI,sans-serif">✕</text>
+      <g font-family="Segoe UI,sans-serif" font-size="17" fill="#D0D0D0">
+        <text x="60" y="88">Name:</text><rect x="160" y="68" width="320" height="30" rx="3" fill="#1A1A1A" stroke="#4A4A4A"/><text x="172" y="89" fill="#fff">Key Light</text>
+        <rect x="40" y="116" width="920" height="420" rx="4" fill="none" stroke="#444"/><text x="56" y="122" fill="#aaa" font-size="14" style="paint-order:stroke" stroke="#232323" stroke-width="6">Settings</text>
+        <text x="80" y="160">Light Type:</text><rect x="250" y="140" width="210" height="30" rx="3" fill="#2E2E2E" stroke="#555"/><text x="262" y="161" fill="#fff">Spot</text><text x="440" y="161" fill="#aaa">▾</text>
+        <text x="80" y="208">Color:</text><rect x="250" y="190" width="60" height="28" rx="3" fill="#FFE2C0" stroke="#666"/><text x="326" y="208" fill="#aaa">🖊</text>
+        <text x="80" y="256">Intensity:</text><text x="250" y="256" fill="#4FA3FF">100 %</text>
+        <text x="80" y="304">Cone Angle:</text><text x="250" y="304" fill="#4FA3FF">60 °</text>
+        <text x="80" y="352">Cone Feather:</text><text x="250" y="352" fill="#4FA3FF">50 %</text>
+        <text x="80" y="400">Falloff:</text><rect x="250" y="380" width="250" height="30" rx="3" fill="#2E2E2E" stroke="#555"/><text x="262" y="401" fill="#fff">Smooth</text><text x="480" y="401" fill="#aaa">▾</text>
+        <text x="80" y="448">Radius:</text><text x="250" y="448" fill="#4FA3FF">500</text>
+        <text x="80" y="496">Falloff Distance:</text><text x="250" y="496" fill="#4FA3FF">500</text>
+        <rect x="560" y="188" width="18" height="18" rx="2" fill="#2E2E2E" stroke="#888"/><text x="563" y="203" fill="#4FA3FF" font-size="16">✓</text><text x="590" y="203">Casts Shadows</text>
+        <text x="560" y="256">Shadow Darkness:</text><text x="760" y="256" fill="#4FA3FF">100 %</text>
+        <text x="560" y="304">Shadow Diffusion:</text><text x="760" y="304" fill="#4FA3FF">30 px</text>
+        <text x="560" y="372" font-size="14" fill="#9A9A9A">Note: Shadows are only cast from layers</text>
+        <text x="560" y="392" font-size="14" fill="#9A9A9A">with 'Cast Shadows' enabled to layers</text>
+        <text x="560" y="412" font-size="14" fill="#9A9A9A">with 'Accepts Shadows' enabled.</text>
+        <rect x="70" y="560" width="22" height="22" rx="2" fill="#2E2E2E" stroke="#888"/><text x="102" y="577">Preview</text>
+        <rect x="690" y="552" width="120" height="38" rx="19" fill="#2D7FF9"/><text x="750" y="577" text-anchor="middle" fill="#fff">OK</text>
+        <rect x="830" y="552" width="130" height="38" rx="19" fill="none" stroke="#888"/><text x="895" y="577" text-anchor="middle">Cancel</text>
+      </g>
+    </svg>
+    <script type="application/json">
+    [{"x":32,"y":13,"t":"Name","d":"灯光的名称。在三点布光中一定要给灯光命名：<b>Key Light</b>、<b>Fill Light</b>、<b>Back Light</b>，这样在 Timeline 中不会弄混。"},
+     {"x":36,"y":25,"t":"Light Type","d":"Parallel、Spot、Point、Ambient。随时可以在这个窗口里更改类型（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>）。"},
+     {"x":28,"y":33,"t":"Color","d":"灯光颜色。Key 用暖色（#FFE2C0），Fill 用偏冷色（#C8D8FF）——任务10.2。"},
+     {"x":28,"y":41,"t":"Intensity","d":"亮度，%。可以高于100 %；负值会使场景变暗（「负光」技巧）。"},
+     {"x":28,"y":49,"t":"Cone Angle","d":"仅限 Spot：光锥的完整角度。角度小则光斑窄（手电筒），角度大则光斑宽。"},
+     {"x":28,"y":57,"t":"Cone Feather","d":"光锥边缘的柔和度。0 %为锐利边界，100 %为从中心向外平滑衰减。"},
+     {"x":40,"y":65,"t":"Falloff","d":"None：不衰减；Smooth：在 Radius 之后的 Falloff Distance 范围内平滑衰减；Inverse Square Clamped：物理的 1/d² 定律。"},
+     {"x":28,"y":73,"t":"Radius","d":"灯光保持全强度的距离（px）。之后开始衰减。"},
+     {"x":28,"y":81,"t":"Falloff Distance","d":"在 Smooth 模式下：从 Radius 之后到灯光降为零的距离。"},
+     {"x":59,"y":32,"t":"Casts Shadows","d":"灯光是否产生阴影。Ambient 没有这个选项，它不产生阴影。"},
+     {"x":75,"y":41,"t":"Shadow Darkness","d":"阴影浓度：100 %为纯黑，40–60 %更自然（周围的反射光会照亮阴影）。"},
+     {"x":75,"y":49,"t":"Shadow Diffusion","d":"阴影边缘的柔和度（px）。数值大会增加渲染时间。"},
+     {"x":75,"y":63,"t":"提示文字","d":"阴影只会从开启了 <b>Casts Shadows</b> 的图层投到开启了 <b>Accepts Shadows</b> 的图层上。这是最容易被忘记的条件！"},
+     {"x":8,"y":92,"t":"Preview","d":"勾选后，无需点击 OK，更改就会在 Composition 窗口中显示。"}]
+    </script>
+  </div>
+
+  <div class="widget" id="l10-types">
+    <div class="w-head"><span class="w-badge">互动演示</span><span class="w-title">灯光实验室：四种类型和全部参数（实时光线追踪）</span></div>
+    <p class="w-desc">场景里有地面、墙、球体（代替角色）、立方体和一张直立的「PNG 卡片」，与任务10.1 一样。选择灯光类型、调整参数，并<b>用鼠标或手指拖动黄色标记</b>。每个像素都由光线追踪计算：阴影、光锥和衰减都是真实的。</p>
+    <div class="demo"><div class="stage l10-stage"><canvas class="l10-cv" id="l10-types-cv" width="640" height="400" aria-label="灯光类型光线追踪演示"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l10-types-type"><button type="button" data-t="parallel">Parallel</button><button type="button" class="on" data-t="spot">Spot</button><button type="button" data-t="point">Point</button><button type="button" data-t="ambient">Ambient</button></div>
+        <div class="ctrl"><label>Intensity <output id="l10-ti-o">100%</output></label><input id="l10-ti" type="range" min="0" max="200" value="100"></div>
+        <div class="ctrl"><label>色温 <output id="l10-tk-o">5600 K</output></label><input id="l10-tk" type="range" min="1500" max="12000" step="100" value="5600"></div>
+        <div class="ctrl l10-ctrl" id="l10-tc-row"><label>Cone Angle <output id="l10-tc-o">60°</output></label><input id="l10-tc" type="range" min="5" max="170" value="60"></div>
+        <div class="ctrl l10-ctrl" id="l10-tf-row"><label>Cone Feather <output id="l10-tf-o">50%</output></label><input id="l10-tf" type="range" min="0" max="100" value="50"></div>
+        <div class="ctrl l10-ctrl" id="l10-tfo-row"><label>Falloff</label><select id="l10-tfo"><option value="none">None</option><option value="smooth">Smooth</option><option value="isq">Inverse Square Clamped</option></select></div>
+        <div class="ctrl l10-ctrl" id="l10-tr-row"><label>Radius <output id="l10-tr-o">300 px</output></label><input id="l10-tr" type="range" min="0" max="1000" value="300"></div>
+        <div class="row" style="gap:14px;flex-wrap:wrap"><label class="l10-chk l10-ctrl" id="l10-tsh-row"><input type="checkbox" id="l10-tsh" checked> Casts Shadows</label><label class="l10-chk"><input type="checkbox" id="l10-tamb"> + Ambient 10 %</label></div>
+        <div class="ctrl l10-ctrl" id="l10-tsd-row"><label>Shadow Darkness <output id="l10-tsd-o">100%</output></label><input id="l10-tsd" type="range" min="0" max="100" value="100"></div>
+        <div class="ctrl l10-ctrl" id="l10-tdf-row"><label>Shadow Diffusion <output id="l10-tdf-o">0 px</output></label><input id="l10-tdf" type="range" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>灯光深度（Z） <output id="l10-tz-o">250</output></label><input id="l10-tz" type="range" min="-250" max="400" value="180"></div>
+        <div class="l10-info" id="l10-types-info"></div>
+      </div></div>
+  </div>
+
+  <div class="w-tf" data-title="快速检测：灯光类型"><script type="application/json">
+  [{"s":"Ambient 灯光会让物体投射阴影并产生立体感。","a":false,"e":"Ambient 没有方向：所有表面受光相同，因此既不产生阴影，也不产生立体感。它只是「提亮」非常暗的阴影。"},
+   {"s":"平行光不会随距离衰减。","a":true,"e":"Parallel 是无限远光源（太阳）的模型；它没有 Falloff 参数，各处亮度相同。"},
+   {"s":"要产生阴影，只需在灯光上开启 Casts Shadows 就够了。","a":false,"e":"还必须在物体图层上设置 Material Options → Casts Shadows: On，并在接收阴影的图层上设置 Accepts Shadows: On。"},
+   {"s":"在 Inverse Square Clamped 模式下，距离增加一倍，灯光减弱为四分之一（Radius 之外）。","a":true,"e":"E = I/d² 即平方反比定律。在 Radius 之内灯光被「限制」，保持全强度。"},
+   {"s":"3200 K 的灯光比6500 K 的看起来更偏蓝。","a":false,"e":"恰恰相反：低开尔文偏橙色／暖，高开尔文偏白蓝色／冷。"}]
+  </script></div>
+</section>
+<section class="sec" data-tocuz="Uch nuqtali yoritish" data-sub="2-reja · nazariy ma’lumot">
+  <h2>三点布光方案</h2>
+  <p class="lead-p"><b>三点布光</b>是电影、摄影和3D图形的基本方案。它让物体显得<b>立体</b>、<b>清晰易辨</b>并<b>与背景分离</b>。</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">K</div><h4>Key light——主光</h4><p>最强的光，通常位于物体<b>侧面30–45°、略高处</b>。它决定形状、亮面和暗面，是氛围的基础。</p></div>
+    <div class="feature"><div class="ic">F</div><h4>Fill light——补光</h4><p>来自<b>另一侧</b>，较弱（<b>Key 的30–50 %</b>）。它柔化阴影，让暗部显出细节。不产生阴影。</p></div>
+    <div class="feature"><div class="ic">B</div><h4>Back (rim) light——背光（轮廓光）</h4><p><b>从物体后方</b>照亮它的<b>轮廓，使其与背景分离</b>。在轮廓周围形成明亮的光晕。</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 400" role="img" aria-label="三点布光方案：俯视图与效果">
+      <defs>
+        <radialGradient id="l10-sph" cx=".32" cy=".3" r=".85"><stop offset="0" stop-color="#FFE2C0"/><stop offset=".45" stop-color="#A88763"/><stop offset=".8" stop-color="#3B3F58"/><stop offset="1" stop-color="#5F79B8"/></radialGradient>
+        <radialGradient id="l10-rim" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset=".97" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <marker id="l10-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F59331"/></marker>
+      </defs>
+      <rect x="10" y="10" width="380" height="380" rx="16" class="svg-surface svg-stroke"/>
+      <text x="200" y="40" text-anchor="middle" class="svg-muted" font-size="14">俯视图</text>
+      <g stroke="#F59331" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#l10-ar)">
+        <path d="M90 100 L172 182"/><path d="M218 70 L206 160"/><path d="M318 140 L236 192"/>
+      </g>
+      <circle cx="200" cy="210" r="44" class="svg-text" style="fill:currentColor" opacity=".9"/>
+      <text x="200" y="215" text-anchor="middle" font-size="14" style="fill:var(--bg)">物体</text>
+      <circle cx="80" cy="90" r="18" fill="#F6C443" stroke="#1B2A44" stroke-width="2"/><text x="80" y="58" text-anchor="middle" class="svg-text" font-size="15" font-weight="700">Key 100%</text>
+      <circle cx="220" cy="56" r="17" fill="#fff" stroke="#1B2A44" stroke-width="2"/><text x="270" y="40" text-anchor="middle" class="svg-text" font-size="15" font-weight="700">Back 70–80%</text>
+      <circle cx="330" cy="132" r="17" fill="#9DC1F5" stroke="#1B2A44" stroke-width="2"/><text x="330" y="102" text-anchor="middle" class="svg-text" font-size="15" font-weight="700">Fill 40%</text>
+      <path d="M200 340 V266" class="svg-stroke" stroke-width="3" marker-end="url(#l10-ar)"/>
+      <rect x="178" y="340" width="44" height="30" rx="5" class="svg-text" style="fill:currentColor"/>
+      <text x="250" y="362" class="svg-muted" font-size="14">摄像机</text>
+      <path d="M200 210 L80 90" class="svg-stroke" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+      <path d="M200 210 L200 340" class="svg-stroke" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+      <path d="M200 285 A75 75 0 0 1 147 263" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/>
+      <text x="128" y="300" class="svg-text" font-size="14" style="fill:var(--accent)">30–45°</text>
+      <rect x="410" y="10" width="380" height="380" rx="16" fill="#1E2130"/>
+      <circle cx="600" cy="190" r="125" fill="url(#l10-sph)"/>
+      <circle cx="600" cy="190" r="127" fill="url(#l10-rim)" opacity=".75"/>
+      <text x="600" y="360" text-anchor="middle" fill="#E8EAF2" font-size="16" font-weight="700">效果：立体感与轮廓分明</text>
+    </svg>
+    <figcaption><b>图10.1。</b> 三点布光方案：俯视图与效果</figcaption>
+  </figure>
+
+  <h3>光比、high-key 与 low-key</h3>
+  <p>专业摄影师用<b>光比（lighting ratio）</b>来衡量 Key 与 Fill 的关系：亮面（Key + Fill）受到的光是暗面（仅 Fill）的多少倍。例如，Key 100 %、Fill 50 % → (100 + 50) : 50 = <b>3 : 1</b>，是经典人像；Fill 25 % → <b>5 : 1</b>，戏剧化；Fill 100 % → <b>2 : 1</b>，平坦柔和。</p>
+  <div class="tabs">
+    <div class="tab" data-label="High-key">
+      <p><b>High-key</b>：场景整体明亮，阴影柔和且少，对比度低（光比约2:1，Fill 强，背景明亮）。感受：轻盈、愉快、洁净。用于：喜剧、广告（牛奶、化妆品）、儿童动画片、情景喜剧。</p>
+    </div>
+    <div class="tab" data-label="Low-key">
+      <p><b>Low-key</b>：场景大部分较暗，Key 强而 Fill 极弱（8:1 及以上），阴影深，背景常为黑色。感受：神秘、危险、戏剧性。用于：侦探片、惊悚片、「黑色电影」风格、恐怖片、戏剧性的夜景。</p>
+    </div>
+    <div class="tab" data-label="Klassik sxemalar">
+      <ul class="clean">
+        <li><b>伦勃朗光</b>：Key 位于侧上方约45°；暗面的脸颊上出现一个明亮的小三角。</li>
+        <li><b>蝴蝶光（Butterfly / Paramount）</b>：Key 位于摄像机正上方；鼻子下方出现「蝴蝶」形阴影。用于时尚人像。</li>
+        <li><b>侧分光（Split）</b>：Key 从90°正侧面打来：脸一半亮、一半暗。表现两面性、内心挣扎。</li>
+        <li><b>剪影（Silhouette）</b>：只有背光／背景光，物体变成黑色剪影。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="widget" id="l10-3pt">
+    <div class="w-head"><span class="w-badge">互动演示</span><span class="w-title">三点布光工作室：拖动灯光</span></div>
+    <p class="w-desc">左侧是工作室俯视图：拖动 <b>K</b>（Key，Spot）、<b>F</b>（Fill，Point）和 <b>B</b>（Back，Spot）标记。右侧是摄像机视角（光线追踪）。开关各盏灯，评估每盏灯的作用（任务10.2 的第5步），并试试现成的方案。</p>
+    <div class="l10-row2" style="margin-bottom:12px">
+      <canvas class="l10-cv" id="l10-3pt-top" width="400" height="400" aria-label="俯视图：拖动灯光"></canvas>
+      <canvas class="l10-cv" id="l10-3pt-cv" width="400" height="400" aria-label="摄像机视角"></canvas>
+    </div>
+    <div class="seg" id="l10-3pt-pre" style="margin-bottom:12px"><button type="button" class="on" data-p="book">教材（10.2）</button><button type="button" data-p="high">High-key</button><button type="button" data-p="low">Low-key</button><button type="button" data-p="rem">Rembrandt</button><button type="button" data-p="butter">Butterfly</button><button type="button" data-p="split">Split</button><button type="button" data-p="sil">Silhouette</button></div>
+    <div class="l10-lights" id="l10-3pt-lights"></div>
+    <div class="l10-info" id="l10-3pt-info" style="margin-top:10px"></div>
+  </div>
+
+  <div class="callout info"><span class="ct">在业界</span><p>在 Pixar、DreamWorks 这样的工作室里，灯光是单独的一个阶段——<b>Lighting department</b>（灯光部门）。灯光师为每个镜头搭建「key light rig」，再依据<b>color script</b>（影片每个场景的色彩与光线图）在场景之间统一氛围。三点布光是这项工作的起点：实际镜头会用到5–20盏灯（另有 kicker、eye light、背景光等）。</p></div>
+
+  <div class="w-quiz" data-title="快速检测：三点布光"><script type="application/json">
+  [{"q":"Fill light 的主要作用是什么？","o":["柔化 Key 产生的阴影","使物体轮廓与背景分离","成为场景中最强的光","让阴影更深"],"a":0,"e":"Fill 来自另一侧，强度为 Key 的30–50 %，使暗面也能看到细节。"},
+   {"q":"如果 Key 为100 %、Fill 为50 %，光比是多少？","o":["3 : 1","2 : 1","1 : 2","5 : 1"],"a":0,"e":"(Key + Fill) : Fill = 150 : 50 = 3 : 1，是经典的人像光比。"},
+   {"q":"哪种灯光会在物体周围形成明亮的光晕？","o":["Back (rim) light","Fill light","Ambient light","Key light"],"a":0,"e":"从后方朝向摄像机的光会照亮物体边缘，并使其与背景分离。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yorugʻlik animatsiyasi" data-sub="3-reja · nazariy ma’lumot">
+  <h2>灯光动画与灯光效果</h2>
+  <p class="lead-p">灯光的每个参数都可以做动画：改变 <b>Intensity</b> 可做出摇曳的烛光或忽明忽暗的灯泡，移动 <b>Position</b> 可做出驶过汽车的车灯，改变 <b>Color</b> 可做出日落。为了增强光感，还会用到2D效果：<b>CC Light Rays、CC Light Sweep、Lens Flare、Glow</b>。</p>
+
+  <div class="table-wrap"><div class="cap">补充表格：灯光动画的典型做法</div>
+    <table><thead><tr><th>效果</th><th>使用的属性</th><th>做法</th></tr></thead><tbody>
+      <tr><td>蜡烛、火焰、篝火</td><td>Intensity（+ 少量 Position）</td><td><code>wiggle(8,15)</code>；颜色也可以做暖色摇曳</td></tr>
+      <tr><td>故障灯泡（恐怖片）</td><td>Intensity</td><td>Hold 关键帧：100 → 0 → 100 → 20 …… 间隔不规律</td></tr>
+      <tr><td>驶过的车灯、灯塔</td><td>Position / Point of Interest</td><td>沿道路移动 Spot，或用 Y Rotation 旋转</td></tr>
+      <tr><td>日落</td><td>Color、Intensity、Position</td><td>5600 K → 3000 K → 1900 K；高度降低，阴影变长</td></tr>
+      <tr><td>闪电</td><td>Intensity（Parallel）</td><td>1–2帧的急促闪光，Hold 插值</td></tr>
+      <tr><td>舞台聚光灯</td><td>Point of Interest、Cone Angle</td><td>聚光灯跟随演员；Cone Angle 变窄，「光圈」收拢</td></tr>
+    </tbody></table></div>
+
+  <div class="callout info"><span class="ct">你知道吗？</span><p>要让烛火闪烁，只需在 Intensity 属性上写入 <code>wiggle(8, 15)</code> 表达式：灯光每秒在 ±15% 范围内随机变化8次。</p></div>
+
+  <div class="l10-code"><pre><code><span class="cm">// 写在 Intensity 属性上（按住 Alt 点击秒表）</span>
+<span class="kw">wiggle</span>(<span class="nu">8</span>, <span class="nu">15</span>)          <span class="cm">// 每秒8次，±15 %——蜡烛</span>
+
+<span class="cm">// 更强烈、会「呼吸」的火焰：慢速 + 快速 wiggle 之和</span>
+<span class="kw">wiggle</span>(<span class="nu">1</span>, <span class="nu">10</span>) + <span class="kw">wiggle</span>(<span class="nu">12</span>, <span class="nu">8</span>) - value
+
+<span class="cm">// 故障灯泡：随机熄灭／亮起（seedRandom——每一帧保持稳定）</span>
+<span class="kw">seedRandom</span>(Math.<span class="kw">floor</span>(time*<span class="nu">12</span>), <span class="kw">true</span>);
+<span class="kw">random</span>() &lt; <span class="nu">0.15</span> ? <span class="nu">0</span> : value</code></pre><button class="btn sm" type="button" data-copy>复制</button></div>
+  <p class="svg-muted" style="font-size:.9rem">说明：第二行的 <code>- value</code> 是为了避免两个 wiggle 的结果把原始值加两次。第三个例子中，灯泡每1/12秒有15 %的概率熄灭。</p>
+
+  <div class="widget" id="l10-fx">
+    <div class="w-head"><span class="w-badge">互动演示</span><span class="w-title">2D灯光效果：CC Light Sweep、Lens Flare、Glow、CC Light Rays</span></div>
+    <p class="w-desc">选择一个效果并点击 ▶ 播放。在 Lens Flare 中拖动光源，观察「反射」光圈始终位于经过画面中心的一条线上。</p>
+    <div class="demo"><div class="stage l10-stage"><canvas class="l10-cv" id="l10-fx-cv" width="640" height="300" aria-label="灯光效果演示"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l10-fx-mode"><button type="button" class="on" data-m="sweep">CC Light Sweep</button><button type="button" data-m="flare">Lens Flare</button><button type="button" data-m="glow">Glow</button><button type="button" data-m="rays">CC Light Rays</button></div>
+        <div class="ctrl"><label id="l10-fx-plab">Width <output id="l10-fx-po">40</output></label><input id="l10-fx-p" type="range" min="5" max="100" value="40"></div>
+        <div class="row"><button class="btn primary sm" type="button" id="l10-fx-play">▶ 播放</button><button class="btn sm" type="button" id="l10-fx-reset">↺ 重置</button></div>
+        <div class="l10-info" id="l10-fx-info"></div>
+      </div></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">补充表格：灯光效果的位置及使用场合（AE CC 2018）</div>
+    <table><thead><tr><th>效果</th><th>菜单路径</th><th>主要参数</th><th>使用场合</th></tr></thead><tbody>
+      <tr><td><b>CC Light Sweep</b></td><td><span class="menu">Effect → Generate → CC Light Sweep</span></td><td>Center, Direction, Shape, Width, Sweep Intensity, Edge Intensity</td><td>一道闪亮的光带扫过徽标、文字或金属表面；广告中的「闪光」</td></tr>
+      <tr><td><b>Lens Flare</b></td><td><span class="menu">Effect → Generate → Lens Flare</span></td><td>Flare Center, Flare Brightness, Lens Type (50–300mm Zoom, 35mm Prime, 105mm Prime)</td><td>太阳或投光灯照进镜头；电影般的真实感</td></tr>
+      <tr><td><b>Glow</b></td><td><span class="menu">Effect → Stylize → Glow</span></td><td>Glow Threshold, Glow Radius, Glow Intensity</td><td>霓虹灯、灯泡、屏幕、魔法——让明亮区域「发光」</td></tr>
+      <tr><td><b>CC Light Rays</b></td><td><span class="menu">Effect → Generate → CC Light Rays</span></td><td>Intensity, Center, Radius, Warp Softness</td><td>从文字或图像中射出的光束，「耶稣光」</td></tr>
+    </tbody></table></div>
+  <div class="callout note"><span class="ct">注意</span><p>这些效果是<b>2D</b>的：它们与3D灯光没有关联。若想让 Lens Flare 的中心始终与3D灯光重合，可以使用 <code>thisComp.layer("Lamp").toComp([0,0,0])</code> 表达式——它把3D点转换为屏幕坐标。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Topshiriqlar 10.1 – 10.3">
+  <h2>示例任务</h2>
+  <div class="timer" data-min="60" data-label="Uch topshiriq (10.1–10.3) uchun"></div>
+  <p class="lead-p">本实验由三个实验任务组成。先创建「Lab10_Familiya」文件夹，并立即将项目保存为 <code>Lab10_Familiya.aep</code>（<kbd>Ctrl</kbd>+<kbd>S</kbd>）。</p>
+
+  <h3>实验任务10.1：比较灯光类型</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">创建合成</div><p><span class="menu">Composition → New Composition</span>（<kbd>Ctrl</kbd>+<kbd>N</kbd>）：名称 <b>Turlar_Parallel</b>，1920×1080，25 fps，5 秒。<b>Renderer</b>（在 Advanced 选项卡中）保持 <b>Classic 3D</b>：阴影和所有灯光参数正是在这个模式下才有效。</p></div></li>
+    <li><div class="st-card"><div class="st-title">场景：3D地面</div><p><span class="menu">Layer → New → Solid</span>（<kbd>Ctrl</kbd>+<kbd>Y</kbd>），灰色 #808080，3000×3000 px，名称 <b>Pol</b>。打开 3D Layer 开关。Rotation：<b>X = 90°</b>，Position：<b>960, 800, 0</b>。现在这个 solid 就是一块水平的地面。</p></div></li>
+    <li><div class="st-card"><div class="st-title">场景：三个3D物体</div><p>(1) <b>立方体</b>：用三块200×200 px 的3D solid 拼出一个角，或者直接把一块3D solid 的 Y Rotation 转30°；(2) <b>文字</b>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>），例如「ADU」，设为3D；(3) <b>PNG 图片</b>：把角色导入项目（<kbd>Ctrl</kbd>+<kbd>I</kbd>），加入合成并设为3D。把三者都放在地面上（Y ≈ 700）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">开启阴影</div><p>选中每个物体图层，按 <kbd>A</kbd> <kbd>A</kbd>（快速连按两次 A 键）——会展开 <b>Material Options</b>。设置 <b>Casts Shadows: On</b>。在地面图层上确认 <b>Accepts Shadows: On</b>（默认已开启）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">添加摄像机</div><p><span class="menu">Layer → New → Camera</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>），Preset 选 <b>35mm</b>。用 Unified Camera Tool（<kbd>C</kbd>）转动场景，使其从稍高的侧面角度可见，这样能看到地面和阴影。</p></div></li>
+    <li><div class="st-card"><div class="st-title">四个版本</div><p>在 Project 面板中把合成复制四份（<kbd>Ctrl</kbd>+<kbd>D</kbd>），分别命名为：<b>Turlar_Parallel、Turlar_Spot、Turlar_Point、Turlar_Ambient</b>。每个合成里只放一种灯光：<span class="menu">Layer → New → Light</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>）→ Light Type。对 Parallel、Spot 和 Point 勾选 <b>Casts Shadows</b>，Intensity 设为100 %。</p></div></li>
+    <li><div class="st-card"><div class="st-title">比较并保存</div><p>在每个合成中，把0秒的帧保存为 PNG：<span class="menu">Composition → Save Frame As → File…</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>）→ 在 Render Queue 中将 Output Module 设为 <b>PNG Sequence</b> → Render。写一份关于阴影和亮度分布的简短结论（用表格：类型——阴影——分布——适合的场合）。</p></div></li>
+  </ol>
+
+  <h3>实验任务10.2：三点布光</h3>
+  <p>新建合成 <b>Uch_nuqta</b>（或从 Turlar_Point 的副本中删除灯光），在中心保留角色 PNG 或文字。</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Key light</div><p><b>Spot Light</b>：Name 为「Key Light」，Intensity <b>100 %</b>，暖色 <b>#FFE2C0</b>，Cone Angle <b>60°</b>，Cone Feather <b>50 %</b>，开启 <b>Casts Shadows</b>，Shadow Diffusion <b>30 px</b>。把它放在物体的<b>左上方</b>（例如 Position：物体 X − 600，Y − 400，Z − 600），并把 Point of Interest 放到物体上。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Fill light</div><p><b>Point Light</b>：「Fill Light」，Intensity <b>40 %</b>，偏冷色 <b>#C8D8FF</b>，阴影<b>关闭</b>。把它放在<b>右侧</b>，比 Key 低一些（X + 700，Y − 100，Z − 500）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Back light</div><p><b>Spot Light</b>：「Back Light」，Intensity <b>80 %</b>，<b>白色</b>，<b>位于物体后方、朝向摄像机</b>（Z 为物体 Z + 600，稍高一点）。观察轮廓上是否出现明亮的光晕。如果看不到光晕，就把 Back light 抬高一些，或把摄像机稍微转一下。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Ambient</div><p><b>Ambient Light 10 %</b>：用来避免出现过暗的阴影。不要加得更多：Ambient 会「冲淡」立体感。</p></div></li>
+    <li><div class="st-card"><div class="st-title">分析</div><p>依次关闭每盏灯（Timeline 中的<b>眼睛图标</b>），评估它给场景带来了什么。把结论写进表格：「关闭 Key 时——……，关闭 Fill 时——……，关闭 Back 时——……」。</p></div></li>
+  </ol>
+
+  <h3>实验任务10.3：夜景——闪烁的灯和驶过的车灯</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">夜晚</div><p>用 Uch_nuqta 的副本创建 <b>Kecha</b> 合成（6秒）。关闭或删除 Key/Fill/Back。<b>把 Ambient 降到5 %</b>，把背景设为<b>深蓝色</b>（<span class="menu">Composition → Composition Settings → Background Color</span> 设为 #0A1028，或用同色的背景 solid）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">灯泡</div><p>添加一盏 <b>Point Light</b>（暖黄色，例如 #FFB45A ≈ 2700 K），展开 Intensity（不是按 <kbd>T</kbd>——灯光属性在 <b>Light Options</b> 里面），按住 <kbd>Alt</kbd> 点击 Intensity 的秒表，输入 <code>wiggle(8, 15)</code>。在它旁边用 <b>Ellipse Tool</b>（<kbd>Q</kbd>）画一个明亮的小圆，并对它应用 <span class="menu">Effect → Stylize → Glow</span>（Glow Radius 40–80）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">车灯</div><p>添加一盏 <b>Spot Light</b>（白色，<b>Cone Angle 40°</b>，开启 Casts Shadows）。给 Position 打关键帧：2秒时在左侧，5秒时在右侧（<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>），物体和阴影会依次被照亮。同时移动 Point of Interest（或使用与 Position 相同的 X 偏移），否则光束会一直指向同一个点。</p></div></li>
+    <li><div class="st-card"><div class="st-title">光效</div><p>对文字图层应用 <span class="menu">Effect → Generate → CC Light Sweep</span>。给 <b>Center</b> 参数打关键帧：0秒时在文字左边缘，2秒时在右边缘——一道闪亮的光带会扫过文字。Width 40–60，Sweep Intensity 50–80。</p></div></li>
+    <li><div class="st-card"><div class="st-title">渲染</div><p>将场景渲染为<b>6秒的视频</b>：<span class="menu">Composition → Add to Render Queue</span>（<kbd>Ctrl</kbd>+<kbd>M</kbd>）→ Output Module：<b>QuickTime</b>（H.264 或 Animation）或 AVI → Output To：<code>Lab10_Familiya_Kecha.mov</code> → <b>Render</b>。</p></div></li>
+  </ol>
+
+  <div class="widget" id="l10-night">
+    <div class="w-head"><span class="w-badge">预期结果</span><span class="w-title">夜景：wiggle(8,15) 灯泡 + 驶过的车灯 + CC Light Sweep</span></div>
+    <p class="w-desc">任务10.3 的结果应大致如此（6秒循环）。改变 wiggle 的频率和幅度，感受蜡烛与「故障灯泡」的区别。下方图表是 Intensity 值随时间的变化。</p>
+    <div class="demo"><div class="stage l10-stage"><canvas class="l10-cv" id="l10-night-cv" width="640" height="360" aria-label="夜景动画"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>wiggle 频率（freq） <output id="l10-nf-o">8 /秒</output></label><input id="l10-nf" type="range" min="0" max="30" value="8"></div>
+        <div class="ctrl"><label>wiggle 幅度（amp） <output id="l10-na-o">±15 %</output></label><input id="l10-na" type="range" min="0" max="80" value="15"></div>
+        <div class="ctrl"><label>Ambient <output id="l10-nam-o">5 %</output></label><input id="l10-nam" type="range" min="0" max="40" value="5"></div>
+        <div class="ctrl"><label>车灯 Cone Angle <output id="l10-nc-o">40°</output></label><input id="l10-nc" type="range" min="10" max="90" value="40"></div>
+        <div class="row"><button class="btn primary sm" type="button" id="l10-night-play">▶ 播放</button><button class="btn sm" type="button" id="l10-night-reset">↺ 重置</button></div>
+        <div class="l10-info" id="l10-night-info">时间：0.00 秒</div>
+      </div></div>
+  </div>
+
+  <div class="w-kbd" data-title="灯光操作快捷键"><script type="application/json">
+  [{"k":"Ctrl+Alt+Shift+L","d":"新建灯光（Layer → New → Light）"},
+   {"k":"Ctrl+Shift+Y","d":"所选灯光的设置（Light Settings）"},
+   {"k":"Ctrl+Alt+Shift+C","d":"新建摄像机"},
+   {"k":"A A","d":"展开 Material Options / Light Options（连按两次 A）"},
+   {"k":"Ctrl+D","d":"复制图层或合成"},
+   {"k":"Ctrl+Alt+S","d":"保存画面（Save Frame As → File）"},
+   {"k":"Ctrl+M","d":"添加到 Render Queue"},
+   {"k":"Alt+Shift+P","d":"添加 Position 关键帧"},
+   {"k":"C","d":"Unified Camera Tool／摄像机工具"},
+   {"k":"Ctrl+Y","d":"新建 Solid"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>试做练习</h2>
+  <p class="lead-p">请在 After Effects 中依次完成下面10个试做练习（使用10.1 的场景）。每个练习都先<b>预测</b>结果，再动手验证，并与解析对照。其中很多也可以立刻在上面的实时演示里验证。</p>
+  <div class="w-trials" data-title="灯光的10个试做练习"><script type="application/json">
+  [
+   {"t":"添加第一盏灯——场景为什么变暗了？","time":"3分钟",
+    "task":"<ol><li>先看看没有灯光的3D场景（物体受光均匀）。</li><li><span class=\"menu\">Layer → New → Light</span>：Spot，Intensity 100 %，Cone Angle 40°。</li><li>观察光锥以外的物体。</li></ol>",
+    "observe":"添加灯光后，光锥以外的区域是什么样子？",
+    "predict":{"q":"光锥以外的物体会怎样？","o":["仍和之前一样亮","变得几乎全黑","变成暗灰色，但有阴影"],"a":1},
+    "result":"光锥以外一片漆黑，只有 Spot 光斑内的地方可见。",
+    "why":"场景里没有灯光时，AE 会用「标准」照明显示3D图层。一旦添加第一盏灯，这种标准照明就关闭，只有你放置的光源起作用。所以几乎每个场景都会加一点微弱的 <b>Ambient（5–15 %）</b>。",
+    "more":"添加 Ambient 10 %，观察暗部如何被「提亮」。"},
+   {"t":"没有阴影：检查三个条件","time":"4分钟",
+    "task":"<ol><li>在 Spot 灯光上开启 <b>Casts Shadows</b>。</li><li>不要动物体图层的 Material Options（保持默认）。</li><li>看看地面上有没有阴影。然后在立方体上按 <kbd>A</kbd><kbd>A</kbd> → Casts Shadows：<b>On</b>。</li></ol>",
+    "observe":"第一种和第二种情况下，地面上有阴影吗？",
+    "predict":{"q":"只在灯光上开启 Casts Shadows，会出现阴影吗？","o":["会，立刻出现","只会出现文字的阴影","不会——物体图层上也需要 Casts Shadows: On"],"a":2},
+    "result":"第一种情况没有阴影；在立方体上设置 Casts Shadows: On 之后，地面上就会出现阴影。",
+    "why":"在 AE 中，阴影是三方的约定：灯光<i>产生</i>阴影，物体<i>投射</i>阴影（Material Options → Casts Shadows，默认 Off），表面<i>接收</i>阴影（Accepts Shadows，默认 On）。这样做是为了速度：不需要的阴影不会增加渲染时间。"},
+   {"t":"把 Parallel 灯光移远","time":"3分钟",
+    "task":"<ol><li>在 Turlar_Parallel 合成中，把灯光 Position 的 Z 值从 −500 改到 −5000。</li><li>不要动 Point of Interest。</li></ol>",
+    "observe":"场景亮度和阴影方向会变化吗？",
+    "predict":{"q":"如果灯光移远10倍，场景……","o":["不变——亮度保持不变","变暗100倍","稍微变暗"],"a":0},
+    "result":"亮度不变；只有当 Position→Point of Interest 的方向改变时，阴影方向才会改变。",
+    "why":"Parallel 是无限远光源（太阳）的模型。只有它的<b>方向</b>重要，距离无关紧要；它没有 Falloff 参数。所以模拟阳光时选的就是 Parallel：院子里所有树的影子都朝同一侧，长度也相同。"},
+   {"t":"Cone Feather 0 % 与 100 %","time":"3分钟",
+    "task":"<ol><li>Spot：Cone Angle 60°，Cone Feather <b>0 %</b>——观察光斑的边缘。</li><li>再把 Cone Feather 设为 <b>100 %</b>。</li></ol>",
+    "observe":"光斑的边缘及其视觉大小。",
+    "predict":{"q":"Feather 为100 %时，被照亮的光斑……","o":["变大，边界消失","边缘变得平滑，光斑的明亮中心缩小","完全消失"],"a":1},
+    "result":"0 %时边缘锐利，像剧院聚光灯；100 %时光线从中心向外平滑衰减，完全被照亮的中心区域变小。",
+    "why":"Feather 的柔化是向光锥<b>内部</b>计算的：Cone Angle 是外边界，Feather 决定从该边界向内多大一部分是衰减区。真实的手电筒边缘也是柔和的——30–60 %看起来很自然。",
+    "more":"在「实验室」演示中拖动 Feather 滑块，也能看到同样的结果。"},
+   {"t":"Inverse Square Clamped：把距离加倍","time":"4分钟",
+    "task":"<ol><li>Point Light：Falloff = <b>Inverse Square Clamped</b>，Radius = 200。</li><li>把立方体放在距灯光400 px 处，再放到800 px 处（Position Z）。</li><li>在 Info 面板（<kbd>Ctrl</kbd>+<kbd>2</kbd>）中读取立方体表面的颜色值。</li></ol>",
+    "observe":"400 px 与800 px 处的亮度之比。",
+    "predict":{"q":"800 px 处的亮度与400 px 处相比……","o":["低一半","相同","低到四分之一"],"a":2},
+    "result":"大约低到四分之一（由于屏幕伽马，肉眼看起来差别可能没那么大）。",
+    "why":"平方反比定律：E = I / d²。(800/400)² = 4。「Clamped」表示在 Radius 之内灯光保持全强度，否则紧贴光源的地方会变得无限亮。由于显示器的伽马（约2.2），4倍的物理差异在肉眼看来只有约1.9倍——所以真实感的照明要在线性色彩空间中计算。"},
+   {"t":"Smooth Falloff：Radius 与 Falloff Distance","time":"3分钟",
+    "task":"<ol><li>Point Light：Falloff = <b>Smooth</b>，Radius 0，Falloff Distance 300。</li><li>再设为 Radius 300，Falloff Distance 300。</li></ol>",
+    "observe":"亮圈的大小及其边缘。",
+    "predict":{"q":"把 Radius 设为300 会有什么变化？","o":["全亮区域变大，衰减从它之后才开始","灯光完全熄灭","什么都不变"],"a":0},
+    "result":"Radius 为0时，灯光在光源旁边就开始衰减；Radius 为300时，300 px 以内保持全强度，然后再用300 px 降到零。",
+    "why":"Smooth 属于艺术化控制：<b>Radius</b> 是全强度区，<b>Falloff Distance</b> 是衰减区的长度。总影响距离 = Radius + Falloff Distance。这并不符合物理规律，但它能明确回答「灯光该照多远」这个问题。"},
+   {"t":"Shadow Diffusion：硬阴影与软阴影","time":"3分钟",
+    "task":"<ol><li>在 Key Spot 上设置 Shadow Diffusion = <b>0 px</b>，观察阴影。</li><li>再设为 <b>30 px</b>，然后 <b>100 px</b>。每次都注意 RAM Preview 所需的时间。</li></ol>",
+    "observe":"阴影边缘与渲染速度。",
+    "predict":{"q":"随着 Diffusion 增大，渲染……","o":["Tezlashadi","变慢","Oʻzgarmaydi"],"a":1},
+    "result":"0 px 为锐利边缘；30 px 自然；100 px 是非常柔和、分散的阴影。数值很大时预览会明显变慢。",
+    "why":"现实中，软阴影来自大光源（柔光箱、阴天）。AE 通过模糊阴影贴图（blur）来模拟——模糊半径越大，计算量越大。规律：阴影边缘离物体越远就越柔和——AE 简单的 Diffusion 做不到这一点，而 Cinema 4D/Blender 的 area light 可以。"},
+   {"t":"把 Ambient 设为100 %——故意犯一次错","time":"2分钟",
+    "task":"<ol><li>在 Uch_nuqta 合成中，把 Ambient Intensity 从10 %提高到 <b>100 %</b>。</li><li>然后关闭 Key、Fill、Back，只留下 Ambient。</li></ol>",
+    "observe":"物体的立体感和阴影。",
+    "predict":{"q":"只剩 Ambient 100 %时，立方体是什么样子？","o":["有立体感，明暗分明","扁平如「纸板」——所有面都一样","Qop-qora"],"a":1},
+    "result":"立方体是平的，所有面颜色相同——立体感消失了，也没有阴影。",
+    "why":"立体感由<b>明暗差异</b>产生：各个面以不同角度朝向光源时亮度不同（朗伯定律：亮度 ~ cos θ）。Ambient 没有方向，不考虑角度，所以没有差异。结论：Ambient 是「调味料」，不是主菜；5–15 %就够了。"},
+   {"t":"互换 Key 和 Fill 的颜色","time":"3分钟",
+    "task":"<ol><li>把 Key 的颜色从 #FFE2C0 改为 <b>#C8D8FF</b>，把 Fill 的颜色从 #C8D8FF 改为 <b>#FFE2C0</b>。</li><li>把两个版本的画面都保存下来，并排比较。</li></ol>",
+    "observe":"场景的「时间」和氛围有什么变化？",
+    "predict":{"q":"冷色 Key + 暖色 Fill 给人什么感觉？","o":["阳光明媚的白天场景","毫无区别","月光／傍晚场景，室内透出暖光"],"a":2},
+    "result":"冷色主光给人月光或窗外暮色的印象，而暖色补光就像房间里的灯。",
+    "why":"观众会把<b>主光（key）</b>的颜色当作场景的「时间」：暖色 key 代表白天／日落，冷色 key 代表夜晚／月亮。色温对比（暖 ↔ 冷）能增强立体感，是电影摄影中最常用的手法之一。"},
+   {"t":"改变 wiggle 的频率和幅度","time":"4分钟",
+    "task":"<ol><li>在灯泡的 Intensity 上输入 <code>wiggle(8, 15)</code>，并运行 RAM Preview（小键盘 <kbd>0</kbd> 或 <kbd>Space</kbd>）。</li><li>然后试 <code>wiggle(2, 15)</code>，再试 <code>wiggle(8, 60)</code>，再试 <code>wiggle(25, 15)</code>。</li></ol>",
+    "observe":"哪种设置像蜡烛，哪种像故障灯泡或会「呼吸」的灯？",
+    "predict":{"q":"wiggle(8, 60) 给人什么印象？","o":["平静、几乎不动的蜡烛","强烈、不规则的闪烁——有风或灯泡故障","缓慢的「呼吸」"],"a":1},
+    "result":"(2,15)：缓慢呼吸；(8,15)：自然的烛光；(8,60)：强烈、不安的闪烁；(25,15)：电流般的颤动。",
+    "why":"<ul><li><b>freq</b>：每秒有多少次随机「推动」：小则缓慢，大则抖动。</li><li><b>amp</b>：偏离原值的 ± 幅度：15 %平静，60 %剧烈。</li><li>wiggle 产生平滑噪声（fractal noise），所以不会跳变；要做急促的忽明忽暗，需要 <code>random()</code> + Hold 的逻辑。</li></ul>",
+    "more":"在上面的「夜景」演示中，把 freq 和 amp 滑块设为同样的值，看看图表。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>常见错误</h2>
+  <div class="dodont">
+    <div class="do"><h4>正确</h4><ul>
+      <li>给每盏灯命名：Key Light、Fill Light、Back Light</li>
+      <li>把 Point of Interest 放在主体物体上</li>
+      <li>微弱的 Ambient（5–15 %）——暗部保留细节</li>
+      <li>只在需要的图层上开启阴影</li>
+      <li>暖色 Key + 冷色 Fill——色彩对比带来立体感</li>
+    </ul></div>
+    <div class="dont"><h4>错误</h4><ul>
+      <li>所有灯都叫「Light 1、Light 2……」——容易混乱</li>
+      <li>Fill 和 Key 一样强——画面平淡、没有立体感</li>
+      <li>Ambient 50–100 %——场景变成「纸板」</li>
+      <li>Fill 开启了阴影——出现两种阴影，像「两个太阳」</li>
+      <li>以为灯光会影响2D图层</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">错误：物体完全没被照亮</span><p><b>原因：</b>图层不是3D图层（立方体图标关闭），或 <b>Material Options → Accepts Lights: Off</b>。<b>解决：</b>打开 3D Layer 开关，并用 <kbd>A</kbd><kbd>A</kbd> 把 Accepts Lights 设为 On。</p></div>
+  <div class="callout bad"><span class="ct">错误：没有出现阴影</span><p><b>原因：</b>物体上是 Casts Shadows: Off（默认值），或灯光是 Ambient，或合成的 Renderer 不是 Classic 3D（Cinema 4D 渲染器对灯光和阴影参数的处理方式不同）。<b>解决：</b>检查三个条件——灯光 + 物体 + 表面；Composition Settings → Advanced → Renderer：Classic 3D。</p></div>
+  <div class="callout bad"><span class="ct">错误：车灯在移动，但光束一直指向同一个点</span><p><b>原因：</b>Spot 有两个节点——Position 移动了，但 Point of Interest 还留在原处。<b>解决：</b>也给 Point of Interest 打关键帧，或在上面输入 <code>position + [0, 300, 600]</code> 表达式——这样光束始终朝前下方照射。</p></div>
+  <div class="callout bad"><span class="ct">错误：wiggle 表达式报「Expression Disabled」</span><p><b>原因：</b>表达式写在了错误的属性上，用分号代替了逗号，或括号没有闭合。<b>解决：</b>把表达式写在 <b>Intensity</b>（一维属性）上：<code>wiggle(8,15)</code>——注意括号、逗号和小写字母。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>个人任务</h2>
+  <p>按你自己的题号制作一个场景：至少要有<b>三点布光</b>、一盏<b>带动画的灯光</b>和一个<b>2D灯光效果</b>（CC Light Sweep、Lens Flare、Glow 或 CC Light Rays）。时长5–8秒。</p>
+  <div class="w-variant" data-title="个人任务题目"><script type="application/json">
+  ["雷吉斯坦广场之夜：投光灯依次照亮建筑立面","茶馆（choyxona）里的蜡烛和灯：用 wiggle 闪烁的暖光，透过窗户的冷色月光","日落：Parallel 灯光颜色从5600 K 变到2000 K，阴影变长","侦探的房间（low-key）：台灯作为 Key，透过百叶窗的条状光线","产品广告（high-key）：手机模型，CC Light Sweep 的闪光","雷雨：用 Parallel 做1–2帧的闪电，并加 Lens Flare","舞台上的歌手：Spot 聚光灯跟随角色，Cone Angle 变窄","灯塔：旋转的 Spot Light，雾蒙蒙的大海（Fractal Noise 背景）","停车场：两辆驶过的汽车的车灯，阴影依次掠过","魔法书：从打开的书中射出 CC Light Rays 光束和 Glow","安集延集市的清晨：温暖的阳光和拉长的阴影","空间站：冷蓝色 Fill，红色信号灯（Hold 关键帧）"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>评分标准</h2>
+  <p>提交作业前请逐项勾选每条标准（共10分）。</p>
+  <ul class="checklist">
+    <li data-pts="2">任务10.1：四种灯光类型的4张 PNG 画面及简短的书面比较</li>
+    <li data-pts="2">任务10.2：Key/Fill/Back/Ambient 按教材参数设置，灯光已命名</li>
+    <li data-pts="1">阴影开启正确（灯光 + 物体 + 表面），并使用了 Shadow Diffusion</li>
+    <li data-pts="1">已用书面形式分析每盏灯的作用（通过眼睛图标关闭）</li>
+    <li data-pts="2">任务10.3：wiggle 灯泡、移动的车灯、CC Light Sweep、Glow——全部正常</li>
+    <li data-pts="1">已渲染6秒视频，命名符合要求</li>
+    <li data-pts="1">已写出试做练习的观察与结论（至少8个）</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>文件的保存与提交</h2>
+  <div class="table-wrap"><table><thead><tr><th>文件</th><th>格式</th><th>命名</th></tr></thead><tbody>
+    <tr><td>项目</td><td>.aep（+ <span class="menu">File → Dependencies → Collect Files</span>）</td><td><code>Lab10_Familiya.aep</code></td></tr>
+    <tr><td>四种类型的画面</td><td>PNG</td><td><code>Lab10_Familiya_Parallel.png</code>, <code>…_Spot.png</code>, <code>…_Point.png</code>, <code>…_Ambient.png</code></td></tr>
+    <tr><td>三点布光</td><td>PNG（Key/Fill/Back 分别及合并——共4张）</td><td><code>Lab10_Familiya_3pt_*.png</code></td></tr>
+    <tr><td>夜景</td><td>MOV (H.264) 或 MP4，6秒</td><td><code>Lab10_Familiya_Kecha.mov</code></td></tr>
+    <tr><td>报告</td><td>DOCX/PDF：汇总表 + 试做练习的观察</td><td><code>Lab10_Familiya_hisobot.pdf</code></td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">实用提示</span><p>在 AE CC 2018 中，MP4 不能直接从 Render Queue 输出——请通过 <span class="menu">Composition → Add to Adobe Media Encoder Queue</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>）选择 H.264。（AE 2023 及以上版本的 Render Queue 本身就有 H.264。）</p></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>复习思考题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. After Effects 中有哪些灯光类型，它们有什么区别？</summary><p>CC 2018 中有四种类型。<b>Parallel</b>：来自无限远光源（太阳）的平行光线，不随距离衰减，阴影朝同一方向。<b>Spot</b>：锥形的定向光（投影仪、手电筒），由 Cone Angle 和 Cone Feather 控制。<b>Point</b>：从一点向四面八方发光（灯泡），可通过 Falloff 衰减。<b>Ambient</b>：无方向的均匀背景光，不产生阴影，也不表现立体感。Parallel、Spot 和 Point 可以投射阴影；Spot 和 Point 有 Falloff 以及 Radius/Falloff Distance。类型可在 <span class="menu">Layer → Light Settings</span>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>）中更改。</p></details>
+    <details class="qa"><summary>2. Falloff 参数有什么用？</summary><p>Falloff 控制灯光随距离的衰减——现实中离光源越远的物体受光越弱。<b>None</b>：不衰减；<b>Smooth</b>：在 Radius 之后，于 Falloff Distance 范围内平滑降到零（艺术化控制）；<b>Inverse Square Clamped</b>：物理的平方反比定律（E = I/d²），Radius 之内保持全强度。它适用于 Spot 和 Point。有了 Falloff，灯旁边的物体明亮、远处的物体昏暗，场景也就有了纵深感。</p></details>
+    <details class="qa"><summary>3. 说明三点布光中每盏灯的作用。</summary><p><b>Key light</b>：主光，最强的光，位于物体侧面30–45°、略高处；决定形状和氛围。<b>Fill light</b>：来自另一侧，强度为 Key 的30–50 %；柔化 Key 的阴影，让暗面显出细节。<b>Back (rim) light</b>：位于物体后方，照亮轮廓，使其与背景分离。实验中还会加上10 %的 Ambient，避免出现过暗的阴影。Key 与 Fill 的比例（例如3:1）决定画面的对比度，即 high-key 或 low-key 风格。</p></details>
+    <details class="qa"><summary>4. 如何制作闪烁的灯光？</summary><p>对灯光的 <b>Intensity</b> 属性做动画。最简单的办法是按住 <kbd>Alt</kbd> 点击秒表，输入 <code>wiggle(8, 15)</code> 表达式：灯光每秒在 ±15 %范围内随机变化8次（蜡烛）。要做急促忽明忽暗的灯泡，可以用 Hold 关键帧（100 → 0 → 100）或基于 <code>random()</code> 的表达式。为增强效果，在灯旁边放一个应用了 Glow 的明亮形状。</p></details>
+    <details class="qa"><summary>5. CC Light Sweep 和 Lens Flare 效果分别用在什么场合？</summary><p><b>CC Light Sweep</b>（<span class="menu">Effect → Generate</span>）：让一道闪亮的光带扫过图层；配合 Center 参数的动画，用于徽标、文字、金属或玻璃表面的「闪光」。<b>Lens Flare</b>（<span class="menu">Effect → Generate</span>）：模拟强光（太阳、投光灯）射入摄像机镜头时在镜片上形成的反射光圈；用于电影般的真实感、阳光场景和太空镜头。两者都是2D效果——它们增强3D灯光的感觉，但不能取代它。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>自测</h2>
+  <div class="w-quiz" data-title="关于灯光的10道题"><script type="application/json">
+  [{"q":"哪个快捷键可以打开 Light Settings 窗口？","o":["<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>"],"a":0,"e":"Ctrl+Shift+Y：所选灯光（或 solid）的设置。Ctrl+Y：新建 Solid。"},
+   {"q":"哪种灯光类型不产生阴影？","o":["Ambient","Spot","Point","Parallel"],"a":0,"e":"Ambient 没有方向，既不产生阴影，也不产生立体感。"},
+   {"q":"Cone Angle 和 Cone Feather 是哪种类型特有的？","o":["Spot","Point","Parallel","Ambient"],"a":0,"e":"只有 Spot 发出锥形光束。"},
+   {"q":"在 Inverse Square Clamped 模式下，距离增加到3倍，灯光……","o":["减弱到九分之一","减弱到三分之一","Oʻzgarmaydi","减弱到六分之一"],"a":0,"e":"E = I/d²，3² = 9。"},
+   {"q":"教材任务10.2 中 Fill light 的强度是多少？","o":["40 %","100 %","80 %","10 %"],"a":0,"e":"Key 100 %，Fill 40 %，Back 80 %，Ambient 10 %。"},
+   {"q":"Back (rim) light 应放在哪里？","o":["物体后方，朝向摄像机","摄像机旁边","物体正下方","与 Key 放在同一位置"],"a":0,"e":"背光照亮轮廓，使物体与背景分离。"},
+   {"q":"物体要投射阴影，必须开启图层的哪个属性？","o":["Material Options → Casts Shadows","Transform → Opacity","Light Options → Falloff","Accepts Lights: Off"],"a":0,"e":"Casts Shadows 默认是 Off，需要手动开启。"},
+   {"q":"wiggle(8, 15) 中的8代表什么？","o":["每秒8次摆动（频率）","±8 %的幅度","8帧的延迟","重复8次"],"a":0,"e":"第一个参数是频率，第二个是幅度。"},
+   {"q":"白炽灯的色温大约是多少？","o":["3200 K","5600 K","10000 K","1000 K"],"a":0,"e":"钨丝灯约3200 K，偏暖；日光约5600 K。"},
+   {"q":"low-key 照明有什么特点？","o":["Key 强、Fill 极弱、阴影很深","Fill 强、背景明亮","Faqat Ambient","所有灯光强度相同"],"a":0,"e":"Low-key 意味着高光比（8:1 以上），氛围戏剧化、神秘。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>自主学习</h2>
+  <p><b>主题8（课程大纲）：</b>「利用光源构建动画场景的照明系统和视觉氛围」。</p>
+  <ol class="num-list">
+    <li><b>情绪板。</b>用三种不同的氛围为同一个场景（角色 + 房间）布光：<i>清晨</i>（暖色、低角度的太阳）、<i>白天</i>（中性、high-key）、<i>夜晚</i>（冷色、low-key、一盏暖灯）。把三张画面并排拼成拼贴图，并为每张画出布光图（俯视图）。</li>
+    <li><b>影片分析。</b>从你最喜欢的动画片（例如 Pixar 的《寻梦环游记》或《料理鼠王》）中选3个画面，找出 Key、Fill、Back 的位置、色温以及 high-key/low-key 风格。</li>
+    <li><b>与 Blender 对比（选做）。</b>在 Blender（免费）中用 Area light 给同一场景布光：把 Size 参数从0.1 m 改到2 m，并把阴影的柔和度与 AE 的 Shadow Diffusion 作比较。</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>四种类型，四种用途</b>Parallel 是太阳，Spot 是投光灯，Point 是灯泡，Ambient 是背景光。AE CC 2018 中没有 Area light。</div>
+    <div><b>距离很重要</b>Falloff 和平方反比定律（1/d²）给场景带来纵深感。</div>
+    <div><b>三点是基础</b>Key 塑造形状，Fill 柔化阴影，Back 勾勒轮廓。</div>
+    <div><b>阴影的三个条件</b>灯光 + 物体（Casts）+ 表面（Accepts）。</div>
+    <div><b>颜色就是氛围</b>低 K 偏暖，高 K 偏冷；暖色 Key + 冷色 Fill 能增强立体感。</div>
+    <div><b>灯光也是演员</b>wiggle、Position 和 Color 动画，加上 Light Sweep、Lens Flare 和 Glow，让场景活起来。</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function cssv(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function sstep(a,b,x){ var t=clamp((x-a)/(b-a||1e-6),0,1); return t*t*(3-2*t); }
+  /* --- canvas o'lchami (DPR) --- */
+  function fit(cv, ratio){ var w=cv.clientWidth||cv.parentNode.clientWidth||600; var d=Math.min(window.devicePixelRatio||1,2); var h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*d); cv.height=Math.round(h*d); var c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:c,w:w,h:h}; }
+  /* --- ko'rinish nazorati --- */
+  function watch(el, cb){ if(!('IntersectionObserver' in window)){ cb(true); return; } new IntersectionObserver(function(es){ es.forEach(function(e){ cb(e.isIntersecting); }); },{threshold:0.05}).observe(el); }
+  /* --- Kelvin -> RGB (Tanner Helland yaqinlashuvi) --- */
+  function kelvin(k){ var t=k/100, r,g,b;
+    if(t<=66){ r=255; g=99.4708025861*Math.log(t)-161.1195681661; b=t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307; }
+    else { r=329.698727446*Math.pow(t-60,-0.1332047592); g=288.1221695283*Math.pow(t-60,-0.0755148492); b=255; }
+    return [clamp(r,0,255)/255,clamp(g,0,255)/255,clamp(b,0,255)/255]; }
+  function sweepText(c,txt,font,x,y,col,sx,sw,ang,w,h){ var o=document.createElement('canvas'), d=Math.min(window.devicePixelRatio||1,2); o.width=Math.round(w*d); o.height=Math.round(h*d); var q=o.getContext('2d'); q.setTransform(d,0,0,d,0,0); q.font=font; q.textAlign='center'; q.textBaseline='middle'; q.fillStyle=col; q.fillText(txt,x,y); q.globalCompositeOperation='source-atop'; var gr=q.createLinearGradient(sx-sw,0,sx+sw,0); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,248,225,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); q.save(); q.translate(sx,y); q.rotate(ang); q.translate(-sx,-y); q.fillStyle=gr; q.fillRect(sx-sw,y-h,sw*2,h*2); q.restore(); c.drawImage(o,0,0,w,h); }
+  function hex2(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255]; }
+  /* --- nusxa olish tugmalari --- */
+  Array.prototype.forEach.call(document.querySelectorAll('.l10-code [data-copy]'),function(b){ b.addEventListener('click',function(){ var t=b.parentNode.querySelector('code').innerText; var done=function(){ b.textContent='✓ 已复制'; setTimeout(function(){ b.textContent='复制'; },1400); }; try{ navigator.clipboard.writeText(t).then(done).catch(function(){}); }catch(e){} }); });
+
+  /* ============ Kichik RAY TRACER ============ */
+  function V(x,y,z){ return [x,y,z]; }
+  function sub(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
+  function add(a,b){ return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]; }
+  function mul(a,s){ return [a[0]*s,a[1]*s,a[2]*s]; }
+  function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+  function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+  function len(a){ return Math.sqrt(dot(a,a)); }
+  function norm(a){ var l=len(a)||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+  /* obyektlar: {k:'sphere'|'box'|'plane'|'card', ...} */
+  function hit(o, ro, rd){
+    if(o.k==='sphere'){ var oc=sub(ro,o.c), b=dot(oc,rd), c=dot(oc,oc)-o.r*o.r, h=b*b-c; if(h<0) return -1; h=Math.sqrt(h); var t=-b-h; if(t<1e-4) t=-b+h; return t>1e-4?t:-1; }
+    if(o.k==='plane'){ var dn=dot(rd,o.n); if(Math.abs(dn)<1e-6) return -1; var t2=(o.d-dot(ro,o.n))/dn; return t2>1e-4?t2:-1; }
+    if(o.k==='box'){ var tmin=-1e9,tmax=1e9; for(var i=0;i<3;i++){ var inv=1/(rd[i]||1e-9), t0=(o.mn[i]-ro[i])*inv, t1=(o.mx[i]-ro[i])*inv; if(t0>t1){var s=t0;t0=t1;t1=s;} if(t0>tmin)tmin=t0; if(t1<tmax)tmax=t1; } if(tmax<tmin||tmax<1e-4) return -1; return tmin>1e-4?tmin:tmax; }
+    if(o.k==='card'){ if(Math.abs(rd[2])<1e-6) return -1; var t3=(o.z-ro[2])/rd[2]; if(t3<1e-4) return -1; var px=ro[0]+rd[0]*t3-o.x, py=ro[1]+rd[1]*t3-o.y; return o.inside(px,py)?t3:-1; }
+    return -1; }
+  function normalAt(o,p){
+    if(o.k==='sphere') return norm(sub(p,o.c));
+    if(o.k==='plane') return o.n;
+    if(o.k==='card') return [0,0,1];
+    var e=1e-3, n=[0,0,0]; for(var i=0;i<3;i++){ if(Math.abs(p[i]-o.mn[i])<e) n[i]=-1; else if(Math.abs(p[i]-o.mx[i])<e) n[i]=1; } return n; }
+  function figInside(x,y){ /* «PNG personaj» silueti: bosh + tana + oyoq */ var hx=x, hy=y-1.35; if(hx*hx+hy*hy<0.04) return 1; if(Math.abs(x)<0.2 && y>0.55 && y<1.15) return 2; if(Math.abs(Math.abs(x)-0.09)<0.06 && y>0 && y<0.6) return 3; if(Math.abs(x)<0.38 && y>0.92&&y<1.06) return 2; return 0; }
+  function trace(scene, ro, rd){ var best=1e9, bo=null; for(var i=0;i<scene.objs.length;i++){ var t=hit(scene.objs[i],ro,rd); if(t>0&&t<best){best=t;bo=scene.objs[i];} } return bo?{t:best,o:bo}:null; }
+  function occluded(scene,p,dir,dist){ for(var i=0;i<scene.objs.length;i++){ var o=scene.objs[i]; if(!o.cast) continue; var t=hit(o,p,dir); if(t>0&&t<dist) return true; } return false; }
+  function lightAt(scene, L, p, n, vdir, alb, samples){
+    var col=L.col, I=L.I/100; if(I===0||L.off) return [0,0,0];
+    if(L.type==='ambient') return [alb[0]*col[0]*I, alb[1]*col[1]*I, alb[2]*col[2]*I];
+    var ldir, dist, att=1, spot=1;
+    if(L.type==='parallel'){ ldir=norm(sub(L.pos,L.poi)); dist=1e6; }
+    else { var dv=sub(L.pos,p); dist=len(dv); ldir=mul(dv,1/dist);
+      var dpx=dist*100, R=L.R||0, F=L.F||0;
+      if(L.fo==='smooth') att= dpx<=R?1:(dpx>=R+F?0:1-sstep(R,R+F,dpx));
+      else if(L.fo==='isq'){ var R2=Math.max(R,20); att= dpx<=R2?1:(R2*R2)/(dpx*dpx); }
+      if(L.type==='spot'){ var ax=norm(sub(L.poi,L.pos)); var cosA=dot(mul(ldir,-1),ax); var ang=Math.acos(clamp(cosA,-1,1))*180/Math.PI; var half=L.cone/2, inner=half*(1-L.fea/100); spot= ang>=half?0:(ang<=inner?1:1-sstep(inner,half,ang)); } }
+    if(att*spot<=0) return [0,0,0];
+    var ndl=dot(n,ldir); if(ndl<=0) return [0,0,0];
+    var sh=1;
+    if(L.sh){ var occ=0, ns=samples||1, base=add(p,mul(n,1e-3));
+      var u=norm(cross(ldir,Math.abs(ldir[1])<0.9?[0,1,0]:[1,0,0])), w=cross(ldir,u), rad=(L.dif||0)/100*0.35;
+      for(var s=0;s<ns;s++){ var a=(s+0.5)/ns*6.2832+(p[0]*13.1+p[2]*7.7), r=ns>1?rad*Math.sqrt((s+0.5)/ns):0;
+        var tp = L.type==='parallel'? add(p,mul(add(ldir,add(mul(u,Math.cos(a)*r*0.25),mul(w,Math.sin(a)*r*0.25))),50)) : add(L.pos,add(mul(u,Math.cos(a)*r),mul(w,Math.sin(a)*r)));
+        var dd=sub(tp,base), dl=len(dd); if(occluded(scene,base,mul(dd,1/dl),dl)) occ++; }
+      sh=1-(occ/ns)*(L.dark/100); }
+    var h=norm(add(ldir,vdir)), spec=Math.pow(Math.max(0,dot(n,h)),40)*0.35;
+    var k=I*att*spot*sh;
+    return [(alb[0]*ndl+spec)*col[0]*k,(alb[1]*ndl+spec)*col[1]*k,(alb[2]*ndl+spec)*col[2]*k]; }
+  function render(scene, cam, img, W, H, samples){
+    var fw=norm(sub(cam.t,cam.p)), rt=norm(cross(fw,[0,1,0])), up=cross(rt,fw), th=Math.tan(cam.fov*Math.PI/360), asp=W/H, d=img.data;
+    for(var y=0;y<H;y++) for(var x=0;x<W;x++){
+      var u=((x+0.5)/W*2-1)*th*asp, v=(1-(y+0.5)/H*2)*th;
+      var rd=norm(add(fw,add(mul(rt,u),mul(up,v)))), h=trace(scene,cam.p,rd), c=scene.bg;
+      if(h){ var p=add(cam.p,mul(rd,h.t)), n=normalAt(h.o,p); if(dot(n,rd)>0) n=mul(n,-1); var alb=h.o.alb(p); var vd=mul(rd,-1); c=[0,0,0];
+        for(var i=0;i<scene.lights.length;i++){ var l=lightAt(scene,scene.lights[i],p,n,vd,alb,samples); c[0]+=l[0];c[1]+=l[1];c[2]+=l[2]; } }
+      var j=(y*W+x)*4; d[j]=255*Math.pow(clamp(c[0],0,1),1/2.2); d[j+1]=255*Math.pow(clamp(c[1],0,1),1/2.2); d[j+2]=255*Math.pow(clamp(c[2],0,1),1/2.2); d[j+3]=255; }
+  }
+  function project(cam,P,W,H){ var fw=norm(sub(cam.t,cam.p)), rt=norm(cross(fw,[0,1,0])), up=cross(rt,fw), th=Math.tan(cam.fov*Math.PI/360), d=sub(P,cam.p), z=dot(d,fw); if(z<=0.01) return null; return [ (dot(d,rt)/z/(th*W/H)+1)/2*W, (1-dot(d,up)/z/th)/2*H ]; }
+  function unproject(cam,sx,sy,W,H,zPlane){ var fw=norm(sub(cam.t,cam.p)), rt=norm(cross(fw,[0,1,0])), up=cross(rt,fw), th=Math.tan(cam.fov*Math.PI/360), u=(sx/W*2-1)*th*W/H, v=(1-sy/H*2)*th; var rd=norm(add(fw,add(mul(rt,u),mul(up,v)))); if(Math.abs(rd[2])<1e-5) return null; var t=(zPlane-cam.p[2])/rd[2]; if(t<=0) return null; return add(cam.p,mul(rd,t)); }
+  function ptr(cv,e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  function drawGizmo(c,pt,label,col){ if(!pt) return; c.save(); c.fillStyle=col||'#FFC145'; c.strokeStyle='#111'; c.lineWidth=2; c.beginPath(); c.arc(pt[0],pt[1],10,0,7); c.fill(); c.stroke(); c.fillStyle='#111'; c.font='700 11px Segoe UI,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(label,pt[0],pt[1]+.5); c.restore(); }
+
+  /* ============ 1) Falloff grafigi ============ */
+  (function(){
+    var cv=$('l10-fall-cv'); if(!cv) return; var mode='smooth', R=$('l10-fall-r'), F=$('l10-fall-f'), D=$('l10-fall-d');
+    function f(d){ var r=+R.value, fd=+F.value; if(mode==='none') return 1; if(mode==='smooth') return d<=r?1:(d>=r+fd?0:1-sstep(r,r+fd,d)); var r2=Math.max(r,20); return d<=r2?1:(r2*r2)/(d*d); }
+    function draw(){ var g=fit(cv,0.56), c=g.c, w=g.w, h=g.h, acc=cssv('--accent')||'#E0631A', tx=cssv('--text')||'#ddd', mu=cssv('--muted')||'#888';
+      $('l10-fall-ro').textContent=R.value+' px'; $('l10-fall-fo').textContent=F.value+' px'; $('l10-fall-do').textContent=D.value+' px';
+      document.querySelector('#l10-fall .ctrl:nth-of-type(2)').style.opacity= mode==='smooth'?1:.4;
+      c.clearRect(0,0,w,h); var L=44, T=16, PW=w-L-14, PH=h*0.62; c.strokeStyle=mu; c.globalAlpha=.4; c.lineWidth=1;
+      for(var i=0;i<=4;i++){ var yy=T+PH*i/4; c.beginPath(); c.moveTo(L,yy); c.lineTo(L+PW,yy); c.stroke(); }
+      c.globalAlpha=1; c.fillStyle=mu; c.font='12px Segoe UI,sans-serif'; c.textAlign='right'; for(i=0;i<=4;i++) c.fillText((100-25*i)+'%',L-6,T+PH*i/4+4);
+      c.textAlign='center'; for(i=0;i<=5;i++) c.fillText(i*300,L+PW*i/5,T+PH+16);
+      /* boshqa rejimlar xira */
+      ['none','smooth','isq'].forEach(function(m){ var keep=mode; mode=m; c.beginPath(); for(var x=0;x<=PW;x+=2){ var d=x/PW*1500, y=T+PH*(1-f(d)); if(x===0)c.moveTo(L+x,y); else c.lineTo(L+x,y);} c.strokeStyle= m===keep?acc:mu; c.globalAlpha= m===keep?1:.35; c.lineWidth= m===keep?3:1.5; c.stroke(); mode=keep; }); c.globalAlpha=1;
+      var dx=L+PW*(+D.value)/1500, v=f(+D.value); c.strokeStyle=tx; c.setLineDash([4,4]); c.beginPath(); c.moveTo(dx,T); c.lineTo(dx,T+PH); c.stroke(); c.setLineDash([]); c.fillStyle=acc; c.beginPath(); c.arc(dx,T+PH*(1-v),6,0,7); c.fill();
+      /* pol lentasi */
+      var sy=T+PH+26, sh=h-sy-6; for(var x2=0;x2<PW;x2+=2){ var vv=Math.pow(f(x2/PW*1500),1/2.2), k=kelvin(3400); c.fillStyle='rgb('+Math.round(255*k[0]*vv)+','+Math.round(255*k[1]*vv)+','+Math.round(255*k[2]*vv)+')'; c.fillRect(L+x2,sy,2.5,sh); }
+      c.fillStyle='#FFC145'; c.beginPath(); c.arc(L,sy+sh/2,7,0,7); c.fill(); c.fillStyle='#E0631A'; c.fillRect(dx-6,sy+sh/2-10,12,20);
+      $('l10-fall-info').innerHTML='到物体的距离 <b>'+D.value+' px</b>：照度 <b>'+Math.round(v*100)+' %</b>. '+(mode==='none'?'None：距离无关紧要。':mode==='smooth'?'Smooth：全强度直到 '+R.value+' px，降为零在 '+(+R.value+ +F.value)+' px。':'1/d²：距离 ×2 → 光减弱为四分之一。'); }
+    Array.prototype.forEach.call(document.querySelectorAll('#l10-fall-mode button'),function(b){ b.onclick=function(){ document.querySelectorAll('#l10-fall-mode button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; draw(); }; });
+    [R,F,D].forEach(function(i){ i.oninput=draw; }); window.addEventListener('resize',draw); new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); draw();
+  })();
+
+  /* ============ 2) Yorug'lik turlari laboratoriyasi ============ */
+  (function(){
+    var cv=$('l10-types-cv'); if(!cv) return;
+    var off=document.createElement('canvas'), oc=off.getContext('2d');
+    var cam={p:V(1.4,2.6,7.2),t:V(0,0.7,0),fov:42};
+    var scene={bg:[0.02,0.02,0.03],objs:[
+      {k:'plane',n:[0,1,0],d:0,cast:false,alb:function(p){ var ch=(Math.floor(p[0]*1.25+100)+Math.floor(p[2]*1.25+100))%2; return ch?[0.55,0.55,0.56]:[0.47,0.47,0.49]; }},
+      {k:'plane',n:[0,0,1],d:-2.6,cast:false,alb:function(){ return [0.42,0.45,0.52]; }},
+      {k:'sphere',c:V(0,0.8,0),r:0.8,cast:true,alb:function(){ return [0.85,0.82,0.78]; }},
+      {k:'box',mn:V(-2.75,0,-0.2),mx:V(-1.65,1.1,0.9),cast:true,alb:function(){ return [0.88,0.42,0.16]; }},
+      {k:'card',x:2.0,y:0,z:0.3,cast:true,inside:figInside,alb:function(p){ var t=figInside(p[0]-2.0,p[1]); return t===1?[0.95,0.75,0.58]:t===2?[0.2,0.45,0.9]:[0.15,0.17,0.3]; }}
+    ],lights:[]};
+    var st={type:'spot',pos:V(-2.3,2.3,1.8),poi:V(0,0.6,0)};
+    var I=$('l10-ti'),K=$('l10-tk'),C=$('l10-tc'),FE=$('l10-tf'),FO=$('l10-tfo'),RR=$('l10-tr'),SH=$('l10-tsh'),SD=$('l10-tsd'),DF=$('l10-tdf'),AM=$('l10-tamb'),Z=$('l10-tz');
+    FO.value='none';
+    var pending=false, dragging=false, W0=0,H0=0;
+    function lights(){ var L={type:st.type,pos:st.pos,poi:st.poi,I:+I.value,col:kelvin(+K.value),cone:+C.value,fea:+FE.value,fo:FO.value,R:+RR.value,F:600,sh:SH.checked&&st.type!=='ambient',dark:+SD.value,dif:+DF.value};
+      var arr=[L]; if(AM.checked && st.type!=='ambient') arr.push({type:'ambient',I:10,col:[1,1,1]}); return arr; }
+    function ui(){ var t=st.type; $('l10-ti-o').textContent=I.value+'%'; $('l10-tk-o').textContent=K.value+' K'; $('l10-tc-o').textContent=C.value+'°'; $('l10-tf-o').textContent=FE.value+'%'; $('l10-tr-o').textContent=RR.value+' px'; $('l10-tsd-o').textContent=SD.value+'%'; $('l10-tdf-o').textContent=DF.value+' px'; $('l10-tz-o').textContent=Math.round(st.pos[2]*100);
+      function en(id,on){ $(id).setAttribute('aria-disabled',on?'false':'true'); }
+      en('l10-tc-row',t==='spot'); en('l10-tf-row',t==='spot'); en('l10-tfo-row',t==='spot'||t==='point'); en('l10-tr-row',(t==='spot'||t==='point')&&FO.value!=='none'); en('l10-tsh-row',t!=='ambient'); en('l10-tsd-row',t!=='ambient'&&SH.checked); en('l10-tdf-row',t!=='ambient'&&SH.checked);
+      var msg={parallel:'<b>Parallel</b>：光线平行，所有阴影方向一致、长度相同；距离无关紧要——拖动灯光只会改变<i>方向</i>。',spot:'<b>Spot</b>：只有光锥内的地方被照亮。Cone Angle 是光斑大小，Feather 是边缘的柔和度。阴影从光源向外「散开」。',point:'<b>Point</b>：向四面八方发光——后墙也被照亮。阴影从光源呈放射状散开；开启 Falloff 后，远处会变暗。',ambient:'<b>Ambient</b>：没有方向——场景平坦，没有阴影和立体感。所以它只是辅助光（5–15 %）。'};
+      $('l10-types-info').innerHTML=msg[t]; }
+    function draw(){ pending=false; var g=fit(cv,0.62), w=g.w, h=g.h, c=g.c; var sc=dragging?0.28:0.5; var W=Math.max(80,Math.round(w*sc)), H=Math.round(W*h/w);
+      if(W!==W0||H!==H0){ off.width=W; off.height=H; W0=W; H0=H; }
+      scene.lights=lights(); var img=oc.createImageData(W,H); render(scene,cam,img,W,H,dragging?2:(DF.value>0?6:1)); oc.putImageData(img,0,0);
+      c.imageSmoothingEnabled=true; c.drawImage(off,0,0,w,h);
+      if(st.type!=='ambient'){ var pp=project(cam,st.pos,w,h), pi=project(cam,st.poi,w,h); if(pp&&pi){ c.save(); c.strokeStyle='rgba(255,193,69,.8)'; c.setLineDash([5,5]); c.lineWidth=1.5; c.beginPath(); c.moveTo(pp[0],pp[1]); c.lineTo(pi[0],pi[1]); c.stroke(); c.restore(); c.strokeStyle='#FFC145'; c.lineWidth=2; c.beginPath(); c.arc(pi[0],pi[1],5,0,7); c.stroke(); }
+        drawGizmo(c,pp,st.type==='parallel'?'☀':st.type==='spot'?'S':'P'); }
+      c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(8,8,150,24); c.fillStyle='#fff'; c.font='12px Segoe UI,sans-serif'; c.fillText('Active Camera · 35mm',16,24); }
+    function req(){ if(!pending){ pending=true; requestAnimationFrame(draw); } }
+    Array.prototype.forEach.call(document.querySelectorAll('#l10-types-type button'),function(b){ b.onclick=function(){ document.querySelectorAll('#l10-types-type button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); st.type=b.dataset.t; if(st.type==='point'&&FO.value==='none'){} ui(); req(); }; });
+    [I,K,C,FE,RR,SD,DF].forEach(function(i){ i.addEventListener('input',function(){ ui(); req(); }); });
+    [FO,SH,AM].forEach(function(i){ i.addEventListener('change',function(){ ui(); req(); }); });
+    Z.addEventListener('input',function(){ st.pos[2]=+Z.value/100; ui(); req(); });
+    cv.addEventListener('pointerdown',function(e){ if(st.type==='ambient') return; var p=ptr(cv,e), pp=project(cam,st.pos,cv.clientWidth,cv.clientHeight); if(pp && Math.hypot(p[0]-pp[0],p[1]-pp[1])<40){ dragging=true; cv.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    cv.addEventListener('pointermove',function(e){ if(!dragging) return; var p=ptr(cv,e), q=unproject(cam,p[0],p[1],cv.clientWidth,cv.clientHeight,st.pos[2]); if(q){ st.pos=V(clamp(q[0],-5,5),clamp(q[1],0.3,6),st.pos[2]); req(); } });
+    function up(){ if(dragging){ dragging=false; req(); } } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.style.cursor='grab'; window.addEventListener('resize',req); ui(); watch(cv,function(v){ if(v) req(); });
+  })();
+
+  /* ============ 3) Uch nuqtali yoritish studiyasi ============ */
+  (function(){
+    var top=$('l10-3pt-top'), cv=$('l10-3pt-cv'); if(!cv) return;
+    var off=document.createElement('canvas'), oc=off.getContext('2d');
+    var cam={p:V(0,0.25,5.2),t:V(0,0,0),fov:40};
+    var scene={bg:[0.02,0.02,0.03],objs:[
+      {k:'plane',n:[0,1,0],d:-1,cast:false,alb:function(){ return [0.3,0.3,0.32]; }},
+      {k:'plane',n:[0,0,1],d:-3,cast:false,alb:function(){ return [0.22,0.23,0.27]; }},
+      {k:'sphere',c:V(0,0,0),r:1,cast:true,alb:function(){ return [0.82,0.8,0.78]; }}],lights:[]};
+    var Ls=[
+      {id:'K',name:'Key (Spot)',type:'spot',col:hex2('#FFE2C0'),hex:'#FFE2C0',I:100,pos:V(-2.6,1.8,2.6),poi:V(0,0,0),cone:60,fea:50,fo:'none',sh:true,dark:100,dif:30,on:true},
+      {id:'F',name:'Fill (Point)',type:'point',col:hex2('#C8D8FF'),hex:'#C8D8FF',I:40,pos:V(3,0.6,2.4),poi:V(0,0,0),fo:'none',sh:false,on:true},
+      {id:'B',name:'Back (Spot)',type:'spot',col:[1,1,1],hex:'#FFFFFF',I:80,pos:V(0.6,1.7,-2.3),poi:V(0,0,0),cone:70,fea:40,fo:'none',sh:false,on:true},
+      {id:'A',name:'Ambient',type:'ambient',col:[1,1,1],hex:'#FFFFFF',I:10,on:true}];
+    var P={book:[[-2.6,1.8,2.6,100,1],[3,0.6,2.4,40,1],[0.6,1.7,-2.3,80,1],10],
+           high:[[-1.8,1.4,3.2,100,1],[2.4,0.5,3.0,85,1],[0.6,1.7,-2.3,60,1],30],
+           low:[[-3.2,1.2,0.6,120,1],[3,0.6,2.4,6,1],[1.2,1.6,-2.3,90,1],0],
+           rem:[[-2.4,2.4,2.2,110,1],[2.6,0.3,3.0,18,1],[0.6,1.7,-2.3,50,1],4],
+           butter:[[0,2.8,3.4,110,1],[0,-0.6,3.4,30,1],[0.6,1.7,-2.3,60,1],6],
+           split:[[-3.6,0.2,0,120,1],[3,0.6,2.4,0,0],[0.6,1.7,-2.3,0,0],2],
+           sil:[[-2.6,1.8,2.6,0,0],[3,0.6,2.4,0,0],[0,1.4,-2.4,160,1],0]};
+    var box=$('l10-3pt-lights'), pending=false, drag=null, fast=false;
+    function rows(){ box.innerHTML=''; Ls.forEach(function(L,i){ var r=document.createElement('div'); r.className='l10-lt';
+      r.innerHTML='<label class="l10-chk"><input type="checkbox" '+(L.on?'checked':'')+'> <span class="dot" style="background:'+L.hex+';border:1px solid #333"></span></label><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>'+L.name+'</b><output style="font:600 .84rem var(--f-mono);color:var(--accent)">'+L.I+'%</output></div><input type="range" min="0" max="200" value="'+L.I+'" aria-label="'+L.name+' intensity">';
+      var cb=r.querySelector('input[type=checkbox]'), rg=r.querySelector('input[type=range]'), o=r.querySelector('output');
+      cb.onchange=function(){ L.on=cb.checked; req(); }; rg.oninput=function(){ L.I=+rg.value; o.textContent=L.I+'%'; req(); }; box.appendChild(r); }); }
+    function info(){ var k=Ls[0],f=Ls[1]; var kI=k.on?k.I:0, fI=f.on?f.I:0; var t= fI>0 ? '光比 (Key+Fill):Fill ≈ <b>'+((kI+fI)/fI).toFixed(1)+' : 1</b>'+((kI+fI)/fI<=2.5?' —— 偏柔和的 high-key':(kI+fI)/fI<=4.5?' —— 经典人像':' —— 戏剧化，偏 low-key') : 'Fill 已关闭——暗面只有 Ambient：<b>对比度最大</b>。';
+      var off2=Ls.filter(function(L){return !L.on;}).map(function(L){return L.id;}); if(off2.indexOf('B')>=0) t+=' · Back 已关闭：球体「粘」在了背景上。'; if(off2.indexOf('K')>=0) t+=' · Key 已关闭：形状和氛围消失了。'; $('l10-3pt-info').innerHTML=t; }
+    var TV={x0:-4.2,x1:4.2,z0:-3.6,z1:4.8};
+    function tmap(x,z,w,h){ return [ (x-TV.x0)/(TV.x1-TV.x0)*w, (z-TV.z0)/(TV.z1-TV.z0)*h ]; }
+    function drawTop(){ var g=fit(top,1), c=g.c, w=g.w, h=g.h; c.fillStyle='#14161f'; c.fillRect(0,0,w,h);
+      c.strokeStyle='rgba(255,255,255,.06)'; for(var i=-4;i<=4;i++){ var a=tmap(i,TV.z0,w,h), b=tmap(i,TV.z1,w,h); c.beginPath(); c.moveTo(a[0],0); c.lineTo(b[0],h); c.stroke(); var a2=tmap(TV.x0,i,w,h); c.beginPath(); c.moveTo(0,a2[1]); c.lineTo(w,a2[1]); c.stroke(); }
+      var wall=tmap(0,-3,w,h); c.fillStyle='rgba(255,255,255,.15)'; c.fillRect(0,wall[1]-3,w,6);
+      var o=tmap(0,0,w,h), rr=w/(TV.x1-TV.x0); c.fillStyle='#d6d3cf'; c.beginPath(); c.arc(o[0],o[1],rr,0,7); c.fill();
+      var cp=tmap(cam.p[0],cam.p[2],w,h); c.fillStyle='#8a90a6'; c.fillRect(cp[0]-11,cp[1]-7,22,14); c.beginPath(); c.moveTo(cp[0]-6,cp[1]-7); c.lineTo(cp[0]-14,cp[1]-18); c.lineTo(cp[0]+14,cp[1]-18); c.lineTo(cp[0]+6,cp[1]-7); c.fill();
+      c.fillStyle='#9aa0b8'; c.font='12px Segoe UI,sans-serif'; c.textAlign='center'; c.fillText('摄像机',cp[0],cp[1]+22); c.fillText('orqa devor',w/2,wall[1]-8);
+      Ls.slice(0,3).forEach(function(L){ var p=tmap(L.pos[0],L.pos[2],w,h); c.save(); c.globalAlpha=L.on?1:.35; c.strokeStyle='#F59331'; c.setLineDash([6,5]); c.lineWidth=2; c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(o[0]+(p[0]-o[0])*rr/Math.hypot(p[0]-o[0],p[1]-o[1]),o[1]+(p[1]-o[1])*rr/Math.hypot(p[0]-o[0],p[1]-o[1])); c.stroke(); c.restore();
+        c.globalAlpha=L.on?1:.4; c.fillStyle=L.id==='K'?'#F6C443':L.id==='F'?'#9DC1F5':'#ffffff'; c.strokeStyle='#111'; c.lineWidth=2; c.beginPath(); c.arc(p[0],p[1],14,0,7); c.fill(); c.stroke(); c.fillStyle='#111'; c.font='700 13px Segoe UI,sans-serif'; c.textBaseline='middle'; c.fillText(L.id,p[0],p[1]+1); c.textBaseline='alphabetic'; c.fillStyle='#cfd3e2'; c.font='11px Segoe UI,sans-serif'; c.fillText(L.I+'%',p[0],p[1]-20); c.globalAlpha=1; });
+      var k=Ls[0], ang=Math.round(Math.atan2(Math.abs(k.pos[0]),k.pos[2])*180/Math.PI); c.fillStyle='#cfd3e2'; c.textAlign='left'; c.font='12px Segoe UI,sans-serif'; c.fillText('Key 角度：'+ang+'°',8,h-10); }
+    function draw(){ pending=false; drawTop(); var g=fit(cv,1), c=g.c, w=g.w, h=g.h, W=fast?110:220, H=W; off.width=W; off.height=H;
+      scene.lights=Ls.map(function(L){ var o={}; for(var k in L) o[k]=L[k]; o.off=!L.on; return o; }); var img=oc.createImageData(W,H); render(scene,cam,img,W,H,fast?2:6); oc.putImageData(img,0,0); c.imageSmoothingEnabled=true; c.drawImage(off,0,0,w,h); info(); }
+    function req(){ if(!pending){ pending=true; requestAnimationFrame(draw); } }
+    top.style.touchAction='none'; top.style.cursor='grab';
+    top.addEventListener('pointerdown',function(e){ var p=ptr(top,e), w=top.clientWidth, h=top.clientHeight; Ls.slice(0,3).forEach(function(L){ var q=tmap(L.pos[0],L.pos[2],w,h); if(Math.hypot(p[0]-q[0],p[1]-q[1])<24) drag=L; }); if(drag){ top.setPointerCapture(e.pointerId); fast=true; e.preventDefault(); } });
+    top.addEventListener('pointermove',function(e){ if(!drag) return; var p=ptr(top,e), w=top.clientWidth, h=top.clientHeight; var x=TV.x0+p[0]/w*(TV.x1-TV.x0), z=TV.z0+p[1]/h*(TV.z1-TV.z0); if(Math.hypot(x,z)<1.4){ var a=Math.atan2(z,x); x=Math.cos(a)*1.4; z=Math.sin(a)*1.4; } drag.pos=V(clamp(x,-4,4),drag.pos[1],clamp(z,-2.8,4.6)); req(); });
+    function up(){ if(drag){ drag=null; fast=false; req(); } } top.addEventListener('pointerup',up); top.addEventListener('pointercancel',up);
+    Array.prototype.forEach.call(document.querySelectorAll('#l10-3pt-pre button'),function(b){ b.onclick=function(){ document.querySelectorAll('#l10-3pt-pre button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); var p=P[b.dataset.p]; for(var i=0;i<3;i++){ Ls[i].pos=V(p[i][0],p[i][1],p[i][2]); Ls[i].I=p[i][3]; Ls[i].on=!!p[i][4]; } Ls[3].I=p[3]; Ls[3].on=p[3]>0; rows(); req(); }; });
+    rows(); window.addEventListener('resize',req); watch(cv,function(v){ if(v) req(); });
+  })();
+
+  /* ============ wiggle uchun silliq shovqin ============ */
+  function hash(i){ var x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+  function noise(t){ var i=Math.floor(t), f=t-i, u=f*f*(3-2*f); return (hash(i)*(1-u)+hash(i+1)*u)*2-1; }
+  function wiggle(t,freq,amp,seed){ if(freq<=0) return 0; return (noise(t*freq+seed)*0.75+noise(t*freq*2+seed+50)*0.25)*amp; }
+
+  /* ============ 4) 2D yorug'lik effektlari ============ */
+  (function(){
+    var cv=$('l10-fx-cv'); if(!cv) return; var mode='sweep', P=$('l10-fx-p'), t=0, playing=false, vis=false, last=0, flare=null, dragF=false;
+    var meta={sweep:['Width',5,100,40,'<b>CC Light Sweep</b>：Center 的关键帧让一道亮线扫过文字。Width 是亮线的宽度。'],flare:['Flare Brightness',10,200,100,'<b>Lens Flare</b>：拖动光源——反射光圈位于经过光源和画面中心的直线上（和真实镜头一样）。'],glow:['Glow Radius',2,80,30,'<b>Glow</b>：比 Threshold 更亮的像素周围会「溢出」光。Radius 是光晕的宽度。'],rays:['Intensity',10,200,100,'<b>CC Light Rays</b>：图像像素从 Center 向外拉伸，形成光束。']};
+    function setMode(m){ mode=m; var d=meta[m]; P.min=d[1]; P.max=d[2]; P.value=d[3]; $('l10-fx-plab').firstChild.nodeValue=d[0]+' '; $('l10-fx-info').innerHTML=d[4]; t=0; flare=null; draw(); }
+    function draw(){ var g=fit(cv,0.47), c=g.c, w=g.w, h=g.h, p=+P.value; $('l10-fx-po').textContent=p;
+      var bg=c.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0b1024'); bg.addColorStop(1,'#1a1030'); c.fillStyle=bg; c.fillRect(0,0,w,h);
+      var fs=Math.min(w*0.2,110); c.font='800 '+fs+'px Bahnschrift,Segoe UI,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      if(mode==='sweep'){ var x=-0.3*w+((t%2.4)/1.7)*1.6*w; sweepText(c,'ADU',c.font,w/2,h/2,'#3a4466',x,p*1.6,0.35,w,h); }
+      else if(mode==='flare'){ if(!flare||!dragF&&playing) flare=[w*(0.15+0.7*(0.5+0.5*Math.sin(t*0.6))), h*(0.22+0.15*Math.cos(t*0.6))];
+        c.fillStyle='#2b3350'; c.fillRect(0,h*0.78,w,h*0.22); var cx=w/2, cy=h/2, dx=cx-flare[0], dy=cy-flare[1], b=p/100;
+        c.globalCompositeOperation='lighter'; var sg=c.createRadialGradient(flare[0],flare[1],0,flare[0],flare[1],80*b); sg.addColorStop(0,'rgba(255,250,235,1)'); sg.addColorStop(.25,'rgba(255,200,120,.6)'); sg.addColorStop(1,'rgba(255,140,40,0)'); c.fillStyle=sg; c.beginPath(); c.arc(flare[0],flare[1],80*b,0,7); c.fill();
+        c.strokeStyle='rgba(255,220,170,'+(0.25*b)+')'; c.lineWidth=2; c.beginPath(); c.moveTo(flare[0]-120*b,flare[1]); c.lineTo(flare[0]+120*b,flare[1]); c.stroke();
+        [[0.5,14,'120,200,255'],[0.9,26,'255,170,90'],[1.3,9,'180,255,170'],[1.6,40,'140,120,255'],[2.0,18,'255,120,170']].forEach(function(k){ var x=flare[0]+dx*k[0]*1.0, y=flare[1]+dy*k[0]; var gg=c.createRadialGradient(x,y,0,x,y,k[1]*b+2); gg.addColorStop(0,'rgba('+k[2]+','+(0.35*b)+')'); gg.addColorStop(.8,'rgba('+k[2]+','+(0.18*b)+')'); gg.addColorStop(1,'rgba('+k[2]+',0)'); c.fillStyle=gg; c.beginPath(); c.arc(x,y,k[1]*b+2,0,7); c.fill(); });
+        c.globalCompositeOperation='source-over'; c.strokeStyle='rgba(255,255,255,.18)'; c.setLineDash([4,6]); c.beginPath(); c.moveTo(flare[0],flare[1]); c.lineTo(flare[0]+dx*2.1,flare[1]+dy*2.1); c.stroke(); c.setLineDash([]); c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.arc(cx,cy,3,0,7); c.fill(); }
+      else if(mode==='glow'){ var pulse=0.75+0.25*Math.sin(t*3); c.save(); c.shadowColor='#3ff0ff'; c.shadowBlur=p*pulse; c.strokeStyle='#bff9ff'; c.lineWidth=5; c.font='800 '+fs*0.85+'px Bahnschrift,Segoe UI,sans-serif'; for(var k=0;k<2;k++) c.strokeText('NEON',w/2,h/2); c.shadowColor='#ff3fa8'; c.shadowBlur=p*0.6*pulse; c.strokeStyle='#ffd0ea'; c.lineWidth=3; c.beginPath(); c.arc(w*0.12,h*0.5,h*0.16,0,7); c.stroke(); c.restore(); }
+      else { var cx2=w/2+Math.sin(t*0.8)*w*0.2, cy2=h*0.35; c.fillStyle='#ffd27a'; c.fillText('ADU',w/2,h/2); var n=18, b2=p/100; c.save(); c.globalCompositeOperation='lighter'; for(var i=1;i<=n;i++){ var s=1+i*0.025*b2; c.globalAlpha=0.06*b2*(1-i/(n+1)); c.setTransform(s*(cv.width/w),0,0,s*(cv.height/h),(cx2-cx2*s)*(cv.width/w),(cy2-cy2*s)*(cv.height/h)); c.fillText('ADU',w/2,h/2); } c.restore(); c.globalAlpha=1; c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.arc(cx2,cy2,3,0,7); c.fill(); }
+      c.globalAlpha=1; c.globalCompositeOperation='source-over'; c.textAlign='left'; c.textBaseline='alphabetic'; c.fillStyle='rgba(255,255,255,.6)'; c.font='12px Segoe UI,sans-serif'; c.fillText(t.toFixed(2)+' s',10,h-10); }
+    function loop(ts){ if(!playing||!vis){ last=0; return; } if(last) t+=(ts-last)/1000; last=ts; draw(); requestAnimationFrame(loop); }
+    function play(on){ playing=on; $('l10-fx-play').textContent=on?'❚❚ 暂停':'▶ 播放'; if(on&&vis) requestAnimationFrame(loop); }
+    $('l10-fx-play').onclick=function(){ play(!playing); }; $('l10-fx-reset').onclick=function(){ play(false); t=0; flare=null; draw(); };
+    P.oninput=draw; Array.prototype.forEach.call(document.querySelectorAll('#l10-fx-mode button'),function(b){ b.onclick=function(){ document.querySelectorAll('#l10-fx-mode button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); setMode(b.dataset.m); }; });
+    cv.style.touchAction='none'; cv.addEventListener('pointerdown',function(e){ if(mode!=='flare') return; dragF=true; cv.setPointerCapture(e.pointerId); flare=ptr(cv,e); draw(); });
+    cv.addEventListener('pointermove',function(e){ if(dragF){ flare=ptr(cv,e); draw(); } }); cv.addEventListener('pointerup',function(){ dragF=false; });
+    watch(cv,function(v){ vis=v; if(v&&playing) requestAnimationFrame(loop); }); window.addEventListener('resize',draw); setMode('sweep');
+  })();
+
+  /* ============ 5) Kecha sahnasi (kutilgan natija) ============ */
+  (function(){
+    var cv=$('l10-night-cv'); if(!cv) return; var t=0, playing=false, vis=false, last=0, hist=[];
+    var NF=$('l10-nf'), NA=$('l10-na'), NM=$('l10-nam'), NC=$('l10-nc');
+    function draw(){ var g=fit(cv,0.56), c=g.c, w=g.w, h=g.h, amb=+NM.value/100, gy=h*0.74, T=t%6;
+      $('l10-nf-o').textContent=NF.value+' /秒'; $('l10-na-o').textContent='±'+NA.value+' %'; $('l10-nam-o').textContent=NM.value+' %'; $('l10-nc-o').textContent=NC.value+'°';
+      var base=[10,16,40]; function A(col,k){ k=k==null?1:k; return 'rgb('+Math.round(col[0]*(0.25+amb*3)*k)+','+Math.round(col[1]*(0.25+amb*3)*k)+','+Math.round(col[2]*(0.25+amb*3)*k)+')'; }
+      c.fillStyle='rgb('+Math.round(base[0]+amb*120)+','+Math.round(base[1]+amb*130)+','+Math.round(base[2]+amb*200)+')'; c.fillRect(0,0,w,h);
+      c.fillStyle='rgba(255,255,255,.7)'; for(var s=0;s<30;s++){ c.fillRect((hash(s)*w)|0,(hash(s+9)*gy*0.5)|0,1.5,1.5); }
+      c.fillStyle=A([70,70,90]); c.fillRect(0,gy,w,h-gy);
+      var objs=[{x:w*0.3,wd:w*0.08,ht:h*0.16,col:[220,110,40]},{x:w*0.52,wd:w*0.05,ht:h*0.26,col:[60,110,230],fig:1},{x:w*0.75,wd:w*0.1,ht:h*0.12,col:[200,200,210]}];
+      /* chiroq */
+      var wv=wiggle(t,+NF.value,+NA.value/100,3.7), lampI=clamp(1+wv,0,2), lx=w*0.12, ly=gy-h*0.36;
+      c.fillStyle='#222833'; c.fillRect(lx-3,ly,6,gy-ly);
+      c.save(); c.globalCompositeOperation='lighter'; var rg=c.createRadialGradient(lx,ly,0,lx,ly,w*0.38*lampI); rg.addColorStop(0,'rgba(255,180,90,'+(0.55*lampI)+')'); rg.addColorStop(1,'rgba(255,150,60,0)'); c.fillStyle=rg; c.fillRect(0,0,w,h); c.restore();
+      /* fara: 2..5 s chapdan o'ngga */
+      var fx= T<2? -w*0.2 : T>5? w*1.2 : -w*0.2+(T-2)/3*w*1.4, fy=h*0.12, half=(+NC.value/2)*Math.PI/180, spread=Math.tan(half)*(gy-fy);
+      c.save(); c.globalCompositeOperation='lighter'; var cg=c.createLinearGradient(0,fy,0,gy); cg.addColorStop(0,'rgba(255,255,255,.55)'); cg.addColorStop(1,'rgba(255,255,255,.12)'); c.fillStyle=cg; c.beginPath(); c.moveTo(fx-6,fy); c.lineTo(fx-spread,gy); c.lineTo(fx+spread,gy); c.lineTo(fx+6,fy); c.fill(); c.restore();
+      /* obyektlar + soyalar */
+      objs.forEach(function(o){ var cx=o.x, top=gy-o.ht, inCone=Math.abs(cx-fx)<spread*(o.ht>0?1:1)*((gy-fy-o.ht*0.5)/(gy-fy)), lampD=Math.abs(cx-lx)/w, lampK=clamp(0.9-lampD*1.3,0,1)*lampI;
+        if(inCone && T>=2 && T<=5){ var ex=fx+(o.x-o.wd/2-fx)*(gy-fy)/(top-fy), ex2=fx+(o.x+o.wd/2-fx)*(gy-fy)/(top-fy); c.fillStyle='rgba(0,0,0,.55)'; c.beginPath(); c.moveTo(o.x-o.wd/2,gy); c.lineTo(clamp(ex,-w,2*w),gy+4); c.lineTo(clamp(ex2,-w,2*w),gy+4); c.lineTo(o.x+o.wd/2,gy); c.fill(); }
+        var lit=(inCone&&T>=2&&T<=5?0.9:0)+lampK*0.55+amb*2+0.08; var col='rgb('+Math.round(clamp(o.col[0]*lit,0,255))+','+Math.round(clamp(o.col[1]*lit,0,255))+','+Math.round(clamp(o.col[2]*lit,0,255))+')';
+        c.fillStyle=col; if(o.fig){ c.beginPath(); c.arc(cx,top+o.wd*0.5,o.wd*0.5,0,7); c.fill(); c.fillRect(cx-o.wd*0.4,top+o.wd,o.wd*0.8,o.ht-o.wd); } else c.fillRect(cx-o.wd/2,top,o.wd,o.ht); });
+      /* lampa sharchasi + Glow */
+      c.save(); c.shadowColor='#ffb45a'; c.shadowBlur=30*lampI; c.fillStyle='#fff3d0'; c.beginPath(); c.arc(lx,ly,7,0,7); c.fill(); c.restore();
+      /* CC Light Sweep matnda (0..2 s) */
+      var fs=Math.min(w*0.075,38); c.font='800 '+fs+'px Bahnschrift,Segoe UI,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; var sx=T<2.2? w*0.28+T/2*w*0.62 : -999; sweepText(c,'ANDIJON TUNI',c.font,w*0.58,h*0.14,'#46507a',sx,28,0.3,w,h);
+      /* Intensity grafigi */
+      var gh=h*0.16, gy0=h-gh-4; c.fillStyle='rgba(0,0,0,.45)'; c.fillRect(6,gy0,w-12,gh); c.strokeStyle='#FFC145'; c.lineWidth=1.6; c.beginPath();
+      for(var i=0;i<=120;i++){ var tt=t-2+i/60, v=clamp(1+wiggle(Math.max(tt,0),+NF.value,+NA.value/100,3.7),0,2); var x=10+(w-20)*i/120, y=gy0+gh/2-(v-1)*gh*0.9; if(i)c.lineTo(x,y); else c.moveTo(x,y);} c.stroke();
+      c.strokeStyle='rgba(255,255,255,.25)'; c.beginPath(); c.moveTo(10,gy0+gh/2); c.lineTo(w-10,gy0+gh/2); c.stroke();
+      c.textAlign='left'; c.fillStyle='rgba(255,255,255,.7)'; c.font='11px Segoe UI,sans-serif'; c.fillText('Intensity = '+Math.round(lampI*100)+' %   （最近2秒）',12,gy0+11);
+      $('l10-night-info').textContent='时间：'+T.toFixed(2)+' s / 6 s'+(T<2?' · CC Light Sweep':T<=5?' · 车灯驶过':' · 仅灯泡'); }
+    function loop(ts){ if(!playing||!vis){ last=0; return; } if(last) t+=(ts-last)/1000; last=ts; draw(); requestAnimationFrame(loop); }
+    function play(on){ playing=on; $('l10-night-play').textContent=on?'❚❚ 暂停':'▶ 播放'; if(on&&vis) requestAnimationFrame(loop); }
+    $('l10-night-play').onclick=function(){ play(!playing); }; $('l10-night-reset').onclick=function(){ play(false); t=0; NF.value=8; NA.value=15; NM.value=5; NC.value=40; draw(); };
+    [NF,NA,NM,NC].forEach(function(i){ i.oninput=draw; }); window.addEventListener('resize',draw);
+    var started=false; watch(cv,function(v){ vis=v; if(v&&!started&&!RM){ started=true; play(true); } else if(v&&playing) requestAnimationFrame(loop); }); draw();
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>你在本课的成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在当前浏览器中。请读完所有部分并完成练习。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的个人笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 打印／PDF</button><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="09_Obyektlarga_material_va_tekstura_berish_hamda_ularni_animats.html"><small>← 上一课</small><b>实验课9：为物体赋予材质和纹理，并将其用于动画场景</b></a><a class="next" href="11_Kamera_joylashuvi_rakurs_va_fokus_masofasini_amaliy_sozlash.html"><small>下一课 →</small><b>实验课11：摄像机位置、拍摄角度和焦距的实际调整</b></a></nav>
+<footer class="foot">依据 Hakimov B.M. 的教材《计算机动画》和课程大纲（KMA1506）· 安集延国立大学 · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="回到顶部">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'部分'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个部分'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一题'); var nextBtn=el('button','btn sm primary','下一题 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'下一题 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'太棒了！你已经很好地掌握了这个主题。':p>=71?'成绩不错。请回顾做错的题目。':p>=56?'还过得去。请再读一遍这个主题。':'请重新阅读这个主题，再做一次测验。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 道题答对（共 '+data.length+' 道）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'判断对错','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'对／错'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 重试'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'配对','找出配对项');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','按正确顺序排列');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或用 ↑ ↓ 按钮把它们排成正确的顺序，然后点击「检查」。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b>很好。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新调整标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'核心术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键列表</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">是哪个快捷键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连续答对：<b>'+streak+'</b></span><span>纪录：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面地图','点击圆点来学习');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','找到你的题号');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在班级名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如：7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题号——序号 '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 按名单循环重复，对应题号 '+(k+1)+'。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('题号',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('题号',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读部分</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实验步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">试做练习</span><span class="w-title">'+esc(w.dataset.title||'动手试一试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'请在软件中完成每个试做练习：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解析</b>并写下自己的结论。所有标记都保存在当前浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'试做练习的预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>试做练习 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手做</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解析</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解析</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再学习，效果会更好。仍然要打开解析吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

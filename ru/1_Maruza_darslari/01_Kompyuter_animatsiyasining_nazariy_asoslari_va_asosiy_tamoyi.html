@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лекция 1. Теоретические основы и основные принципы компьютерной анимации — Компьютерная анимация</title>
+<meta name="description" content="Где рождается движение — не на экране, а в нашем мозге! На этом занятии вы сами проверите фи-феномен и частоту кадров, «покрутите» зоотроп, сравните 12 принципов Disney на живых примерах и познакомитесь с рабочей средой After Effects.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="th">
+<script type="application/json" id="lesson-meta">{"id": "M01", "kind": "maruza", "num": 1, "prog": "th", "title": "Теоретические основы и основные принципы компьютерной анимации", "lead": "Где рождается движение — не на экране, а в нашем мозге! На этом занятии вы сами проверите фи-феномен и частоту кадров, «покрутите» зоотроп, сравните 12 принципов Disney на живых примерах и познакомитесь с рабочей средой After Effects.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить, что такое анимация, и психофизиологические основы иллюзии движения (инерция зрения, фи-феномен, бета-движение)", "вы сможете различать стандарты частоты кадров (12, 24, 25, 29,97, 30, 60 fps) и области их применения", "вы сможете в хронологическом порядке описать основные этапы истории анимации — от оптических игрушек до «Истории игрушек»", "вы сможете классифицировать компьютерную анимацию по пространственной размерности, способу создания и области применения", "вы сможете объяснить 12 классических принципов анимации на примерах и показать, как они выражаются в After Effects", "вы будете знать основные панели рабочей среды After Effects CC 2018 и общую последовательность работы"], "plan": ["Понятие анимации и психофизиологические основы иллюзии движения", "История анимации: от оптических игрушек до компьютерной графики", "Виды и области применения компьютерной анимации", "12 классических принципов анимации", "Adobe After Effects: история, возможности и рабочая среда"], "file": "01_Kompyuter_animatsiyasining_nazariy_asoslari_va_asosiy_tamoyi.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Th</span><span>Компьютерная анимация</span></a>
+  <span class="crumb">/ Лекция / Лекция 1</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цвет темы" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Содержание">
+  <div class="toc-title">Содержание</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Освоено: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Лекция · Теория анимации</span>
+  <h1>Теоретические основы и основные принципы компьютерной анимации</h1>
+  <p class="lead">Где рождается движение — не на экране, а в нашем мозге! На этом занятии вы сами проверите фи-феномен и частоту кадров, «покрутите» зоотроп, сравните 12 принципов Disney на живых примерах и познакомитесь с рабочей средой After Effects.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Лекция 1</b></span>
+    <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
+    <span class="chip">🛠 <b>Теория анимации</b></span>
+    <span class="chip">🎓 60610300 – Компьютерная инженерия</span>
+  </div>
+  <div class="num">01</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Цель и план занятия</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу занятия вы…</h4><ul class="clean"><li>сможете объяснить, что такое анимация, и психофизиологические основы иллюзии движения (инерция зрения, фи-феномен, бета-движение)</li><li>сможете различать стандарты частоты кадров (12, 24, 25, 29,97, 30, 60 fps) и области их применения</li><li>сможете в хронологическом порядке описать основные этапы истории анимации — от оптических игрушек до «Истории игрушек»</li><li>сможете классифицировать компьютерную анимацию по пространственной размерности, способу создания и области применения</li><li>сможете объяснить 12 классических принципов анимации на примерах и показать, как они выражаются в After Effects</li><li>будете знать основные панели рабочей среды After Effects CC 2018 и общую последовательность работы</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План</h4><ol class="plan"><li>Понятие анимации и психофизиологические основы иллюзии движения</li><li>История анимации: от оптических игрушек до компьютерной графики</li><li>Виды и области применения компьютерной анимации</li><li>12 классических принципов анимации</li><li>Adobe After Effects: история, возможности и рабочая среда</li></ol></div></div></section>
+<style>
+  .m01-cv{display:block;width:100%;touch-action:manipulation}
+  #m01-phi .stage,#m01-fps .stage,#m01-zoe .stage,#m01-methods .stage,#m01-prin .stage{place-items:stretch;min-height:0;background:var(--bg-2)}
+  .m01-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .m01-read{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.92rem;color:var(--text-2);min-height:46px}
+  .m01-read b{color:var(--text)}
+  .m01-pill{display:inline-block;padding:3px 10px;border-radius:99px;font:700 .78rem var(--f-mono);background:rgba(var(--accent-rgb),.15);color:var(--accent)}
+  #m01-prin .seg{max-width:100%}
+  #m01-prin .seg button{min-width:38px}
+  #m01-fig-toys .toy{transform-box:fill-box;transform-origin:center}
+  #m01-fig-toys.play .spin{animation:m01spin 1.6s linear infinite}
+  #m01-fig-toys.play .bob{animation:m01bob .5s cubic-bezier(.3,0,.7,1) infinite alternate}
+  #m01-fig-toys.play .flip-a{animation:m01flipA .12s steps(1) infinite}
+  #m01-fig-toys.play .flip-b{animation:m01flipB .12s steps(1) infinite}
+  #m01-fig-toys.play .slits{animation:m01slide .5s linear infinite}
+  #m01-fig-toys.play .disc{animation:m01squeeze .12s ease-in-out infinite alternate}
+  @keyframes m01spin{to{transform:rotate(360deg)}}
+  @keyframes m01bob{from{transform:translateY(0) scale(1.15,.8)}to{transform:translateY(-24px) scale(.92,1.08)}}
+  @keyframes m01flipA{0%{opacity:1}50%{opacity:0}}
+  @keyframes m01flipB{0%{opacity:0}50%{opacity:1}}
+  @keyframes m01slide{to{transform:translateX(-20px)}}
+  @keyframes m01squeeze{from{transform:scaleX(1)}to{transform:scaleX(.08)}}
+  #m01-fig-toys .flip-b{opacity:0}
+  #m01-fig-cmp.play .ph{animation:m01ph 4s linear infinite}
+  @keyframes m01ph{from{transform:translateX(0)}to{transform:translateX(560px)}}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Основные термины</h2>
+  <p class="lead-p">Сначала познакомьтесь с «азбукой» занятия: нажмите на карточку — на обороте её определение. Последние четыре термина не входят в учебник, но встречаются на всех следующих занятиях.</p>
+  <div class="w-flip" data-title="14 основных терминов"><script type="application/json">
+  [
+   {"t":"Animatsiya","d":"Искусство и технология создания иллюзии движения с помощью статичных изображений, показываемых одно за другим. От латинского <i>anima</i> — «душа, дыхание»."},
+   {"t":"Кадр (frame)","d":"Отдельное статичное изображение, из которых состоит анимация; наименьшая единица времени движения."},
+   {"t":"Частота кадров (FPS)","d":"Число кадров, показываемых за одну секунду (frames per second). Кино — 24, PAL — 25, NTSC — 29,97, игры — 60+."},
+   {"t":"Phi-fenomen","d":"Явление, при котором мозг воспринимает поочерёдно вспыхивающие и гаснущие статичные изображения как непрерывное движение (М. Вертгеймер, 1912)."},
+   {"t":"Компьютерная анимация","d":"Процесс создания движущихся изображений с помощью компьютерных программ и алгоритмов."},
+   {"t":"Motion graphics","d":"Вид анимации, основанный на приведении в движение элементов графического дизайна (текста, фигур, логотипов)."},
+   {"t":"Squash and stretch","d":"Принцип передачи веса и упругости через сжатие и растяжение объекта во время движения. Главное правило — объём сохраняется."},
+   {"t":"Timing","d":"Длительность движения, то есть число кадров, отведённых на него."},
+   {"t":"Композиция (Composition)","d":"Рабочая область в After Effects, где размещаются слои; имеет свой размер, длительность и частоту кадров."},
+   {"t":"Слой (Layer)","d":"Самостоятельный элемент композиции: изображение, видео, текст, фигура, свет, камера и др."},
+   {"t":"Ключевой кадр (Keyframe)","d":"Кадр, в котором задано точное значение свойства. Аниматор ставит ключевые кадры, а промежуточные программа рассчитывает сама. <i>Дополнительный термин.</i>"},
+   {"t":"Interpolatsiya","d":"Математический расчёт промежуточных значений между двумя ключевыми кадрами (линейный, Bezier, Hold). <i>Дополнительный термин.</i>"},
+   {"t":"Инерция зрения (Persistence of vision)","d":"«Удержание» сетчаткой изображения в течение доли секунды после его исчезновения. Помогает нам не замечать мерцание. <i>Дополнительный термин.</i>"},
+   {"t":"2,5D (два с половиной измерения)","d":"Способ размещения плоских 2D-слоёв в 3D-пространстве и создания иллюзии глубины с помощью камеры — типичный режим After Effects. <i>Дополнительный термин.</i>"}
+  ]
+  </script></div>
+
+  <p>Человек всегда стремился изобразить движение. Быки с <strong>восемью ногами</strong> на пещерных рисунках палеолита, последовательные позы борцов на древнеегипетских настенных росписях — всё это древние попытки передать движение на одной плоскости. Но настоящая анимация — то есть создание иллюзии движения <strong>во времени</strong> — стала возможна только в XIX веке, после развития оптики и психологии восприятия.</p>
+  <p>В конце XX века развитие компьютерных технологий коренным образом изменило процесс создания анимации. То, что раньше сотни художников рисовали месяцами, сегодня один специалист может сделать на компьютере за несколько дней. Но какой бы мощной ни была программа, для создания качественной анимации нужно знать естественные законы движения, особенности восприятия и классические принципы анимации. Эта лекция посвящена именно такому теоретическому фундаменту.</p>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Латинское слово <strong>anima</strong> означает «душа», «дыхание». Значит, «анимация» буквально — «оживление»: аниматор вдыхает жизнь в неживое изображение.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Harakat illyuziyasi" data-sub="1.1-mavzu">
+  <h2>Понятие анимации и психофизиологические основы иллюзии движения</h2>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Анимация</strong> — это способ создать в сознании зрителя иллюзию непрерывного движения, показывая с определённой скоростью одно за другим статичные изображения (кадры), немного отличающиеся друг от друга.</p></div>
+  <p>Каждый кадр на экране на самом деле — <strong>застывшая картинка</strong>; движение возникает только в нашем мозге. Поэтому, чтобы понять анимацию, нужно сначала узнать, как работает зрительная система человека. Это можно увидеть в простом опыте: нарисуйте в углу тетради 20–30 рисунков и быстро пролистайте страницы (<em>flipbook</em>) — человечек «оживёт». Это самое дешёвое в мире анимационное устройство.</p>
+
+  <h3>Инерция зрения и фи-феномен</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">👁</div><h4>Инерция зрения (persistence of vision)</h4><p>Долгое время иллюзию движения объясняли так: сетчатка «удерживает» изображение в течение доли секунды после его исчезновения, и кадры сливаются друг с другом. Эта теория <b>верна лишь отчасти</b> — у сетчатки действительно есть кратковременная инерция, и она помогает нам <b>не замечать мерцание</b> на экране.</p></div>
+    <div class="feature"><div class="ic">🧠</div><h4>Фи-феномен и бета-движение</h4><p>Современная психология показывает, что главная причина иллюзии движения находится <b>в мозге</b>. В 1912 году немецкий психолог <b>Макс Вертгеймер (Max Wertheimer)</b> описал фи-феномен: когда две близкие лампочки загораются и гаснут по очереди, наблюдатель видит, что одна лампочка «перемещается» с места на место. Близкое явление — <b>бета-движение</b> — лежит в основе восприятия кино и анимации. Мозг сам заполняет промежуток между двумя изображениями и «угадывает» направление движения.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Дополнительная информация</span><p>Психология различает два явления: <b>бета-движение</b> — мы видим, что сам объект переместился с места на место (кино, анимация, «бегущие» рекламные огни); <b>чистый фи</b> — мы замечаем не объект, а лишь то, что «что-то пронеслось», движение без формы (при быстрой смене лампочек). В опытах Вертгеймера результат зависел от <b>паузы (ISI — inter-stimulus interval)</b> между лампочками: при очень короткой паузе (менее ~30 мс) обе лампочки кажутся горящими <i>одновременно</i>, около 60 мс — <i>наиболее убедительное движение</i>, а при паузе более ~200 мс — <i>две отдельные лампочки загораются по очереди</i>. Цифры меняются в зависимости от наблюдателя, освещения и расстояния — попробуйте сами в демонстрации ниже.</p></div>
+
+  <div class="widget" id="m01-phi">
+    <div class="w-head"><span class="w-badge">Живой опыт</span><span class="w-title">Лаборатория фи-феномена</span></div>
+    <p class="w-desc">Две (или восемь) лампочек загораются по очереди. Медленно двигайте ползунок <b>Пауза (ISI)</b> от 0 до 500 мс и наблюдайте, как меняется ваше восприятие: «одновременно» → «движение» → «по очереди». Смотрите не вплотную к экрану, а с расстояния 50–70 см.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="m01-cv" id="m01-phi-cv" aria-label="Фи-феномен: поочерёдно загорающиеся лампочки"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Пауза — ISI (тёмное время между лампочками) <output id="m01-phi-isi-o">60 мс</output></label><input id="m01-phi-isi" type="range" min="0" max="500" step="5" value="60"></div>
+        <div class="ctrl"><label>Время свечения каждой лампочки <output id="m01-phi-on-o">120 мс</output></label><input id="m01-phi-on" type="range" min="30" max="400" step="10" value="120"></div>
+        <div class="m01-bar"><div class="seg" id="m01-phi-n"><button type="button" class="on" data-n="2">2 лампочки</button><button type="button" data-n="8">8 лампочек (рекламная лента)</button></div>
+          <button class="btn sm" type="button" data-act="play">⏸ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Заново</button></div>
+        <div class="m01-read" id="m01-phi-read">—</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Частота кадров и плавность движения</h3>
+  <p>Чтобы возникла иллюзия движения, кадры должны сменяться достаточно быстро. Опыт показывает, что примерно с <strong>10–12 кадров</strong> в секунду мозг воспринимает последовательность как движение, а при <strong>24 кадрах</strong> движение выглядит плавным. Поэтому в киноиндустрии принят стандарт <strong>24 fps</strong>. Для телевидения и видео используются другие стандарты: в большинстве стран Европы и Азии — система <strong>PAL</strong> (25 fps), в США и Японии — система <strong>NTSC</strong> (29,97 fps). Для компьютерных игр и анимации интерфейсов оптимальной считается частота <strong>60 fps</strong> и выше.</p>
+
+  <div class="table-wrap"><div class="cap">Таблица 1.1. Основные стандарты частоты кадров и их применение</div>
+  <table><thead><tr><th>Частота (fps)</th><th>Стандарт / область</th><th>Особенность</th></tr></thead><tbody>
+   <tr><td><b>12</b></td><td>Классическая рисованная анимация («на двойках»)</td><td>Каждый рисунок показывается 2 кадра, объём работы сокращается вдвое</td></tr>
+   <tr><td><b>24</b></td><td>Кино, кинематографическая анимация</td><td>Соответствует естественному размытию движения, «киношный вид»</td></tr>
+   <tr><td><b>25</b></td><td>Телевидение PAL (Узбекистан, Европа)</td><td>Соответствует частоте электросети 50 Гц</td></tr>
+   <tr><td><b>29,97</b></td><td>Телевидение NTSC (США, Япония)</td><td>Немного снижена с 30 fps для цветного телевидения</td></tr>
+   <tr><td><b>30</b></td><td>Веб-видео, социальные сети</td><td>Стандарт для большинства платформ</td></tr>
+   <tr><td><b>60 и выше</b></td><td>Игры, интерфейсы, спортивные трансляции</td><td>Очень плавное движение, быстрый отклик</td></tr>
+  </tbody></table></div>
+
+  <div class="widget" id="m01-fps">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Сравнение FPS: одно и то же движение — разная частота</span></div>
+    <p class="w-desc">На пяти дорожках одно и то же движение показано с разной частотой кадров. Увеличьте скорость и посмотрите, как при низкой частоте движение превращается в «лесенку». Если включить <b>motion blur</b>, даже 24 fps выглядит плавнее — так и в кино. (Ваш монитор обычно 60 Гц — большую частоту он показать не может.)</p>
+    <div class="demo">
+      <div class="stage"><canvas class="m01-cv" id="m01-fps-cv" aria-label="Сравнение движения при разной частоте кадров"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Скорость движения (ширина экрана / секунда) <output id="m01-fps-sp-o">0,8</output></label><input id="m01-fps-sp" type="range" min="0.2" max="3" step="0.1" value="0.8"></div>
+        <div class="m01-bar">
+          <div class="seg" id="m01-fps-mode"><button type="button" class="on" data-m="0">Равномерно</button><button type="button" data-m="1">Ease (плавный старт/финиш)</button></div>
+          <div class="seg" id="m01-fps-mb"><button type="button" class="on" data-b="0">Motion blur: нет</button><button type="button" data-b="1">Motion blur: 180°</button></div>
+          <button class="btn sm" type="button" data-act="play">⏸ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Заново</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">48</div><h4>HFR — кино с высокой частотой кадров</h4><p>Некоторые фильмы экспериментально сняты в 48 fps («Хоббит», 2012) и даже в 120 fps («Джемини», <i>Gemini Man</i>, 2019). Часть зрителей сочла такое изображение «слишком чётким, как по телевизору» — доказательство того, что «киношный вид» 24 fps стал привычкой.</p></div>
+    <div class="feature"><div class="ic">23,976</div><h4>Дробные частоты</h4><p>В кино- и видеопроизводстве в регионах NTSC вместо 24 fps часто используют <b>23,976</b> (24÷1,001) fps, вместо 30 — <b>29,97</b> (30÷1,001), вместо 60 — <b>59,94</b> fps. В списке Composition Settings в After Effects есть все они.</p></div>
+    <div class="feature"><div class="ic">×2</div><h4>Мерцание проектора</h4><p>Чтобы скрыть мерцание при 24 fps, обтюратор кинопроектора «вспыхивал» на каждом кадре 2–3 раза (48–72 Гц). То есть для движения хватает 24 кадров, но чтобы не было мерцания, частота света должна быть выше — это два разных порога.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Примечание</span><p>Точно определите частоту кадров до начала проекта. Если изменить её посреди работы, ключевые кадры окажутся между кадрами, и движение станет неровным.</p></div>
+
+  <script>
+  (function(){
+    var root=document.getElementById('m01-phi'), cv=document.getElementById('m01-phi-cv'), ctx=cv.getContext('2d');
+    var isi=document.getElementById('m01-phi-isi'), on=document.getElementById('m01-phi-on'), read=document.getElementById('m01-phi-read');
+    var W=0,H=0,n=2,t=0,last=0,raf=0,vis=false,run=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#2DD4BF';}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth||600;H=Math.max(170,Math.min(240,W*.34));cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function verdict(v){ if(v<30) return '<span class="m01-pill">'+v+' мс</span> <b>Одновременное свечение (симультанность)</b> — пауза очень короткая, мозг воспринимает обе лампочки как загоревшиеся одновременно, движения не видно.';
+      if(v<=110) return '<span class="m01-pill">'+v+' мс</span> <b>Оптимальное движение (бета-движение)</b> — будто одна лампочка «перепрыгивает» с места на место. Кино и анимация работают именно в этой зоне.';
+      if(v<=200) return '<span class="m01-pill">'+v+' мс</span> <b>Неполное движение / «чистый фи»</b> — ощущается, что что-то пронеслось, но объект явно не перемещается.';
+      return '<span class="m01-pill">'+v+' мс</span> <b>По очереди</b> — пауза длинная, мозг не заполняет промежуток: вспыхивают две отдельные лампочки.'; }
+    function draw(){ if(!W) return; var a=css('--accent'), mu=css('--line-2'), tx=css('--muted');
+      ctx.clearRect(0,0,W,H); var iv=+isi.value, ov=+on.value, per=ov+iv, cyc=per*n, ph=t%cyc, idx=Math.floor(ph/per), lit=(ph-idx*per)<ov;
+      var gap=n===2?Math.min(220,W*.36):(W-80)/(n-1), x0=n===2?W/2-gap/2:40, y=H*.48, r=n===2?Math.min(30,W*.05):Math.min(16,gap*.32);
+      for(var i=0;i<n;i++){ var x=x0+i*gap, onNow=lit&&i===idx;
+        ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=onNow?a:'rgba(127,127,127,.18)';
+        if(onNow){ctx.shadowColor=a;ctx.shadowBlur=r*1.6;} ctx.fill(); ctx.shadowBlur=0;
+        ctx.lineWidth=1.5;ctx.strokeStyle=mu;ctx.stroke(); }
+      ctx.fillStyle=tx;ctx.font='13px Segoe UI, sans-serif';ctx.textAlign='center';
+      ctx.fillText('Davr: '+cyc+' ms  ·  '+(1000/per).toFixed(1)+' смен/с',W/2,H-16); }
+    function tick(ts){ raf=0; if(!run||!vis||document.hidden){last=0;return;} if(last) t+=Math.min(60,ts-last); last=ts; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&run&&vis&&!document.hidden) raf=requestAnimationFrame(tick); }
+    function upd(){ document.getElementById('m01-phi-isi-o').textContent=isi.value+' ms'; document.getElementById('m01-phi-on-o').textContent=on.value+' ms'; read.innerHTML=verdict(+isi.value); draw(); }
+    isi.oninput=upd; on.oninput=upd;
+    root.querySelectorAll('#m01-phi-n button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#m01-phi-n button').forEach(function(x){x.classList.toggle('on',x===b);}); n=+b.dataset.n; rs(); }; });
+    var pb=root.querySelector('[data-act=play]'); function pl(){pb.textContent=run?'⏸ Пауза':'▶ Пуск';}
+    pb.onclick=function(){run=!run;pl();last=0;kick();};
+    root.querySelector('[data-act=reset]').onclick=function(){t=0;isi.value=60;on.value=120;upd();};
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root); else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    pl(); rs(); upd(); kick();
+  })();
+  </script>
+  <script>
+  (function(){
+    var root=document.getElementById('m01-fps'), cv=document.getElementById('m01-fps-cv'), ctx=cv.getContext('2d'), sp=document.getElementById('m01-fps-sp');
+    var RATES=[8,12,24,30,60], W=0,H=0,t=0,last=0,raf=0,vis=false,mode=0,mb=0,run=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth||600;H=RATES.length*50+20;cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function pos(time){ var s=+sp.value, u=time*s/2; // 0..1..0 sikl (borib-kelish)
+      var k=u%2, p=k<1?k:2-k; if(mode===1) p=p*p*(3-2*p); return p; }
+    function draw(){ if(!W) return; var a=css('--accent')||'#2DD4BF', tx=css('--text'), mu=css('--muted'), ln=css('--line');
+      ctx.clearRect(0,0,W,H); var L=70, R=W-24, r=11;
+      RATES.forEach(function(f,i){ var y=26+i*50;
+        ctx.strokeStyle=ln||'rgba(127,127,127,.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();
+        ctx.fillStyle=tx;ctx.font='700 14px Segoe UI, sans-serif';ctx.textAlign='left';ctx.fillText(f+' fps',8,y+5);
+        var tq=Math.floor(t*f)/f, N=mb?7:1, sh=mb?0.5/f:0;
+        for(var k=0;k<N;k++){ var p=pos(tq+sh*k/Math.max(1,N-1)); var x=L+r+p*(R-L-2*r);
+          ctx.globalAlpha=mb?0.22:1; ctx.fillStyle=a; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+        ctx.globalAlpha=1; });
+      ctx.fillStyle=mu;ctx.font='12px Segoe UI, sans-serif';ctx.textAlign='right';ctx.fillText('t = '+t.toFixed(2)+' s',R,H-4); }
+    function tick(ts){ raf=0; if(!run||!vis||document.hidden){last=0;return;} if(last) t+=Math.min(.06,(ts-last)/1000); last=ts; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&run&&vis&&!document.hidden) raf=requestAnimationFrame(tick); }
+    sp.oninput=function(){document.getElementById('m01-fps-sp-o').textContent=String(sp.value).replace('.',',');draw();};
+    function seg(id,attr,set){ root.querySelectorAll('#'+id+' button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#'+id+' button').forEach(function(x){x.classList.toggle('on',x===b);}); set(+b.dataset[attr]); draw(); }; }); }
+    seg('m01-fps-mode','m',function(v){mode=v;}); seg('m01-fps-mb','b',function(v){mb=v;});
+    var pb=root.querySelector('[data-act=play]'); function pl(){pb.textContent=run?'⏸ Пауза':'▶ Пуск';}
+    pb.onclick=function(){run=!run;pl();last=0;kick();};
+    root.querySelector('[data-act=reset]').onclick=function(){t=0;sp.value=.8;sp.oninput();};
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root); else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    pl(); rs(); kick();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Быстрая проверка: восприятие и FPS"><script type="application/json">
+  [{"s":"По современной психологии, главная причина иллюзии движения — только инерция зрения сетчатки.","a":false,"e":"Инерция зрения помогает скрыть мерцание, но движение «достраивает» мозг (фи-феномен, бета-движение)."},
+   {"s":"Фи-феномен описал в 1912 году Макс Вертгеймер.","a":true,"e":"Немецкий психолог Max Wertheimer — один из основателей гештальт-психологии."},
+   {"s":"Стандарт телевидения PAL, используемый в Узбекистане, — 29,97 fps.","a":false,"e":"PAL — 25 fps (соответствует электросети 50 Гц). 29,97 fps — NTSC (США, Япония)."},
+   {"s":"Примерно с 10–12 кадров в секунду мозг начинает воспринимать последовательность как движение.","a":true,"e":"При 24 fps движение выглядит плавным — поэтому стандарт кино — 24."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="Animatsiya tarixi" data-sub="1.2-mavzu">
+  <h2>История анимации: от оптических игрушек до компьютерной графики</h2>
+  <p class="lead-p">История анимации — это история способов «обмануть мозг»: сначала игрушки, которые вращали рукой, потом киноплёнка, наконец, алгоритмы.</p>
+
+  <h3>Эпоха оптических игрушек (XIX век)</h3>
+  <p>Первые устройства анимации появились как <strong>научные игрушки</strong>. <strong>Таумотроп</strong>, получивший популярность в Англии в <b>1825 году</b>, — диск с разными рисунками на двух сторонах (например, клетка и птица); при быстром вращении на нитке оба рисунка сливаются в одно изображение. В <b>1832 году</b> бельгийский физик <strong>Жозеф Плато (Joseph Plateau)</strong> создал <strong>фенакистоскоп</strong>: последовательные рисунки на диске с прорезями «двигаются», если смотреть на них через зеркало. В <b>1834 году</b> англичанин <strong>Уильям Хорнер</strong> предложил цилиндрический <strong>зоотроп</strong>, который могли смотреть сразу несколько человек.</p>
+  <p>В <b>1877 году</b> француз <strong>Эмиль Рейно (Émile Reynaud)</strong> изобрёл <strong>праксиноскоп</strong>, где вместо прорезей использовались зеркала, а затем на его основе построил <strong>«Оптический театр» (Théâtre Optique)</strong> и в <b>1892 году</b> в Париже показал первые анимационные представления, спроецированные на экран. Это произошло за <b>три года до</b> рождения кинематографа (<b>1895 год</b>, братья Люмьер).</p>
+
+  <figure class="fig" id="m01-fig-toys">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Таумотроп, фенакистоскоп, зоотроп и праксиноскоп">
+      <defs>
+        <linearGradient id="m01-wood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D9A86C"/><stop offset="1" stop-color="#A8743F"/></linearGradient>
+        <linearGradient id="m01-drum" x1="0" x2="1"><stop offset="0" stop-color="#5B3A22"/><stop offset=".5" stop-color="#8A5A34"/><stop offset="1" stop-color="#5B3A22"/></linearGradient>
+      </defs>
+      <!-- Taumatrop -->
+      <g transform="translate(100,135)">
+        <line x1="-78" y1="0" x2="-52" y2="0" stroke="#A8743F" stroke-width="3"/><line x1="52" y1="0" x2="78" y2="0" stroke="#A8743F" stroke-width="3"/>
+        <g class="toy disc">
+          <circle r="52" fill="#F3E3C6" stroke="#8A5A34" stroke-width="4"/>
+          <g class="flip-a"><path d="M-22 6 q10 -18 26 -8 q10 -10 16 0 l-6 4 q-4 12 -20 12 q-12 0 -16 -8z" fill="#E0703A"/><circle cx="16" cy="-6" r="2" fill="#222"/></g>
+          <g class="flip-b" stroke="#6B4423" stroke-width="3" fill="none"><path d="M-30 30 v-44 q30 -30 60 0 v44 z"/><path d="M-15 30 v-50 M0 30 v-56 M15 30 v-50"/></g>
+        </g>
+      </g>
+      <!-- Fenakistiskop -->
+      <g transform="translate(300,135)">
+        <rect x="-5" y="60" width="10" height="70" fill="#8A5A34"/>
+        <g class="toy spin">
+          <circle r="70" fill="#F3E3C6" stroke="#8A5A34" stroke-width="4"/>
+          <g fill="#C8553D">
+            <circle cx="0" cy="-46" r="8"/><circle cx="32.5" cy="-32.5" r="8" transform="translate(0,4)"/><circle cx="46" cy="0" r="8" transform="translate(0,7)"/><circle cx="32.5" cy="32.5" r="8"/>
+            <circle cx="0" cy="46" r="8" transform="translate(0,-4)"/><circle cx="-32.5" cy="32.5" r="8" transform="translate(0,-7)"/><circle cx="-46" cy="0" r="8"/><circle cx="-32.5" cy="-32.5" r="8" transform="translate(0,4)"/>
+          </g>
+          <g fill="#6B4423"><rect x="-3" y="-69" width="6" height="12"/><rect x="-3" y="57" width="6" height="12"/><rect x="57" y="-3" width="12" height="6"/><rect x="-69" y="-3" width="12" height="6"/>
+            <rect x="-3" y="-69" width="6" height="12" transform="rotate(45)"/><rect x="-3" y="-69" width="6" height="12" transform="rotate(135)"/><rect x="-3" y="-69" width="6" height="12" transform="rotate(225)"/><rect x="-3" y="-69" width="6" height="12" transform="rotate(315)"/></g>
+          <circle r="7" fill="#6B4423"/>
+        </g>
+      </g>
+      <!-- Zoetrop -->
+      <g transform="translate(500,90)">
+        <ellipse cx="0" cy="0" rx="72" ry="18" fill="#3A2414"/>
+        <svg x="-72" y="0" width="144" height="90" viewBox="0 0 144 90" overflow="hidden">
+          <rect width="144" height="90" fill="url(#m01-drum)"/>
+          <g class="slits" fill="#1E120A"><rect x="4" y="6" width="5" height="30"/><rect x="24" y="6" width="5" height="30"/><rect x="44" y="6" width="5" height="30"/><rect x="64" y="6" width="5" height="30"/><rect x="84" y="6" width="5" height="30"/><rect x="104" y="6" width="5" height="30"/><rect x="124" y="6" width="5" height="30"/><rect x="144" y="6" width="5" height="30"/><rect x="164" y="6" width="5" height="30"/></g>
+          <g class="slits" fill="#C8553D"><circle cx="14" cy="64" r="5"/><circle cx="34" cy="58" r="5"/><circle cx="54" cy="54" r="5"/><circle cx="74" cy="58" r="5"/><circle cx="94" cy="66" r="5"/><circle cx="114" cy="58" r="5"/><circle cx="134" cy="54" r="5"/><circle cx="154" cy="58" r="5"/><circle cx="174" cy="66" r="5"/></g>
+        </svg>
+        <ellipse cx="0" cy="90" rx="72" ry="18" fill="#7A4E2C"/>
+        <rect x="-5" y="104" width="10" height="44" fill="#8A5A34"/><ellipse cx="0" cy="152" rx="40" ry="9" fill="#6B4423"/>
+      </g>
+      <!-- Praksinoskop -->
+      <g transform="translate(700,150)">
+        <ellipse cx="0" cy="34" rx="76" ry="20" fill="#7A4E2C"/>
+        <rect x="-76" y="-8" width="152" height="42" fill="url(#m01-wood)"/>
+        <ellipse cx="0" cy="-8" rx="76" ry="20" fill="#F3E3C6" stroke="#8A5A34" stroke-width="3"/>
+        <g><path d="M-30 -14 L-30 -56 L0 -64 L30 -56 L30 -14 L0 -6 Z" fill="#BFD7E6" stroke="#5D7F94" stroke-width="1.5"/><path d="M0 -64 V-6 M-15 -60 V-10 M15 -60 V-10" stroke="#5D7F94" stroke-width="1.2"/>
+          <circle class="toy bob" cx="-7" cy="-26" r="6" fill="#C8553D"/></g>
+        <rect x="-5" y="50" width="10" height="34" fill="#8A5A34"/><ellipse cx="0" cy="86" rx="40" ry="9" fill="#6B4423"/>
+      </g>
+      <g font-size="16" text-anchor="middle" font-weight="700">
+        <text x="100" y="262" class="svg-text">Таумотроп</text><text x="100" y="282" class="svg-muted" font-weight="400">1825</text>
+        <text x="300" y="292" class="svg-text">Фенакистоскоп</text><text x="300" y="312" class="svg-muted" font-weight="400">1832 · Ж. Плато</text>
+        <text x="500" y="292" class="svg-text">Зоотроп</text><text x="500" y="312" class="svg-muted" font-weight="400">1834 · У. Хорнер</text>
+        <text x="700" y="292" class="svg-text">Праксиноскоп</text><text x="700" y="312" class="svg-muted" font-weight="400">1877 · Э. Рейно</text>
+      </g>
+    </svg>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" type="button" id="m01-fig-toys-btn">▶ Пуск — вращать игрушки</button></div>
+    <figcaption><b>Рис. 1.1.</b> Первые оптические устройства анимации: таумотроп, фенакистоскоп, зоотроп и праксиноскоп</figcaption>
+  </figure>
+  <script>
+  (function(){ var f=document.getElementById('m01-fig-toys'), b=document.getElementById('m01-fig-toys-btn');
+    b.onclick=function(){ var on=f.classList.toggle('play'); b.textContent=on?'⏸ Остановить':'▶ Пуск — вращать игрушки'; }; })();
+  </script>
+
+  <div class="widget" id="m01-zoe">
+    <div class="w-head"><span class="w-badge">Симулятор</span><span class="w-title">Фенакистоскоп / зоотроп: зачем нужна прорезь?</span></div>
+    <p class="w-desc">Диск вращается, на нём нарисован один цикл (12 рисунков). Сначала посмотрите <b>без прорезей</b> — рисунки просто сливаются в размытый поток. Затем включите <b>прорези</b>: глаз видит каждый рисунок лишь на миг (стробоскопический эффект), и в «окне просмотра» вверху рисунок <b>оживает на месте</b>. Измените число прорезей на «+1» — вся анимация начнёт медленно «уплывать».</p>
+    <div class="demo">
+      <div class="stage"><canvas class="m01-cv" id="m01-zoe-cv" aria-label="Симуляция вращающегося диска"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Скорость вращения <output id="m01-zoe-sp-o">0,8 об/с</output></label><input id="m01-zoe-sp" type="range" min="0.1" max="2" step="0.05" value="0.8"></div>
+        <div class="m01-bar">
+          <div class="seg" id="m01-zoe-sl"><button type="button" data-s="0">Без прорезей</button><button type="button" class="on" data-s="12">Прорезей = 12</button><button type="button" data-s="13">Прорезей = 13</button><button type="button" data-s="11">Прорезей = 11</button></div>
+          <div class="seg" id="m01-zoe-pic"><button type="button" class="on" data-p="0">Мяч</button><button type="button" data-p="1">Птица</button></div>
+          <button class="btn sm" type="button" data-act="play">⏸ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Заново</button>
+        </div>
+        <div class="m01-read" id="m01-zoe-read">—</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('m01-zoe'), cv=document.getElementById('m01-zoe-cv'), ctx=cv.getContext('2d'), sp=document.getElementById('m01-zoe-sp'), read=document.getElementById('m01-zoe-read');
+    var N=12, S=12, pic=0, W=0,H=0, ang=0, last=0, raf=0, vis=false, run=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth||600;H=Math.max(260,Math.min(360,W*.62));cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function pose(i,s){ // i: 0..N-1, s: shkala
+      var p=i/N;
+      if(pic===0){ var h=Math.abs(Math.sin(Math.PI*p)), sy=1, sx=1; if(h<.15){sy=.6+.4*h/.15;sx=1/sy;} else if(h<.7){sy=1.18;sx=1/sy;}
+        var rr=8*s; ctx.fillStyle='#C8553D'; ctx.beginPath(); ctx.ellipse(0,-h*30*s+(1-sy)*rr,rr*sx,rr*sy,0,0,7); ctx.fill();
+        ctx.strokeStyle='#6B4423'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-12*s,rr+1); ctx.lineTo(12*s,rr+1); ctx.stroke(); }
+      else { s*=.6; var w=Math.sin(2*Math.PI*p); ctx.strokeStyle='#2B4C7E'; ctx.lineWidth=2.4*s; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(-14*s,-w*12*s); ctx.quadraticCurveTo(-7*s,-w*4*s-4*s,0,0); ctx.quadraticCurveTo(7*s,-w*4*s-4*s,14*s,-w*12*s); ctx.stroke();
+        ctx.fillStyle='#2B4C7E'; ctx.beginPath(); ctx.arc(0,1*s,2.6*s,0,7); ctx.fill(); } }
+    function draw(){ if(!W) return; var cx=W/2, R=Math.min(W*.42,H*.44), cy=H/2+8, tx=css('--text'), mu=css('--muted'), a=css('--accent')||'#2DD4BF';
+      ctx.clearRect(0,0,W,H);
+      var shown=ang, dark=false;
+      if(S>0){ var step=2*Math.PI/S; shown=Math.floor(ang/step)*step; }
+      // disk
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(shown);
+      if(S===0){ var spd=+sp.value; ctx.filter='blur('+Math.min(6,spd*3).toFixed(1)+'px)'; }
+      ctx.fillStyle='#F3E3C6'; ctx.beginPath(); ctx.arc(0,0,R,0,7); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle='#8A5A34'; ctx.stroke();
+      for(var i=0;i<N;i++){ ctx.save(); ctx.rotate(i*2*Math.PI/N); ctx.translate(0,-R*.68); pose(i,R/75); ctx.restore(); }
+      ctx.filter='none';
+      if(S>0){ ctx.fillStyle='#4A2E1A'; for(var k=0;k<S;k++){ ctx.save(); ctx.rotate(k*2*Math.PI/S); ctx.fillRect(-3,-R,6,R*.14); ctx.restore(); } }
+      ctx.fillStyle='#6B4423'; ctx.beginPath(); ctx.arc(0,0,R*.07,0,7); ctx.fill(); ctx.restore();
+      // ko'rish oynasi
+      var bw=R*.42, bh=R*.42; ctx.lineWidth=3; ctx.strokeStyle=a; ctx.setLineDash([6,5]); ctx.strokeRect(cx-bw/2,cy-R*.68-bh/2-4,bw,bh); ctx.setLineDash([]);
+      ctx.fillStyle=a; ctx.font='700 13px Segoe UI, sans-serif'; ctx.textAlign='center'; ctx.fillText('👁 окно просмотра',cx,cy-R*.68-bh/2-12);
+      var spd=+sp.value, fr=S>0?spd*S:0;
+      read.innerHTML=S===0?'<b>Прорезей нет:</b> глаз видит рисунки в непрерывном движении — всё сливается в размытый поток. Иллюзии движения нет.':
+        '<span class="m01-pill">'+fr.toFixed(1).replace('.',',')+' кадр/с</span> ='+spd.toFixed(2).replace('.',',')+' об/с ×'+S+' прорезей.'+(S===N?(fr<10?'<b>Слишком мало</b> — движение рваное, фи-феномен слабый.':fr<16?'Движение есть, но «дрожит».':'<b>Плавное движение!</b> Рисунок оживает на месте.'):(S>N?'Прорезей <b>больше</b>, чем рисунков: при каждой вспышке диск поворачивается чуть <b>меньше</b> — анимация медленно уплывает в обратную сторону.':'Прорезей <b>меньше</b>, чем рисунков: при каждой вспышке диск поворачивается чуть <b>больше</b> — анимация уплывает в сторону вращения.')); }
+    function tick(ts){ raf=0; if(!run||!vis||document.hidden){last=0;return;} if(last) ang+=Math.min(.05,(ts-last)/1000)*(+sp.value)*2*Math.PI; last=ts; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&run&&vis&&!document.hidden) raf=requestAnimationFrame(tick); }
+    sp.oninput=function(){document.getElementById('m01-zoe-sp-o').textContent=String((+sp.value).toFixed(2)).replace('.',',')+' об/с';draw();};
+    function seg(id,attr,set){ root.querySelectorAll('#'+id+' button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#'+id+' button').forEach(function(x){x.classList.toggle('on',x===b);}); set(+b.dataset[attr]); draw(); }; }); }
+    seg('m01-zoe-sl','s',function(v){S=v;}); seg('m01-zoe-pic','p',function(v){pic=v;});
+    var pb=root.querySelector('[data-act=play]'); function pl(){pb.textContent=run?'⏸ Пауза':'▶ Пуск';}
+    pb.onclick=function(){run=!run;pl();last=0;kick();};
+    root.querySelector('[data-act=reset]').onclick=function(){ang=0;sp.value=.8;sp.oninput();};
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root); else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    pl(); rs(); sp.oninput(); kick();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Дополнительная информация: стробоскоп и эффект «колеса телеги»</span><p>Прорезь — это механический «затвор»: он показывает глазу каждый рисунок на короткий миг и скрывает промежуточное смещение. Точно так же работают затвор современной кинокамеры и обтюратор проектора. Если частота прорезей и расположение рисунков немного не совпадают, вращающееся колесо в кино выглядит так, будто <b>крутится в обратную сторону</b> (<i>wagon-wheel effect</i>) — режим «Прорезей = 13» в этой демонстрации показывает именно это явление. В цифровой графике оно называется <b>временным алиасингом</b>.</p></div>
+
+  <h3>Становление кинематографической анимации (первая половина XX века)</h3>
+  <div class="timeline">
+    <div class="tl"><span class="yr">1906</span><h4>«Забавные фазы смешных лиц» (Дж. С. Блэктон)</h4><p><i>Дополнительно:</i> американец Дж. Стюарт Блэктон (J. Stuart Blackton) снимал рисунки на меловой доске покадрово — один из первых известных примеров покадровой съёмки.</p></div>
+    <div class="tl"><span class="yr">1908</span><h4>«Фантасмагория» (Fantasmagorie) — Эмиль Коль</h4><p>Фильм, созданный французом Эмилем Колем (Émile Cohl), — один из первых полностью нарисованных вручную анимационных фильмов.</p></div>
+    <div class="tl"><span class="yr">1914</span><h4>«Динозавр Герти» — Уинзор Маккей</h4><p>Американец Уинзор Маккей (Winsor McCay) наделил персонажа <b>характером и чувствами</b> — начало анимации персонажей.</p></div>
+    <div class="tl"><span class="yr">1915</span><h4>Технология целлулоида (cel) — Эрл Хёрд</h4><p>Эрл Хёрд (Earl Hurd) запатентовал способ использования прозрачных целлулоидных плёнок: фон рисуется один раз, а движущийся персонаж — на отдельных прозрачных листах. Эта идея — <b>разделение изображения на независимые слои</b> — стала основным принципом сегодняшнего After Effects. <i>Дополнительно:</i> в том же году Макс Флейшер запатентовал ротоскоп (покадровая обводка реального видео).</p></div>
+    <div class="tl"><span class="yr">1926</span><h4>«Приключения принца Ахмеда» — Лотте Райнигер</h4><p><i>Дополнительно:</i> силуэтная анимация немецкой художницы Лотте Райнигер (Lotte Reiniger) считается старейшим из сохранившихся полнометражных анимационных фильмов. Сюжет взят из сказок «Тысячи и одной ночи».</p></div>
+    <div class="tl"><span class="yr">1928</span><h4>«Пароходик Вилли» — Уолт Дисней</h4><p>Анимационный фильм, синхронизированный со звуком; слава Микки Мауса началась с этого фильма.</p></div>
+    <div class="tl"><span class="yr">1937</span><h4>«Белоснежка и семь гномов»</h4><p>Первый полнометражный цветной анимационный фильм студии Disney. Методы работы, выработанные на Disney, в том числе правила, позже названные «12 принципами анимации», стали основой для анимационных школ всего мира.</p></div>
+  </div>
+
+  <h3>Эпоха компьютерной анимации</h3>
+  <p>История компьютерной графики начинается с системы <strong>Sketchpad</strong>, созданной <strong>Айвеном Сазерлендом (Ivan Sutherland)</strong> в <b>1963 году</b>, — первой интерактивной графической программы, позволявшей рисовать на экране световым пером. В 1960–1970-х годах первые компьютерные анимации создавались в <b>Bell Labs</b>, <b>Университете Юты</b> и других центрах. В <b>1982 году</b> компьютерная графика широко применялась в фильме «Трон», а в <b>1995 году</b> студия Pixar выпустила первый полнометражный фильм, целиком созданный на компьютере, — <strong>«История игрушек» (Toy Story)</strong>.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1972</div><h4>«Компьютерно-анимированная рука»</h4><p>Короткометражный фильм, созданный Эдом Кэтмаллом и Фредом Парком в Университете Юты, — один из первых примеров анимации 3D-полигональной модели. Кэтмалл позже стал одним из основателей Pixar.</p></div>
+    <div class="feature"><div class="ic">1986</div><h4>«Luxo Jr.» (Pixar)</h4><p>Короткометражка о двух настольных лампах: доказала, что и в компьютерной анимации <b>12 классических принципов</b> (squash, anticipation, timing) дают персонажу «душу». Лампа сегодня — в логотипе Pixar.</p></div>
+    <div class="feature"><div class="ic">1991–93</div><h4>«Терминатор 2», «Парк Юрского периода»</h4><p>Добавление фотореалистичных компьютерных персонажей в обычный кадр (compositing) — поворотный момент для индустрии визуальных эффектов.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Таблица 1.2. Важные этапы в истории анимации</div>
+  <table><thead><tr><th>Год</th><th>Событие</th><th>Значение</th></tr></thead><tbody>
+   <tr><td>1825</td><td>Таумотроп</td><td>Продемонстрировано слияние двух изображений в глазу</td></tr>
+   <tr><td>1832</td><td>Фенакистоскоп (Ж. Плато)</td><td>Первое настоящее устройство иллюзии движения</td></tr>
+   <tr><td>1892</td><td>Оптический театр (Э. Рейно)</td><td>Массовый показ анимации на экране</td></tr>
+   <tr><td>1908</td><td>«Фантасмагория» (Э. Коль)</td><td>Один из первых рисованных анимационных фильмов</td></tr>
+   <tr><td>1915</td><td>Технология целлулоида (cel)</td><td>Идея разделения изображения на слои</td></tr>
+   <tr><td>1937</td><td>«Белоснежка и семь гномов»</td><td>Первый полнометражный цветной анимационный фильм</td></tr>
+   <tr><td>1963</td><td>Sketchpad (А. Сазерленд)</td><td>Начало интерактивной компьютерной графики</td></tr>
+   <tr><td>1993</td><td>After Effects 1.0 (CoSA)</td><td>Слоистая композиция и анимация на компьютере</td></tr>
+   <tr><td>1995</td><td>«История игрушек» (Pixar)</td><td>Первый фильм, целиком созданный на компьютере</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Цитата</span><p>«Анимация — это не искусство движущихся рисунков, а искусство <b>нарисованных движений</b>.» — <b>Норман Макларен (Norman McLaren)</b>, канадский аниматор.</p><p style="color:var(--text-2);font-size:.93rem">То есть важен не рисунок в каждом кадре, а <b>разница между</b> кадрами — эта мысль — философская основа понятия spacing в следующей лекции.</p></div>
+
+  <div class="w-quiz" data-title="Быстрая проверка: история"><script type="application/json">
+  [{"q":"Какое устройство использовало <b>зеркала</b> вместо прорезей?","o":["Праксиноскоп (Э. Рейно, 1877)","Зоотроп (У. Хорнер, 1834)","Фенакистоскоп (Ж. Плато, 1832)","Таумотроп (1825)"],"a":0,"e":"Зеркальный барабан Рейно показывал изображение ярче и с меньшим затемнением; позже на его основе был построен Оптический театр."},
+   {"q":"Каково историческое происхождение идеи слоёв в сегодняшнем After Effects?","o":["Технология целлулоида (cel) Эрла Хёрда","Taumatrop","Световое перо Sketchpad","Rotoskop"],"a":0,"e":"Фон отдельно, персонаж на отдельном прозрачном листе — это и есть слоистая композиция."},
+   {"q":"За сколько лет до кинематографа был показан Оптический театр Эмиля Рейно?","o":["3 года (1892 и 1895)","10 лет","1 год","После кино"],"a":0,"e":"1892 год, Париж; сеанс братьев Люмьер — 1895 год."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="Turlari va sohalari" data-sub="1.3-mavzu">
+  <h2>Виды и области применения компьютерной анимации</h2>
+  <p>Компьютерную анимацию можно классифицировать по разным критериям. Важнейшие из них — <strong>пространственная размерность</strong> (2D или 3D), <strong>способ создания</strong> (покадровый, keyframe, процедурный, на основе данных) и <strong>назначение</strong>.</p>
+
+  <h3>По пространственной размерности</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">2D</div><h4>Двумерная анимация</h4><p>Выполняется на плоскости: объекты движутся по осям <b>X и Y</b>, а иллюзия глубины создаётся масштабом, перспективой и порядком слоёв.</p></div>
+    <div class="feature"><div class="ic">2,5D</div><h4>Два с половиной измерения</h4><p>After Effects — в основном среда 2D и 2,5D: в ней <b>плоские слои размещаются в 3D-пространстве</b> и снимаются камерой (параллакс, эффект «картонного театра»).</p></div>
+    <div class="feature"><div class="ic">3D</div><h4>Трёхмерная анимация</h4><p>Объекты размещаются в виртуальном пространстве, имеющем и <b>ось Z</b>; их можно рассматривать через камеру под любым углом, освещать и отбрасывать тени (Blender, Maya, Cinema 4D, 3ds Max).</p></div>
+  </div>
+
+  <h3>По способу создания</h3>
+  <ol class="num-list">
+    <li><b>Покадровая (frame-by-frame)</b> — каждый кадр рисуется отдельно; требует больше всего труда, но даёт полную свободу. <span style="color:var(--text-2)">(Современные средства: Toon Boom Harmony, Adobe Animate, TVPaint, Krita, OpenToonz.)</span></li>
+    <li><b>Keyframe (ключевые кадры)</b> — аниматор задаёт только основные состояния, а промежуточные кадры программа рассчитывает <b>интерполяцией</b>; основной метод After Effects.</li>
+    <li><b>Процедурная</b> — движение создаётся автоматически по формулам, выражениям (expressions) или алгоритмам (например, случайное дрожание <code>wiggle()</code>, частицы).</li>
+    <li><b>Физическая симуляция</b> — движение рассчитывается по физическим законам: тяжесть, трение, столкновения.</li>
+    <li><b>Motion capture</b> — движения реального актёра записываются датчиками или камерами и переносятся на цифрового персонажа.</li>
+    <li><b>На основе данных (data-driven)</b> — движение строится по значениям внешних данных (таблицы, JSON-файла).</li>
+  </ol>
+
+  <div class="widget" id="m01-methods">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Одна задача — четыре способа</span></div>
+    <p class="w-desc">Задача: заставить мяч перепрыгнуть слева направо. Выберите способ и прочитайте пояснение ниже: «что делает аниматор / что делает компьютер». В режиме ключевых кадров <b>двигайте ключевые точки мышью</b> — программа пересчитывает промежуточные кадры.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="m01-cv" id="m01-methods-cv" aria-label="Сравнение способов создания анимации"></canvas></div>
+      <div class="controls">
+        <div class="m01-bar"><div class="seg" id="m01-methods-seg"><button type="button" class="on" data-m="0">Покадровая</button><button type="button" data-m="1">Ключевые кадры</button><button type="button" data-m="2">Процедурная</button><button type="button" data-m="3">Физическая симуляция</button></div>
+          <button class="btn sm" type="button" data-act="play">⏸ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Заново</button></div>
+        <div class="m01-read" id="m01-methods-read">—</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('m01-methods'), cv=document.getElementById('m01-methods-cv'), ctx=cv.getContext('2d'), read=document.getElementById('m01-methods-read');
+    var M=0, W=0,H=0, t=0, last=0, raf=0, vis=false, run=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches), drag=-1;
+    var keys=[[.08,.85],[.3,.2],[.5,.85],[.7,.35],[.92,.85]];
+    var sim={x:.06,y:.2,vx:.22,vy:0};
+    var TXT=['<b>Покадровая:</b> аниматор рисует <b>каждый</b> из 24 рисунков сам (серые следы — нарисованные рисунки). Полная свобода, но больше всего труда. На экране рисунки меняются с частотой 12 fps («на двойках»).',
+      '<b>Ключевые кадры:</b> аниматор ставит только <b>5 ключевых положений</b> (ромбики), остальное компьютер интерполирует. Двигайте ромбики — траектория пересчитывается сразу. Основной метод After Effects.',
+      '<b>Процедурная:</b> ни ключей, ни рисунков — только формула: <code>y = |sin(ωt)|·A·e<sup>−kt</sup></code>. Измените параметр — изменится всё движение (в After Effects — expressions).',
+      '<b>Физическая симуляция:</b> аниматор задаёт только начальную скорость, силу тяжести <i>g</i> и упругость; в каждом кадре скорость и положение рассчитываются по закону: <code>v += g·Δt; y += v·Δt</code>, а при ударе о землю <code>v = −e·v</code>.'];
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth||600;H=Math.max(220,Math.min(300,W*.45));cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function cat(p0,p1,p2,p3,u){var u2=u*u,u3=u2*u;return .5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u2+(-p0+3*p1-3*p2+p3)*u3);}
+    function keyAt(u){ var n=keys.length-1, f=Math.min(n-1e-6,Math.max(0,u*n)), i=Math.floor(f), l=f-i; function g(j){return keys[Math.max(0,Math.min(n,j))];}
+      return [cat(g(i-1)[0],g(i)[0],g(i+1)[0],g(i+2)[0],l),cat(g(i-1)[1],g(i)[1],g(i+1)[1],g(i+2)[1],l)]; }
+    function hand(u){ var x=.08+.84*u, b=Math.abs(Math.sin(u*Math.PI*2)); return [x+.004*Math.sin(u*90), .85-.65*b*(1-u*.4)]; }
+    function proc(u){ var x=.08+.84*u; return [x,.85-.65*Math.abs(Math.sin(u*Math.PI*3.2))*Math.exp(-1.6*u)]; }
+    function P(p){return [p[0]*W,p[1]*H];}
+    function ball(p,r,col,a){ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1]-r,r,0,7);ctx.fill();ctx.globalAlpha=1;}
+    function draw(){ if(!W) return; var a=css('--accent')||'#2DD4BF', tx=css('--text'), mu=css('--muted'), ln=css('--line-2'); var r=Math.max(9,W*.018), u=(t%3)/3;
+      ctx.clearRect(0,0,W,H); ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(10,.85*H+1); ctx.lineTo(W-10,.85*H+1); ctx.stroke();
+      if(M===0){ for(var i=0;i<24;i++) ball(P(hand(i/23)),r,mu,.25); var q=Math.floor(u*12)/12; ball(P(hand(q)),r,a,1);
+        ctx.fillStyle=mu;ctx.font='12px Segoe UI, sans-serif';ctx.textAlign='left';ctx.font='14px Segoe UI, sans-serif';ctx.fillText('рисунок №'+(Math.floor(u*12)*2+1)+' / 24',12,18); }
+      else if(M===1){ ctx.strokeStyle=mu;ctx.setLineDash([4,5]);ctx.lineWidth=1.5;ctx.beginPath(); for(var k=0;k<=80;k++){var pp=P(keyAt(k/80)); if(k) ctx.lineTo(pp[0],pp[1]-r); else ctx.moveTo(pp[0],pp[1]-r);} ctx.stroke(); ctx.setLineDash([]);
+        for(var j=0;j<=24;j++){var q2=P(keyAt(j/24)); ctx.fillStyle=mu; ctx.fillRect(q2[0]-1.5,q2[1]-r-1.5,3,3);}
+        ball(P(keyAt(u)),r,a,1);
+        keys.forEach(function(k,i){var pp=P(k); ctx.save(); ctx.translate(pp[0],pp[1]-r); ctx.rotate(Math.PI/4); ctx.fillStyle=i===drag?tx:'#FFC145'; ctx.strokeStyle='#5a4300'; ctx.lineWidth=1.5; ctx.fillRect(-7,-7,14,14); ctx.strokeRect(-7,-7,14,14); ctx.restore();}); }
+      else if(M===2){ ctx.strokeStyle=mu;ctx.lineWidth=1.5;ctx.beginPath(); for(var k2=0;k2<=120;k2++){var pq=P(proc(k2/120)); if(k2) ctx.lineTo(pq[0],pq[1]-r); else ctx.moveTo(pq[0],pq[1]-r);} ctx.stroke(); ball(P(proc(u)),r,a,1);
+        ctx.fillStyle=mu;ctx.font='13px Cascadia Code, Consolas, monospace';ctx.textAlign='left';ctx.fillText('y = |sin(ωt)|·A·e^(−kt)',12,20); }
+      else { ball([sim.x*W,sim.y*H],r,a,1); ctx.fillStyle=mu;ctx.font='13px Segoe UI, sans-serif';ctx.textAlign='left';ctx.fillText('v_y = '+sim.vy.toFixed(2)+'   g = 2,4   e = 0,72',12,20); }
+    }
+    function step(dt){ t+=dt; if(M===3){ sim.vy+=2.4*dt; sim.y+=sim.vy*dt; sim.x+=sim.vx*dt; if(sim.y>.85){sim.y=.85; sim.vy=-sim.vy*.72; if(Math.abs(sim.vy)<.12) sim.vy=0;} if(sim.x>.95){sim.x=.06;sim.y=.2;sim.vy=0;} } }
+    function tick(ts){ raf=0; if(!run||!vis||document.hidden){last=0;return;} if(last) step(Math.min(.05,(ts-last)/1000)); last=ts; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&run&&vis&&!document.hidden) raf=requestAnimationFrame(tick); }
+    root.querySelectorAll('#m01-methods-seg button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#m01-methods-seg button').forEach(function(x){x.classList.toggle('on',x===b);}); M=+b.dataset.m; read.innerHTML=TXT[M]; cv.style.touchAction=M===1?'none':'manipulation'; cv.style.cursor=M===1?'grab':'default'; draw(); }; });
+    function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+    cv.addEventListener('pointerdown',function(e){ if(M!==1) return; var p=pt(e), rr=Math.max(9,W*.018)/H, best=-1, bd=.0025; keys.forEach(function(k,i){var d=Math.pow((k[0]-p[0])*W/H,2)+Math.pow(k[1]-rr-p[1],2); if(d<bd){bd=d;best=i;}}); if(best>=0){drag=best; cv.setPointerCapture(e.pointerId); draw();} });
+    cv.addEventListener('pointermove',function(e){ if(drag<0) return; var p=pt(e), rr=Math.max(9,W*.018)/H; keys[drag][1]=Math.max(.1,Math.min(.85,p[1]+rr)); if(drag>0&&drag<keys.length-1) keys[drag][0]=Math.max(keys[drag-1][0]+.04,Math.min(keys[drag+1][0]-.04,p[0])); draw(); });
+    cv.addEventListener('pointerup',function(){drag=-1;draw();}); cv.addEventListener('pointercancel',function(){drag=-1;});
+    var pb=root.querySelector('[data-act=play]'); function pl(){pb.textContent=run?'⏸ Пауза':'▶ Пуск';}
+    pb.onclick=function(){run=!run;pl();last=0;kick();};
+    root.querySelector('[data-act=reset]').onclick=function(){t=0;keys=[[.08,.85],[.3,.2],[.5,.85],[.7,.35],[.92,.85]];sim={x:.06,y:.2,vx:.22,vy:0};draw();};
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root); else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    read.innerHTML=TXT[0]; pl(); rs(); kick();
+  })();
+  </script>
+
+  <h3>Области применения</h3>
+  <div class="table-wrap"><div class="cap">Таблица 1.3. Основные области применения компьютерной анимации</div>
+  <table><thead><tr><th>Область</th><th>Примеры применения</th><th>Типичные программы</th></tr></thead><tbody>
+   <tr><td><b>Кино и телевидение</b></td><td>Визуальные эффекты, титры, мультфильмы</td><td>After Effects, Nuke, Maya, Houdini</td></tr>
+   <tr><td><b>Реклама и брендинг</b></td><td>Анимация логотипов, ролики motion graphics</td><td>After Effects, Cinema 4D</td></tr>
+   <tr><td><b>Игровая индустрия</b></td><td>Движения персонажей, интерфейс, эффекты</td><td>Unity, Unreal Engine, Spine</td></tr>
+   <tr><td><b>Образование</b></td><td>Видеоуроки, визуализация процессов</td><td>After Effects, Animate, Vyond</td></tr>
+   <tr><td><b>Веб- и мобильные интерфейсы</b></td><td>Микроанимации, анимации Lottie</td><td>After Effects + Bodymovin, Figma</td></tr>
+   <tr><td><b>Наука и инженерия</b></td><td>Результаты симуляций, работа механизмов</td><td>Blender, MATLAB, ANSYS</td></tr>
+   <tr><td><b>Медицина</b></td><td>Анатомическая и хирургическая визуализация</td><td>Maya, Cinema 4D</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Современные средства</span><p>К списку из учебника можно добавить: <b>Blender</b> (бесплатный 3D-пакет с открытым кодом — моделирование, риггинг, 2D-анимация с Grease Pencil, рендер Cycles/EEVEE), <b>Rive</b> и <b>Lottie</b> (лёгкая векторная анимация для веб- и мобильных интерфейсов; Lottie — JSON-файл, экспортируется из After Effects через плагин Bodymovin), <b>Spline</b> (интерактивное 3D в браузере), <b>Toon Boom Harmony</b> (отраслевой стандарт для телесериалов и 2D-мультфильмов), <b>Adobe Character Animator</b> (кукольная анимация в реальном времени через веб-камеру). В последние годы в рабочий процесс аниматора входит и генеративный искусственный интеллект (текст в видео, автоматическая ротоскопия, <i>Roto Brush</i> в AE).</p></div>
+  <div class="callout info"><span class="ct">В узбекском контексте</span><p>Школа мультипликации в нашей стране сформировалась на киностудии «Узбекфильм»; сегодня многие студии Ташкента используют именно After Effects, Blender и Toon Boom для рекламы, оформления телеканалов (motion graphics) и обучающих мультфильмов. Навыки, которые вы получите, высоко востребованы и на местном рынке.</p></div>
+
+  <div class="w-tf" data-title="Быстрая проверка: виды"><script type="application/json">
+  [{"s":"В keyframe-анимации промежуточные кадры рассчитывает не аниматор, а программа с помощью интерполяции.","a":true,"e":"Аниматор задаёт только ключевые состояния — это основной метод After Effects."},
+   {"s":"After Effects — полноценная программа 3D-моделирования, в которой создаются полигональные модели, как в Maya.","a":false,"e":"After Effects — в основном среда 2D и 2,5D: плоские слои размещаются в 3D-пространстве и снимаются камерой."},
+   {"s":"Анимация, строящаяся по значениям таблицы или JSON-файла, называется анимацией на основе данных (data-driven).","a":true,"e":"Возможность использовать JSON-файлы добавлена начиная с AE CC 2018 (15.0)."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="12 tamoyil" data-sub="1.4-mavzu">
+  <h2>12 классических принципов анимации</h2>
+  <p>В <b>1981 году</b> заслуженные аниматоры студии Disney <strong>Фрэнк Томас (Frank Thomas)</strong> и <strong>Олли Джонстон (Ollie Johnston)</strong> издали книгу <strong>«Иллюзия жизни: диснеевская анимация» (The Illusion of Life: Disney Animation)</strong>. В ней были систематизированы 12 принципов анимации, применявшихся в студии с 1930-х годов. Хотя эти принципы разрабатывались для рисованной анимации, сегодня они полностью действуют и в компьютерной, 3D- и даже интерфейсной анимации.</p>
+  <div class="callout note"><span class="ct">Дополнительная информация</span><p>Томас и Джонстон входили в группу ведущих аниматоров Уолта Диснея, которую называли «девять стариков» (<i>Nine Old Men</i>). В 1987 году аниматор Pixar <b>Джон Лассетер (John Lasseter)</b> на конференции SIGGRAPH опубликовал статью «Принципы традиционной анимации, применённые к компьютерной 3D-анимации» и показал, что 12 принципов работают и в компьютерной анимации. Сегодня эти принципы лежат и в основе разделов «motion» в Google Material Design и руководствах Apple по интерфейсу.</p></div>
+
+  <div class="widget" id="m01-prin">
+    <div class="w-head"><span class="w-badge">Живая галерея</span><span class="w-title">12 принципов: «с» и «без»</span></div>
+    <p class="w-desc">Выберите номер принципа. Кнопкой внизу переключайте состояние, когда <b>принцип применён</b> и когда он <b>не применён</b> — почувствуйте разницу своими глазами. Чтобы смотреть медленно, уменьшите скорость.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="m01-cv" id="m01-prin-cv" aria-label="Живая демонстрация принципов анимации"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m01-prin-seg"></div>
+        <div class="m01-bar"><div class="seg" id="m01-prin-ab"><button type="button" class="on" data-a="1">С принципом</button><button type="button" data-a="0">Без принципа</button></div>
+          <button class="btn sm" type="button" data-act="play">⏸ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Заново</button></div>
+        <div class="ctrl"><label>Скорость воспроизведения <output id="m01-prin-sp-o">1×</output></label><input id="m01-prin-sp" type="range" min="0.15" max="1.5" step="0.05" value="1"></div>
+        <div class="m01-read" id="m01-prin-read">—</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('m01-prin'), cv=document.getElementById('m01-prin-cv'), ctx=cv.getContext('2d'), read=document.getElementById('m01-prin-read'), sp=document.getElementById('m01-prin-sp');
+    var P=0, A=1, W=0, H=0, S=1, t=0, last=0, raf=0, vis=false, run=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var spr={th:0,om:0,px:0,pv:0};
+    var D=[
+     ['Squash and stretch (сжатие и растяжение)','Объект меняет форму при ударе и ускорении, но <b>его объём сохраняется</b>.','Анимировать свойство Scale отдельно по X и Y.','С / без'],
+     ['Anticipation (подготовка)','Небольшое обратное движение перед основным — предупреждает зрителя.','Короткий ключевой кадр в обратном направлении перед основным ключевым кадром.','С / без'],
+     ['Staging (сценическая постановка)','Направление внимания зрителя на главную идею.','Композиция, камера, фокус и освещение.','С / без'],
+     ['Straight ahead и pose to pose','Рисование кадр за кадром (саморазвивающееся движение: огонь, вода) или работа по ключевым позам (планируемое движение).','Покадровое рисование или метод ключевых кадров.','Pose to pose / Straight ahead'],
+     ['Follow through и overlapping action','Продолжение движения частей после остановки, движение частей в разное время.','Сдвиг ключевых кадров, выражения Delay, автоматика Duik Bassel.','С / без'],
+     ['Slow in и slow out (плавный старт и финиш)','Ускорение в начале движения, замедление в конце. Точки — положения кадров при 12 fps: посмотрите на их плотность.','Easy Ease (<kbd>F9</kbd>), Graph Editor.','С / без'],
+     ['Arcs (дуги)','Естественное движение происходит по дуге (рука, голова, маятник).','Сделать motion path (траекторию движения) кривой Безье.','С / без'],
+     ['Secondary action (второстепенное действие)','Дополнительное действие, обогащающее основное движение (взмах руки, моргание); оно не должно заслонять основное.','Дополнительные слои, выражения.','С / без'],
+     ['Timing (тайминг)','Число кадров определяет вес и настроение движения: то же расстояние — за 8 кадров легко, за 30 кадров тяжело.','Расстояние между ключевыми кадрами.','Лёгкий (8 кадров) / Тяжёлый (30 кадров)'],
+     ['Exaggeration (преувеличение)','Показ движения сильнее естественного — чтобы на экране оно выглядело «правильным».','Увеличение значений, overshoot.','С / без'],
+     ['Solid drawing (объёмный рисунок)','Ощущение объёма, веса и равновесия формы: объект — не плоский «картон».','3D-слои, свет и тень.','С / без'],
+     ['Appeal (привлекательность)','Симпатичность персонажа или объекта для зрителя: чёткий силуэт, разнообразие пропорций, выразительные глаза.','Дизайн, цвет, характерное движение.','С / без']];
+    var seg=document.getElementById('m01-prin-seg');
+    D.forEach(function(d,i){ var b=document.createElement('button'); b.type='button'; b.textContent=i+1; b.title=d[0].replace(/<[^>]+>/g,''); if(!i) b.className='on'; b.onclick=function(){ P=i; seg.querySelectorAll('button').forEach(function(x,j){x.classList.toggle('on',j===i);}); reset(); }; seg.appendChild(b); });
+    var ab=root.querySelectorAll('#m01-prin-ab button');
+    function labels(){ var l=D[P][3].split(' / '); ab[0].textContent=l[0]==='Bilan'?'С принципом':l[0]; ab[1].textContent=l[1]==='siz'?'Tamoyilsiz':l[1]; }
+    ab.forEach(function(b){ b.onclick=function(){ ab.forEach(function(x){x.classList.toggle('on',x===b);}); A=+b.dataset.a; reset(); }; });
+    function info(){ read.innerHTML='<b>'+(P+1)+'. '+D[P][0]+'</b><br>'+D[P][1]+'<br><span class="m01-pill">В After Effects</span>'+D[P][2]; labels(); }
+    function reset(){ t=0; spr={th:0,om:0,px:0,pv:0}; info(); draw(); }
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth||600;S=W/600;H=300*S;cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d*S,0,0,d*S,0,0);draw();}
+    function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+    function back(x){var c=1.9;x=Math.max(0,Math.min(1,x));return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}
+    var AC,TX,MU,LN;
+    function ground(){ctx.strokeStyle=LN;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,262);ctx.lineTo(580,262);ctx.stroke();}
+    function blob(x,y,w,h,col,eyes,look){ // y = oyoq (pastki) nuqta
+      ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(x,y-h/2,w/2,h/2,0,0,7); ctx.fill();
+      if(eyes){ var ey=y-h*.62, lx=look||0; ctx.fillStyle='#fff'; [-1,1].forEach(function(s){ctx.beginPath();ctx.ellipse(x+s*w*.17+lx,ey,w*.11,eyes===2?h*.03:h*.13,0,0,7);ctx.fill();});
+        if(eyes!==2){ctx.fillStyle='#1b1b1b';[-1,1].forEach(function(s){ctx.beginPath();ctx.arc(x+s*w*.17+lx*1.6,ey+1,w*.05,0,7);ctx.fill();});} } }
+    function txt(s,x,y,al){ctx.fillStyle=MU;var fs=W<500?20:16;ctx.font=fs+'px Segoe UI, sans-serif';while(fs>9&&ctx.measureText(s).width>570){fs--;ctx.font=fs+'px Segoe UI, sans-serif';}ctx.textAlign=al||'center';ctx.fillText(s,x,y);}
+    function draw(){ if(!W) return; AC=css('--accent')||'#2DD4BF'; TX=css('--text'); MU=css('--muted'); LN=css('--line-2');
+      ctx.clearRect(0,0,600,300); var u;
+      switch(P){
+      case 0: ground(); u=(t%1.1)/1.1; var h=1-Math.pow(2*u-1,2), v=Math.abs(2*u-1), r=34, sy=1, sx=1;
+        if(A){ if(h<.06){sy=.58+.42*h/.06;} else sy=1+.32*Math.pow(v,2); sx=1/sy; }
+        var y=262-h*190; ctx.fillStyle='#E04848'; ctx.beginPath(); ctx.ellipse(300,y-r*sy,r*sx,r*sy,0,0,7); ctx.fill();
+        ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(300,266,r*(1.1-h*.5),5,0,0,7); ctx.fill();
+        txt('Scale: '+Math.round(sx*100)+'% × '+Math.round(sy*100)+'%   →   площадь ≈'+Math.round(sx*sy*100)+'%',300,26); break;
+      case 1: ground(); u=(t%2.4)/2.4; var cy=262, ch=90, cw=80, lk=0;
+        if(A){ if(u>.2&&u<.42){var k=sm((u-.2)/.22); ch=90-28*k; cw=80+16*k; lk=0;} else if(u>=.42&&u<.75){var k2=(u-.42)/.33; cy=262-200*(1-Math.pow(2*k2-1,2)); ch=90+(k2<.5?22:0); cw=80-(k2<.5?10:0);} else if(u>=.75&&u<.85){var k3=(u-.75)/.1; ch=90-22*Math.sin(Math.PI*k3); cw=80+14*Math.sin(Math.PI*k3);} }
+        else { if(u>=.42&&u<.75){var k4=(u-.42)/.33; cy=262-200*(1-Math.pow(2*k4-1,2));} }
+        blob(300,cy,cw,ch,AC,1,0); txt(A?'Сначала приседает → потом прыгает':'«Подпрыгивает» совсем без подготовки',300,26); break;
+      case 2: ground(); var xs=[90,180,300,420,510]; u=t;
+        if(A){ var g=ctx.createRadialGradient(300,170,10,300,170,190); g.addColorStop(0,'rgba(255,230,150,.28)'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,600,300); }
+        xs.forEach(function(x,i){ var main=i===2, hop=A?(main?Math.abs(Math.sin(u*3))*60:0):Math.abs(Math.sin(u*3+i*1.3))*60, c=main?AC:(A?'rgba(127,127,127,.35)':['#F28C28','#3B82F6','','#E04848','#A855F7'][i]);
+          blob(x,262-hop,main?78:58,main?92:66,c,main||!A?1:2,0); });
+        txt(A?'Движется только главный персонаж, он в центре и освещён':'Все двигаются одновременно — внимание рассеивается',300,26); break;
+      case 3: ground();
+        if(A){ var keyP=[-60,10,60]; u=(t%2)/2; var seg2=u<.5?0:1, l=sm((u%.5)/.5), ang=keyP[seg2]+(keyP[seg2+1]-keyP[seg2])*l;
+          for(var q=0;q<3;q++){ctx.save();ctx.translate(300,70);ctx.rotate(keyP[q]*Math.PI/180);ctx.strokeStyle='#FFC145';ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,150);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+          ctx.save();ctx.translate(300,70);ctx.rotate(ang*Math.PI/180);ctx.strokeStyle=AC;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,150);ctx.stroke();ctx.fillStyle=AC;ctx.beginPath();ctx.arc(0,150,18,0,7);ctx.fill();ctx.restore();
+          txt('Жёлтые — 3 заранее спланированные ключевые позы; промежуточные рассчитываются',300,26); }
+        else { var fr=Math.floor(t*12); for(var f=0;f<9;f++){ var sd=Math.sin(fr*12.9898+f*78.233)*43758.5453; sd=sd-Math.floor(sd); var sd2=Math.sin(fr*4.1+f*9.7)*999; sd2=sd2-Math.floor(sd2);
+            ctx.fillStyle=f<3?'#FFC145':(f<6?'#F28C28':'#E04848'); ctx.globalAlpha=.85; ctx.beginPath(); ctx.ellipse(300+(sd-.5)*70,262-20-f*20-sd2*18,30-f*2.6,26+sd2*8,0,0,7); ctx.fill(); }
+          ctx.globalAlpha=1; txt('Огонь рисуется кадр за кадром «вперёд» — каждый кадр вырастает из предыдущего',300,26); } break;
+      case 4: ground(); var px=spr.px; ctx.fillStyle=AC; ctx.fillRect(px-40,182,80,80);
+        var th=A?spr.th:0; ctx.strokeStyle=TX; ctx.lineWidth=5; ctx.lineCap='round'; var x0=px, y0=182; ctx.beginPath(); ctx.moveTo(x0,y0);
+        for(var s2=1;s2<=4;s2++){ var aa=th*s2*.55; x0+=Math.sin(aa)*22; y0-=Math.cos(aa)*22; ctx.lineTo(x0,y0);} ctx.stroke(); ctx.fillStyle='#FFC145'; ctx.beginPath(); ctx.arc(x0,y0,9,0,7); ctx.fill();
+        txt(A?'Коробка остановилась, а антенна по инерции продолжает качаться, пока колебания не затухнут':'Антенна «приварена» к коробке — застыла',300,26); break;
+      case 5: u=(t%2.2)/2.2; var k5=u<.8?u/.8:1, p5=A?sm(k5):k5; ctx.strokeStyle=LN; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(60,170); ctx.lineTo(540,170); ctx.stroke();
+        for(var i5=0;i5<=12;i5++){ var pp=A?sm(i5/12):i5/12; ctx.fillStyle=MU; ctx.beginPath(); ctx.arc(60+480*pp,200,4,0,7); ctx.fill(); }
+        ctx.fillStyle=AC; ctx.beginPath(); ctx.arc(60+480*p5,170,24,0,7); ctx.fill();
+        txt(A?'В начале и в конце точки плотные — ускорение и замедление':'Точки равномерны — механическое, роботизированное движение',300,26); txt('положения кадров (12)',300,232); break;
+      case 6: u=(t%2.4)/2.4; var k6=sm(u<.5?u*2:2-u*2), x6=100+400*k6, y6=A?240-160*Math.sin(Math.PI*k6):240;
+        ctx.strokeStyle=MU; ctx.setLineDash([5,6]); ctx.lineWidth=2; ctx.beginPath(); for(var j6=0;j6<=40;j6++){var kk=j6/40; var yy=A?240-160*Math.sin(Math.PI*kk):240; if(j6) ctx.lineTo(100+400*kk,yy); else ctx.moveTo(100,yy);} ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=AC; ctx.beginPath(); ctx.arc(x6,y6,22,0,7); ctx.fill(); txt(A?'По дуге — естественно, живо':'По прямой — механически, «как на конвейере»',300,26); break;
+      case 7: ground(); var bob=Math.abs(Math.sin(t*5))*10, sw=Math.sin(t*5)*.7; var bx=300, by=262-bob;
+        if(A){ ctx.strokeStyle=AC; ctx.lineWidth=8; ctx.lineCap='round'; [-1,1].forEach(function(s){ctx.beginPath();ctx.moveTo(bx+s*38,by-60);ctx.lineTo(bx+s*38+Math.sin(sw*s)*30*s,by-60+Math.cos(sw*s)*36);ctx.stroke();}); }
+        var blink=A&&(t%2.6)<.12; blob(bx,by,84,104,AC,blink?2:1,A?Math.sin(t*1.3)*4:0);
+        ctx.strokeStyle=MU; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(bx-14,by); ctx.lineTo(bx-14-sw*14,262); ctx.moveTo(bx+14,by); ctx.lineTo(bx+14+sw*14,262); ctx.stroke();
+        txt(A?'Основное: ходьба. Второстепенное: взмах руки, моргание, взгляд':'Только ходьба — персонаж будто «застыл»',300,26); break;
+      case 8: ground(); var dur=A?8/24:30/24, cyc=dur+1; u=t%cyc; var k8=Math.min(1,u/dur), p8=1-Math.pow(1-k8,A?2:3);
+        ctx.fillStyle=A?'#F2C14E':'#2E2E3A'; ctx.beginPath(); ctx.arc(100+380*p8,262-(A?22:38),A?22:38,0,7); ctx.fill();
+        if(!A){ctx.fillStyle='#555';[[-8,-10],[8,-12],[0,4]].forEach(function(o){ctx.beginPath();ctx.arc(100+380*p8+o[0],262-38+o[1],4,0,7);ctx.fill();});}
+        txt((A?'8 кадров (≈0,33 с) — теннисный мяч: лёгкий, проворный':'30 кадров (≈1,25 с) — шар для боулинга: тяжёлый, вялый')+' · расстояние одинаковое',300,26); break;
+      case 9: ground(); u=(t%2)/2; var sc=1, sqy=1, eye=1;
+        if(u>.25&&u<.7){ var k9=(u-.25)/.45; if(A){ sc=1+.55*Math.sin(Math.PI*Math.min(1,k9*1.6))*(k9<.62?1:Math.max(0,1-(k9-.62)/.38)); sqy=k9<.15?1-.3*k9/.15:1; eye=1.8; } else { sc=1+.08*Math.sin(Math.PI*k9); } }
+        blob(300,262,90*sc/Math.sqrt(sqy),100*sc*sqy,AC,1,0);
+        if(A&&u>.25&&u<.7){ctx.fillStyle='#FFC145';ctx.font='700 40px Segoe UI, sans-serif';ctx.textAlign='center';ctx.fillText('!',300,262-110*sc-10);}
+        txt(A?'«Удивление» преувеличено: увеличение, overshoot, знак':'Небольшая реакция, как в реальной жизни, — на экране почти незаметна',300,26); break;
+      case 10: var a10=t*1.1; if(A){ var c=Math.cos(a10), s10=Math.sin(a10), sz=70, V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(function(v){var x=v[0]*c+v[2]*s10, z=-v[0]*s10+v[2]*c, y=v[1]; var y2=y*Math.cos(.45)-z*Math.sin(.45), z2=y*Math.sin(.45)+z*Math.cos(.45); var f=4/(4+z2*.5); return [300+x*sz*f,150+y2*sz*f,z2];});
+          var F=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]], Ls=[.55,.95,.75,.45,.85,.65];
+          F.map(function(f,i){return {f:f,z:(V[f[0]][2]+V[f[1]][2]+V[f[2]][2]+V[f[3]][2])/4,l:Ls[i]};}).sort(function(a,b){return b.z-a.z;}).forEach(function(o){ ctx.fillStyle='hsl(172,60%,'+Math.round(o.l*55)+'%)'; ctx.beginPath(); o.f.forEach(function(k,i){var p=V[k]; if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]);}); ctx.closePath(); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.stroke(); });
+          ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(300,262,90,10,0,0,7); ctx.fill(); }
+        else { var w10=Math.abs(Math.cos(a10))*140+4; ctx.fillStyle=AC; ctx.fillRect(300-w10/2,80,w10,140); }
+        txt(A?'Объём, свет и тень, перспектива — объект «тяжёлый» и реальный':'Плоский квадрат просто сужается и расширяется — картонная карточка',300,26); break;
+      case 11: ground(); if(A){ var br=1+Math.sin(t*2.2)*.03, bl=(t%3)<.12; ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(300,264,70,8,0,0,7); ctx.fill();
+          ctx.fillStyle='#F28C28'; ctx.beginPath(); ctx.ellipse(300,262-62*br,72/br,64*br,0,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(300,262-150*br,52,0,7); ctx.fill();
+          ctx.fillStyle='#fff'; [-1,1].forEach(function(s){ctx.beginPath();ctx.ellipse(300+s*19,262-156*br,13,bl?2:18,0,0,7);ctx.fill();}); if(!bl){ctx.fillStyle='#1b1b1b';[-1,1].forEach(function(s){ctx.beginPath();ctx.arc(300+s*19+3,262-152*br,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(300+s*19+6,262-156*br,2.4,0,7);ctx.fill();ctx.fillStyle='#1b1b1b';});}
+          ctx.strokeStyle='#7a3a10'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(300,262-132*br,10,.2,Math.PI-.2); ctx.stroke(); ctx.fillStyle='#E04848'; ctx.beginPath(); ctx.moveTo(300-12,262-202*br); ctx.lineTo(300+6,262-232*br); ctx.lineTo(300+16,262-198*br); ctx.fill(); }
+        else { ctx.fillStyle='#888'; ctx.fillRect(250,82,100,180); ctx.fillStyle='#222'; ctx.fillRect(275,110,8,8); ctx.fillRect(317,110,8,8); ctx.fillRect(280,140,40,3); }
+        txt(A?'Чёткий силуэт, контраст большой головы и маленького тела, «живое» дыхание и моргание':'Одинаковые пропорции, глаза-точки, неподвижность — не привлекает внимания',300,26); break; }
+    }
+    function step(dt){ t+=dt; if(P===4){ var cyc=3.2, u=(t%cyc)/cyc, tgt; if(u<.35) tgt=150+300*sm(u/.35); else if(u<.5) tgt=450; else if(u<.85) tgt=450-300*sm((u-.5)/.35); else tgt=150;
+        var newv=(tgt-spr.px)/Math.max(dt,1e-4), acc=(newv-spr.pv)/Math.max(dt,1e-4); if(t<dt*2) acc=0; spr.px=tgt; spr.pv=newv;
+        var n=4; for(var i=0;i<n;i++){ var h=dt/n; var a=-90*spr.th-3.2*spr.om-acc*.0016; spr.om+=a*h; spr.th+=spr.om*h; } spr.th=Math.max(-1.2,Math.min(1.2,spr.th)); } }
+    function tick(ts){ raf=0; if(!run||!vis||document.hidden){last=0;return;} if(last) step(Math.min(.05,(ts-last)/1000)*(+sp.value)); last=ts; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&run&&vis&&!document.hidden) raf=requestAnimationFrame(tick); }
+    sp.oninput=function(){document.getElementById('m01-prin-sp-o').textContent=String((+sp.value).toFixed(2)).replace(/\.?0+$/,'').replace('.',',')+'×';};
+    var pb=root.querySelector('[data-act=play]'); function pl(){pb.textContent=run?'⏸ Пауза':'▶ Пуск';}
+    pb.onclick=function(){run=!run;pl();last=0;kick();};
+    root.querySelector('[data-act=reset]').onclick=function(){sp.value=1;sp.oninput();reset();};
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick();}).observe(root); else vis=true;
+    document.addEventListener('visibilitychange',kick);
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    spr.px=150; pl(); rs(); reset(); kick();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">Таблица 1.4. 12 классических принципов анимации и их выражение в After Effects</div>
+  <table><thead><tr><th>№</th><th>Принцип</th><th>Содержание</th><th>Реализация в After Effects</th></tr></thead><tbody>
+   <tr><td>1</td><td><b>Squash and stretch</b> (сжатие и растяжение)</td><td>Объект меняет форму при ударе и ускорении, объём сохраняется</td><td>Анимировать свойство Scale отдельно по X и Y</td></tr>
+   <tr><td>2</td><td><b>Anticipation</b> (подготовка)</td><td>Небольшое обратное движение перед основным</td><td>Короткий ключевой кадр в обратном направлении перед основным ключевым кадром</td></tr>
+   <tr><td>3</td><td><b>Staging</b> (сценическая постановка)</td><td>Направление внимания зрителя на главную идею</td><td>Композиция, камера, фокус и освещение</td></tr>
+   <tr><td>4</td><td><b>Straight ahead и pose to pose</b></td><td>Последовательное рисование или работа по ключевым позам</td><td>Покадровое рисование или метод ключевых кадров</td></tr>
+   <tr><td>5</td><td><b>Follow through и overlapping action</b></td><td>Продолжение движения частей после остановки, движение частей в разное время</td><td>Сдвиг ключевых кадров, выражения Delay, автоматика Duik Bassel</td></tr>
+   <tr><td>6</td><td><b>Slow in и slow out</b> (плавный старт и финиш)</td><td>Ускорение в начале движения, замедление в конце</td><td>Easy Ease (<kbd>F9</kbd>), Graph Editor</td></tr>
+   <tr><td>7</td><td><b>Arcs</b> (дуги)</td><td>Естественное движение происходит по дуге</td><td>Сделать motion path (траекторию движения) кривой Безье</td></tr>
+   <tr><td>8</td><td><b>Secondary action</b> (второстепенное действие)</td><td>Дополнительное действие, обогащающее основное движение</td><td>Дополнительные слои, выражения</td></tr>
+   <tr><td>9</td><td><b>Timing</b> (тайминг)</td><td>Число кадров определяет вес и настроение движения</td><td>Расстояние между ключевыми кадрами</td></tr>
+   <tr><td>10</td><td><b>Exaggeration</b> (преувеличение)</td><td>Показ движения сильнее естественного</td><td>Увеличение значений, overshoot</td></tr>
+   <tr><td>11</td><td><b>Solid drawing</b> (объёмный рисунок)</td><td>Ощущение объёма, веса и равновесия формы</td><td>3D-слои, свет и тень</td></tr>
+   <tr><td>12</td><td><b>Appeal</b> (привлекательность)</td><td>Симпатичность персонажа или объекта для зрителя</td><td>Дизайн, цвет, характерное движение</td></tr>
+  </tbody></table></div>
+
+  <p>Чаще всего применяются принципы <strong>timing</strong>, <strong>slow in и slow out</strong> и <strong>squash and stretch</strong>. Например, упражнение <b>«прыгающий мяч»</b> — классическое первое задание для аниматоров: при касании земли мяч сжимается, в воздухе растягивается, в верхней точке замедляется, при падении ускоряется. Это упражнение мы выполним в After Effects в следующих лабораторных работах.</p>
+
+  <figure class="fig" id="m01-fig-ball">
+    <svg viewBox="0 0 800 400" role="img" aria-label="Squash and stretch, slow in и slow out в прыгающем мяче">
+      <path d="M90 70 Q245 70 400 318 Q555 70 710 70" fill="none" class="svg-stroke" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="40" y1="345" x2="760" y2="345" class="svg-stroke" stroke-width="4"/>
+      <circle cx="90.0" cy="70.0" r="26" fill="#E04848" opacity="1"/><circle cx="134.3" cy="74.7" r="26" fill="#E04848" opacity="0.35"/><circle cx="178.6" cy="88.8" r="26" fill="#E04848" opacity="0.35"/><ellipse cx="222.9" cy="112.2" rx="24.4" ry="27.7" transform="rotate(57.5 222.9 112.2)" fill="#E04848" opacity="0.35"/><ellipse cx="267.1" cy="145.1" rx="23.3" ry="29.0" transform="rotate(49.7 267.1 145.1)" fill="#E04848" opacity="0.35"/><ellipse cx="311.4" cy="187.3" rx="22.1" ry="30.6" transform="rotate(43.3 311.4 187.3)" fill="#E04848" opacity="0.35"/><ellipse cx="355.7" cy="239.0" rx="20.7" ry="32.7" transform="rotate(38.2 355.7 239.0)" fill="#E04848" opacity="0.35"/><circle cx="710.0" cy="70.0" r="26" fill="#E04848" opacity="1"/><circle cx="665.7" cy="74.7" r="26" fill="#E04848" opacity="0.35"/><circle cx="621.4" cy="88.8" r="26" fill="#E04848" opacity="0.35"/><ellipse cx="577.1" cy="112.2" rx="24.4" ry="27.7" transform="rotate(-122.5 577.1 112.2)" fill="#E04848" opacity="0.35"/><ellipse cx="532.9" cy="145.1" rx="23.3" ry="29.0" transform="rotate(-130.3 532.9 145.1)" fill="#E04848" opacity="0.35"/><ellipse cx="488.6" cy="187.3" rx="22.1" ry="30.6" transform="rotate(-136.7 488.6 187.3)" fill="#E04848" opacity="0.35"/><ellipse cx="444.3" cy="239.0" rx="20.7" ry="32.7" transform="rotate(-141.8 444.3 239.0)" fill="#E04848" opacity="0.35"/>
+      <ellipse cx="400" cy="329" rx="40" ry="16" fill="#E04848"/>
+      <circle id="m01-fig-ball-b" cx="90" cy="70" r="26" fill="none" style="stroke:var(--accent)" stroke-width="4" opacity="0"/>
+      <g font-size="16">
+        <text x="40" y="30" style="fill:#3B82F6" font-weight="700">замедление (положения плотные)</text>
+        <text x="760" y="30" text-anchor="end" style="fill:#3B82F6" font-weight="700">замедление</text>
+        <text x="400" y="150" text-anchor="middle" style="fill:#F28C28" font-weight="700">ускорение (положения редкие)</text>
+        <text x="170" y="250" class="svg-text" font-weight="700">растяжение (stretch)</text>
+        <path d="M258 258 L318 268" style="stroke:var(--text)" stroke-width="2.5" marker-end="url(#m01-arr)"/>
+        <text x="400" y="380" text-anchor="middle" style="fill:#E04848" font-weight="700">сжатие (squash) · объём сохраняется</text>
+      </g>
+      <defs><marker id="m01-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker></defs>
+    </svg>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" type="button" id="m01-fig-ball-btn">▶ Пуск — подбросить мяч</button></div>
+    <figcaption><b>Рис. 1.2.</b> Принципы squash and stretch, slow in и slow out на примере прыгающего мяча</figcaption>
+  </figure>
+  <script>
+  (function(){ var b=document.getElementById('m01-fig-ball-b'), btn=document.getElementById('m01-fig-ball-btn'), raf=0, t0=0;
+    function f(ts){ if(!t0) t0=ts; var u=((ts-t0)/1400)%1, side=u<.5?-1:1, k=u<.5?u*2:2-u*2; // k:0 tepada,1 pastda
+      var q=k*k, x=400+side*310*(1-k), y=70+248*q, sy=k>.97?.55:(k>.35?1+.35*k*k:1), sx=1/sy;
+      if(k>.97){y=329;} b.setAttribute('cx',x.toFixed(1)); b.setAttribute('cy',y.toFixed(1)); b.setAttribute('r',26);
+      b.setAttribute('transform','translate('+x+' '+y+') scale('+sx.toFixed(3)+' '+sy.toFixed(3)+') translate('+(-x)+' '+(-y)+')');
+      raf=requestAnimationFrame(f); }
+    btn.onclick=function(){ if(raf){cancelAnimationFrame(raf);raf=0;b.setAttribute('opacity',0);btn.textContent='▶ Пуск — подбросить мяч';} else {t0=0;b.setAttribute('opacity',1);raf=requestAnimationFrame(f);btn.textContent='⏸ Остановить';} };
+    document.addEventListener('visibilitychange',function(){ if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;b.setAttribute('opacity',0);btn.textContent='▶ Пуск — подбросить мяч';} });
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Важнейшее правило в принципе squash and stretch — <b>объём объекта не меняется</b>. Если мяч сжат по вертикали до 70%, по горизонтали он должен расшириться примерно до 130%. Иначе мяч будет выглядеть не резиновым, а сдувающимся шариком.</p><p style="font-size:.93rem;color:var(--text-2)"><b>Дополнительно — формула:</b> чтобы в 2D сохранялась площадь, <code>Scale<sub>X</sub> × Scale<sub>Y</sub> ≈ const</code>, то есть <code>X = 100² / Y</code>. Если Y = 70%, точный расчёт даёт X ≈ 143%; на практике убедительно выглядит диапазон 130–143%. В After Effects это можно автоматизировать выражением: впишите в свойство Scale <code>[10000/value[1], value[1]]</code> — и вы анимируете только Y, а X считается сам.</p></div>
+
+  <div class="dodont">
+    <div class="do"><h4>Правильное применение принципов</h4><ul><li>Squash — только в момент удара, 1–2 кадра</li><li>Anticipation короче основного движения и направлено в обратную сторону</li><li>Преувеличение соответствует характеру персонажа</li><li>Easy Ease и overshoot и в motion graphics</li></ul></div>
+    <div class="dont"><h4>Распространённые ошибки</h4><ul><li>В squash теряется объём (и X, и Y уменьшаются)</li><li>Все ключевые кадры линейные (linear) — «роботизированное» движение</li><li>Все части останавливаются в одном кадре — нет follow through</li><li>В сцене всё движется одновременно — нет staging</li></ul></div>
+  </div>
+
+  <div class="w-quiz" data-title="Быстрая проверка: 12 принципов"><script type="application/json">
+  [{"q":"Мяч сжат по вертикали до 70%. Каким примерно должен быть горизонтальный масштаб, чтобы сохранить объём?","o":["≈130–143%","70%","100% — не меняется","50%"],"a":0,"e":"X·Y ≈ const: 100²/70 ≈ 143%. Учебник рекомендует примерно 130%."},
+   {"q":"Персонаж приседает перед прыжком. Какой это принцип?","o":["Anticipation","Follow through","Staging","Arcs"],"a":0,"e":"Небольшое обратное движение перед основным — подготовка (anticipation)."},
+   {"q":"Какая клавиша быстро применяет slow in / slow out в After Effects?","o":["<kbd>F9</kbd> (Easy Ease)","<kbd>Ctrl</kbd>+<kbd>K</kbd>","<kbd>P</kbd>","<kbd>Space</kbd>"],"a":0,"e":"F9 — Easy Ease; тонкая настройка — в Graph Editor."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="After Effects" data-sub="1.5-mavzu">
+  <h2>Adobe After Effects: история, возможности и рабочая среда</h2>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Adobe After Effects</strong> — профессиональная программа для создания цифровых визуальных эффектов, motion graphics и композитинга (compositing).</p></div>
+  <div class="timeline">
+    <div class="tl"><span class="yr">1993</span><h4>After Effects 1.0 — CoSA</h4><p>Первая версия была выпущена компанией <b>CoSA (Company of Science and Art)</b> в городе Провиденс, США.</p></div>
+    <div class="tl"><span class="yr">1993–1994</span><h4>Aldus → Adobe</h4><p>Позже программа перешла к компании <b>Aldus</b>, а в 1994 году вместе с Aldus — к компании <b>Adobe Systems</b>.</p></div>
+    <div class="tl"><span class="yr">2013</span><h4>Creative Cloud</h4><p>Программа стала распространяться в составе подписки <b>Creative Cloud (CC)</b>.</p></div>
+    <div class="tl"><span class="yr">2017–2018</span><h4>After Effects CC 2018 (15.0 / 15.1)</h4><p>Версии, используемые в учебнике: <b>15.0</b> — октябрь 2017 года, <b>15.1</b> — апрель 2018 года.</p></div>
+  </div>
+  <p>В этом учебнике используется версия <strong>After Effects CC 2018</strong>. Эта версия удобна для учебных аудиторий: она требует меньше ресурсов, чем современные версии, но содержит почти все инструменты, нужные в курсе.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">15.0</div><h4>Новое в CC 2018 (октябрь 2017)</h4><p>Панель <b>Create Nulls From Paths</b>; <b>анимация на основе данных (JSON)</b>; объёмный текст и фигуры через <b>Cinema 4D Renderer</b>.</p></div>
+    <div class="feature"><div class="ic">15.1</div><h4>Новое в CC 2018 (апрель 2018)</h4><p><b>Advanced Puppet Tool</b> (усовершенствованный инструмент «Марионетка») и <b>Master Properties</b> (основные свойства).</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Что изменилось в AE 2020+? (кратко)</span><p>Все задания курса выполняются в CC 2018, но если вы работаете в новых версиях, знайте: <b>движок выражений JavaScript</b> (2019, более быстрые выражения); <b>Content-Aware Fill</b> для видео (2019); <b>Roto Brush 2</b> — выделение на основе искусственного интеллекта (2020); <b>Multi-Frame Rendering</b> — рендер, полностью использующий ядра процессора (2022); <b>панель Properties</b> (2023); настоящий <b>импорт 3D-моделей</b> (Advanced 3D renderer, 2024). Названия меню в основном не изменились.</p></div>
+
+  <h3>Отличие After Effects от других программ</h3>
+  <p>After Effects часто путают с программой видеомонтажа <strong>Adobe Premiere Pro</strong>. Главное отличие в том, что Premiere Pro работает <b>горизонтально</b> — собирает длинное видео клип за клипом, а After Effects — <b>вертикально</b>: строит короткую (обычно от нескольких секунд до нескольких минут) сцену из десятков и даже сотен слоёв и управляет каждым свойством каждого слоя во времени. Поэтому After Effects называют ещё <strong>«Photoshop для видео»</strong>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Принцип работы Premiere Pro — горизонтально, After Effects — вертикально">
+      <text x="200" y="30" text-anchor="middle" font-size="17" font-weight="700" class="svg-text">Premiere Pro — горизонтально</text>
+      <text x="600" y="30" text-anchor="middle" font-size="17" font-weight="700" class="svg-text">After Effects — вертикально</text>
+      <g transform="translate(20,110)">
+        <rect x="0" y="0" width="70" height="40" rx="6" fill="#9999FF" opacity=".85"/><rect x="74" y="0" width="110" height="40" rx="6" fill="#7A7AE6" opacity=".85"/><rect x="188" y="0" width="60" height="40" rx="6" fill="#9999FF" opacity=".85"/><rect x="252" y="0" width="108" height="40" rx="6" fill="#7A7AE6" opacity=".85"/>
+        <rect x="0" y="46" width="360" height="22" rx="5" fill="#3DDC97" opacity=".55"/>
+        <path d="M0 100 H360" class="svg-stroke" stroke-width="2" marker-end="url(#m01-arr)"/>
+        <text x="180" y="128" text-anchor="middle" font-size="15" class="svg-muted">длинное видео: клип за клипом (минуты, часы)</text>
+      </g>
+      <g transform="translate(470,48)">
+        <g font-size="12" class="svg-text">
+          <rect x="0" y="0" width="260" height="18" rx="4" fill="#E04848" opacity=".8"/><rect x="0" y="22" width="260" height="18" rx="4" fill="#F28C28" opacity=".8"/><rect x="0" y="44" width="260" height="18" rx="4" fill="#FFC145" opacity=".8"/>
+          <rect x="0" y="66" width="260" height="18" rx="4" fill="#3DDC97" opacity=".8"/><rect x="0" y="88" width="260" height="18" rx="4" fill="#2DD4BF" opacity=".8"/><rect x="0" y="110" width="260" height="18" rx="4" fill="#52B6FF" opacity=".8"/>
+          <rect x="0" y="132" width="260" height="18" rx="4" fill="#9999FF" opacity=".8"/><rect x="0" y="154" width="260" height="18" rx="4" fill="#A855F7" opacity=".8"/>
+        </g>
+        <g fill="#FFF6C9" stroke="#5a4300" stroke-width="1"><path d="M40 4l5 5-5 5-5-5z"/><path d="M180 26l5 5-5 5-5-5z"/><path d="M90 48l5 5-5 5-5-5z"/><path d="M220 70l5 5-5 5-5-5z"/><path d="M60 114l5 5-5 5-5-5z"/><path d="M150 158l5 5-5 5-5-5z"/></g>
+        <path d="M290 0 V172" class="svg-stroke" stroke-width="2" marker-end="url(#m01-arr)"/>
+        <text x="130" y="200" text-anchor="middle" font-size="15" class="svg-muted">короткая сцена: много слоёв × много свойств</text>
+      </g>
+    </svg>
+    <figcaption><b>Схема.</b> Разница между «горизонтальным» монтажом и «вертикальной» композицией</figcaption>
+  </figure>
+
+  <h3>Основные элементы рабочей среды</h3>
+  <div class="table-wrap"><div class="cap">Таблица 1.5. Основные панели рабочей среды After Effects CC 2018</div>
+  <table><thead><tr><th>Панель</th><th>Назначение</th></tr></thead><tbody>
+   <tr><td><b>Project</b> («Проект»)</td><td>Список импортированных файлов, композиций и папок</td></tr>
+   <tr><td><b>Composition</b> («Композиция»)</td><td>Визуальное отображение текущего кадра, область размещения объектов</td></tr>
+   <tr><td><b>Timeline</b> («Монтаж»)</td><td>Список слоёв, шкала времени свойств и ключевых кадров</td></tr>
+   <tr><td><b>Tools</b> («Инструменты»)</td><td>Инструменты выделения, рука, масштаб, вращение, камера, фигуры, перо, текст, марионетка</td></tr>
+   <tr><td><b>Effects &amp; Presets</b> («Эффекты и шаблоны»)</td><td>Библиотека эффектов и готовых шаблонов анимации</td></tr>
+   <tr><td><b>Effect Controls</b> («Элементы управления эффектами»)</td><td>Параметры эффектов, применённых к выбранному слою</td></tr>
+   <tr><td><b>Preview</b> («Предпросмотр»)</td><td>Настройки предпросмотра (предварительного воспроизведения) анимации</td></tr>
+   <tr><td><b>Info, Audio, Align, Character, Paragraph</b></td><td>Справочная информация, звук, выравнивание и настройки текста</td></tr>
+  </tbody></table></div>
+
+  <div class="w-hotspot" data-title="Рис. 1.3. Рабочая среда After Effects CC 2018" data-desc="Raqamli nuqtalarni bosing — har bir panelning vazifasi pastda chiqadi. Maket Standard/Default ishchi maydoniga asoslangan.">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Макет рабочей среды After Effects CC 2018">
+      <rect width="1000" height="600" fill="#1E1E1E"/>
+      <rect width="1000" height="28" fill="#2B2B2B"/>
+      <g fill="#C8C8C8" font-size="13" font-family="Segoe UI,sans-serif"><text x="14" y="19">File</text><text x="52" y="19">Edit</text><text x="92" y="19">Composition</text><text x="182" y="19">Layer</text><text x="230" y="19">Effect</text><text x="282" y="19">Animation</text><text x="358" y="19">View</text><text x="402" y="19">Window</text><text x="462" y="19">Help</text></g>
+      <rect x="0" y="28" width="1000" height="34" fill="#262626"/>
+      <g fill="#BDBDBD" font-size="15" font-family="Segoe UI,sans-serif"><text x="14" y="51">➤  ✋  🔍  ⟲  ▣  ◻  ✒  T  ✎  ⌂  ✱</text></g>
+      <g font-size="11" font-family="Segoe UI,sans-serif" fill="#9AA0A6"><text x="760" y="50">Default  ·  Standard  ·  Animation »</text></g>
+      <rect x="4" y="66" width="236" height="300" rx="3" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="4" y="66" width="236" height="22" fill="#2B2B2B"/><text x="12" y="82" fill="#E6E6E6" font-size="12" font-family="Segoe UI,sans-serif">Project ≡</text>
+      <g font-size="11" font-family="Segoe UI,sans-serif" fill="#BDBDBD"><rect x="12" y="96" width="70" height="44" fill="#3A3A3A"/><text x="90" y="112">Comp 1</text><text x="90" y="128" fill="#888">1920×1080 (1,00)</text>
+        <text x="16" y="164">▸ 📁 Изображения</text><text x="16" y="184">▸ 📁 Video</text><text x="16" y="204">  🎞 Comp 1</text><text x="16" y="224">  🖼 fon.jpg</text></g>
+      <g fill="#9AA0A6" font-size="12" font-family="Segoe UI,sans-serif"><text x="12" y="356">📁  ▣  🗑  8 bpc</text></g>
+      <rect x="244" y="66" width="512" height="300" rx="3" fill="#1A1A1A" stroke="#3A3A3A"/>
+      <rect x="244" y="66" width="512" height="22" fill="#2B2B2B"/><text x="252" y="82" fill="#E6E6E6" font-size="12" font-family="Segoe UI,sans-serif">Composition: Comp 1 ≡</text>
+      <rect x="320" y="104" width="360" height="203" fill="#4A6EA5"/>
+      <circle cx="430" cy="210" r="34" fill="#FFC145"/><text x="500" y="220" fill="#fff" font-size="28" font-weight="700" font-family="Segoe UI,sans-serif">ANIMA</text>
+      <g fill="#9AA0A6" font-size="11" font-family="Segoe UI,sans-serif"><text x="252" y="356">50% ▾   ⌗   0:00:01:12   Full ▾   ◰   Active Camera ▾   1 View ▾</text></g>
+      <rect x="760" y="66" width="236" height="120" rx="3" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="760" y="66" width="236" height="22" fill="#2B2B2B"/><text x="768" y="82" fill="#E6E6E6" font-size="12" font-family="Segoe UI,sans-serif">Info · Audio · Preview ≡</text>
+      <g fill="#BDBDBD" font-size="18" font-family="Segoe UI,sans-serif"><text x="800" y="124">⏮  ◀  ▶  ▶|  ⏭</text></g>
+      <text x="770" y="160" fill="#9AA0A6" font-size="11" font-family="Segoe UI,sans-serif">Shortcut: Spacebar · Frame Rate: Auto</text>
+      <rect x="760" y="190" width="236" height="176" rx="3" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="760" y="190" width="236" height="22" fill="#2B2B2B"/><text x="768" y="206" fill="#E6E6E6" font-size="12" font-family="Segoe UI,sans-serif">Effects &amp; Presets ≡</text>
+      <rect x="768" y="218" width="220" height="20" rx="3" fill="#1A1A1A"/><text x="776" y="232" fill="#777" font-size="11" font-family="Segoe UI,sans-serif">🔍 Search</text>
+      <g fill="#BDBDBD" font-size="11" font-family="Segoe UI,sans-serif"><text x="772" y="258">▸ * Animation Presets</text><text x="772" y="276">▸ 3D Channel</text><text x="772" y="294">▸ Blur &amp; Sharpen</text><text x="772" y="312">▸ Color Correction</text><text x="772" y="330">▸ Distort</text><text x="772" y="348">▸ Generate</text></g>
+      <rect x="4" y="370" width="992" height="226" rx="3" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="4" y="370" width="992" height="22" fill="#2B2B2B"/><text x="12" y="386" fill="#E6E6E6" font-size="12" font-family="Segoe UI,sans-serif">Comp 1 ≡   (Timeline)</text>
+      <text x="14" y="414" fill="#52B6FF" font-size="15" font-weight="700" font-family="Consolas,monospace">0:00:01:12</text>
+      <g font-size="11" font-family="Segoe UI,sans-serif" fill="#C8C8C8">
+        <rect x="8" y="426" width="356" height="24" fill="#2A2A2A"/><text x="16" y="442">👁 ▸ 1  T  ANIMA</text><text x="300" y="442" fill="#888">Normal</text>
+        <rect x="8" y="452" width="356" height="24" fill="#2A2A2A"/><text x="16" y="468">👁 ▾ 2  ●  Солнце</text><text x="300" y="468" fill="#888">Normal</text>
+        <text x="40" y="492" fill="#AAA">⏱ Position     960,0, 540,0</text><text x="40" y="512" fill="#AAA">⏱ Scale          100,0 %</text>
+        <rect x="8" y="522" width="356" height="24" fill="#2A2A2A"/><text x="16" y="538">👁 ▸ 3  ▭  Фон</text><text x="300" y="538" fill="#888">Normal</text>
+      </g>
+      <rect x="370" y="400" width="620" height="16" fill="#2B2B2B"/>
+      <g fill="#888" font-size="10" font-family="Segoe UI,sans-serif"><text x="374" y="412">0s</text><text x="524" y="412">01s</text><text x="674" y="412">02s</text><text x="824" y="412">03s</text><text x="970" y="412">04s</text></g>
+      <rect x="372" y="428" width="616" height="20" fill="#6E6EB8" opacity=".75"/><rect x="372" y="454" width="616" height="20" fill="#B8806E" opacity=".75"/><rect x="372" y="524" width="616" height="20" fill="#6E9E80" opacity=".75"/>
+      <g fill="#F2E26B" stroke="#5a4300" stroke-width="1"><path d="M400 486l6 6-6 6-6-6z"/><path d="M700 486l6 6-6 6-6-6z"/><path d="M400 506l6 6-6 6-6-6z"/><path d="M820 506l6 6-6 6-6-6z"/></g>
+      <line x1="596" y1="400" x2="596" y2="592" stroke="#52B6FF" stroke-width="2"/><path d="M590 400h12l-6 8z" fill="#52B6FF"/>
+    </svg>
+    <script type="application/json">
+    [{"x":2.5,"y":2.5,"t":"Строка меню","d":"File, Edit, Composition, Layer, Effect, Animation, View, Window, Help. В русском интерфейсе: «Файл», «Редактирование», «Композиция», «Слой», «Эффект», «Анимация», «Вид», «Окно», «Справка»."},
+     {"x":22,"y":7.5,"t":"Tools («Инструменты»)","d":"Выделение (V), рука (H), масштаб (Z), вращение (W), камера (C), Pan Behind (Y), фигуры (Q), перо (G), текст (Ctrl+T), кисть, Roto Brush, Puppet (Ctrl+P)."},
+     {"x":84,"y":7.5,"t":"Workspace (рабочие области)","d":"Готовые расположения панелей: Default, Standard, Animation, Effects и т. д. <span class=\"menu\">Window → Workspace</span>. В лабораторной работе 1 вы создадите собственную область."},
+     {"x":12,"y":20,"t":"Project («Проект»)","d":"Список импортированных файлов, композиций и папок. Кнопки внизу: новая папка, новая композиция, удалить, глубина цвета (8 bpc)."},
+     {"x":50,"y":20,"t":"Composition («Композиция»)","d":"Визуальное отображение текущего кадра; здесь вы размещаете объекты и видите траекторию движения. Внизу — масштаб, качество (Full/Half/Quarter), текущее время."},
+     {"x":88,"y":20,"t":"Preview («Предпросмотр»)","d":"Настройки предпросмотра анимации. Самый быстрый способ — <kbd>Space</kbd>. Если памяти мало, снизьте качество до Half или Quarter."},
+     {"x":88,"y":40,"t":"Effects &amp; Presets («Эффекты и шаблоны»)","d":"Библиотека эффектов и готовых шаблонов анимации. Введите название эффекта в поле поиска и перетащите на слой."},
+     {"x":4,"y":68,"t":"Текущее время (таймкод)","d":"0:00:01:12 — 0 часов, 0 минут, 1 секунда, 12-й кадр. <kbd>Ctrl</kbd>+щелчок переключает на отображение кадров (лекция 2)."},
+     {"x":18,"y":80,"t":"Timeline («Монтаж») — слои","d":"Список слоёв: видимость (глаз), номер, тип, название, режим. При раскрытии треугольника появляются свойства Transform и секундомер (⏱)."},
+     {"x":62,"y":82,"t":"Ключевые кадры и индикатор времени","d":"Каждый ромб — ключевой кадр. Синяя линия — индикатор текущего времени (CTI). Расстояние между ключевыми кадрами = timing."}]
+    </script>
+  </div>
+
+  <p>Общая последовательность работы в After Effects такова:</p>
+  <ol class="num-list">
+    <li><b>Импорт</b> файлов или создание их в самой программе (<kbd>Ctrl</kbd>+<kbd>I</kbd>);</li>
+    <li>Создание <b>композиции</b> и настройка её параметров (<kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>K</kbd>);</li>
+    <li>Размещение и упорядочивание <b>слоёв</b>;</li>
+    <li>Анимация с помощью <b>ключевых кадров</b> на свойствах слоёв;</li>
+    <li>Применение <b>эффектов</b>;</li>
+    <li><b>Просмотр</b> результата (preview, <kbd>Space</kbd>);</li>
+    <li>Экспорт через <b>Render Queue</b> (<kbd>Ctrl</kbd>+<kbd>M</kbd>) или <b>Adobe Media Encoder</b>.</li>
+  </ol>
+  <p>Каждый из этих этапов подробно изучается в следующих лекциях и лабораторных работах.</p>
+  <div class="grid c2">
+    <div class="callout note" style="margin:0"><span class="ct">Примечание — память</span><p>Для After Effects CC 2018 рекомендуется не менее <b>8 ГБ</b> оперативной памяти, для комфортной работы — <b>16 ГБ</b>. Если памяти мало, в разделе <span class="menu">Edit → Preferences → Memory</span> уменьшите память, выделенную для других программ, и снизьте качество предпросмотра до Half или Quarter.</p></div>
+    <div class="callout note" style="margin:0"><span class="ct">Примечание — автосохранение</span><p>Чтобы защититься от неожиданного закрытия программы, в разделе <span class="menu">Edit → Preferences → Auto-Save</span> настройте автосохранение <b>каждые 10 минут</b>.</p></div>
+  </div>
+
+  <div class="w-kbd" data-title="Первые горячие клавиши After Effects"><script type="application/json">
+  [{"k":"Ctrl+I","d":"Импорт файла"},{"k":"Ctrl+N","d":"Новая композиция"},{"k":"Ctrl+K","d":"Настройки композиции (Composition Settings)"},{"k":"Space","d":"Preview — просмотр анимации"},{"k":"F9","d":"Easy Ease — slow in / slow out"},{"k":"Ctrl+M","d":"Добавить в Render Queue"},{"k":"Ctrl+S","d":"Сохранить проект"},{"k":"Ctrl+Z","d":"Отменить действие"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Закрепление</h2>
+  <div class="w-match" data-title="Устройство / человек и год"><script type="application/json">
+  [["Taumatrop","1825 год, Англия"],["Fenakistiskop","1832 год, Жозеф Плато"],["Zoetrop","1834 год, Уильям Хорнер"],["Оптический театр","1892 год, Эмиль Рейно"],["Целлулоид (cel)","1915 год, Эрл Хёрд"],["Sketchpad","1963 год, Айвен Сазерленд"],["After Effects 1.0","1993 год, CoSA"]]
+  </script></div>
+  <div class="w-match" data-title="Принцип и его выражение в After Effects"><script type="application/json">
+  [["Squash and stretch","Анимировать Scale по X и Y отдельно"],["Slow in / slow out","Easy Ease (F9), Graph Editor"],["Arcs","Сделать motion path кривой Безье"],["Follow through","Сдвиг ключевых кадров, выражения Delay"],["Timing","Расстояние между ключевыми кадрами"],["Solid drawing","3D-слои, свет и тень"]]
+  </script></div>
+  <div class="w-order" data-title="Общая последовательность работы в After Effects"><script type="application/json">
+  ["Импорт или создание файлов","Создание композиции и настройка её параметров","Размещение и упорядочивание слоёв","Анимация свойств ключевыми кадрами","Применение эффектов","Preview — просмотр результата","Экспорт через Render Queue или Media Encoder"]
+  </script></div>
+  <div class="w-order" data-title="История анимации — хронологический порядок"><script type="application/json">
+  ["Taumatrop","Fenakistiskop","Zoetrop","Praksinoskop","Показ Оптического театра","«Фантасмагория»","«Белоснежка и семь гномов»","Sketchpad","«История игрушек»"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+  <h2>Итоговый тест</h2>
+  <div class="w-quiz" data-title="Итоговый тест по лекции 1 (12 вопросов)"><script type="application/json">
+  [{"q":"Что означает латинское слово «anima»?","o":["Душа, дыхание","Harakat","Рисунок","Время"],"a":0,"e":"Анимация — буквально «оживление»."},
+   {"q":"Как называется явление, при котором мозг воспринимает поочерёдно вспыхивающие и гаснущие статичные изображения как непрерывное движение?","o":["Phi-fenomen","Paralaks","Aliasing","Kaustika"],"a":0,"e":"Фи-феномен (М. Вертгеймер, 1912). Близкое к нему бета-движение — основа восприятия кино."},
+   {"q":"Кто описал фи-феномен в 1912 году?","o":["Maks Vertgeymer","Jozef Plato","Emil Reyno","Ivan Sazerlend"],"a":0,"e":"Немецкий психолог Max Wertheimer."},
+   {"q":"Какова частота кадров в стандарте NTSC и почему она «не целая»?","o":["29,97 fps — немного снижена с 30 для цветного ТВ","25 fps — соответствует сети 50 Гц","24 fps — стандарт кино","60 fps — для игр"],"a":0,"e":"При внедрении цветного телевидения 30 fps разделили на 1,001, чтобы избежать проблем с сигналом."},
+   {"q":"Где, согласно таблице 1.1, применяется 12 fps?","o":["В рисованной анимации — каждый рисунок 2 кадра («на двойках»)","В спортивных трансляциях","PAL televideniyesida","В видео для социальных сетей"],"a":0,"e":"В фильме 24 fps каждый рисунок показывается дважды — объём работы сокращается вдвое."},
+   {"q":"Устройство цилиндрической формы, которое могли смотреть сразу несколько человек?","o":["Зоотроп (У. Хорнер, 1834)","Taumatrop","Praksinoskop","Fenakistiskop"],"a":0,"e":"Фенакистоскоп — диск и зеркало, один наблюдатель; зоотроп — цилиндр, несколько человек."},
+   {"q":"Что является «наследием» технологии целлулоида (cel) в After Effects?","o":["Разделение изображения на независимые слои","Частота кадров 24 fps","Функция Easy Ease","Render Queue"],"a":0,"e":"Фон один раз, персонаж на отдельном прозрачном листе — идея слоистой композиции."},
+   {"q":"Первый полнометражный фильм, целиком созданный на компьютере?","o":["«История игрушек» (Toy Story, Pixar, 1995)","«Трон» (Tron, 1982)","«Белоснежка и семь гномов» (1937)","«Шрек» (2001)"],"a":0,"e":"В «Троне» компьютерная графика применялась широко, но фильм создан не целиком на компьютере."},
+   {"q":"Вид анимации, при котором движение создаётся автоматически по формулам, expressions или алгоритмам?","o":["Процедурная анимация","Покадровая анимация","Motion capture","Keyframe-анимация"],"a":0,"e":"Например, случайное дрожание wiggle() или система частиц."},
+   {"q":"В какой книге были систематизированы 12 принципов?","o":["«The Illusion of Life» (Ф. Томас, О. Джонстон, 1981)","«The Animator’s Survival Kit»","«Timing for Animation»","«Multimedia Learning»"],"a":0,"e":"Книга заслуженных аниматоров Disney Фрэнка Томаса (Frank Thomas) и Олли Джонстона (Ollie Johnston)."},
+   {"q":"Как выражается разница между After Effects и Premiere Pro?","o":["Premiere — горизонтально (длинный монтаж), AE — вертикально (короткая сцена, много слоёв)","Premiere — 3D, AE — 2D","AE работает только со звуком","Разницы нет, только интерфейс другой"],"a":0,"e":"Поэтому AE называют «Photoshop для видео»."},
+   {"q":"Что добавлено в обновлении 15.1 After Effects CC 2018?","o":["Advanced Puppet Tool и Master Properties","Create Nulls From Paths","Roto Brush 2","Multi-Frame Rendering"],"a":0,"e":"Create Nulls From Paths, JSON и экструзия текста в C4D — в 15.0; Roto Brush 2 (2020) и Multi-Frame Rendering (2022) — в более поздних версиях."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Контрольные вопросы</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Дайте определение анимации. Что означает слово «anima»?</summary><p>Анимация — способ создать в сознании зрителя иллюзию непрерывного движения, показывая с определённой скоростью одно за другим статичные изображения (кадры), немного отличающиеся друг от друга. Каждый кадр — застывшая картинка, а движение возникает в мозге. Латинское <i>anima</i> — «душа, дыхание»; значит, анимация — «оживление».</p></details>
+    <details class="qa"><summary>2. В чём разница между инерцией зрения и фи-феноменом?</summary><p>Инерция зрения — «удержание» сетчаткой изображения в течение доли секунды после его исчезновения; это лишь частичное объяснение, которое в основном помогает не замечать мерцание на экране. Фи-феномен (М. Вертгеймер, 1912) — это работа мозга: когда две близкие лампочки загораются по очереди, мозг сам заполняет промежуток и видит, что одна лампочка «перемещается». По современной психологии, главная причина иллюзии движения — мозг (фи-феномен, бета-движение).</p></details>
+    <details class="qa"><summary>3. Какова частота кадров в стандартах кино, PAL и NTSC и почему они различаются?</summary><p>Кино — 24 fps (минимум для плавного движения и соответствие естественному размытию движения, «киношный вид»). PAL — 25 fps (Узбекистан, Европа; соответствует частоте электросети 50 Гц). NTSC — 29,97 fps (США, Япония; немного снижена с 30 fps сети 60 Гц для цветного телевидения). Различие историческое: стандарты телевидения разрабатывались с привязкой к частоте электросети каждой страны.</p></details>
+    <details class="qa"><summary>4. Перечислите оптические игрушки XIX века в порядке создания и объясните принцип их работы.</summary><p><b>Таумотроп (1825)</b> — диск с разными рисунками на двух сторонах; при вращении на нитке рисунки сливаются в одно изображение. <b>Фенакистоскоп (1832, Ж. Плато)</b> — последовательные рисунки на диске с прорезями «двигаются» при просмотре через зеркало. <b>Зоотроп (1834, У. Хорнер)</b> — рисунки внутри цилиндра видны через прорези, смотреть могут несколько человек. <b>Праксиноскоп (1877, Э. Рейно)</b> — вместо прорезей зеркала в центре; на его основе построен Оптический театр (1892). Главная идея во всех: показывать каждый рисунок глазу на короткий миг (прорезь/зеркало = затвор) и быстро менять их.</p></details>
+    <details class="qa"><summary>5. Как технология целлулоида (cel) повлияла на современную компьютерную анимацию?</summary><p>В способе, запатентованном Эрлом Хёрдом в 1915 году, фон рисуется один раз, а движущийся персонаж — на отдельных прозрачных листах. Это идея разделения изображения на независимые слои, ставшая принципом слоистой композиции сегодняшнего After Effects (а также Photoshop, Animate, Toon Boom).</p></details>
+    <details class="qa"><summary>6. Перечислите виды компьютерной анимации по способу создания и объясните их.</summary><p>Покадровая — каждый кадр рисуется отдельно (полная свобода, много труда). Keyframe — аниматор задаёт ключевые состояния, программа интерполирует (основной метод AE). Процедурная — формула, выражение, алгоритм (wiggle, частицы). Физическая симуляция — законы тяжести, трения, столкновений. Motion capture — запись движения реального актёра датчиками/камерами и перенос на персонажа. Data-driven — на основе значений таблицы или JSON.</p></details>
+    <details class="qa"><summary>7. Выберите пять из 12 принципов анимации и объясните, как их реализовать в After Effects.</summary><p>Например: <b>Squash and stretch</b> — анимировать Scale отдельно по X и Y (объём сохраняется). <b>Anticipation</b> — короткий ключевой кадр в обратном направлении перед основным ключевым кадром. <b>Slow in/slow out</b> — Easy Ease (F9) и Graph Editor. <b>Arcs</b> — сделать motion path кривой Безье. <b>Follow through</b> — сдвинуть ключевые кадры слоёв-частей на несколько кадров, выражения Delay или Duik Bassel. (Также: Timing — расстояние между ключевыми кадрами; Exaggeration — увеличение значений, overshoot; Solid drawing — 3D-слои, свет, тень.)</p></details>
+    <details class="qa"><summary>8. Какое правило обязательно должно сохраняться в принципе squash and stretch?</summary><p>Объём объекта (в 2D — его площадь) не должен меняться: если по вертикали он сжат до 70%, по горизонтали должен расшириться примерно до 130% (при точном расчёте X·Y ≈ const → ≈143%). Иначе мяч будет выглядеть не резиновым, а сдувающимся шариком.</p></details>
+    <details class="qa"><summary>9. Объясните главную разницу в принципе работы After Effects и Premiere Pro.</summary><p>Premiere Pro работает горизонтально — собирает длинное видео клип за клипом (монтаж). After Effects работает вертикально — строит короткую сцену из десятков-сотен слоёв и управляет каждым свойством каждого слоя во времени (композиция, анимация, эффекты). Поэтому AE называют «Photoshop для видео».</p></details>
+    <details class="qa"><summary>10. Какие новые возможности появились в After Effects CC 2018?</summary><p>15.0 (октябрь 2017): панель Create Nulls From Paths, анимация на основе данных (JSON), объёмный текст и фигуры через Cinema 4D Renderer. 15.1 (апрель 2018): Advanced Puppet Tool (усовершенствованный инструмент «Марионетка») и Master Properties (основные свойства).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="Mustaqil ta’lim">
+  <h2>Самостоятельная работа</h2>
+  <p><b>Тема самостоятельного обучения 1</b> по программе курса: «Анализ становления, этапов развития и современных направлений применения компьютерной анимации» (6 часов, в малой группе).</p>
+  <ol class="num-list">
+    <li><b>Flipbook или лента для зоотропа.</b> В углу тетради (или на бумажной ленте из 12 клеток) нарисуйте 12–24 положения прыгающего мяча; проверьте движение, пролистав страницы или сняв на телефон с частотой 12 fps. Примените squash and stretch.</li>
+    <li><b>Лента истории.</b> Выберите 12 важных событий между 1825 и 2026 годами и подготовьте инфографику-линию времени (Canva/Figma/Illustrator). Не менее 3 событий должны быть не из учебника, укажите источник.</li>
+    <li><b>«Охота» на принципы.</b> В любимом мультфильме (или в национальном мультфильме, например «Зумрад и Киммат») найдите 6 коротких фрагментов и запишите с таймкодом, какой принцип использован в каждом (например: 0:02:14 — anticipation).</li>
+    <li><b>Анализ области.</b> Выберите одну область из таблицы 1.3 и на 3 примерах расскажите, где в Узбекистане в этой области используется анимация (1 страница).</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>Итоги</h2>
+  <div class="takeaways">
+    <div><b>Движение — в мозге</b>Кадры — застывшие картинки; непрерывное движение «строит» мозг через фи-феномен и бета-движение, а инерция зрения скрывает мерцание.</div>
+    <div><b>FPS — фундамент проекта</b>12 — рисованная анимация «на двойках», 24 — кино, 25 — PAL, 29,97 — NTSC, 30 — веб, 60+ — игры и интерфейсы. Определяйте частоту до начала работы.</div>
+    <div><b>От игрушки до алгоритма</b>Таумотроп (1825) → фенакистоскоп → зоотроп → Оптический театр (1892) → cel (1915) → Disney → Sketchpad (1963) → After Effects (1993) → «История игрушек» (1995).</div>
+    <div><b>Виды</b>2D / 2,5D / 3D; покадровая, keyframe, процедурная, физическая симуляция, motion capture, data-driven.</div>
+    <div><b>12 принципов — универсальный язык</b>Созданы для рисованной анимации, но действуют и в 3D, играх и UI-анимации. Чаще всего применяются: timing, slow in/out, squash and stretch.</div>
+    <div><b>Squash = объём сохраняется</b>Scale<sub>X</sub>·Scale<sub>Y</sub> ≈ const. При сжатии до 70% — расширение ~130–143%.</div>
+    <div><b>After Effects — вертикальная композиция</b>Короткая сцена, много слоёв, каждое свойство во времени. Панели: Project, Composition, Timeline, Tools, Effects &amp; Presets, Effect Controls, Preview.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Ваш результат на занятии</h2>
+  <p style="color:var(--text-2);margin:0">Результаты сохраняются в этом браузере. Прочитайте все разделы и выполните упражнения.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Мои личные заметки</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Печать / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
+</section>
+<nav class="pager"><span class="ph"></span><a class="next" href="02_Animatsiyada_vaqt_fazo_harakat_va_kadrlar_ketma_ketligi_tush.html"><small>Следующее занятие →</small><b>Лекция 2. Понятия времени, пространства, движения и последовательности кадров в анимации</b></a></nav>
+<footer class="foot">По учебнику «Компьютерная анимация» и программе курса (KMA1506) Hakimov B.M. · Андижанский государственный университет · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Раздел'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' раздел(ов)'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Вкладка'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Тест','Проверьте свои знания');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Вопрос'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Верно!</b>':'<b>Неверно.</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Назад'); var nextBtn=el('button','btn sm primary','Далее →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Далее →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Тест'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Отлично! Вы хорошо освоили тему.':p>=71?'Хороший результат. Ещё раз просмотрите вопросы, в которых допустили ошибки.':p>=56?'Удовлетворительно. Прочитайте тему ещё раз.':'Прочитайте тему заново и пройдите тест ещё раз.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' правильных ответов (из'+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Пройти заново</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Предыдущий результат:'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Верно / Неверно','Верно ли утверждение?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">Верно</button><button class="btn sm" type="button" data-v="0">Неверно</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'Верно':'Неверно')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Верно/Неверно'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Заново'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Сопоставление','Найдите пару');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Нажмите элемент в левом столбце, затем соответствующий ему элемент в правом столбце.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите из левого столбца'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Последовательность','Расположите в правильном порядке');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Перетащите элементы или используйте кнопки ↑ ↓, чтобы расположить их в правильном порядке, затем нажмите «Проверить».'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Правильный порядок!</b> Отлично.':'<b>'+got+' / '+data.length+'</b> элементов на своём месте. Переставьте те, что отмечены красным.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Последовательность'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Основные термины','Нажмите на карточку, чтобы увидеть определение');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Открыть все'), b=el('button','btn sm','Закрыть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Полный список горячих клавиш</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Какая клавиша?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Верно: <b>'+right+'</b> / '+total+'</span><span>Подряд: <b>'+streak+'</b></span><span>Рекорд: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Горячие клавиши'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Карта интерфейса','Изучайте, нажимая на точки');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Выберите точку</b><p>Нажимайте пронумерованные точки на рисунке — здесь появится назначение каждого элемента.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' изучено'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Индивидуальное задание','Найдите свой вариант');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Ваш порядковый номер в журнале:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="например, 7"><button class="btn primary sm" type="button">Показать</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Введите число');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Ваш вариант: номер'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+', при циклическом повторении списка соответствует варианту'+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('вариант',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('вариант',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' выполнено'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Начать</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Продолжить';return;} bs[0].textContent='Пауза'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Начать';toast('⏰ Время вышло!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Начать'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>прочитано разделов</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>выполнено упражнений</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>общий результат в упражнениях</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>выполнено шагов лабораторной работы</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Удалить все результаты и отметки в этом занятии?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Открыть все</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Выполнено: <b>'+d+' / '+data.length+'</b>'+(p?' · Верные предсказания: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Предсказания опытов'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Закрыть все':'Открыть все'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Опыт'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Задание — выполните</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — объяснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предскажете, обучение будет эффективнее. Всё равно открыть объяснение?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

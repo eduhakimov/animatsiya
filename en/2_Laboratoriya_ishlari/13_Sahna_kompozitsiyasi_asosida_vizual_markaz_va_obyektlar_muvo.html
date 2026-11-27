@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab work 13. Shaping the visual center and object balance based on scene composition — Computer Animation</title>
+<meta name="description" content="Build the frame “for the eye”: you will apply the rule of thirds with After Effects grids and safe zones, set off the visual center with contrast, light, size and motion, and try out symmetric and asymmetric balance and parallax depth in practice.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="3d">
+<script type="application/json" id="lesson-meta">{"id": "L13", "kind": "lab", "num": 13, "prog": "3d", "title": "Shaping the visual center and object balance based on scene composition", "lead": "Build the frame “for the eye”: you will apply the rule of thirds with After Effects grids and safe zones, set off the visual center with contrast, light, size and motion, and try out symmetric and asymmetric balance and parallax depth in practice.", "duration": "2 academic hours (80 minutes)", "goals": ["enable and configure Title/Action Safe, Proportional Grid, Rulers, Guides and the Align tools", "place the horizon and the main object according to the rule of thirds", "set off the visual center with contrast, saturation, size, sharpness and motion", "build visual hierarchy with a vignette, a blurred background and a light spot", "justify symmetric and asymmetric balance through visual “weight”", "assemble a 4-layer parallax scene using Z depth and Scale compensation"], "plan": ["Using composition grids and guides", "Shaping the visual center and hierarchy", "Dynamic composition with balance, parallax and depth"], "equipment": "A computer (Windows 10, at least 8 GB RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); images of scene elements (background layers, a character, objects); working folder: “Lab13_Familiya”.", "file": "13_Sahna_kompozitsiyasi_asosida_vizual_markaz_va_obyektlar_muvo.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">3D</span><span>Computer Animation</span></a>
+  <span class="crumb">/ Lab work / Lab work 13</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme color" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Learning: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lab work · 3D scene</span>
+  <h1>Shaping the visual center and object balance based on scene composition</h1>
+  <p class="lead">Build the frame “for the eye”: you will apply the rule of thirds with After Effects grids and safe zones, set off the visual center with contrast, light, size and motion, and try out symmetric and asymmetric balance and parallax depth in practice.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Lab work 13</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">🛠 <b>3D scene</b></span>
+    <span class="chip">🎓 60610300 – Computer Engineering</span>
+  </div>
+  <div class="num">13</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goal and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>enable and configure Title/Action Safe, Proportional Grid, Rulers, Guides and the Align tools</li><li>place the horizon and the main object according to the rule of thirds</li><li>set off the visual center with contrast, saturation, size, sharpness and motion</li><li>build visual hierarchy with a vignette, a blurred background and a light spot</li><li>justify symmetric and asymmetric balance through visual “weight”</li><li>assemble a 4-layer parallax scene using Z depth and Scale compensation</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Using composition grids and guides</li><li>Shaping the visual center and hierarchy</li><li>Dynamic composition with balance, parallax and depth</li></ol></div></div><div class="callout note"><span class="ct">Required equipment and software</span><p>A computer (Windows 10, at least 8 GB RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); images of scene elements (background layers, a character, objects); working folder: “Lab13_Familiya”.</p></div></section>
+<style>
+  .l13-cv{display:block;width:100%;border-radius:12px;touch-action:none}
+  .l13-ro{font:600 .8rem/1.55 var(--f-mono);background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere}
+  .l13-ro b{color:var(--accent)}
+  .l13-col{display:grid;gap:10px;width:100%;padding:10px;place-items:stretch}
+  .l13-meter{display:grid;gap:6px}
+  .l13-meter .m{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:.84rem;color:var(--text-2)}
+  .l13-meter .bar{height:9px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+  .l13-meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+  .l13-meter .m b{font:700 .84rem var(--f-mono);color:var(--text);text-align:right}
+  .l13-big{font:800 2.2rem/1 var(--f-display);color:var(--accent)}
+  .l13-chk{display:flex;flex-wrap:wrap;gap:6px}
+  .l13-chk label{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.84rem;cursor:pointer}
+  .l13-chk input{accent-color:var(--accent)}
+  .l13-fig .vig,.l13-fig .glow,.l13-fig .dim{transition:opacity .9s ease}
+  .l13-fig .after .vig,.l13-fig .after .glow{opacity:0}
+  .l13-fig.on .after .vig,.l13-fig.on .after .glow{opacity:1}
+  .l13-fig .after .dim{opacity:0}
+  .l13-fig.on .after .dim{opacity:.62}
+  .l13-fig .wave{transform-origin:0 0;transform-box:fill-box}
+  .l13-fig.on .after .wave{animation:l13wave .9s ease-in-out infinite alternate}
+  @keyframes l13wave{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Key terms</h2>
+  <p class="lead-p">Composition is the arrangement of elements within the frame. In a good composition the viewer does not have to wonder “where to look”: the eye goes where it should by itself.</p>
+  <div class="w-flip" data-title="14 key terms"><script type="application/json">
+  [
+   {"t":"Kompozitsiya","d":"The arrangement of objects, color, light and empty space in the frame that serves the meaning."},
+   {"t":"Visual center (Focal point)","d":"The place where the viewer’s eye lands <b>first</b>. It is created through contrast."},
+   {"t":"Visual hierarchy","d":"Ordering elements by importance: level 1 (center), level 2 (context), level 3 (background)."},
+   {"t":"Rule of Thirds","d":"The frame is divided into 9 parts by 2 horizontal and 2 vertical lines; important objects are placed on the lines and at their <b>4 intersections</b>."},
+   {"t":"Title Safe / Action Safe","d":"Zones at the screen edge that will not be cropped. Action Safe is for important action, Title Safe is for text (further inside). Key: <kbd>'</kbd>"},
+   {"t":"Proportional Grid","d":"A grid that divides the frame into equal-ratio parts. Set to 3×3, it becomes the rule-of-thirds grid. <kbd>Alt</kbd>+<kbd>'</kbd>"},
+   {"t":"Rulers and Guides","d":"Rulers (<kbd>Ctrl</kbd>+<kbd>R</kbd>) and the guide lines you drag out of them — for precise placement."},
+   {"t":"Balance","d":"Equality of the visual “weight” of the left and right parts of the frame. Symmetric is stable; asymmetric is dynamic."},
+   {"t":"Visual weight","d":"An element’s power to attract attention: size, brightness/contrast, saturation, sharpness, motion, a human face and text increase it."},
+   {"t":"Vignette","d":"Gently darkening the edges of the frame guides the eye to the center."},
+   {"t":"Parallaks","d":"When the camera moves, near layers shift fast and far layers shift slowly — an illusion of depth."},
+   {"t":"Layers (Foreground / Midground / Background)","d":"Foreground, midground and background. You need at least three layers for a sense of depth."},
+   {"t":"Leading lines","d":"A road, a fence, a ray of light, the direction of a gaze — lines that “lead” the eye to the visual center."},
+   {"t":"Lead room (Nose room)","d":"The empty space left on the side the character is looking or moving toward."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Brief theory</h2>
+  <p>In animation, composition works twice: as a <strong>still frame</strong> (every paused frame must look good and read clearly) and <strong>over time</strong> (objects move, the camera shifts — balance and focus are constantly restored). Good composition steers the viewer’s eye: you decide what they see first and what they see next.</p>
+
+  <h3>1. Composition grids and guides</h3>
+  <p>Helper grids are turned on with the <b>Choose grid and guide options</b> («Выбрать параметры сетки и направляющих») button at the bottom of the Composition panel: <b>Title/Action Safe</b> (safe zones), <b>Proportional Grid</b>, <b>Grid</b>, <b>Guides</b> and <b>Rulers</b> (<kbd>Ctrl</kbd>+<kbd>R</kbd>). To get the rule-of-thirds grid, just set Proportional Grid to <b>Horizontal = 3, Vertical = 3</b> in <span class="menu">Edit → Preferences → Grids &amp; Guides</span>.</p>
+
+  <div class="table-wrap"><div class="cap">Table 13.1. Helper tools for composition</div>
+    <table><thead><tr><th>Tool</th><th>How to enable</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Title/Action Safe</td><td><kbd>'</kbd> (apostrophe) key</td><td>A zone at the screen edge that will not be cropped</td></tr>
+      <tr><td>Proportional Grid</td><td><kbd>Alt</kbd>+<kbd>'</kbd> keys</td><td>A grid of thirds and other ratios</td></tr>
+      <tr><td>Rulers and Guides</td><td><kbd>Ctrl</kbd>+<kbd>R</kbd>, drag out of the ruler</td><td>Lines for precise placement</td></tr>
+      <tr><td>Align panel</td><td><span class="menu">Window → Align</span></td><td>Aligning and distributing layers</td></tr>
+      <tr><td>Snapping</td><td>The Snapping icon in the Tools panel</td><td>Snapping layers to each other</td></tr>
+    </tbody></table></div>
+
+  <div class="callout info"><span class="ct">More: where do safe zones come from?</span><p>Old CRT televisions “ate” different amounts of the image edges (overscan). Hence the traditional rule: <b>Action Safe</b> is 5% inside from the frame edge (90% of the frame), <b>Title Safe</b> is 10% inside (80% of the frame). After Effects uses the same default values: Action-safe 10%, Title-safe 20% (in total, both sides together). The modern HD standard (SMPTE ST 2046-1) made the limits wider — action safe 93%, graphics (title) safe 90%. But on smartphones, too, interface elements (buttons, subtitles, a platform logo) appear over the frame — so keeping text inside the safe zone is still necessary today.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 420" role="img" aria-label="Rule of thirds, golden ratio and safe zones">
+      <defs><linearGradient id="l13-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25335A"/><stop offset="1" stop-color="#E08A5B"/></linearGradient></defs>
+      <rect x="40" y="20" width="720" height="380" rx="8" fill="url(#l13-sky)"/>
+      <rect x="40" y="273" width="720" height="127" fill="#2D4A36"/>
+      <path d="M40 273 L170 200 L260 250 L380 170 L520 260 L620 215 L760 273z" fill="#3B4F72" opacity=".9"/>
+      <circle cx="520" cy="146" r="22" fill="#FFD27A" opacity=".9"/>
+      <g transform="translate(520,273)"><rect x="-13" y="-72" width="26" height="62" rx="9" fill="#FF8A3D"/><circle cx="0" cy="-86" r="13" fill="#F3C79A"/><path d="M-8 -10 L-12 26 M8 -10 L12 26" stroke="#1D2840" stroke-width="7" stroke-linecap="round"/></g>
+      <g stroke="#FFFFFF" stroke-width="1.6" opacity=".85"><line x1="280" y1="20" x2="280" y2="400"/><line x1="520" y1="20" x2="520" y2="400"/><line x1="40" y1="146.7" x2="760" y2="146.7"/><line x1="40" y1="273.3" x2="760" y2="273.3"/></g>
+      <g stroke="#FFC145" stroke-width="1.4" stroke-dasharray="6 5" opacity=".9"><line x1="315" y1="20" x2="315" y2="400"/><line x1="485" y1="20" x2="485" y2="400"/><line x1="40" y1="165" x2="760" y2="165"/><line x1="40" y1="255" x2="760" y2="255"/></g>
+      <rect x="76" y="39" width="648" height="342" fill="none" stroke="#7FD0FF" stroke-width="1.5"/>
+      <rect x="112" y="58" width="576" height="304" fill="none" stroke="#7FD0FF" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <g fill="#FFFFFF"><circle cx="280" cy="146.7" r="5"/><circle cx="520" cy="146.7" r="5"/><circle cx="280" cy="273.3" r="5"/><circle cx="520" cy="273.3" r="5"/></g>
+      <g font-size="14">
+        <text x="84" y="56" fill="#7FD0FF">Action Safe (90%)</text>
+        <text x="120" y="76" fill="#7FD0FF">Title Safe (80%)</text>
+        <text x="530" y="300" fill="#FFFFFF">Horizon — lower 1/3 line</text>
+        <text x="410" y="120" fill="#FFFFFF" text-anchor="end">Character — at the intersection</text>
+        <text x="600" y="190" fill="#FFC145">Golden ratio (0.382 / 0.618)</text>
+        <text x="300" y="390" fill="#FFFFFF" font-size="13">← gaze direction: empty space (lead room)</text>
+      </g>
+    </svg>
+    <figcaption><b>Diagram.</b> Proportional Grid 3×3 (white), golden ratio lines (yellow dashed) and safe zones (blue)</figcaption>
+  </figure>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⅓</div><h4>Thirds</h4><p>The frame is divided 3×3. The horizon goes on the upper or lower line (not in the middle!), the character on a vertical line, the eyes near the upper intersections.</p></div>
+    <div class="feature"><div class="ic">φ</div><h4>Golden ratio</h4><p>The ratio φ ≈ 1.618: lines at 0.382 and 0.618. Close to the rule of thirds, but a bit nearer the center. In AE you can approximate it by setting Proportional Grid to 8×5 or 13×8.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Central composition</h4><p>Symmetry, solemnity, “standing face to face”. Wes Anderson films, architectural shots, logo animations. Done on purpose, it is a powerful technique.</p></div>
+  </div>
+
+  <h3>2. Visual center and hierarchy</h3>
+  <p>The <strong>visual center</strong> is the place where the viewer’s eye lands first. It is created through <strong>contrast</strong>: the brightest (or darkest), most saturated, largest, sharpest or the only moving element is seen first. The contrast, saturation and sharpness of secondary elements are deliberately lowered.</p>
+  <div class="table-wrap"><div class="cap">Extra table. Tools for creating a visual center and how to do it in AE</div>
+    <table><thead><tr><th>Type of contrast</th><th>At the center</th><th>In the background</th><th>In After Effects</th></tr></thead>
+    <tbody>
+      <tr><td>Brightness (value)</td><td>Brightest or darkest</td><td>Medium gray</td><td>Curves, Levels, Exposure; vignette</td></tr>
+      <tr><td>Saturation</td><td>Saturated, warm color</td><td>Faded, grayer</td><td>Hue/Saturation (Master Saturation −40)</td></tr>
+      <tr><td>Hue</td><td>Complementary accent (for example, orange)</td><td>Cool, blue</td><td>Tint, Tritone, Color Balance</td></tr>
+      <tr><td>Sharpness</td><td>Crisp, sharp</td><td>Blurred (DOF)</td><td>Gaussian Blur 8–15, Camera Depth of Field</td></tr>
+      <tr><td>Size</td><td>Largest (or a lone small one)</td><td>Small and repeating</td><td>Scale, camera distance</td></tr>
+      <tr><td>Motion</td><td>The only moving one</td><td>Hardly moves</td><td>Keyframes, wiggle only at the center</td></tr>
+      <tr><td>Isolation</td><td>Empty space around it</td><td>Grouped</td><td>Placement, Align</td></tr>
+    </tbody></table></div>
+  <div class="callout tip"><span class="ct">Practical tip: the “squint” test</span><p>Artists and animators squint (or blur the frame heavily) to check it: details vanish, and only light and dark spots remain. If the main object still catches the eye first, the hierarchy works. To check this in AE, temporarily add an Adjustment Layer and give it Gaussian Blur (≈40) and Hue/Saturation (Saturation −100).</p></div>
+
+  <h3>3. Balance, parallax and depth</h3>
+  <p><strong>Balance</strong> means that the visual “weight” of the left and right parts of the frame is equal. <strong>Symmetric balance</strong> gives stability, formality and solemnity; <strong>asymmetric balance</strong> — a large object on one side, several small or bright objects on the other — looks dynamic and natural. In animation, balance changes over time: when an object moves, the camera or other elements must “balance” it.</p>
+  <p>It is easy to understand this with the <b>lever (balance scale)</b> law: if <em>weight × distance from the center</em> is equal on the left and right, the frame is balanced. That is why a large, blurry object close to the center and a small but bright object farther out can balance each other.</p>
+  <div class="callout info"><span class="ct">Did you know?</span><p>For a parallax scene, split the background into at least three layers: foreground (nearby tree branches, blurred), midground (the character, sharp) and background (mountains, sky). If you put the foreground near the camera on Z and the background far away, and restore their size with Scale, natural depth appears when the camera moves.</p></div>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">Z</div><h4>Depth cues</h4><p>The brain reads depth from several cues: <b>overlap</b> (a near object covers one behind it), <b>relative size</b>, <b>atmospheric perspective</b> (distant things are pale, bluish and low in contrast), <b>sharpness</b> (DOF), <b>parallax</b> and <b>perspective lines</b>. The more cues confirm each other, the more convincing the depth.</p></div>
+    <div class="feature"><div class="ic">👁</div><h4>Eye movement</h4><p>The viewer’s eye “travels” through the frame: first to the visual center, then along the leading lines and gaze direction to secondary elements. A film shot is short — within 2–5 seconds the viewer must find the main thing. Keeping the center in roughly the same place across consecutive shots (eye trace) makes the edit smooth.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="Brauzerda sinab koʻring">
+  <h2>Try composition in the browser</h2>
+
+  <figure class="fig l13-fig" id="l13-fig1">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Shaping the visual center: before and after">
+      <defs>
+        <radialGradient id="l13-vg" cx="0.62" cy="0.5" r="0.75"><stop offset="0.35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></radialGradient>
+        <radialGradient id="l13-gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".75"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient>
+        <filter id="l13-bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0"/></filter>
+        <clipPath id="l13-c1"><rect width="360" height="240" rx="8"/></clipPath>
+      </defs>
+      <g font-size="22" font-weight="800" text-anchor="middle"><text x="200" y="30" fill="#E14B4B">BEFORE</text><text x="600" y="30" fill="#2EA36B">AFTER</text></g>
+      <g id="l13-scene-a" transform="translate(20,48)">
+        <g clip-path="url(#l13-c1)">
+          <rect width="360" height="240" fill="#5E87B8"/><rect y="172" width="360" height="68" fill="#8BBE6A"/>
+          <g><rect x="20" y="144" width="26" height="30" fill="#E14B4B"/><rect x="58" y="72" width="26" height="102" fill="#F4C443"/><rect x="96" y="96" width="26" height="78" fill="#2EA36B"/><rect x="134" y="120" width="26" height="54" fill="#7B5CD6"/><rect x="172" y="144" width="26" height="30" fill="#F28C28"/><rect x="210" y="72" width="26" height="102" fill="#3070D8"/><rect x="248" y="96" width="26" height="78" fill="#E14B4B"/><rect x="286" y="120" width="26" height="54" fill="#F4C443"/><rect x="324" y="144" width="26" height="30" fill="#2EA36B"/></g>
+          <g transform="translate(205,0)"><path d="M0 125 L-18 170" stroke="#6B7385" stroke-width="7" stroke-linecap="round"/><rect x="-8" y="104" width="18" height="70" rx="7" fill="#6B7385"/><ellipse cx="0" cy="92" rx="14" ry="16" fill="#F3C79A" stroke="#1D2840" stroke-width="2.5"/><path d="M2 115 L18 92 L26 64" stroke="#1D2840" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 172 L8 222 M-2 172 L-6 222" stroke="#1D2840" stroke-width="7" stroke-linecap="round"/></g>
+        </g>
+      </g>
+      <g class="after" transform="translate(420,48)">
+        <g clip-path="url(#l13-c1)">
+          <g>
+            <rect width="360" height="240" fill="#5E87B8"/><rect y="172" width="360" height="68" fill="#8BBE6A"/>
+            <g><rect x="20" y="144" width="26" height="30" fill="#E14B4B"/><rect x="58" y="72" width="26" height="102" fill="#F4C443"/><rect x="96" y="96" width="26" height="78" fill="#2EA36B"/><rect x="134" y="120" width="26" height="54" fill="#7B5CD6"/><rect x="172" y="144" width="26" height="30" fill="#F28C28"/><rect x="210" y="72" width="26" height="102" fill="#3070D8"/><rect x="248" y="96" width="26" height="78" fill="#E14B4B"/><rect x="286" y="120" width="26" height="54" fill="#F4C443"/><rect x="324" y="144" width="26" height="30" fill="#2EA36B"/></g>
+            <rect class="dim" width="360" height="240" fill="#3A4660"/>
+          </g>
+          <ellipse class="glow" cx="205" cy="130" rx="85" ry="105" fill="url(#l13-gl)"/>
+          <g transform="translate(205,0)"><path d="M0 125 L-18 170" stroke="#6B7385" stroke-width="7" stroke-linecap="round"/><rect x="-8" y="104" width="18" height="70" rx="7" fill="#F28C28"/><ellipse cx="0" cy="92" rx="14" ry="16" fill="#F3C79A" stroke="#1D2840" stroke-width="2.5"/><g transform="translate(2,115)"><path class="wave" d="M0 0 L16 -23 L24 -51" stroke="#1D2840" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M0 172 L8 222 M-2 172 L-6 222" stroke="#1D2840" stroke-width="7" stroke-linecap="round"/></g>
+          <rect class="vig" width="360" height="240" fill="url(#l13-vg)"/>
+        </g>
+      </g>
+      <g font-size="15" font-weight="700" text-anchor="middle" class="svg-text"><text x="200" y="314">Before: the eye does not know where to look</text><text x="600" y="314">After: vignette, blurred background, bright character</text></g>
+    </svg>
+    <figcaption><b>Figure 13.1.</b> Shaping the visual center: before and after the changes. <button type="button" class="btn sm" id="l13-fig1-btn">▶ Play</button></figcaption>
+  </figure>
+  <script>(function(){var f=document.getElementById('l13-fig1'),b=document.getElementById('l13-fig1-btn');b.addEventListener('click',function(){f.classList.toggle('on');b.textContent=f.classList.contains('on')?'↺ Previous state':'▶ Play';});if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){setTimeout(function(){f.classList.add('on');b.textContent='↺ Previous state';},700);io.disconnect();}});},{threshold:.6});io.observe(f);}})();</script>
+
+  <div class="widget" id="l13-game">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Composition game: drag the objects into place</span></div>
+    <p class="w-desc">Move the character, the lantern, the tree and the horizon (the sky/ground boundary) with the mouse or your finger. The evaluator on the right scores the rule of thirds, balance, lead room, safe zone and hierarchy. <b>Task:</b> get 85+ points. The yellow “scale” shows the visual weight on the left and right.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l13-col"><canvas class="l13-cv" id="l13-game-cv" aria-label="Composition area"></canvas>
+        <div class="l13-chk"><label><input type="checkbox" id="l13-g-grid" checked> Proportional Grid 3×3</label><label><input type="checkbox" id="l13-g-safe" checked> Title/Action Safe</label><label><input type="checkbox" id="l13-g-heat"> Attention map</label><label><input type="checkbox" id="l13-g-flip"> Character looks left</label></div>
+      </div></div>
+      <div class="controls">
+        <div><div style="font-size:.84rem;color:var(--text-2)">Overall score</div><div class="l13-big" id="l13-g-score">0</div></div>
+        <div class="l13-meter" id="l13-g-meter"></div>
+        <div class="l13-ro" id="l13-g-tip"></div>
+        <div class="row"><button class="btn sm" id="l13-g-reset" type="button">↺ Initial state</button><button class="btn sm" id="l13-g-sym" type="button">Symmetric version</button><button class="btn sm primary" id="l13-g-book" type="button">Solution from the book</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="l13-hier">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Visual hierarchy builder (simulator for Task 13.2)</span></div>
+    <p class="w-desc">Turn each effect of Task 13.2 on and off and change its values. The “squint” mode blurs the frame and removes its color — does the hierarchy still work? The indicator below shows the character’s brightness contrast against the background and the approximate “share of attention”.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l13-col"><canvas class="l13-cv" id="l13-h-cv" aria-label="Hierarchy scene"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Background: Master Saturation <output></output></label><input type="range" data-k="sat" min="-100" max="0" value="0"></div>
+        <div class="ctrl"><label>Background: Gaussian Blur <output></output></label><input type="range" data-k="blur" min="0" max="20" value="0"></div>
+        <div class="ctrl"><label>Vignette Opacity (Feather 400) <output></output></label><input type="range" data-k="vig" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>Character: Curves (brightness) <output></output></label><input type="range" data-k="cur" min="0" max="60" value="0"></div>
+        <div class="ctrl"><label>Light spot (Add) <output></output></label><input type="range" data-k="glow" min="0" max="100" value="0"></div>
+        <div class="l13-chk"><label><input type="checkbox" data-k="move"> Only the character moves</label><label><input type="checkbox" data-k="bgmove" checked> Background elements move too</label><label><input type="checkbox" data-k="squint"> Squint test</label></div>
+        <div class="row"><button class="btn sm primary" id="l13-h-book" type="button">Values from the book</button><button class="btn sm" id="l13-h-reset" type="button">↺ Reset</button><button class="btn sm" id="l13-h-play" type="button">▶ Play</button></div>
+        <div class="l13-meter" id="l13-h-meter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="l13-par">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Parallax layers: Z depth and Scale compensation</span></div>
+    <p class="w-desc">The 4 layers of Task 13.3: sky (Z = 3000), mountains (Z = 1500), character (Z = 0), plants (Z = −600). The camera is at Z = −1867 (35mm, Zoom 1867). With “Scale compensation” on, each layer is fitted to the frame with Scale = (Zoom + Z) / Zoom × 100%. ▶ — the camera moves 400 px along X in 6 s; on the right is a top-down diagram.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l13-col"><canvas class="l13-cv" id="l13-p-cv" aria-label="Parallax view"></canvas><canvas class="l13-cv" id="l13-p-top" aria-label="Layer diagram" style="background:var(--bg-2)"></canvas></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Camera X shift <output id="l13-p-xo">0 px</output></label><input id="l13-p-x" type="range" min="0" max="400" value="0"></div>
+        <div class="l13-chk"><label><input type="checkbox" id="l13-p-comp" checked> Scale compensation</label><label><input type="checkbox" id="l13-p-flat"> All layers at Z = 0 (no parallax)</label><label><input type="checkbox" id="l13-p-dof"> Blur the foreground</label></div>
+        <div class="row"><button class="btn primary sm" id="l13-p-play" type="button">▶ Play (6 s)</button><button class="btn sm" id="l13-p-reset" type="button">↺ Reset</button></div>
+        <div class="l13-ro" id="l13-p-ro"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="l13-bal">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Visual weight scale</span></div>
+    <p class="w-desc">Change the properties of the objects on the left and right. Visual weight = size × brightness/contrast × saturation × (motion bonus). Moment = weight × distance from the center. If the scale is level, the frame is balanced.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch"><div class="l13-col"><canvas class="l13-cv" id="l13-b-cv" aria-label="Balance scale"></canvas></div></div>
+      <div class="controls">
+        <div style="font:700 .82rem var(--f-display);color:var(--accent)">LEFT: lantern</div>
+        <div class="ctrl"><label>Size <output></output></label><input type="range" data-k="ls" min="10" max="100" value="22"></div>
+        <div class="ctrl"><label>Brightness (contrast) <output></output></label><input type="range" data-k="lb" min="0" max="100" value="95"></div>
+        <div class="ctrl"><label>Distance from center <output></output></label><input type="range" data-k="ld" min="0" max="100" value="80"></div>
+        <div style="font:700 .82rem var(--f-display);color:var(--accent)">RIGHT: character</div>
+        <div class="ctrl"><label>Size <output></output></label><input type="range" data-k="rs" min="10" max="100" value="60"></div>
+        <div class="ctrl"><label>Brightness (contrast) <output></output></label><input type="range" data-k="rb" min="0" max="100" value="45"></div>
+        <div class="ctrl"><label>Distance from center <output></output></label><input type="range" data-k="rd" min="0" max="100" value="33"></div>
+        <div class="l13-chk"><label><input type="checkbox" data-k="rm"> The character moves</label></div>
+        <div class="l13-ro" id="l13-b-ro"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function css(n){return getComputedStyle(document.body).getPropertyValue(n).trim();}
+  function fit(cv,ratio){var w=cv.clientWidth||300,dpr=window.devicePixelRatio||1,h=Math.round(w*ratio);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,W:w,H:h,dpr:dpr};}
+  function visible(el){var r=el.getBoundingClientRect();return !document.hidden&&r.bottom>0&&r.top<innerHeight;}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function meter(box,rows){box.innerHTML=rows.map(function(r){return '<div class="m"><span>'+r[0]+'</span><div class="bar"><i style="width:'+clamp(r[1],0,100)+'%"></i></div><b>'+Math.round(r[1])+'</b></div>';}).join('');}
+  function person(c,x,y,h,col,face,wave){ // x,y = feet centre; h total height
+    var u=h/10; c.lineCap='round';
+    c.strokeStyle='#1D2840';c.lineWidth=u*.9;c.beginPath();c.moveTo(x,y-u*4);c.lineTo(x-u*.8,y);c.moveTo(x,y-u*4);c.lineTo(x+u*.8,y);c.stroke();
+    c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x-u*1.1,y-u*7.6,u*2.2,u*3.9,u*.9);else c.rect(x-u*1.1,y-u*7.6,u*2.2,u*3.9);c.fill();
+    c.fillStyle='#F3C79A';c.beginPath();c.arc(x,y-u*8.7,u*1.1,0,7);c.fill();c.strokeStyle='#1D2840';c.lineWidth=u*.25;c.stroke();
+    c.fillStyle='#1D2840';c.beginPath();c.arc(x+face*u*.45,y-u*8.8,u*.18,0,7);c.fill();
+    c.strokeStyle='#1D2840';c.lineWidth=u*.8;c.beginPath();c.moveTo(x+face*u*.9,y-u*7);var a=-1.1+(wave||0);c.lineTo(x+face*(u*.9+Math.cos(a)*u*2.6),y-u*7+Math.sin(a)*u*2.6);c.stroke();
+    c.beginPath();c.moveTo(x-face*u*.9,y-u*7);c.lineTo(x-face*u*1.4,y-u*4.4);c.stroke();
+  }
+  function lantern(c,x,y,h,glow){var u=h/10;c.strokeStyle='#2B2F3A';c.lineWidth=u*.7;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-u*8);c.stroke();
+    if(glow){var g=c.createRadialGradient(x,y-u*8.6,0,x,y-u*8.6,u*6);g.addColorStop(0,'rgba(255,214,120,.75)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y-u*8.6,u*6,0,7);c.fill();}
+    c.fillStyle='#FFD978';c.beginPath();c.arc(x,y-u*8.6,u*1.3,0,7);c.fill();}
+  function tree(c,x,y,h,col){var u=h/10;c.fillStyle='#6B4A2E';c.fillRect(x-u*.5,y-u*4,u,u*4);c.fillStyle=col||'#2E7D55';c.beginPath();c.arc(x,y-u*6,u*2.6,0,7);c.arc(x-u*1.6,y-u*4.8,u*1.8,0,7);c.arc(x+u*1.6,y-u*4.8,u*1.8,0,7);c.fill();}
+
+  /* ===== 1. Kompozitsiya o'yini ===== */
+  (function(){
+    var root=document.getElementById('l13-game');if(!root)return;
+    var cv=document.getElementById('l13-game-cv'),met=document.getElementById('l13-g-meter'),sc=document.getElementById('l13-g-score'),tip=document.getElementById('l13-g-tip');
+    var cbG=document.getElementById('l13-g-grid'),cbS=document.getElementById('l13-g-safe'),cbH=document.getElementById('l13-g-heat'),cbF=document.getElementById('l13-g-flip');
+    cbF.checked=true;
+    var START={hero:[.5,.78],lan:[.42,.78],tree:[.58,.8],hz:.5};
+    var SYM={hero:[.5,.8],lan:[.2,.8],tree:[.8,.8],hz:.62};
+    var BOOK={hero:[.667,.72],lan:[.22,.74],tree:[.36,.73],hz:.667};
+    var st=JSON.parse(JSON.stringify(START)),drag=null,A;
+    var OBJ={hero:{h:.42,w:.07,wt:1.0,name:'Personaj'},lan:{h:.3,w:.05,wt:.55,name:'Fonar'},tree:{h:.5,w:.2,wt:.35,name:'Tree'}};
+    function bbox(k){var o=OBJ[k],p=st[k];return [p[0]-o.w/2,p[1]-o.h,p[0]+o.w/2,p[1]];}
+    function draw(){
+      A=fit(cv,9/16);var c=A.c,W=A.W,H=A.H,hz=st.hz*H;
+      var g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#1F2D52');g.addColorStop(1,'#C8835E');c.fillStyle=g;c.fillRect(0,0,W,hz);
+      c.fillStyle='#4A5D84';c.beginPath();c.moveTo(0,hz);[[.12,-.16],[.25,-.06],[.4,-.2],[.55,-.08],[.7,-.15],[.85,-.05],[1,-.12]].forEach(function(p){c.lineTo(p[0]*W,hz+p[1]*H*.6);});c.lineTo(W,hz);c.closePath();c.fill();
+      c.fillStyle='#2D4A36';c.fillRect(0,hz,W,H-hz);
+      c.strokeStyle='#FFC145';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();c.moveTo(0,hz);c.lineTo(W,hz);c.stroke();c.setLineDash([]);
+      c.fillStyle='#FFC145';c.beginPath();c.arc(W-14,hz,7,0,7);c.fill();
+      tree(c,st.tree[0]*W,st.tree[1]*H,OBJ.tree.h*H,'#24654A');
+      lantern(c,st.lan[0]*W,st.lan[1]*H,OBJ.lan.h*H,true);
+      person(c,st.hero[0]*W,st.hero[1]*H,OBJ.hero.h*H,'#FF8A3D',cbF.checked?-1:1,0);
+      if(cbH.checked){c.save();c.globalCompositeOperation='lighter';[['hero',1],['lan',.75],['tree',.35]].forEach(function(o){var b=bbox(o[0]);var x=(b[0]+b[2])/2*W,y=(b[1]*.7+b[3]*.3)*H;var r=Math.max(W*.12,(b[2]-b[0])*W);var gg=c.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,'rgba(255,60,60,'+(.55*o[1])+')');gg.addColorStop(1,'rgba(255,60,60,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);});c.restore();}
+      if(cbG.checked){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.beginPath();[1/3,2/3].forEach(function(f){c.moveTo(f*W,0);c.lineTo(f*W,H);c.moveTo(0,f*H);c.lineTo(W,f*H);});c.stroke();c.fillStyle='#fff';[1/3,2/3].forEach(function(fx){[1/3,2/3].forEach(function(fy){c.beginPath();c.arc(fx*W,fy*H,3.5,0,7);c.fill();});});}
+      if(cbS.checked){c.strokeStyle='#7FD0FF';c.lineWidth=1.2;c.strokeRect(W*.05,H*.05,W*.9,H*.9);c.setLineDash([3,4]);c.strokeRect(W*.1,H*.1,W*.8,H*.8);c.setLineDash([]);}
+      // balance beam
+      var res=score();var bx=W/2,by=H-12,ang=clamp(res.torque*1.4,-.35,.35);c.save();c.translate(bx,by);c.fillStyle='#FFC145';c.beginPath();c.moveTo(-7,8);c.lineTo(7,8);c.lineTo(0,-2);c.closePath();c.fill();c.rotate(ang);c.strokeStyle='#FFC145';c.lineWidth=3;c.beginPath();c.moveTo(-W*.18,-2);c.lineTo(W*.18,-2);c.stroke();c.restore();
+    }
+    function score(){
+      var W3=[1/3,2/3],h=st.hero,fl=cbF.checked;
+      var dHz=Math.min(Math.abs(st.hz-1/3),Math.abs(st.hz-2/3));var sHz=clamp(100-dHz*600,0,100);
+      var headY=h[1]-OBJ.hero.h*.87;var dx=Math.min(Math.abs(h[0]-1/3),Math.abs(h[0]-2/3)),dy=Math.min(Math.abs(headY-1/3),Math.abs(headY-2/3));
+      var sThird=clamp(100-dx*500-dy*180,0,100);
+      var lead=fl?h[0]:1-h[0];var sLead=clamp((lead-.35)/(.62-.35)*100,0,100);
+      var ws={hero:OBJ.hero.wt,lan:OBJ.lan.wt,tree:OBJ.tree.wt},tq=0,tw=0;for(var k in ws){tq+=ws[k]*(st[k][0]-.5);tw+=ws[k];}
+      var torque=tq/tw;var sBal=clamp(100-Math.abs(torque)*500,0,100);
+      var sSafe=100;['hero','lan','tree'].forEach(function(k){var b=bbox(k);if(k==='hero'||k==='lan'){if(b[0]<.1||b[2]>.9||b[1]<.1)sSafe-=30;}else if(b[1]<.05)sSafe-=20;});sSafe=Math.max(0,sSafe);
+      var ov=function(a,b){var A=bbox(a),B=bbox(b);var ox=Math.max(0,Math.min(A[2],B[2])-Math.max(A[0],B[0])),oy=Math.max(0,Math.min(A[3],B[3])-Math.max(A[1],B[1]));return ox*oy/((A[2]-A[0])*(A[3]-A[1]));};
+      var sSep=clamp(100-ov('hero','tree')*250-ov('hero','lan')*250,0,100);
+      var tot=Math.round(sHz*.18+sThird*.24+sLead*.14+sBal*.2+sSafe*.1+sSep*.14);
+      return {hz:sHz,third:sThird,lead:sLead,bal:sBal,safe:sSafe,sep:sSep,tot:tot,torque:torque};
+    }
+    function upd(){draw();var r=score();sc.textContent=r.tot+' / 100';sc.style.color=r.tot>=85?'var(--ok)':'';
+      meter(met,[['Gorizont ⅓',r.hz],['Personaj ⅓',r.third],['Lead room',r.lead],['Muvozanat',r.bal],['Safe zone',r.safe],['Ajralish',r.sep]]);
+      var t=[];if(r.hz<70)t.push('• Move the horizon to the upper or lower third line — a horizon in the middle “cuts” the frame in two.');
+      if(r.third<70)t.push('• Put the character on a vertical ⅓ line, with the head near the upper intersection.');
+      if(r.lead<70)t.push('• Leave empty space on the side the character is facing (lead room).');
+      if(r.bal<70)t.push('• The frame leans '+(r.torque>0?'oʻngga':'left')+': put a small but bright object (the lantern) on the opposite side.');
+      if(r.safe<100)t.push('• The character and the lantern have gone outside the Title Safe zone.');
+      if(r.sep<80)t.push('• The character overlaps another object — the silhouette does not read.');
+      tip.textContent=t.length?t.join('\n'):'✓ Excellent composition! Now turn on the “Attention map” and watch where the eye starts and where it goes.';}
+    function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+    cv.addEventListener('pointerdown',function(e){var p=pos(e);var order=['hero','lan','tree'];for(var i=0;i<order.length;i++){var b=bbox(order[i]);if(p[0]>b[0]-.02&&p[0]<b[2]+.02&&p[1]>b[1]-.02&&p[1]<b[3]+.02){drag={k:order[i],dx:st[order[i]][0]-p[0],dy:st[order[i]][1]-p[1]};break;}}
+      if(!drag&&Math.abs(p[1]-st.hz)<.05)drag={k:'hz',dy:st.hz-p[1]};
+      if(drag){cv.setPointerCapture(e.pointerId);e.preventDefault();}});
+    cv.addEventListener('pointermove',function(e){var p=pos(e);if(!drag){var near=['hero','lan','tree'].some(function(k){var b=bbox(k);return p[0]>b[0]&&p[0]<b[2]&&p[1]>b[1]&&p[1]<b[3];})||Math.abs(p[1]-st.hz)<.05;cv.style.cursor=near?'grab':'default';return;}
+      if(drag.k==='hz')st.hz=clamp(p[1]+drag.dy,.15,.9);else{st[drag.k][0]=clamp(p[0]+drag.dx,.03,.97);st[drag.k][1]=clamp(p[1]+drag.dy,.45,1);}upd();});
+    cv.addEventListener('pointerup',function(){drag=null;});cv.addEventListener('pointercancel',function(){drag=null;});
+    [cbG,cbS,cbH,cbF].forEach(function(cb){cb.onchange=upd;});
+    function set(o){st=JSON.parse(JSON.stringify(o));upd();}
+    document.getElementById('l13-g-reset').onclick=function(){set(START);};
+    document.getElementById('l13-g-sym').onclick=function(){set(SYM);};
+    document.getElementById('l13-g-book').onclick=function(){cbF.checked=true;set(BOOK);};
+    window.addEventListener('resize',upd);upd();
+  })();
+
+  /* ===== 2. Ierarxiya ===== */
+  (function(){
+    var root=document.getElementById('l13-hier');if(!root)return;
+    var cv=document.getElementById('l13-h-cv'),met=document.getElementById('l13-h-meter'),pb=document.getElementById('l13-h-play');
+    var ins=root.querySelectorAll('input[type=range]'),cbs=root.querySelectorAll('input[type=checkbox]'),V={},t=0,playing=false,last=0;
+    var off=document.createElement('canvas'),off2=document.createElement('canvas');
+    var cols=['#E14B4B','#F4C443','#2EA36B','#7B5CD6','#F28C28','#3070D8','#E14B4B','#F4C443','#2EA36B'],hs=[30,102,78,54,30,102,78,54,30];
+    function read(){Array.prototype.forEach.call(ins,function(i){V[i.dataset.k]=+i.value;i.parentNode.querySelector('output').textContent=i.value+(i.dataset.k==='vig'||i.dataset.k==='glow'?' %':'');});Array.prototype.forEach.call(cbs,function(i){V[i.dataset.k]=i.checked;});}
+    function draw(){
+      read();var A=fit(cv,2/3),c=A.c,W=A.W,H=A.H,dpr=A.dpr,k=W/360;
+      off.width=cv.width;off.height=cv.height;var o=off.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);
+      o.fillStyle='#5E87B8';o.fillRect(0,0,W,H);o.fillStyle='#8BBE6A';o.fillRect(0,H*.717,W,H);
+      for(var i=0;i<9;i++){var wob=V.bgmove?Math.sin(t*2.2+i*1.3)*4*k:0;o.fillStyle=cols[i];o.fillRect((20+i*38)*k,(174-hs[i])*k*H/(240*k)+wob,26*k,hs[i]*k*H/(240*k));}
+      c.clearRect(0,0,W,H);c.save();c.filter='saturate('+(1+V.sat/100)+') blur('+(V.blur*k*.35)+'px)';c.drawImage(off,0,0,W,H);c.restore();
+      if(V.glow>0){c.save();c.globalCompositeOperation='lighter';var gx=W*.57,gy=H*.52,g=c.createRadialGradient(gx,gy,0,gx,gy,W*.28);g.addColorStop(0,'rgba(255,220,140,'+(V.glow/100*.55)+')');g.addColorStop(1,'rgba(255,220,140,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();}
+      c.save();c.filter='brightness('+(1+V.cur/100)+')';var wave=V.move?Math.sin(t*6)*.5:0;person(c,W*.57,H*.93,H*.62,'#F28C28',-1,wave);c.restore();
+      if(V.vig>0){var vg=c.createRadialGradient(W*.57,H*.5,W*.12,W*.57,H*.5,W*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(V.vig/100)+')');c.fillStyle=vg;c.fillRect(0,0,W,H);}
+      // metrics from pixels
+      var img;try{img=c.getImageData(0,0,cv.width,cv.height).data;}catch(e){img=null;}
+      var lh=0,nh=0,lb=0,nb=0,sb=0;if(img){var cw=cv.width,ch=cv.height,hx0=Math.round(cw*.53),hx1=Math.round(cw*.61),hy0=Math.round(ch*.42),hy1=Math.round(ch*.85);for(var y=0;y<ch;y+=6)for(var x=0;x<cw;x+=6){var p=(y*cw+x)*4,r=img[p],gg=img[p+1],b=img[p+2],L=(.2126*r+.7152*gg+.0722*b)/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),S=mx?(mx-mn)/mx:0;if(x>=hx0&&x<=hx1&&y>=hy0&&y<=hy1){lh+=L;nh++;}else{lb+=L;nb++;sb+=S;}}}
+      lh=nh?lh/nh:0;lb=nb?lb/nb:0;sb=nb?sb/nb:0;var con=(lh+.05)/(lb+.05);
+      var heroW=con*(V.move?1.6:1)*(1+V.cur/100),bgW=(.6+sb)*(1-V.blur/30)*(V.bgmove?1.5:1)*(1-V.vig/200)*1.2;var share=heroW/(heroW+bgW)*100;
+      meter(met,[['Contrast ×'+(Math.round(con*100)/100).toString().replace('.',','),clamp((con-1)*40,0,100)],['Background saturation',sb*100],['Share of attention',share]]);
+      if(V.squint){c.save();c.filter='blur('+(6*k)+'px) grayscale(1)';off2.width=cv.width;off2.height=cv.height;off2.getContext('2d').drawImage(cv,0,0);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(off2,0,0);c.restore();}
+    }
+    function loop(ts){if(!playing)return;if(!visible(root)){last=0;requestAnimationFrame(loop);return;}var dt=last?(ts-last)/1000:0;last=ts;t+=dt;draw();requestAnimationFrame(loop);}
+    function play(on){playing=on;pb.textContent=on?'❚❚ Pause':'▶ Play';if(on){last=0;requestAnimationFrame(loop);}}
+    pb.onclick=function(){play(!playing);};
+    Array.prototype.forEach.call(ins,function(i){i.oninput=draw;});Array.prototype.forEach.call(cbs,function(i){i.onchange=draw;});
+    function setv(o){Array.prototype.forEach.call(ins,function(i){i.value=o[i.dataset.k];});Array.prototype.forEach.call(cbs,function(i){if(i.dataset.k in o)i.checked=o[i.dataset.k];});draw();}
+    document.getElementById('l13-h-book').onclick=function(){setv({sat:-40,blur:12,vig:60,cur:35,glow:70,move:true,bgmove:false,squint:false});if(!RM&&!playing)play(true);};
+    document.getElementById('l13-h-reset').onclick=function(){setv({sat:0,blur:0,vig:0,cur:0,glow:0,move:false,bgmove:true,squint:false});};
+    window.addEventListener('resize',draw);draw();
+  })();
+
+  /* ===== 3. Parallaks ===== */
+  (function(){
+    var root=document.getElementById('l13-par');if(!root)return;
+    var cv=document.getElementById('l13-p-cv'),tp=document.getElementById('l13-p-top'),sx=document.getElementById('l13-p-x'),xo=document.getElementById('l13-p-xo'),ro=document.getElementById('l13-p-ro'),pb=document.getElementById('l13-p-play');
+    var comp=document.getElementById('l13-p-comp'),flat=document.getElementById('l13-p-flat'),dof=document.getElementById('l13-p-dof');
+    var ZM=1867,cx=0,playing=false,last=0,tt=0;
+    var L=[
+      {n:'Osmon',z:3000,f:function(c){var g=c.createLinearGradient(0,-540,0,200);g.addColorStop(0,'#1E2B50');g.addColorStop(1,'#E59A6A');c.fillStyle=g;c.fillRect(-1500,-540,3000,900);c.fillStyle='#FFE3A0';c.beginPath();c.arc(300,-250,70,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';[[-700,-330],[-200,-380],[700,-300],[1100,-360]].forEach(function(p){c.beginPath();c.ellipse(p[0],p[1],120,32,0,0,7);c.fill();});}},
+      {n:'Togʻlar',z:1500,f:function(c){c.fillStyle='#4A5D84';c.beginPath();c.moveTo(-1500,200);[[-1200,-120],[-900,40],[-600,-200],[-250,20],[100,-160],[450,30],[800,-220],[1150,-20],[1500,-140]].forEach(function(p){c.lineTo(p[0],p[1]);});c.lineTo(1500,200);c.closePath();c.fill();c.fillStyle='#E8EEF8';[[-600,-200],[800,-220],[100,-160]].forEach(function(p){c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]-45,p[1]+60);c.lineTo(p[0]+45,p[1]+60);c.closePath();c.fill();});}},
+      {n:'Personaj',z:0,f:function(c){c.fillStyle='#355E3B';c.fillRect(-2200,180,4400,400);lantern(c,-430,380,300,true);person(c,350,400,420,'#FF8A3D',-1,0);}},
+      {n:'Oʻsimliklar',z:-600,f:function(c){[[-820,560,'#1E5A3A'],[-640,600,'#24704A'],[700,580,'#1E5A3A'],[880,560,'#24704A'],[1050,600,'#1E5A3A']].forEach(function(p){c.fillStyle=p[2];c.beginPath();c.ellipse(p[0],p[1],170,150,0,0,7);c.fill();});c.strokeStyle='#2A7A4F';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(-1100,-560);c.quadraticCurveTo(-800,-360,-560,-330);c.stroke();c.fillStyle='#2E8B57';[[-900,-430],[-760,-380],[-620,-340]].forEach(function(p){c.beginPath();c.ellipse(p[0],p[1],60,26,.4,0,7);c.fill();});}}
+    ];
+    function draw(){
+      var A=fit(cv,9/16),c=A.c,W=A.W,H=A.H,k=W/1920;c.fillStyle='#111';c.fillRect(0,0,W,H);
+      var rows=[];
+      L.forEach(function(l){var z=flat.checked?0:l.z,p=ZM/(ZM+z),S=comp.checked?(ZM+z)/ZM:1;c.save();c.translate(W/2-cx*p*k,H/2);c.scale(S*p*k,S*p*k);if(dof.checked&&l.z<0&&!flat.checked)c.filter='blur('+(6)+'px)';l.f(c);c.restore();rows.push([l.n,z,S*100,cx*p]);});
+      xo.textContent=Math.round(cx)+' px';sx.value=Math.round(cx);
+      ro.innerHTML='Layer        Z       Scale     Screen shift\n'+rows.map(function(r){var nm=(r[0]+'          ').slice(0,11);return nm+(('     '+r[1]).slice(-6))+'   '+(('      '+r[2].toFixed(1)).slice(-6)).replace('.',',')+' %   <b>'+Math.round(r[3])+' px</b>';}).join('\n');
+      var B=fit(tp,0.42),g=B.c,TW=B.W,TH=B.H;g.clearRect(0,0,TW,TH);var zx=function(z){return 24+(z+1950)/(5100)*(TW-60);};
+      g.strokeStyle='rgba(128,140,170,.3)';g.beginPath();g.moveTo(10,TH/2);g.lineTo(TW-10,TH/2);g.stroke();
+      var acc=css('--accent')||'#FF8A3D',camZ=zx(-ZM),cy=TH/2-(cx/1000)*TH*.3;
+      g.fillStyle='rgba(255,193,69,.14)';g.strokeStyle='#FFC145';g.beginPath();g.moveTo(camZ,cy);g.lineTo(TW-10,cy-(TW-10-camZ)*.51);g.lineTo(TW-10,cy+(TW-10-camZ)*.51);g.closePath();g.fill();g.stroke();
+      L.forEach(function(l,i){var z=flat.checked?0:l.z,x=zx(z),S=comp.checked?(ZM+z)/ZM:1,half=Math.min(TH/2-4,(TH*.17)*S);g.strokeStyle=['#E59A6A','#7C8FBF','#FF8A3D','#2E8B57'][i];g.lineWidth=4;g.beginPath();g.moveTo(x,TH/2-half);g.lineTo(x,TH/2+half);g.stroke();g.fillStyle=css('--muted')||'#888';g.font='10px sans-serif';g.fillText(l.n,x-14,TH-16+(i%2)*11);});
+      g.fillStyle=acc;g.beginPath();g.arc(camZ,cy,6,0,7);g.fill();g.fillStyle=css('--muted')||'#888';g.fillText('Camera Z=−1867',camZ-30,12);
+    }
+    function loop(ts){if(!playing)return;if(!visible(root)){last=0;requestAnimationFrame(loop);return;}var dt=last?(ts-last)/1000:0;last=ts;tt+=dt;var u=Math.min(1,tt/6);var e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cx=400*e;draw();if(u>=1){play(false);return;}requestAnimationFrame(loop);}
+    function play(on){playing=on;pb.textContent=on?'❚❚ Pause':'▶ Play (6 s)';if(on){if(cx>=399){cx=0;}tt=cx>0?tt:0;last=0;requestAnimationFrame(loop);}}
+    pb.onclick=function(){play(!playing);};
+    document.getElementById('l13-p-reset').onclick=function(){play(false);cx=0;tt=0;draw();};
+    sx.oninput=function(){play(false);cx=+sx.value;tt=0;draw();};[comp,flat,dof].forEach(function(b){b.onchange=draw;});
+    window.addEventListener('resize',draw);draw();
+  })();
+
+  /* ===== 4. Tarozi ===== */
+  (function(){
+    var root=document.getElementById('l13-bal');if(!root)return;
+    var cv=document.getElementById('l13-b-cv'),ro=document.getElementById('l13-b-ro'),ins=root.querySelectorAll('input'),V={},cur=0,raf=0;
+    function read(){Array.prototype.forEach.call(ins,function(i){if(i.type==='checkbox')V[i.dataset.k]=i.checked;else{V[i.dataset.k]=+i.value;i.parentNode.querySelector('output').textContent=i.value;}});}
+    function wgt(s,b,m){return Math.pow(s/50,1.3)*(.25+b/100*1.5)*(m?1.6:1);}
+    function draw(){
+      read();var A=fit(cv,.72),c=A.c,W=A.W,H=A.H,fh=H*.62;
+      c.fillStyle='#1B2236';c.fillRect(0,0,W,fh);c.fillStyle='#24344F';c.fillRect(0,fh*.72,W,fh*.28);
+      c.strokeStyle='rgba(255,255,255,.25)';c.setLineDash([4,4]);c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,fh);c.stroke();c.setLineDash([]);
+      var lx=W/2-V.ld/100*W*.45,rx=W/2+V.rd/100*W*.45,base=fh*.92;
+      c.save();c.globalAlpha=.35+V.lb/100*.65;lantern(c,lx,base,fh*.12+V.ls/100*fh*.7,V.lb>50);c.restore();
+      var sh=fh*.12+V.rs/100*fh*.75,br=Math.round(70+V.rb*1.6);c.save();c.filter='brightness('+(.4+V.rb/100*1.1)+')';person(c,rx,base,sh,'#FF8A3D',-1,V.rm?Math.sin(performance.now()/160)*.5:0);c.restore();
+      var wl=wgt(V.ls,V.lb,false),wr=wgt(V.rs,V.rb,V.rm),ml=wl*V.ld,mr=wr*V.rd,diff=(mr-ml)/Math.max(ml+mr,1);
+      var target=clamp(diff*.6,-.3,.3);cur+= (target-cur)*.2;
+      var by=fh+(H-fh)*.55;c.save();c.translate(W/2,by);c.fillStyle='#FFC145';c.beginPath();c.moveTo(-12,24);c.lineTo(12,24);c.lineTo(0,0);c.closePath();c.fill();c.rotate(cur);c.strokeStyle='#FFC145';c.lineWidth=4;c.beginPath();c.moveTo(-W*.42,0);c.lineTo(W*.42,0);c.stroke();
+      c.fillStyle='#FFD978';var rl=6+Math.sqrt(ml)*1.4,rr=6+Math.sqrt(mr)*1.4;c.beginPath();c.arc(-V.ld/100*W*.42,-rl,rl,0,7);c.fill();c.fillStyle='#FF8A3D';c.beginPath();c.arc(V.rd/100*W*.42,-rr,rr,0,7);c.fill();c.restore();
+      var st=Math.abs(diff)<.12?'✓ Balanced':(diff>0?'→ The frame leans right':'← The frame leans left');
+      ro.innerHTML='Left: weight '+wl.toFixed(2).replace('.',',')+' × distance '+V.ld+' = <b>'+Math.round(ml)+'</b>\nRight: weight '+wr.toFixed(2).replace('.',',')+' × distance '+V.rd+' = <b>'+Math.round(mr)+'</b>\n<b>'+st+'</b>';
+      if(Math.abs(target-cur)>.002||V.rm){if(visible(root)&&!RM)raf=requestAnimationFrame(draw);else{cur=target;}}
+    }
+    Array.prototype.forEach.call(ins,function(i){i.addEventListener('input',function(){cancelAnimationFrame(raf);draw();});i.addEventListener('change',function(){cancelAnimationFrame(raf);draw();});});
+    window.addEventListener('resize',draw);draw();
+  })();
+})();
+</script>
+
+<section class="sec" data-tocuz="Topshiriq 13.1: toʻr" data-sub="Namunaviy topshiriq · 1-reja">
+  <h2>Lab task 13.1 — Building a frame on the thirds grid</h2>
+  <div class="timer" data-min="15" data-label="13.1-topshiriq uchun"></div>
+  <p>Create a new composition: <span class="menu">Composition → New Composition</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>), name it <code>Lab13_Scene</code>, 1920×1080, Square Pixels, 25 fps, 10 s. Import the scene elements (<kbd>Ctrl</kbd>+<kbd>I</kbd>) and place them in the composition.</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Setting up the grid</div>
+      <p><span class="menu">Edit → Preferences → Grids &amp; Guides</span> («Правка → Настройки → Сетки и направляющие»). In the <b>Proportional Grid</b> section set <b>Horizontal = 3</b>, <b>Vertical = 3</b>. If you like, also look at the Action-safe (10%) and Title-safe (20%) values in the Safe Margins section. OK.</p>
+      <p>Click the <b>Choose grid and guide options</b> button at the bottom of the Composition panel and turn on <b>Proportional Grid</b> (<kbd>Alt</kbd>+<kbd>'</kbd>) and <b>Title/Action Safe</b> (<kbd>'</kbd>). The frame is divided into 9 parts and two inner frames appear.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Horizon</div>
+      <p>Place the background (sky and ground) layers so that the horizon falls on the <b>lower third line</b>: in a 1080 px frame that is <b>y = 720</b>. For precision, turn on the rulers with <kbd>Ctrl</kbd>+<kbd>R</kbd>, drag a horizontal Guide out of the top ruler and set it at 720 (the coordinate shows in the Info panel). Nudge the sky layer with <kbd>↑</kbd> <kbd>↓</kbd> (with <kbd>Shift</kbd> — in 10 px steps).</p>
+      <p>Why the lower line? Giving 2/3 of the space to the sky means breadth and freedom; giving 2/3 to the ground (upper line) stresses the earth, the road, the steps. A horizon in the middle splits the frame into two equal, “boring” halves.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Main object</div>
+      <p>Place the character at the <b>upper-right intersection</b> (≈ x = 1280, y = 360): the character’s head or eyes should be near this point. Leave empty space in the direction of the gaze (<b>to the left</b>) — this is called “lead room” or “nose room”. If the character faces the edge of the frame, the viewer feels “cramped” and uncomfortable.</p>
+      <p>For precise placement use the <span class="menu">Window → Align</span> panel and Snapping: put the character’s anchor point under its feet (Pan Behind tool, <kbd>Y</kbd>) and snap it to the horizon line.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Safe zone</div>
+      <p>Check that all texts (titles, credits) are inside the <b>Title Safe</b> boundary and that important action stays inside Action Safe. To center text, use <b>Align Layers to: Composition</b> → Horizontal Center in the Align panel.</p></div></li>
+  </ol>
+
+  <div class="w-hotspot" data-title="Composition panel and helper tools (AE CC 2018)">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="After Effects Composition panel: grids and safe zones turned on">
+      <rect width="1000" height="560" fill="#1E1E1E"/>
+      <rect width="1000" height="30" fill="#2B2B2B"/><text x="14" y="20" fill="#DADADA" font-size="13" font-family="Segoe UI,sans-serif">× Composition: Lab13_Scene ≡</text>
+      <rect x="40" y="40" width="920" height="20" fill="#262626"/>
+      <g fill="#7A7A7A" font-size="10" font-family="Segoe UI,sans-serif"><text x="150" y="54">0</text><text x="300" y="54">480</text><text x="455" y="54">960</text><text x="610" y="54">1440</text><text x="760" y="54">1920</text></g>
+      <rect x="20" y="40" width="20" height="450" fill="#262626"/>
+      <rect x="140" y="80" width="640" height="360" fill="#27324E"/>
+      <rect x="140" y="320" width="640" height="120" fill="#33503A"/>
+      <path d="M140 320 L230 270 L330 300 L430 250 L560 305 L660 265 L780 320z" fill="#4A5D84"/>
+      <g transform="translate(567,320)"><rect x="-10" y="-74" width="20" height="50" rx="7" fill="#FF8A3D"/><circle cx="0" cy="-86" r="11" fill="#F3C79A"/><path d="M-6 -24 L-9 0 M6 -24 L9 0" stroke="#1D2840" stroke-width="6" stroke-linecap="round"/></g>
+      <g stroke="#E8E8E8" stroke-width="1" opacity=".75"><line x1="353" y1="80" x2="353" y2="440"/><line x1="567" y1="80" x2="567" y2="440"/><line x1="140" y1="200" x2="780" y2="200"/><line x1="140" y1="320" x2="780" y2="320"/></g>
+      <rect x="172" y="98" width="576" height="324" fill="none" stroke="#9AD0FF" stroke-width="1"/>
+      <rect x="204" y="116" width="512" height="288" fill="none" stroke="#9AD0FF" stroke-width="1"/>
+      <line x1="40" y1="320" x2="960" y2="320" stroke="#3DD6FF" stroke-width="1.5"/>
+      <text x="300" y="150" fill="#fff" font-size="26" font-weight="700" font-family="Segoe UI,sans-serif">ANDIJON</text>
+      <rect y="490" width="1000" height="40" fill="#2B2B2B"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#BDBDBD">
+        <text x="14" y="515">50% ▾</text><rect x="74" y="500" width="26" height="22" rx="3" fill="#3D5A80"/><text x="80" y="516" fill="#fff">#</text>
+        <text x="112" y="515">▢ ◩</text><text x="160" y="515">0:00:00:00</text><text x="250" y="515">📷</text><text x="280" y="515">Full ▾</text><text x="340" y="515">▣</text><text x="370" y="515">⧉</text><text x="410" y="515">Active Camera ▾</text><text x="540" y="515">1 View ▾</text><text x="620" y="515">+0,0</text>
+      </g>
+      <rect x="64" y="318" width="230" height="176" rx="6" fill="#323232" stroke="#555"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#DDD"><text x="78" y="342">✓ Title/Action Safe</text><text x="78" y="365">✓ Proportional Grid</text><text x="78" y="388">   Grid</text><text x="78" y="411">✓ Guides</text><text x="78" y="434">✓ Rulers</text><text x="78" y="457">   3D Reference Axes</text><text x="78" y="480" fill="#8A8A8A">   Snap to Guides</text></g>
+      <rect y="530" width="1000" height="30" fill="#1A1A1A"/><text x="14" y="550" fill="#8A8A8A" font-size="12" font-family="Segoe UI,sans-serif">Info: X 960  Y 720 · Align panel: Window → Align · Snapping: in the Tools panel</text>
+    </svg>
+    <script type="application/json">
+    [{"x":8.7,"y":91.5,"t":"Choose grid and guide options","d":"Grid and guides menu. Title/Action Safe (<kbd>'</kbd>), Proportional Grid (<kbd>Alt</kbd>+<kbd>'</kbd>), Grid (<kbd>Ctrl</kbd>+<kbd>'</kbd>), Guides (<kbd>Ctrl</kbd>+<kbd>;</kbd>), Rulers (<kbd>Ctrl</kbd>+<kbd>R</kbd>)."},
+     {"x":27,"y":63,"t":"Opened menu","d":"Several helpers can be turned on at once. They are visible only while you work — they do not appear in the render."},
+     {"x":55,"y":22,"t":"Proportional Grid 3×3","d":"Horizontal = 3, Vertical = 3 in Preferences → Grids & Guides. The four intersections are the strong points."},
+     {"x":18,"y":20,"t":"Action Safe","d":"Outer frame: important action should stay inside it (default AE value 10%)."},
+     {"x":22,"y":24,"t":"Title Safe","d":"Inner frame: all text should stay inside it (default 20%)."},
+     {"x":90,"y":57,"t":"Guide","d":"Dragged out from a ruler. Here it is the horizon line at y = 720. With Snap to Guides on, layers snap to it."},
+     {"x":3,"y":30,"t":"Rulers","d":"Rulers (<kbd>Ctrl</kbd>+<kbd>R</kbd>): pixel coordinates. You can change the origin by dragging it from the corner."},
+     {"x":59,"y":40,"t":"Character — at the intersection","d":"On the right vertical ⅓ line; empty space in the direction of the gaze (left)."},
+     {"x":28,"y":92,"t":"Resolution","d":"Full / Half / Quarter — for preview speed. For composition work, check in Full."}]
+    </script>
+  </div>
+
+  <div class="w-tf" data-title="Quick check: grids"><script type="application/json">
+  [{"s":"To get the rule-of-thirds grid, set Proportional Grid to 3×3 in Preferences → Grids & Guides.","a":true,"e":"As in the book: Horizontal = 3, Vertical = 3."},
+   {"s":"The Title/Action Safe boundaries are visible in the final video too.","a":false,"e":"All grids and guides are visible only in the work window and do not appear in the render."},
+   {"s":"Placing the horizon in the middle of the frame agrees with the rule of thirds.","a":false,"e":"The rule recommends placing the horizon on the upper or lower ⅓ line; a horizon in the middle splits the frame into two equal halves."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 13.2: ierarxiya" data-sub="Namunaviy topshiriq · 2-reja">
+  <h2>Lab task 13.2 — Visual hierarchy</h2>
+  <div class="timer" data-min="20" data-label="13.2-topshiriq uchun"></div>
+  <p>The goal is to turn the “Before” frame in Figure 13.1 into the “After” frame. After every step, preview and run the “squint” test.</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Toning down the background</div>
+      <p>Select the background layers. <span class="menu">Effect → Color Correction → Hue/Saturation</span> («Эффект → Цветокоррекция → Цветовой тон/Насыщенность»): <b>Master Saturation = −40</b>. Then <span class="menu">Effect → Blur &amp; Sharpen → Gaussian Blur</span>: <b>Blurriness = 8–15</b>, and turn on <b>Repeat Edge Pixels</b> (so the edges do not go dark).</p>
+      <p>An economical way: put a single <b>Adjustment Layer</b> (<span class="menu">Layer → New → Adjustment Layer</span>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) above all the background layers and apply the effects to it; the character should stay above it.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Vignette</div>
+      <p>Create a new black Solid (<kbd>Ctrl</kbd>+<kbd>Y</kbd>, Color: #000000, Make Comp Size). With the Solid selected, <b>double-click</b> the <b>Ellipse Tool</b> icon in the Tools panel (it is selected with <kbd>Q</kbd>) — an ellipse mask matching the layer size is drawn. Switch the mask to <b>Subtract</b> mode (<kbd>M</kbd> → the Add next to Mask 1 → Subtract), set <b>Mask Feather = 400 px</b> (<kbd>F</kbd>) and the layer <b>Opacity = 60%</b> (<kbd>T</kbd>).</p>
+      <p>Shift the mask slightly toward the character — the center of the vignette should match the visual center.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Main object</div>
+      <p>Add brightness to the character with <span class="menu">Effect → Color Correction → Curves</span> (pull the curve up in the middle) or <b>Levels</b> (Input White 255 → 215). Put a soft light spot behind it: a new pale-yellow Solid, an Ellipse mask, <b>Mask Feather</b> 150–250 px, layer Blend Mode = <b>Add</b> («Добавление»), Opacity 40–70%.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Setting off with motion</div>
+      <p>Make it so that <b>only the character moves</b> in the scene (for example, it waves a hand: keyframes on the hand layer’s Rotation or the expression <code>Math.sin(time*6)*15</code>). The other elements should hardly move — if background elements have a wiggle, turn it off or reduce the amplitude to 1–2 px.</p></div></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Important</span><p>The human eye reacts most strongly to <b>motion</b> (an evolutionary “sense the danger” reflex). So even one randomly moving element in the background can ruin the whole hierarchy. In animation, the strongest tool for steering the visual center is controlling motion.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 13.3: parallaks" data-sub="Namunaviy topshiriq · 3-reja">
+  <h2>Lab task 13.3 — A parallax scene with dynamic balance</h2>
+  <div class="timer" data-min="25" data-label="13.3-topshiriq uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Layers</div>
+      <p>Split the background into 4 layers and make all of them a <b>3D Layer</b>: <b>sky (Z = 3000)</b>, <b>mountains (Z = 1500)</b>, <b>character (Z = 0)</b>, <b>foreground plants (Z = −600)</b>. Add a camera: <span class="menu">Layer → New → Camera</span>, Preset 35mm (Zoom ≈ 1867, camera Z ≈ −1867).</p>
+      <p>Fit each one to the frame with <b>Scale</b>. The formula: <b>Scale = (Zoom + Z) / Zoom × 100%</b>. For example: sky (1867 + 3000)/1867 ≈ <b>261%</b>, mountains ≈ <b>180%</b>, character 100%, plants (1867 − 600)/1867 ≈ <b>68%</b>. Then, with the camera standing still, the frame looks as it does in 2D, but each layer sits at its own depth.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Camera motion</div>
+      <p>Move the camera <b>400 px along X over 6 s</b> (with a One-Node camera use Position X; with a Two-Node camera move Position and Point of Interest together — or use the rig from lab 12, Rig_Position → X). Apply Easy Ease. The layers shift at different speeds: plants ~590 px, character 400 px, mountains ~220 px, sky ~150 px.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Balance</div>
+      <p>If the character is on the right side of the frame, balance it by putting a <b>small but bright object</b> (for example, a lantern) on the left. For the lantern’s light: a small circle shape + a Glow effect (<span class="menu">Effect → Stylize → Glow</span>) or a feathered Solid in Add mode. Watch how the balance changes as the camera moves: if the camera shifts right, the character comes closer to the center of the frame and the lantern’s “weight” decreases.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Analysis</div>
+      <p>Save the final frame with the grid: with the grid on, <span class="menu">Composition → Save Frame As → File</span> does not save the grid, so take a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) or draw the grid as a separate shape layer. Justify your composition decisions in <b>5–6 sentences</b>: where the visual center is and what creates it, where the horizon is, how the balance works, which cues give the depth, and what path the eye follows.</p></div></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Practical tip: automatic Scale with an expression</span><p>If you put the following expression on the Scale property of each layer, Scale adjusts automatically when you change Z (the camera is named “Camera 1”):</p></div>
+  <div class="l13-code" style="position:relative"><button class="btn sm l13-copy" type="button" style="position:absolute;top:8px;right:8px">Copy</button><pre style="margin:0;padding:16px 18px;border-radius:14px;background:#0F1320;color:#E6E9F5;border:1px solid var(--line);overflow-x:auto;font:.86rem/1.6 var(--f-mono)"><code style="background:none;padding:0;color:inherit"><span style="color:#7FA6C9">// Layer → Scale (the size in the frame is kept when the camera stands still)</span>
+cam = thisComp.layer("Camera 1");
+zoom = cam.cameraOption.zoom;
+k = (zoom + position[2]) / zoom;   <span style="color:#7FA6C9">// Z = 3000 → k ≈ 2.61</span>
+[100 * k, 100 * k, 100];</code></pre></div>
+  <script>(function(){document.querySelectorAll('.l13-copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('code').innerText;try{navigator.clipboard.writeText(t).then(function(){b.textContent='✓ Copied';setTimeout(function(){b.textContent='Copy';},1500);}).catch(function(){});}catch(e){}});});})();</script>
+  <p style="font-size:.9rem;color:var(--muted)">The expression is correct for the case where the camera starts at Z = −Zoom (that is exactly how AE’s default camera is created).</p>
+
+  <div class="w-tf" data-title="Quick check: balance and parallax"><script type="application/json">
+  [{"s":"In asymmetric balance, a large object stands on one side and several small or bright objects on the other.","a":true,"e":"The book’s definition: it looks dynamic and natural."},
+   {"s":"When the camera moves, the foreground plants move more slowly than the mountains.","a":false,"e":"The nearest layer moves fastest: the on-screen shift is inversely proportional to the distance."},
+   {"s":"To fit the sky at Z = 3000 to the frame, Scale must be greater than 100%.","a":true,"e":"A distant layer looks small; a Scale of (1867 + 3000)/1867 ≈ 261% returns it to the frame size."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+  <h2>Shortcuts</h2>
+  <div class="w-kbd" data-title="Shortcut keys for composition tools"><script type="application/json">
+  [{"k":"'","d":"Turn the Title/Action Safe zones on/off"},
+   {"k":"Alt+'","d":"Turn Proportional Grid on/off"},
+   {"k":"Ctrl+'","d":"Turn the regular Grid on/off"},
+   {"k":"Ctrl+R","d":"Rulers"},
+   {"k":"Ctrl+;","d":"Show/hide Guides"},
+   {"k":"Ctrl+Alt+Y","d":"Yangi Adjustment Layer"},
+   {"k":"Ctrl+Y","d":"New Solid"},
+   {"k":"F","d":"Reveal the Mask Feather property"},
+   {"k":"T","d":"Reveal the Opacity property"},
+   {"k":"S","d":"Reveal the Scale property"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Experiments</h2>
+  <p class="lead-p">Do the following 10 experiments in After Effects. In each one, first make a prediction, then see the result and read the explanation. After each experiment, return the composition to its initial state or work on a copy (<kbd>Ctrl</kbd>+<kbd>D</kbd>).</p>
+  <div class="w-trials" data-title="10 experiments on composition"><script type="application/json">
+  [
+   {"t":"Put the horizon at three different heights","time":"3 min",
+    "task":"<ol><li>Turn on the Proportional Grid (<kbd>Alt</kbd>+<kbd>'</kbd>).</li><li>Place the sky/ground boundary in turn at y = 360 (upper ⅓), y = 540 (middle), y = 720 (lower ⅓), and in each case save a frame with <span class=\"menu\">Composition → Save Frame As → File</span>.</li></ol>",
+    "observe":"Where does the eye land first in each frame, and what mood does the frame give?",
+    "predict":{"q":"Which version looks the most “boring” and static?","o":["Horizon on the lower ⅓","Horizon in the middle of the frame","Horizon on the upper ⅓"],"a":1},
+    "result":"A horizon in the middle splits the frame into two equal halves — the eye does not know which half to look at, and the frame is flat and static. With the lower ⅓, the sky dominates (breadth, freedom); with the upper ⅓, the ground dominates (road, steps, closeness).",
+    "why":"An equal split creates two competing zones. In an uneven (1:2) split, one part dominates and the other supports — a hierarchy appears. The rule of thirds is exactly the simplest and most reliable form of this unevenness."},
+   {"t":"Put the character at the center of the frame and at an intersection","time":"3 min",
+    "task":"<ol><li>Put the character first at the center of the frame (960, 540), then at the upper-right intersection (≈1280, 360).</li><li>In both versions the character should look left.</li></ol>",
+    "observe":"In which version is there more of a sense of “story” and motion in the frame?",
+    "predict":{"q":"What impression does the character at the intersection give compared with the one in the center?","o":["More dynamic — you expect “something to happen” on the side it faces","Draws less attention, because it is at the edge","No difference"],"a":0},
+    "result":"At the intersection, the character and the empty space in front of it complement each other — the frame tells a story. A character in the center looks stable, formal, like a “passport photo”.",
+    "why":"The center is the most balanced but the most static point. Intersections create tension in the frame: the eye moves from the object to the empty space and back. A central composition can be right too — but when it is chosen on purpose (for symmetry, solemnity)."},
+   {"t":"Break the lead room on purpose","time":"2 min",
+    "task":"<ol><li>Flip the character at the intersection horizontally: Scale X = −100 (with the chain turned off) — now it looks right, toward the edge of the frame.</li></ol>",
+    "observe":"What feeling does the viewer get?",
+    "predict":{"q":"What happens if the character stands near the edge of the frame and looks toward the edge?","o":["The frame looks more open","Discomfort, a feeling of being “cramped” or of danger outside the frame","No difference at all"],"a":1},
+    "result":"The frame looks “narrow” and awkward; the viewer cannot see what the character is looking at and feels that something is outside the frame.",
+    "why":"The gaze direction is also a leading line: the eye goes where the character looks. If there is no room there, the eye “leaves” the frame. Breaking this rule on purpose is a technique too: in horror films a big empty space is left behind the character to create a sense of danger."},
+   {"t":"Set the background saturation to −40 and −100","time":"3 min",
+    "task":"<ol><li>In the background Adjustment Layer’s Hue/Saturation, set Master Saturation to 0 → −40 → −100.</li><li>Look at the character in each case.</li></ol>",
+    "observe":"How quickly does the character “stand out”? What does the frame look like at −100?",
+    "predict":{"q":"Which of −40 and −100 gives a better hierarchy?","o":["−100 — the background is completely gray, the best","−40 — the character stands out, but the scene stays alive","Both are bad; the saturation should be increased"],"a":1},
+    "result":"At −40 the character clearly stands out while the background keeps its colors; at −100 the character stands out too, but the frame looks stylized (like “Sin City”) — that is a different style.",
+    "why":"Saturation contrast is a strong tool for a visual center. But hierarchy does not mean “killing the background”; it is a <b>difference of levels</b>: secondary elements must stay readable too. The book’s −40 is just such a balanced value."},
+   {"t":"Gaussian Blur: turn Repeat Edge Pixels off","time":"2 min",
+    "task":"<ol><li>Apply Gaussian Blur = 15 to the background.</li><li><b>Turn the </b>Repeat Edge Pixels</li></ol> checkbox on and off.",
+    "observe":"Look at the edges of the frame.",
+    "predict":{"q":"What happens when Repeat Edge Pixels is off?","o":["Nothing — it only affects speed","The blur gets stronger","A dark/transparent border appears at the edges of the frame"],"a":2},
+    "result":"When it is off, the edges blur “inward” and form a dark or transparent border; when it is on, the edge pixels are repeated and the border disappears.",
+    "why":"Blur averages each pixel with its neighbors. At the edge there are no neighbors (transparent), so it darkens. Repeat Edge Pixels solves the problem by continuing the edge pixels. Always turn it on for full-frame backgrounds."},
+   {"t":"Vignette: Feather 0, 400 and 1000 px","time":"3 min",
+    "task":"<ol><li>Set the vignette Solid’s Mask Feather to 0, 400 and 1000 px (Opacity 60%).</li><li>Then set Opacity to 100%.</li></ol>",
+    "observe":"How the boundary looks and how “natural” the frame is.",
+    "predict":{"q":"What does the vignette look like at Feather = 0?","o":["A hard black elliptical frame — “looking through a hole” (an iris)","An unnoticeable soft darkening","The whole frame darkens"],"a":0},
+    "result":"0 px — an elliptical frame with a hard edge (the iris effect of old cinema); 400 px — an unnoticeable, natural darkening; 1000 px — very weak, the whole frame is slightly dim. At Opacity 100% the edges become fully black.",
+    "why":"A good vignette should not be noticed: the viewer does not see it, but their eye is drawn to the center. Feather is the width of the darkening gradient, Opacity is its strength. The book’s 400 px / 60% is a balanced value for Full HD."},
+   {"t":"Light spot: Normal and Add modes","time":"3 min",
+    "task":"<ol><li>Leave the feathered pale-yellow Solid behind the character in Normal mode.</li><li>Then set Blend Mode to <b>Add</b>, and then <b>Screen</b>.</li></ol>",
+    "observe":"How does the spot blend with the background?",
+    "predict":{"q":"What does the Add mode do?","o":["Adds the spot’s color to the background and lights it up — a natural glow","Darkens the background","Makes the spot transparent and removes it"],"a":0},
+    "result":"In Normal, the spot covers the background with a cloudy yellow “veil”; in Add, the background colors are kept and lit up — as if light fell on them; Screen is similar to Add, but softer and does not “burn out” to white.",
+    "why":"Add: natija = A + B (1 dan oshsa kesiladi) — fizik yorugʻlikning qoʻshilishiga mos. Screen: 1 − (1−A)(1−B) — doim 1 dan kichik, yumshoq. Yorugʻlik effektlari uchun shu rejimlar ishlatiladi; Normal faqat ustiga yopadi."},
+   {"t":"Make a background element move","time":"3 min",
+    "task":"<ol><li>In the scene with all the effects (13.2) done, let the character wave a hand.</li><li>Now add <code>wiggle(3, 8)</code> (Position) to one building in the background.</li></ol>",
+    "observe":"Where does the eye look?",
+    "predict":{"q":"How does a small, blurred, but moving building affect the hierarchy?","o":["It doesn’t — it is blurred and small","It strengthens the character","It draws attention to itself and breaks the hierarchy"],"a":2},
+    "result":"Even if the building is blurred and colorless, the eye keeps looking at it again and again — the visual center splits in two.",
+    "why":"Motion contrast works stronger than all the other contrasts (color, brightness, sharpness) — peripheral vision is very sensitive to motion. That is why the book says “the other elements should hardly move”. If the background has to be “alive”, let the motion be slow, small and of one rhythm."},
+   {"t":"Parallax without Scale compensation","time":"4 min",
+    "task":"<ol><li>Put the layers from 13.3 at Z = 3000/1500/0/−600, but leave Scale at 100%.</li><li>Then set Scale to 261/180/100/68%.</li></ol>",
+    "observe":"The size of the layers and how they cover the frame when the camera stands still.",
+    "predict":{"q":"What does the sky layer look like at Scale 100%?","o":["It covers the frame completely","It shrinks and becomes an “islet” in the middle of the frame; the edges are empty","It grows and goes out of the frame"],"a":1},
+    "result":"The distant sky and mountains shrink because of perspective — empty (black) space is left around them; the foreground grows too big. After Scale compensation the frame returns to its original 2D look.",
+    "why":"In perspective projection, on-screen size = Zoom/(Zoom + Z). At Z = 3000 this is 1867/4867 ≈ 0.38, that is, 38%. Scale = 1/0.38 ≈ 261% compensates for it. When the camera moves, parallax appears because the differences in distance are preserved."},
+   {"t":"Restore balance with the lantern","time":"4 min",
+    "task":"<ol><li>Put the character on the right ⅓ line; leave the left side empty.</li><li>On the left, first put a big, blurred rock, then a small, bright lantern (with Glow), and compare.</li><li>Move the lantern farther from / closer to the center.</li></ol>",
+    "observe":"In which version does the frame not “tip over” and the eye does not leave the character?",
+    "predict":{"q":"Which object balances the character better?","o":["The big blurred rock — it is bigger","The small, bright lantern, farther from the center","Neither — the character should be moved to the center"],"a":1},
+    "result":"A small bright lantern makes the left side “heavier”, the frame comes into balance and the visual center stays on the character. The big rock demands attention itself and competes with the character.",
+    "why":"Visual weight = size × brightness/contrast × saturation; balance works like the law of the lever: weight × distance from the center. A small but contrasting object, standing farther out, balances a large object and does not break the hierarchy — this is the essence of asymmetric balance."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Common mistakes</h2>
+  <div class="dodont">
+    <div class="do"><h4>Correct</h4><ul>
+      <li>The horizon is on a ⅓ line, correct (not tilted).</li>
+      <li>Empty space on the side the character faces.</li>
+      <li>One clear visual center; the rest are toned down.</li>
+      <li>Texts are inside Title Safe.</li>
+      <li>Effects through an Adjustment Layer — edited in one place.</li>
+      <li>Layers by Z + Scale compensation.</li>
+    </ul></div>
+    <div class="dont"><h4>Wrong</h4><ul>
+      <li>Making everything equally bright and saturated — “color noise”.</li>
+      <li>A tree or pole “growing out” of the character’s head (tangents).</li>
+      <li>Making an object’s edge touch exactly the frame boundary — it looks cut off.</li>
+      <li>Making the vignette too strong and hard.</li>
+      <li>Leaving random motion in background elements.</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">Error: the Proportional Grid is not visible</span><p><b>Cause:</b> it is set in Preferences but not turned on in the Composition panel (or mixed up with Grid). <b>Fix:</b> activate the Composition panel and press <kbd>Alt</kbd>+<kbd>'</kbd>, or choose Proportional Grid from the “Choose grid and guide options” menu below.</p></div>
+  <div class="callout bad"><span class="ct">Error: the vignette darkened the character too</span><p><b>Cause:</b> the mask is in Add mode (the center is black), or the ellipse is too small. <b>Fix:</b> Mask Mode → <b>Subtract</b>, enlarge the ellipse and move its center toward the character.</p></div>
+  <div class="callout bad"><span class="ct">Error: when the camera moves, the layers move at the same speed</span><p><b>Cause:</b> the layers’ 3D switch is not on, or they are all at Z = 0. <b>Fix:</b> turn on 3D Layer for each layer and enter the Z values (3000/1500/0/−600).</p></div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual assignment</h2>
+  <p>Create a 6–8 second parallax scene according to your variant. Requirements: a frame built on the thirds grid, a clear visual center (using at least 3 tools: color, light, sharpness, motion…), asymmetric balance, at least 4 layers and camera motion. Save the final frame with the grid and write an analysis of 5–6 sentences.</p>
+  <div class="w-variant" data-title="Individual assignment variants"><script type="application/json">
+  ["Night Khiva: the Kalta Minor minaret (visual center) and lit lanterns",
+   "A cotton field: a girl picking cotton and a distant tractor",
+   "An autumn garden: a child reading a book on a bench",
+   "A mountain road: a cyclist and the peaks",
+   "City rooftops: a cat sitting on a roof and the moon",
+   "A desert caravan: camel silhouettes and a sunset",
+   "The seashore: a lighthouse and a boat",
+   "A winter village: a snowman and a lit window",
+   "Space: an astronaut and a planet",
+   "A market stall: a vendor and a heap of fruit",
+   "A forest: a fox and a ray of light among dark trees",
+   "A stadium: a goalkeeper and a ball"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>Grading criteria</h2>
+  <ul class="checklist">
+    <li data-pts="1">Proportional Grid 3×3 and Title/Action Safe are set up and turned on.</li>
+    <li data-pts="2">The horizon is on the lower ⅓ line, the character is at the upper-right intersection, there is empty space in the direction of the gaze; the text is inside Title Safe.</li>
+    <li data-pts="2">Visual hierarchy: background Saturation −40 and Gaussian Blur 8–15, a vignette (Subtract, Feather 400, Opacity 60%), Curves/Levels and a light spot (Add) on the character.</li>
+    <li data-pts="1">Only the character moves in the scene.</li>
+    <li data-pts="2">4 layers (Z = 3000/1500/0/−600) are fitted with Scale; the camera moves 400 px along X in 6 s, and the parallax is clearly visible.</li>
+    <li data-pts="1">Asymmetric balance is provided by a small bright object.</li>
+    <li data-pts="1">The frame is saved with the grid and a 5–6 sentence analysis is written; the experiments have conclusions.</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Saving and submitting the file</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Project</h4><p><code>Lab13_Familiya.aep</code> — in the “Lab13_Familiya” folder; compositions <code>13_1_Thirds</code>, <code>13_2_Hierarchy</code>, <code>13_3_Parallax</code>. The sources are in the <code>Footage</code> folder.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Video and frames</h4><p><code>Lab13_Familiya.mp4</code> (H.264, 1920×1080, 25 fps, via Adobe Media Encoder); <code>13_before.png</code> and <code>13_after.png</code> — the “before/after” frames; <code>13_grid.png</code> — the frame with the grid.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Analysis</h4><p><code>Lab13_tahlil.docx</code> — the composition decisions (5–6 sentences) and the conclusions from the experiments.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Review questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. How are Proportional Grid and the Title/Action Safe zones turned on, and why are they needed?</summary><p>Both are turned on with the <b>Choose grid and guide options</b> button at the bottom of the Composition panel or with shortcuts: Title/Action Safe — <kbd>'</kbd> (apostrophe), Proportional Grid — <kbd>Alt</kbd>+<kbd>'</kbd>. For the rule-of-thirds grid, set Proportional Grid Horizontal = 3, Vertical = 3 in <span class="menu">Edit → Preferences → Grids &amp; Guides</span>. Proportional Grid divides the frame into proportional parts and helps place the horizon and the main object by the rule of thirds. The safe zones show the area at the screen edge that will not be cropped: Action Safe is for important action, Title Safe is for text.</p></details>
+    <details class="qa"><summary>2. What tools create a visual center?</summary><p>The visual center is the place where the viewer’s eye lands first; it is created through <b>contrast</b>: the brightest (or darkest), most saturated, largest, sharpest or the only moving element is seen first. The contrast, saturation and sharpness of secondary elements are deliberately lowered. In AE: Hue/Saturation (−40) and Gaussian Blur (8–15) on the background, a vignette, Curves/Levels on the main object and a light spot in Add mode behind it, and moving only the main object. Additional tools: placing it at a thirds intersection, leading lines and the gaze direction of other characters.</p></details>
+    <details class="qa"><summary>3. How is a vignette effect created in After Effects?</summary><p>Create a new black Solid (<kbd>Ctrl</kbd>+<kbd>Y</kbd>), draw an Ellipse mask on it, switch the mask to <b>Subtract</b> mode (the center becomes transparent, the edges stay black), set <b>Mask Feather = 400 px</b> (a soft transition) and the layer <b>Opacity = 60%</b>. You can move the ellipse’s center toward the visual center. As a result, the edges of the frame darken gradually and the eye is directed to the center.</p></details>
+    <details class="qa"><summary>4. What is the difference between symmetric and asymmetric balance?</summary><p>Balance is the equality of the visual “weight” of the left and right parts of the frame. In <b>symmetric</b> balance, elements are arranged mirror-like around the center — it gives stability, formality and solemnity. In <b>asymmetric</b> balance, a large object stands on one side and several small or bright objects on the other — the frame looks dynamic and natural. In animation, balance changes over time: when an object moves, the camera or other elements must keep balancing it.</p></details>
+    <details class="qa"><summary>5. How are layers arranged for a parallax scene?</summary><p>The background is split into at least three layers: foreground (nearby tree branches, blurred), midground (the character, sharp) and background (mountains, sky). The layers are made 3D and placed by Z — the foreground close to the camera, the background far away (for example: sky Z = 3000, mountains Z = 1500, character Z = 0, plants Z = −600). The size changed by perspective is restored with Scale (Scale ≈ (Zoom + Z)/Zoom × 100%). When the camera moves (for example, 400 px along X in 6 s), the layers move at different speeds and natural depth appears.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>Self-check</h2>
+  <div class="w-quiz" data-title="Composition — 10 questions"><script type="application/json">
+  [{"q":"Which key turns on the Proportional Grid?","o":["<kbd>Alt</kbd>+<kbd>'</kbd>","<kbd>'</kbd>","<kbd>Ctrl</kbd>+<kbd>R</kbd>","<kbd>Ctrl</kbd>+<kbd>;</kbd>"],"a":0,"e":"<kbd>'</kbd> — Title/Action Safe, <kbd>Ctrl</kbd>+<kbd>R</kbd> — Rulers, <kbd>Ctrl</kbd>+<kbd>;</kbd> — Guides."},
+   {"q":"Where is the horizon placed in Task 13.1?","o":["On the lower third line","At the center of the frame","At the top edge","At the Title Safe boundary"],"a":0,"e":"The background layers are placed so that the horizon falls on the lower ⅓ line (y = 720 at 1080 px)."},
+   {"q":"If the character looks left, at which intersection is it placed?","o":["Upper right — empty space is left on the left side","Upper left","The center of the frame","Lower left"],"a":0,"e":"Empty space (lead room) is left in the direction of the gaze."},
+   {"q":"What is the visual center mainly created through?","o":["Contrast (brightness, color, size, sharpness, motion)","The object’s size alone","Only placing it at the center of the frame","Adding text"],"a":0,"e":"The book: the visual center is created through contrast."},
+   {"q":"What Master Saturation value is applied to the background in Task 13.2?","o":["−40","+40","−100","0"],"a":0,"e":"Hue/Saturation: Master Saturation = −40, Gaussian Blur 8–15."},
+   {"q":"Which mode is the vignette mask switched to?","o":["Subtract","Add","Intersect","Difference"],"a":0,"e":"Subtract — it removes the inside of the ellipse, the edges stay black."},
+   {"q":"In which Blend Mode is the light spot behind the character?","o":["Add","Multiply","Darken","Normal"],"a":0,"e":"Add — adds the colors and lights up the background."},
+   {"q":"Which is an example of asymmetric balance?","o":["A big character on the right, a small bright lantern on the left","One object at the center, identical columns on both sides","All objects on the left side","A frame full of identical objects"],"a":0,"e":"A large object on one side, a small bright object on the other — the book’s definition."},
+   {"q":"At what Z are the foreground plants placed in Task 13.3?","o":["−600","0","1500","3000"],"a":0,"e":"Sky 3000, mountains 1500, character 0, plants −600."},
+   {"q":"When the camera moves along X, which layer moves slowest on the screen?","o":["Sky (Z = 3000)","Plants (Z = −600)","Character (Z = 0)","All the same"],"a":0,"e":"The farthest layer shifts the slowest — the essence of parallax."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Independent study</h2>
+  <p>The independent-study topic in the course program: <b>“Designing shots based on the virtual camera, angle, focal length and scene composition”</b> (6 hours, in small groups).</p>
+  <ol class="num-list">
+    <li><b>Analysis of shots.</b> Choose 6 shots (screenshots) from well-known animated films. For each, draw the thirds grid and write down the visual center, the types of contrast that create it, the type of balance (symmetric/asymmetric) and the depth cues.</li>
+    <li><b>Storyboard.</b> Draw a storyboard for a short scene of 4–6 shots; in each shot mark the visual center with a red dot and show the eye-movement path (eye trace) with an arrow. The center should not “jump” sharply between consecutive shots.</li>
+    <li><b>Breaking the rule.</b> Build one frame on purpose against the rules (a central horizon, a character without lead room) and explain what emotional effect results — when is breaking a rule justified?</li>
+    <li><b>Group discussion (Peer Review).</b> Evaluate each other’s Lab 13 works with the “squint” test and the attention map.</li>
+  </ol>
+</section>
+<section class="final" id="natija">
+  <h2>Your result in this lesson</h2>
+  <p style="color:var(--text-2);margin:0">Results are saved in this browser. Read all the sections and complete the exercises.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Print / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="12_Kamera_animatsiyasi_pan_tilt_zoom_dolly_va_tracking_harakatl.html"><small>← Previous lesson</small><b>Lab work 12. Camera animation: creating pan, tilt, zoom, dolly and tracking moves</b></a><a class="next" href="14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html"><small>Next lesson →</small><b>Lab work 14. Preparing a character model for animation: arranging and linking object parts</b></a></nav>
+<footer class="foot">Based on B. M. Hakimov’s textbook “Computer Animation” and the course program (KMA1506) · Andijan State University · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Up">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' section'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Check your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b> ':'<b>Incorrect.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'A good result. Go over the questions you got wrong again.':p>=56?'Satisfactory. Read the topic through once more.':'Read the topic again and take the test once more.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers ('+data.length+' in total)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Retake</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'False')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Retry'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('First choose from the left column'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put in the correct order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the correct order, then press “Check”.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Excellent.':'<b>'+got+' / '+data.length+'</b> items are in place. Rearrange the ones marked red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — the definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Open all'), b=el('button','btn sm','Close all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>The list of all shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>In a row: <b>'+streak+'</b></span><span>Record: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Learn by clicking the dots');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Choose a dot</b><p>Click the numbered dots on the picture — the function of each element appears here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual assignment','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g., 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant: number '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' (with the list repeating) corresponds to variant '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' points'):(n+' / '+items.length+' done'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' pts</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Resume';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time is up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall result in the exercises</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>lab steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all the results and marks in this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Do each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Open all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Close all':'Open all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — do it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Learning is more effective if you predict first. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

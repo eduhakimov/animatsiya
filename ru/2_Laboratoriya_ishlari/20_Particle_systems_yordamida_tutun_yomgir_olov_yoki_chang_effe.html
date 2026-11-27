@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лабораторная работа 20. Создание эффектов дыма, дождя, огня или пыли с помощью систем частиц — Компьютерная анимация</title>
+<meta name="description" content="От фонтана искр на чёрном Solid до дождливого города, дыма, костра и пыли в луче света: вы создадите природные явления встроенными эффектами частиц After Effects, сначала испытывая каждый параметр в браузерном симуляторе, а затем повторяя его в программе.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="fx">
+<script type="application/json" id="lesson-meta">{"id": "L20", "kind": "lab", "num": 20, "prog": "fx", "title": "Создание эффектов дыма, дождя, огня или пыли с помощью систем частиц", "lead": "От фонтана искр на чёрном Solid до дождливого города, дыма, костра и пыли в луче света: вы создадите природные явления встроенными эффектами частиц After Effects, сначала испытывая каждый параметр в браузерном симуляторе, а затем повторяя его в программе.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете применить CC Particle World к слою Solid и настроить группы Birth Rate, Longevity, Producer, Physics и Particle", "вы сможете различать типы Animation (Explosive, Direction Axis, Fire и др.) и выбирать подходящий для эффекта", "вы сможете собрать сцену дождя и снега с ближним и дальним планами с помощью CC Rainfall, CC Snowfall и CC Drizzle", "вы сможете создать процедурное тело пламени с помощью Fractal Noise + выражений (time) + CC Toner + Turbulent Displace", "вы сможете объединить частицы и процедурные текстуры и отрендерить 10-секундный ролик с эффектами"], "plan": ["Основы работы с CC Particle World", "Природные эффекты: дождь, снег и дым", "Эффекты огня и пыли: сочетание частиц и процедурных текстур"], "equipment": "Компьютер (Windows 10, не менее 8 ГБ оперативной памяти, желательна дискретная видеокарта); программа Adobe After Effects CC 2018 (15.1); фоновое изображение или видео города или природы; рабочая папка: «Lab20_Familiya».", "file": "20_Particle_systems_yordamida_tutun_yomgir_olov_yoki_chang_effe.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Fx</span><span>Компьютерная анимация</span></a>
+  <span class="crumb">/ Лабораторная работа / Лабораторная работа 20</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цвет темы" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Содержание">
+  <div class="toc-title">Содержание</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Освоено: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Лабораторная работа · Физика и VFX</span>
+  <h1>Создание эффектов дыма, дождя, огня или пыли с помощью систем частиц</h1>
+  <p class="lead">От фонтана искр на чёрном Solid до дождливого города, дыма, костра и пыли в луче света: вы создадите природные явления встроенными эффектами частиц After Effects, сначала испытывая каждый параметр в браузерном симуляторе, а затем повторяя его в программе.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Лабораторная работа 20</b></span>
+    <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
+    <span class="chip">🛠 <b>Физика и VFX</b></span>
+    <span class="chip">🎓 60610300 – Компьютерный инжиниринг</span>
+  </div>
+  <div class="num">20</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Цель и план занятия</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу занятия вы сможете…</h4><ul class="clean"><li>вы сможете применить CC Particle World к слою Solid и настроить группы Birth Rate, Longevity, Producer, Physics и Particle</li><li>вы сможете различать типы Animation (Explosive, Direction Axis, Fire и др.) и выбирать подходящий для эффекта</li><li>вы сможете собрать сцену дождя и снега с ближним и дальним планами с помощью CC Rainfall, CC Snowfall и CC Drizzle</li><li>вы сможете создать процедурное тело пламени с помощью Fractal Noise + выражений (time) + CC Toner + Turbulent Displace</li><li>вы сможете объединить частицы и процедурные текстуры и отрендерить 10-секундный ролик с эффектами</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План</h4><ol class="plan"><li>Основы работы с CC Particle World</li><li>Природные эффекты: дождь, снег и дым</li><li>Эффекты огня и пыли: сочетание частиц и процедурных текстур</li></ol></div></div><div class="callout note"><span class="ct">Необходимое оборудование и программы</span><p>Компьютер (Windows 10, не менее 8 ГБ оперативной памяти, желательна дискретная видеокарта); программа Adobe After Effects CC 2018 (15.1); фоновое изображение или видео города или природы; рабочая папка: «Lab20_Familiya».</p></div></section>
+<style>
+  .l20-cv{display:block;width:100%;touch-action:none;border-radius:14px;background:#07080d}
+  .l20-hud{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+  .l20-hud span{font:600 .74rem var(--f-mono);color:#E8EAF4;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);padding:3px 8px;border-radius:8px}
+  .l20-hud b{color:#FFC145}
+  .l20-cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin-top:12px}
+  .l20-cg .ctrl{min-width:0}
+  .l20-grp{font:700 .72rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);grid-column:1/-1;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+  .l20-chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--text-2)}
+  .l20-chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .l20-code{position:relative;margin:12px 0}
+  .l20-code pre{margin:0;padding:14px 16px;padding-right:110px;border-radius:14px;background:#0d1019;color:#d9def0;font:.88rem/1.6 var(--f-mono);overflow-x:auto;border:1px solid var(--line)}
+  .l20-code pre .c{color:#7d8399}.l20-code pre .k{color:#ff8fa3}.l20-code pre .n{color:#ffd27a}
+  .l20-code .btn{position:absolute;right:10px;top:10px}
+  .l20-params{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+  .l20-params span{font:600 .8rem var(--f-mono);padding:3px 9px;border-radius:8px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);color:var(--text)}
+  .l20-ae{font:600 .8rem var(--f-mono);color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;line-height:1.55}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Ключевые понятия</h2>
+  <p class="lead-p">Сначала познакомьтесь с эффектами и параметрами, которые используются в лабораторной работе.</p>
+  <div class="w-flip" data-title="12 основных терминов"><script type="application/json">
+  [
+   {"t":"CC Particle World","d":"Генератор 3D-частиц из группы <span class=\"menu\">Effect → Simulation</span>. Применяется к слою Solid и работает с камерой композиции."},
+   {"t":"Producer","d":"Раздел эмиттера в CC Particle World: Position X/Y/Z — его положение, Radius X/Y/Z — размер (точка, линия или параллелепипед)."},
+   {"t":"Animation (Physics)","d":"Тип движения частиц: Explosive, Direction Axis, Cone Axis, Viscouse, Twirl, Vortex, Fire, Jet Sideways и другие."},
+   {"t":"Transfer Mode","d":"Режим смешивания частиц друг с другом и с фоном. Add — яркое аддитивное смешивание для огня и искр."},
+   {"t":"CC Rainfall / CC Snowfall","d":"Готовые генераторы дождя и снега: Drops/Flakes, Size, Speed, Wind, Variation, Depth, Opacity."},
+   {"t":"CC Drizzle","d":"Кольца, расходящиеся от капель, упавших на поверхность воды (эффект лужи)."},
+   {"t":"Fractal Noise","d":"Процедурная текстура шума из группы <span class=\"menu\">Effect → Noise &amp; Grain</span>: Fractal Type, Contrast, Scale, Evolution, Offset Turbulence."},
+   {"t":"Turbulent Displace","d":"<span class=\"menu\">Effect → Distort</span>: смещает пиксели изображения по шуму, создавая «дрожание» и «растекание»."},
+   {"t":"CC Toner","d":"Окрашивает яркость изображения цветами Shadows/Midtones/Highlights — превращает чёрно-белый шум в цвет огня."},
+   {"t":"CC Light Rays","d":"<span class=\"menu\">Effect → Generate</span>: лучи света, расходящиеся от центра; в них мерцают частицы пыли."},
+   {"t":"Выражение (Expression)","d":"JavaScript-формула, записанная в параметр. <code>time*400</code> — значение растёт на 400 каждую секунду (непрерывная анимация без ключевых кадров)."},
+   {"t":"Разрешение предпросмотра","d":"Full / Half / Quarter в окне Composition. При настройке тяжёлых эффектов Half или Quarter ускоряют предпросмотр."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="1-reja">
+  <h2>Краткая теория: основы работы с CC Particle World</h2>
+  <p><b>Цель работы.</b> Приобрести навыки создания эффектов природных явлений встроенными эффектами частиц After Effects (<b>CC Particle World, CC Rainfall, CC Snowfall, CC Particle Systems II</b>), настройки параметров частиц и их объединения с <b>Fractal Noise</b> и другими эффектами.</p>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>CC Particle World</strong> (<span class="menu">Effect → Simulation</span> / <span class="menu">Эффект → Моделирование</span>) – <b>генератор 3D-частиц</b> в After Effects. Он применяется к слою <b>Solid</b> и работает с <b>камерой</b> композиции. Основные группы параметров: <b>Birth Rate</b> и <b>Longevity</b> (число и время жизни частиц), <b>Producer</b> (положение и размер эмиттера – Radius X/Y/Z), <b>Physics</b> (тип Animation, Velocity, Gravity, Resistance, Extra), <b>Particle</b> (Particle Type, Birth/Death Size, Opacity, Birth/Death Color, Transfer Mode).</p></div>
+
+  <div class="table-wrap"><div class="cap">Таблица 20.1. Основные параметры CC Particle World</div><table>
+    <thead><tr><th>Параметр</th><th>Расположение</th><th>Назначение</th><th>Примечание</th></tr></thead>
+    <tbody>
+      <tr><td><b>Birth Rate</b></td><td>Основной</td><td>Количество частиц, рождающихся за один кадр</td><td>Умножается на внутренний коэффициент: даже 1–2 дают заметный поток</td></tr>
+      <tr><td><b>Longevity (sec)</b></td><td>Основной</td><td>Время жизни частицы</td><td>Количество живых частиц ≈ Birth Rate × Longevity — оба параметра влияют на время рендера</td></tr>
+      <tr><td><b>Position, Radius X/Y/Z</b></td><td>Producer</td><td>Положение и размер эмиттера</td><td>Радиусы ≈ 0 → точка; большой только X → линия; все три большие → параллелепипед</td></tr>
+      <tr><td><b>Animation</b></td><td>Physics</td><td>Тип движения: Explosive, Direction Axis, Cone Axis, Viscouse, Twirl, Vortex, Fire, Jet Sideways</td><td>Направление Direction/Cone Axis задаётся через Physics → Direction Axis X/Y/Z</td></tr>
+      <tr><td><b>Velocity / Gravity / Resistance</b></td><td>Physics</td><td>Скорость, сила тяжести, сопротивление воздуха</td><td>Отрицательный Gravity → вверх (дым, огонь)</td></tr>
+      <tr><td><b>Particle Type</b></td><td>Particle</td><td>Line, Shaded Sphere, Faded Sphere, Bubble, Star, Lens, Textured QuadPolygon и другие</td><td>В Textured-типах вы выбираете собственный слой-спрайт (Texture Layer)</td></tr>
+      <tr><td><b>Birth/Death Size, Birth/Death Color</b></td><td>Particle</td><td>Размер и цвет в момент рождения и смерти</td><td>Промежуточные значения интерполируются линейно — упрощённая форма Over Life</td></tr>
+    </tbody></table></div>
+
+  <div class="w-hotspot" data-title="AE CC 2018: среда для работы с эффектом частиц">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Макет окна After Effects CC 2018">
+      <rect width="1000" height="600" fill="#1E1E1E"/>
+      <rect width="1000" height="26" fill="#2B2B2B"/><g font-family="Segoe UI,sans-serif" font-size="13" fill="#CFCFCF"><text x="12" y="18">File   Edit   Composition   Layer   Effect   Animation   View   Window   Help</text></g>
+      <rect y="26" width="1000" height="30" fill="#262626"/><g fill="#9A9A9A" font-family="Segoe UI,sans-serif" font-size="14"><text x="14" y="47">▲  ✋  🔍  ⟲  ▭  ✒  T  ✎  ⌂  ✱</text></g>
+      <rect x="6" y="62" width="250" height="160" rx="3" fill="#232323" stroke="#3A3A3A"/><text x="16" y="80" fill="#E3E3E3" font-size="13" font-family="Segoe UI,sans-serif">Project</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#BDBDBD"><text x="18" y="108">▣ Lab20_Familiya.aep</text><text x="18" y="130">▤ Sparks (Comp)</text><text x="18" y="152">▤ City_Rain (Comp)</text><text x="18" y="174">▭ city_bg.jpg</text><text x="18" y="196">📁 Solids</text></g>
+      <rect x="6" y="228" width="250" height="210" rx="3" fill="#232323" stroke="#3A3A3A"/><text x="16" y="246" fill="#E3E3E3" font-size="13" font-family="Segoe UI,sans-serif">Effect Controls: Particles</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#BDBDBD"><text x="16" y="272">▾ fx CC Particle World</text><text x="28" y="294">Birth Rate ........ <tspan fill="#4FA3FF">2.0</tspan></text><text x="28" y="314">Longevity (sec) .. <tspan fill="#4FA3FF">1.5</tspan></text><text x="28" y="334">▸ Producer</text><text x="28" y="354">▾ Physics</text><text x="40" y="374">Animation  <tspan fill="#E3E3E3">Explosive ▾</tspan></text><text x="40" y="394">Velocity ...... <tspan fill="#4FA3FF">1.20</tspan></text><text x="40" y="414">Gravity ....... <tspan fill="#4FA3FF">0.500</tspan></text><text x="28" y="432">▸ Particle</text></g>
+      <rect x="262" y="62" width="520" height="376" rx="3" fill="#232323" stroke="#3A3A3A"/><text x="272" y="80" fill="#E3E3E3" font-size="13" font-family="Segoe UI,sans-serif">Composition: Sparks</text>
+      <rect x="292" y="92" width="460" height="300" fill="#000"/>
+      <g stroke="#2E4E7A" stroke-width="1"><path d="M322 330 L722 330 M342 300 L702 300 M362 275 L682 275 M382 255 L662 255"/></g>
+      <g fill="#FFC145"><circle cx="522" cy="300" r="5"/><circle cx="500" cy="250" r="2.5"/><circle cx="540" cy="232" r="2.5"/><circle cx="470" cy="270" r="2"/><circle cx="570" cy="262" r="2"/><circle cx="520" cy="205" r="2"/><circle cx="455" cy="220" r="1.6"/><circle cx="590" cy="215" r="1.6"/></g>
+      <rect x="292" y="400" width="460" height="28" fill="#2A2A2A"/><text x="302" y="419" fill="#BDBDBD" font-size="12" font-family="Segoe UI,sans-serif">50% ▾   Half ▾   ⊞   Active Camera ▾   1 View ▾</text>
+      <rect x="788" y="62" width="206" height="376" rx="3" fill="#232323" stroke="#3A3A3A"/><text x="798" y="80" fill="#E3E3E3" font-size="13" font-family="Segoe UI,sans-serif">Effects &amp; Presets</text>
+      <rect x="798" y="90" width="186" height="22" rx="3" fill="#161616"/><text x="806" y="105" fill="#8A8A8A" font-size="12" font-family="Segoe UI,sans-serif">🔍 particle</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#BDBDBD"><text x="800" y="134">▾ Simulation</text><text x="814" y="156">CC Particle Systems II</text><text x="814" y="178" fill="#FFFFFF">CC Particle World</text><text x="814" y="200">CC Rainfall</text><text x="814" y="222">CC Snowfall</text><text x="814" y="244">CC Drizzle</text><text x="814" y="266">Particle Playground</text></g>
+      <rect x="6" y="444" width="988" height="150" rx="3" fill="#232323" stroke="#3A3A3A"/><text x="16" y="462" fill="#E3E3E3" font-size="13" font-family="Segoe UI,sans-serif">Sparks  ≡   0;00;02;12</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#CFCFCF"><rect x="6" y="472" width="988" height="24" fill="#2C2C2C"/><text x="16" y="489">#   Source Name                Mode        TrkMat</text>
+        <text x="16" y="516">1   📷 Camera 1</text><text x="16" y="540">2   ▭ Glow (Adjustment)       Normal</text><text x="16" y="564">3   ▭ Particles (Solid)         Add</text></g>
+      <rect x="400" y="504" width="580" height="16" rx="3" fill="#6E6E9E"/><rect x="400" y="528" width="580" height="16" rx="3" fill="#7E9E6E"/><rect x="400" y="552" width="580" height="16" rx="3" fill="#9E6E6E"/>
+      <line x1="560" y1="470" x2="560" y2="590" stroke="#4FA3FF" stroke-width="2"/>
+    </svg>
+    <script type="application/json">
+    [{"x":13,"y":3,"t":"Строка меню","d":"<span class=\"menu\">Layer → New → Solid</span> (Слой → Создать → Сплошной цвет), <span class=\"menu\">Effect → Simulation</span> (Эффект → Моделирование), <span class=\"menu\">Layer → New → Camera</span>."},
+     {"x":12.5,"y":24,"t":"Панель Project","d":"Файлы проекта: композиции, фоновое изображение, автоматически создаваемая папка Solids. Для каждого задания делайте отдельную композицию."},
+     {"x":12.5,"y":52,"t":"Effect Controls","d":"Параметры эффектов выбранного слоя. Группы CC Particle World: Birth Rate, Longevity, Producer, Physics, Particle. Открывается клавишей <kbd>F3</kbd>."},
+     {"x":52,"y":45,"t":"Окно Composition","d":"Результат. Если Grid &amp; Guides включены, видны 3D-сетка и эмиттер. Если добавить камеру, вы смотрите через Active Camera."},
+     {"x":40,"y":69.5,"t":"Resolution (Half)","d":"При настройке частиц Half или Quarter ускоряют предпросмотр. Перед рендером переключитесь на Full."},
+     {"x":89,"y":19,"t":"Effects &amp; Presets","d":"Введите в поле поиска «particle» или «rain», чтобы найти эффект, и перетащите его на слой. Группа Simulation находится здесь."},
+     {"x":20,"y":90,"t":"Timeline: слои","d":"Внизу Solid (частицы, Mode = Add), над ним Adjustment Layer (Glow), выше всех Camera."},
+     {"x":56,"y":78,"t":"Индикатор текущего времени","d":"Эффекты симуляции зависят от последовательности кадров — смотрите предпросмотр с начала."}]
+    </script>
+  </div>
+
+  <h3>Типы Animation — какой и когда?</h3>
+  <div class="table-wrap"><div class="cap">Дополнительная таблица. Характер типов Animation в CC Particle World</div><table>
+    <thead><tr><th>Animation</th><th>Характер движения</th><th>Типичный эффект</th></tr></thead>
+    <tbody>
+      <tr><td><b>Explosive</b></td><td>Разлетается из Producer во все стороны</td><td>Фонтан искр, салют, взрыв</td></tr>
+      <tr><td><b>Direction Axis</b></td><td>Поток, направленный вдоль заданной оси (Direction Axis X/Y/Z)</td><td>Столб дыма, брызги, пыль на ветру</td></tr>
+      <tr><td><b>Cone Axis</b></td><td>Внутри конуса вокруг оси</td><td>Фонтан, частицы в луче лампы</td></tr>
+      <tr><td><b>Viscouse</b></td><td>Быстро замедляется, как в вязкой среде</td><td>Чернила в воде, густой дым</td></tr>
+      <tr><td><b>Twirl / Vortex</b></td><td>Движется по спирали вокруг оси</td><td>Волшебный водоворот, торнадо, портал</td></tr>
+      <tr><td><b>Fire</b></td><td>Поднимается вверх и случайно колеблется</td><td>Искры огня, костёр</td></tr>
+      <tr><td><b>Jet Sideways</b></td><td>Выстреливает вбок</td><td>Реактивная струя, боковые брызги</td></tr>
+    </tbody></table></div>
+  <p>Симулятор ниже — упрощённая модель CC Particle World: названия и значения параметров такие же, как в AE, а типы движения — их <b>качественная</b> трактовка (точные внутренние формулы Boris FX/Cycore не публикуются). <b>Потяните сцену мышью, чтобы повернуть её</b> — это соответствует вращению камеры в шаге 4.</p>
+
+  <div class="widget" id="l20-pw">
+    <div class="w-head"><span class="w-badge">Симулятор</span><span class="w-title">CC Particle World — 3D-симулятор (с камерой)</span></div>
+    <p class="w-desc">Открывается со значениями задания 20.1. Меняйте тип Animation, меняйте знак Gravity, переключайте Transfer Mode между Add ↔ Normal. <b>Проведите по холсту по горизонтали</b> — камера вращается вокруг оси Y (Orbit Camera, <kbd>C</kbd>). Ниже — вид Effect Controls с теми же настройками.</p>
+    <div class="seg" id="l20-pw-pre" style="margin-bottom:10px"><button class="on" type="button" data-p="sparks">20.1 Искры</button><button type="button" data-p="smoke">20.2 Дым</button><button type="button" data-p="fire">20.3 Искры огня</button><button type="button" data-p="dust">20.3 Пыль</button></div>
+    <div style="position:relative"><canvas class="l20-cv" id="l20-pw-cv"></canvas><div class="l20-hud"><span>Частицы: <b id="l20-pw-n">0</b></span><span>FPS: <b id="l20-pw-fps">–</b></span><span>Камера: <b id="l20-pw-cam">0°</b></span></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary" type="button" data-act="play">❚❚ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Сброс</button><button class="btn sm" type="button" id="l20-pw-orbit">⟲ Вращать камеру (авто)</button></div>
+    <div class="l20-cg">
+      <div class="ctrl"><label>Birth Rate <output></output></label><input data-k="rate" type="range" min="0" max="6" step="0.1"></div>
+      <div class="ctrl"><label>Longevity (sec) <output></output></label><input data-k="life" type="range" min="0.2" max="6" step="0.1"></div>
+      <div class="ctrl"><label>Radius X <output></output></label><input data-k="rx" type="range" min="0" max="1.2" step="0.005"></div>
+      <div class="ctrl"><label>Radius Y <output></output></label><input data-k="ry" type="range" min="0" max="1.2" step="0.005"></div>
+      <div class="ctrl"><label>Animation</label><select id="l20-pw-anim"><option>Explosive</option><option>Direction Axis</option><option>Cone Axis</option><option>Viscouse</option><option>Twirl</option><option>Vortex</option><option>Fire</option><option>Jet Sideways</option></select></div>
+      <div class="ctrl"><label>Velocity <output></output></label><input data-k="vel" type="range" min="0" max="3" step="0.01"></div>
+      <div class="ctrl"><label>Gravity <output></output></label><input data-k="grav" type="range" min="-1" max="1.5" step="0.01"></div>
+      <div class="ctrl"><label>Resistance <output></output></label><input data-k="res" type="range" min="0" max="6" step="0.1"></div>
+      <div class="ctrl"><label>Particle Type</label><select id="l20-pw-type"><option value="faded">Faded Sphere</option><option value="line">Line</option><option value="star">Star</option><option value="bubble">Bubble</option></select></div>
+      <div class="ctrl"><label>Birth Size <output></output></label><input data-k="s0" type="range" min="0.005" max="1.5" step="0.005"></div>
+      <div class="ctrl"><label>Death Size <output></output></label><input data-k="s1" type="range" min="0" max="1.5" step="0.005"></div>
+      <div class="ctrl"><label>Max Opacity <output></output></label><input data-k="op" type="range" min="2" max="100"></div>
+      <div class="ctrl"><label>Transfer Mode</label><select id="l20-pw-blend"><option value="lighter">Add</option><option value="source-over">Composite</option></select></div>
+      <div class="ctrl"><label>Birth / Death Color</label><div class="row"><input type="color" id="l20-pw-c0"><input type="color" id="l20-pw-c1"></div></div>
+      <div class="ctrl"><label>Glow (эффект)</label><div class="l20-chk"><label><input type="checkbox" id="l20-pw-glow"> Добавить Glow</label><label><input type="checkbox" id="l20-pw-grid" checked> Grid</label></div></div>
+    </div>
+    <div class="l20-ae" id="l20-pw-ae" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 20.1: Uchqunlar" data-sub="Namunaviy topshiriq">
+  <h2>Лабораторное задание 20.1. Фонтан искр</h2>
+  <div class="timer" data-min="15" data-label="Topshiriq 20.1 uchun"></div>
+  <p>Выполняйте шаги ниже по порядку. После каждого шага запускайте предпросмотр (<kbd>Space</kbd>) и сравнивайте результат с пресетом «20.1 Искры» в симуляторе выше.</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">0. Проект и композиция</div>
+      <p>Откройте AE и сохраните проект через <span class="menu">File → Save As</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) в папку <b>Lab20_Familiya</b> под именем <code>Lab20_Familiya.aep</code>. <span class="menu">Composition → New Composition</span> (<span class="menu">Композиция → Новая композиция</span>, <kbd>Ctrl</kbd>+<kbd>N</kbd>): имя <b>Sparks</b>, 1920×1080, 25 fps, Duration 0;00;10;00, Background Color — чёрный.</p></div></li>
+    <li><div class="st-card"><div class="st-title">1. Solid</div>
+      <p>Создайте чёрный Solid: <span class="menu">Layer → New → Solid</span> (<span class="menu">Слой → Создать → Сплошной цвет</span>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>), имя <b>Particles</b>, Make Comp Size, цвет чёрный. Примените к нему <span class="menu">Effect → Simulation → CC Particle World</span>.</p>
+      <p><b>Результат:</b> чёрный цвет Solid исчезает — эффект полностью заменяет слой; в окне Composition появляются синяя 3D-сетка (Grid) и частицы, вылетающие из центра.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Физика</div>
+      <div class="l20-params"><span>Animation = Explosive</span><span>Velocity = 1.2</span><span>Gravity = 0.5</span><span>Birth Rate = 2</span><span>Longevity = 1.5</span></div>
+      <p>Откройте группу Physics и установите Animation в <b>Explosive</b>, Velocity = 1.2, Gravity = 0.5. Выше: Birth Rate = 2, Longevity (sec) = 1.5. <b>Почему:</b> Explosive разбрасывает частицы во все стороны, а положительный Gravity возвращает искры вниз по дуге — отсюда траектория фонтана.</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Внешний вид</div>
+      <div class="l20-params"><span>Particle Type = Faded Sphere</span><span>Birth Size = 0.05</span><span>Death Size = 0.01</span><span>Birth Color = светло-жёлтый</span><span>Death Color = тёмно-оранжевый</span><span>Transfer Mode = Add</span></div>
+      <p>В группе Particle задайте Particle Type = <b>Faded Sphere</b>, Birth Size = 0.05, Death Size = 0.01 (искра уменьшается по мере угасания), Birth Color — светло-жёлтый (например, #FFF2B0), Death Color — тёмно-оранжевый (#FF7A1A). Transfer Mode = <b>Add</b> — наложенные друг на друга искры становятся ярче.</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. С камерой</div>
+      <p>Добавьте в композицию камеру: <span class="menu">Layer → New → Camera</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>), Preset = 35 mm. Выберите инструмент Orbit Camera (<kbd>C</kbd>) и потяните мышью в окне Composition либо поставьте ключевые кадры 0→90° на <b>Y Rotation</b> камеры — посмотрите, как частицы располагаются в 3D-пространстве (Grid тоже вращается).</p>
+      <p>Добавьте эффект Glow, чтобы искры засияли: <span class="menu">Layer → New → Adjustment Layer</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) → <span class="menu">Effect → Stylize → Glow</span> (Glow Threshold ≈ 40%, Glow Radius ≈ 30, Glow Intensity ≈ 1.5). Или примените Glow прямо к слою Particles.</p>
+      <p><b>Ожидаемый результат:</b> светящийся фонтан искр, вылетающих из центра на чёрном фоне, падающих по дуге и угасающих от жёлтого к тёмно-оранжевому; при вращении камеры фонтан выглядит объёмным.</p></div></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Практический совет</span><p><b>Grid &amp; Guides</b> в Effect Controls видны только во время работы и в рендер не попадают. Если частиц «нет», сначала проверьте Birth Rate и Longevity, затем Producer Position — эмиттер мог оказаться за пределами кадра.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 20.2: Yomgʻir va tutun" data-sub="2-reja">
+  <h2>Природные эффекты: дождь, снег и дым</h2>
+  <p>Для дождя и снега есть готовые эффекты <b>CC Rainfall</b> и <b>CC Snowfall</b>: в них есть параметры количества капель/снежинок (<b>Drops/Flakes</b>), размера (<b>Size</b>), скорости (<b>Speed</b>), ветра (<b>Wind</b>), изменения направления (<b>Variation</b>) и глубины (<b>Depth</b>). Для реалистичного результата используют не один эффект, а <b>2–3 слоя для ближнего и дальнего планов</b>. Для дыма в CC Particle World используют <b>крупные, мягкие и прозрачные</b> частицы.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Эффекты дождя, снега и дыма">
+      <defs>
+        <linearGradient id="l20-f-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2233"/><stop offset="1" stop-color="#2B3447"/></linearGradient>
+        <linearGradient id="l20-f-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FB3CF"/><stop offset="1" stop-color="#C8D6E8"/></linearGradient>
+        <radialGradient id="l20-f-puff"><stop offset="0" stop-color="#5E6168" stop-opacity=".55"/><stop offset="1" stop-color="#5E6168" stop-opacity="0"/></radialGradient>
+        <clipPath id="l20-f-c1"><rect x="14" y="14" width="245" height="260" rx="12"/></clipPath>
+        <clipPath id="l20-f-c2"><rect x="278" y="14" width="245" height="260" rx="12"/></clipPath>
+        <clipPath id="l20-f-c3"><rect x="542" y="14" width="245" height="260" rx="12"/></clipPath>
+      </defs>
+      <g clip-path="url(#l20-f-c1)"><rect x="14" y="14" width="245" height="260" fill="url(#l20-f-sky)"/>
+        <g fill="#34405A"><rect x="22" y="140" width="34" height="110"/><rect x="62" y="110" width="30" height="140"/><rect x="98" y="80" width="34" height="170"/><rect x="138" y="150" width="30" height="100"/><rect x="174" y="100" width="36" height="150"/><rect x="216" y="130" width="34" height="120"/></g>
+        <rect x="14" y="246" width="245" height="30" fill="#252E40"/>
+        <g class="l20-rainf" stroke="#AFC3E6" stroke-width="1.4" opacity=".75"></g>
+        <g fill="none" stroke="#AFC3E6" stroke-width="1.2" opacity=".8"><ellipse class="l20-ring" cx="70" cy="258" rx="12" ry="3"/><ellipse class="l20-ring" cx="150" cy="264" rx="12" ry="3" style="animation-delay:-.5s"/><ellipse class="l20-ring" cx="215" cy="256" rx="12" ry="3" style="animation-delay:-1s"/></g></g>
+      <g clip-path="url(#l20-f-c2)"><rect x="278" y="14" width="245" height="260" fill="url(#l20-f-snow)"/>
+        <g fill="#3C5A52"><path d="M290 250 L310 170 L330 250Z"/><path d="M330 250 L355 150 L380 250Z"/><path d="M380 250 L400 180 L420 250Z"/><path d="M420 250 L448 140 L476 250Z"/><path d="M470 250 L492 175 L514 250Z"/></g>
+        <rect x="278" y="246" width="245" height="30" fill="#EEF3F9"/>
+        <g class="l20-snowf" fill="#fff"></g></g>
+      <g clip-path="url(#l20-f-c3)"><rect x="542" y="14" width="245" height="260" fill="#E7DCC8"/>
+        <rect x="642" y="226" width="44" height="26" fill="#6B4A3A"/><rect x="542" y="250" width="245" height="26" fill="#8A7A66"/>
+        <g class="l20-smokef"></g></g>
+      <g font-size="15" font-weight="700" text-anchor="middle" class="svg-text"><text x="136" y="302">Дождь: CC Rainfall + CC Drizzle</text><text x="400" y="302">Снег: CC Snowfall (2–3 слоя)</text><text x="664" y="302">Дым: CC Particle World + Blur</text></g>
+      <g font-size="13" text-anchor="middle" class="svg-muted"><text x="136" y="322">дальний + ближний план, кольца на лужах</text><text x="400" y="322">разные размеры, медленное покачивание</text><text x="664" y="322">крупные, мягкие, прозрачные частицы</text></g>
+    </svg>
+    <figcaption><b>Рис. 20.1.</b> Природные эффекты, созданные с помощью частиц: дождь, снег и дым. <button class="btn sm" type="button" id="l20-fig-btn">❚❚ Пауза</button></figcaption>
+  </figure>
+  <style>
+    .l20-fig-anim .l20-rainf line{animation:l20rain .55s linear infinite}
+    @keyframes l20rain{from{transform:translate(0,-60px)}to{transform:translate(-14px,220px)}}
+    .l20-fig-anim .l20-snowf circle{animation:l20snow 6s linear infinite}
+    @keyframes l20snow{0%{transform:translate(0,-30px)}25%{transform:translate(8px,40px)}50%{transform:translate(-6px,110px)}75%{transform:translate(7px,180px)}100%{transform:translate(0,260px)}}
+    .l20-fig-anim .l20-smokef circle{animation:l20smoke 5s linear infinite;transform-box:fill-box;transform-origin:center}
+    @keyframes l20smoke{0%{transform:translate(0,0) scale(.35);opacity:0}15%{opacity:.9}100%{transform:translate(30px,-200px) scale(2.4);opacity:0}}
+    .l20-fig-anim .l20-ring{animation:l20ring 1.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
+    @keyframes l20ring{from{transform:scale(.2);opacity:1}to{transform:scale(2.2);opacity:0}}
+    .l20-paused *{animation-play-state:paused!important}
+  </style>
+  <script>
+  (function(){
+    var svgfig=document.querySelector('.l20-rainf').ownerSVGElement, r='',s='',m='',i;
+    for(i=0;i<70;i++){ var x=20+Math.random()*260, y=14+Math.random()*200; r+='<line x1="'+x.toFixed(0)+'" y1="'+y.toFixed(0)+'" x2="'+(x-3).toFixed(0)+'" y2="'+(y+14).toFixed(0)+'" style="animation-delay:-'+(Math.random()*.55).toFixed(2)+'s;animation-duration:'+(.45+Math.random()*.2).toFixed(2)+'s"/>'; }
+    for(i=0;i<60;i++){ s+='<circle cx="'+(282+Math.random()*240).toFixed(0)+'" cy="'+(Math.random()*30).toFixed(0)+'" r="'+(1.5+Math.random()*3.5).toFixed(1)+'" opacity="'+(.55+Math.random()*.45).toFixed(2)+'" style="animation-delay:-'+(Math.random()*6).toFixed(2)+'s;animation-duration:'+(5+Math.random()*3).toFixed(1)+'s"/>'; }
+    for(i=0;i<22;i++){ m+='<circle cx="'+(660+Math.random()*10).toFixed(0)+'" cy="222" r="20" fill="url(#l20-f-puff)" style="animation-delay:-'+(Math.random()*5).toFixed(2)+'s"/>'; }
+    document.querySelector('.l20-rainf').innerHTML=r; document.querySelector('.l20-snowf').innerHTML=s; document.querySelector('.l20-smokef').innerHTML=m;
+    var b=document.getElementById('l20-fig-btn'); svgfig.classList.add('l20-fig-anim');
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ svgfig.classList.add('l20-paused'); b.textContent='▶ Пуск'; }
+    b.onclick=function(){ var p=svgfig.classList.toggle('l20-paused'); b.textContent=p?'▶ Пуск':'❚❚ Пауза'; };
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">Дополнительная таблица. Параметры CC Rainfall</div><table>
+    <thead><tr><th>Параметр</th><th>Назначение</th><th>Дальний план</th><th>Ближний план</th></tr></thead>
+    <tbody>
+      <tr><td><b>Drops</b></td><td>Количество капель</td><td>Много (5000)</td><td>Мало (800)</td></tr>
+      <tr><td><b>Size</b></td><td>Размер капли</td><td>Маленький (2)</td><td>Большой (8)</td></tr>
+      <tr><td><b>Scene Depth</b></td><td>Глубина — удалённые капли становятся меньше</td><td>Большой</td><td>Маленький</td></tr>
+      <tr><td><b>Speed</b></td><td>Скорость падения</td><td>Выглядит медленнее (4000)</td><td>Быстрее (6000)</td></tr>
+      <tr><td><b>Wind / Variation % (Wind)</b></td><td>Ветер и его случайность</td><td>Одно направление (300)</td><td>Такой же</td></tr>
+      <tr><td><b>Opacity</b></td><td>Непрозрачность</td><td>30%</td><td>60%</td></tr>
+      <tr><td><b>Background Reflection</b></td><td>Отражение цветов фона в каплях</td><td colspan="2">Подстраивается под цвет фона — капли выглядят «частью сцены»</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="l20-rain">
+    <div class="w-head"><span class="w-badge">Симулятор</span><span class="w-title">Дождливый город: CC Rainfall × 2 слоя + CC Drizzle + Curves</span></div>
+    <p class="w-desc">Открывается со значениями задания 20.2. Включайте и выключайте слои по отдельности и смотрите, как появляется глубина. Меняйте Speed и Wind — наклон капель меняется (наклон = Wind / Speed). Значения даны для композиции шириной 1920 пикселей, в симуляторе они пропорционально уменьшены.</p>
+    <div style="position:relative"><canvas class="l20-cv" id="l20-rain-cv"></canvas><div class="l20-hud"><span>Капли: <b id="l20-rain-n">0</b></span><span>FPS: <b id="l20-rain-fps">–</b></span></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary" type="button" data-act="play">❚❚ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Значения задания 20.2</button></div>
+    <div class="l20-cg">
+      <div class="l20-grp">Шаг 1 — дальний план</div>
+      <div class="l20-chk" style="grid-column:1/-1"><label><input type="checkbox" id="l20-rain-far" checked> Слой включён</label></div>
+      <div class="ctrl"><label>Drops <output></output></label><input data-k="fd" type="range" min="0" max="10000" step="100"></div>
+      <div class="ctrl"><label>Size <output></output></label><input data-k="fs" type="range" min="0.5" max="12" step="0.5"></div>
+      <div class="ctrl"><label>Speed <output></output></label><input data-k="fv" type="range" min="500" max="10000" step="100"></div>
+      <div class="ctrl"><label>Wind <output></output></label><input data-k="fw" type="range" min="-2000" max="2000" step="50"></div>
+      <div class="ctrl"><label>Opacity <output></output></label><input data-k="fo" type="range" min="0" max="100"></div>
+      <div class="l20-grp">Шаг 2 — ближний план</div>
+      <div class="l20-chk" style="grid-column:1/-1"><label><input type="checkbox" id="l20-rain-near" checked> Слой включён</label><label><input type="checkbox" id="l20-rain-blur" checked> Fast Blur (2)</label></div>
+      <div class="ctrl"><label>Drops <output></output></label><input data-k="nd" type="range" min="0" max="3000" step="50"></div>
+      <div class="ctrl"><label>Size <output></output></label><input data-k="ns" type="range" min="0.5" max="16" step="0.5"></div>
+      <div class="ctrl"><label>Speed <output></output></label><input data-k="nv" type="range" min="500" max="10000" step="100"></div>
+      <div class="ctrl"><label>Opacity <output></output></label><input data-k="no" type="range" min="0" max="100"></div>
+      <div class="l20-grp">Шаг 3 — лужа и цвет</div>
+      <div class="l20-chk" style="grid-column:1/-1"><label><input type="checkbox" id="l20-rain-dr" checked> CC Drizzle (кольца)</label><label><input type="checkbox" id="l20-rain-cv2" checked> Curves: затемнение + синеватый оттенок</label></div>
+    </div>
+    <div class="l20-ae" id="l20-rain-ae" style="margin-top:12px"></div>
+  </div>
+
+  <h3>Лабораторное задание 20.2. Дождливый город и дым</h3>
+  <div class="timer" data-min="20" data-label="Topshiriq 20.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">0. Композиция и фон</div>
+      <p>Новая композиция <b>City_Rain</b> (1920×1080, 25 fps, 10 s). Поместите в композицию фоновое изображение города (<span class="menu">File → Import → File</span>, <kbd>Ctrl</kbd>+<kbd>I</kbd>).</p></div></li>
+    <li><div class="st-card"><div class="st-title">1. Дождь – дальний план</div>
+      <div class="l20-params"><span>CC Rainfall</span><span>Drops = 5000</span><span>Size = 2</span><span>Speed = 4000</span><span>Wind = 300</span><span>Opacity = 30%</span></div>
+      <p>Создайте над фоном новый Solid (<kbd>Ctrl</kbd>+<kbd>Y</kbd>, имя <b>Rain_Far</b>) и примените к нему <span class="menu">Effect → Simulation → CC Rainfall</span>. Задайте параметры, как указано выше. <b>Почему:</b> дальние капли выглядят мелкими, многочисленными, бледными и (из-за перспективы) более медленными.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Дождь – ближний план</div>
+      <div class="l20-params"><span>CC Rainfall</span><span>Drops = 800</span><span>Size = 8</span><span>Speed = 6000</span><span>Opacity = 60%</span><span>Fast Blur = 2</span></div>
+      <p>На второй Solid (<b>Rain_Near</b>) примените CC Rainfall: Drops = 800, Size = 8, Speed = 6000, Opacity = 60%, а сверху — <span class="menu">Effect → Blur &amp; Sharpen → Fast Blur</span> (в AE 2018 он встречается также под названием <i>Fast Box Blur</i>), Blurriness = 2. Wind оставьте равным 300, как в шаге 1 — оба слоя должны идти в одном направлении.</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Лужа</div>
+      <p>Добавьте внизу новый Solid и примените к нему <span class="menu">Effect → Simulation → CC Drizzle</span> (Drip Rate ≈ 3–5, Longevity ≈ 1, небольшой Ripple Height). Инструментом Rectangle Tool (<kbd>Q</kbd>) нарисуйте маску на нижних 20% — кольца должны быть только на «земле»; переключите слой в режим Overlay или Screen и поставьте Opacity 40–60%. Затемните фон через <span class="menu">Effect → Color Correction → Curves</span> и слегка приподнимите канал <b>Blue</b>, чтобы придать синеватый оттенок.</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Дым</div>
+      <div class="l20-params"><span>Animation = Direction Axis</span><span>Gravity = −0.05</span><span>Velocity = 0.3</span><span>Faded Sphere</span><span>Birth Size = 0.2</span><span>Death Size = 1.2</span><span>Opacity = 15%</span><span>Birth = Death Color = серый</span><span>Gaussian Blur = 20</span><span>Turbulent Displace</span></div>
+      <p>На новом Solid (<b>Smoke</b>) используйте CC Particle World: Animation = <b>Direction Axis</b>, Gravity = <b>−0.05</b> (вверх), Velocity = 0.3, Particle Type = Faded Sphere, Birth Size = 0.2, Death Size = 1.2 (дым расширяется), Max Opacity = 15%, Birth Color = Death Color = серый, Transfer Mode = Composite. Поместите Producer Position над трубой или крышей дома. Сверху примените <span class="menu">Effect → Blur &amp; Sharpen → Gaussian Blur</span> (Blurriness = 20) и <span class="menu">Effect → Distort → Turbulent Displace</span> (Amount ≈ 40, Size ≈ 80; для Evolution — <code>time*100</code>).</p>
+      <p><b>Ожидаемый результат:</b> тёмный синеватый город, наклонный дождь в два слоя (мелкий и густой сзади, крупный и размытый спереди), кольца на земле и мягкий дым, медленно поднимающийся с крыши и расширяющийся.</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 20.3: Gulxan va chang" data-sub="3-reja">
+  <h2>Эффекты огня и пыли: сочетание частиц и процедурных текстур</h2>
+  <p>Эффект огня создаётся <b>сочетанием частиц и процедурной текстуры</b>. Частицы дают <b>искры и движение</b>, а <b>Fractal Noise + Turbulent Displace + карта цвета</b> (Colorama или CC Toner) образуют <b>тело огня</b>. Для пыли используют <b>очень мелкие, слабо видимые, медленно плывущие</b> частицы и освещающий их свет (<b>CC Light Rays</b>).</p>
+
+  <div class="callout note"><span class="ct">Примечание</span><p>Эффекты частиц тяжёлые. При настройке снижайте разрешение Composition до <b>Half</b> или <b>Quarter</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> / <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>), настраивайте <b>Birth Rate</b> на меньшем значении и увеличивайте его перед финальным рендером.</p></div>
+
+  <h3>Как «строится» тело огня: цепочка из 5 слоёв</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Fractal Noise</h4><p>Чёрно-белый «облачный» шум. <b>Turbulent Smooth</b> — мягкие языки, характерные для огня. Contrast = 200 — чёрное и белое чётко разделены.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Выражения (time)</h4><p>Evolution — шум «кипит»; Offset Turbulence Y уменьшается — узор <b>течёт вверх</b>. Оба вместе — живой огонь.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Маска</h4><p>Форма, широкая внизу и узкая вверху, Feather = 60 — края мягко угасают.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>CC Toner</h4><p>Яркость → цвет: чёрный (Shadows) — тёмно-красный, средние тона — тёмно-оранжевый, белый (Highlights) — светло-жёлтый.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Turbulent Displace</h4><p>Заставляет края языков дрожать и «рваться» — механические прямые линии исчезают.</p></div>
+    <div class="feature"><div class="ic">+</div><h4>Искры и Glow</h4><p>CC Particle World (Animation = Fire) + Glow — «жизнь» вокруг огня.</p></div>
+  </div>
+
+  <div class="widget" id="l20-fire">
+    <div class="w-head"><span class="w-badge">Симулятор</span><span class="w-title">Процедурный огонь: Fractal Noise → маска → CC Toner → Turbulent Displace → искры</span></div>
+    <p class="w-desc">Включайте цепочку шаг за шагом и смотрите, что добавляет каждый эффект. Меняйте коэффициенты в выражениях: <code>time*400</code> — скорость «кипения», <code>-time*300</code> — скорость течения вверх. Contrast и Scale — параметры Fractal Noise.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="l20-cv" id="l20-fire-cv"></canvas><div class="l20-hud"><span>Evolution: <b id="l20-fire-ev">0°</b></span><span>Offset Y: <b id="l20-fire-oy">0</b></span></div></div>
+      <div class="controls">
+        <div class="l20-chk" style="display:grid;gap:6px">
+          <label><input type="checkbox" id="l20-fire-mask" checked> 2. Маска (Feather 60)</label>
+          <label><input type="checkbox" id="l20-fire-ton" checked> 2. CC Toner (красный → жёлтый → светло-жёлтый)</label>
+          <label><input type="checkbox" id="l20-fire-td" checked> 2. Turbulent Displace</label>
+          <label><input type="checkbox" id="l20-fire-sp" checked> 3. Искры (Animation = Fire, Gravity = −0.3)</label>
+          <label><input type="checkbox" id="l20-fire-gl" checked> Glow</label>
+        </div>
+        <div class="ctrl"><label>Contrast <output></output></label><input data-k="con" type="range" min="50" max="400" step="10" value="200"></div>
+        <div class="ctrl"><label>Scale <output></output></label><input data-k="sc" type="range" min="20" max="200" step="5" value="60"></div>
+        <div class="ctrl"><label>Evolution: time × <output></output></label><input data-k="ev" type="range" min="0" max="1000" step="10" value="400"></div>
+        <div class="ctrl"><label>Offset Y: −time × <output></output></label><input data-k="oy" type="range" min="0" max="800" step="10" value="300"></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Выражения (Expressions)</h3>
+  <p>Чтобы добавить выражение, зажмите <kbd>Alt</kbd> и щёлкните по значку секундомера рядом с названием параметра (или выберите параметр и используйте <span class="menu">Animation → Add Expression</span>, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd>). В Timeline откроется поле выражения.</p>
+  <div class="l20-code"><pre><code><span class="c">// Fractal Noise → Evolution (угол, в градусах)</span>
+<span class="c">// вращается на 400° в секунду → шум непрерывно «кипит»</span>
+time*<span class="n">400</span></code></pre><button class="btn sm" type="button" data-copy>Копировать</button></div>
+  <div class="l20-code"><pre><code><span class="c">// Fractal Noise → Transform → Offset Turbulence (2D-точка [x, y])</span>
+<span class="c">// X не меняется, Y уменьшается на 300 пикселей в секунду → узор течёт вверх</span>
+[value[<span class="n">0</span>], value[<span class="n">1</span>] - time*<span class="n">300</span>]</code></pre><button class="btn sm" type="button" data-copy>Копировать</button></div>
+  <div class="l20-code"><pre><code><span class="c">// Turbulent Displace → Evolution — дрожание языков</span>
+time*<span class="n">200</span></code></pre><button class="btn sm" type="button" data-copy>Копировать</button></div>
+  <div class="callout warn"><span class="ct">Важно</span><p>В книге сказано: «в значение Y у Offset Turbulence <code>-time*300</code>». В AE CC 2018 Offset Turbulence — один 2D-параметр (X и Y не разделены), поэтому выражение должно возвращать <b>массив</b>: <code>[value[0], value[1] - time*300]</code>. Если написать только <code>-time*300</code>, AE выдаст ошибку («Expression result must be of dimension 2»).</p></div>
+
+  <h3>Лабораторное задание 20.3. Костёр и пыль</h3>
+  <div class="timer" data-min="25" data-label="Topshiriq 20.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. Тело огня</div>
+      <div class="l20-params"><span>Fractal Noise</span><span>Fractal Type = Turbulent Smooth</span><span>Contrast = 200</span><span>Scale = 60</span><span>Evolution: time*400</span><span>Offset Turbulence Y: −time*300</span></div>
+      <p>Новая композиция <b>Campfire</b>, в ней Solid (<b>Fire_Body</b>). <span class="menu">Effect → Noise &amp; Grain → Fractal Noise</span> (<span class="menu">Эффект → Шум и зерно → Фрактальный шум</span>): Fractal Type = <b>Turbulent Smooth</b>, Contrast = 200, Transform → Scale = 60. В Evolution впишите <code>time*400</code>, а в Offset Turbulence — выражение выше. <b>Результат:</b> чёрно-белый шум течёт вверх, его форма постоянно меняется.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Форма и цвет</div>
+      <div class="l20-params"><span>Маска: широкая внизу, узкая вверху</span><span>Mask Feather = 60</span><span>CC Toner: Shadows = тёмно-красный, Midtones = тёмно-оранжевый, Highlights = светло-жёлтый</span><span>Mode = Add</span><span>Turbulent Displace</span></div>
+      <p>Инструментом Pen Tool (<kbd>G</kbd>) нарисуйте маску в форме пламени — каплю, широкую внизу и заострённую вверху; клавишей <kbd>F</kbd> задайте Mask Feather = 60. <span class="menu">Effect → Color Correction → CC Toner</span>: Shadows = тёмно-красный (#5A0A00), Midtones = тёмно-оранжевый (#E8630A), Highlights = светло-жёлтый (#FFE9A0). Режим слоя (Transfer) = <b>Add</b> — чёрные участки становятся прозрачными, и огонь «горит» поверх фона. Затем <span class="menu">Effect → Distort → Turbulent Displace</span> (Amount ≈ 30, Size ≈ 40, Evolution: <code>time*200</code>).</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Искры</div>
+      <div class="l20-params"><span>Частицы из 20.1</span><span>Animation = Fire</span><span>Gravity = −0.3</span></div>
+      <p>Скопируйте слой <b>Particles</b> из задания 20.1 (<kbd>Ctrl</kbd>+<kbd>C</kbd> → в Campfire <kbd>Ctrl</kbd>+<kbd>V</kbd>) и поместите его над огнём. Physics → Animation = <b>Fire</b>, Gravity = <b>−0.3</b> (искры поднимаются). Поставьте Producer Position у основания огня и уменьшите Birth Rate до 0.5–1 — искры костра будут редкими.</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Пыль</div>
+      <div class="l20-params"><span>Radius X/Y/Z = 1</span><span>Velocity = 0.02</span><span>Gravity = 0</span><span>Birth Size = 0.01</span><span>Opacity = 40%</span><span>CC Light Rays</span></div>
+      <p>В отдельной сцене (композиция <b>Dust</b>) используйте CC Particle World: Producer Radius X/Y/Z = 1 (параллелепипед, полностью покрывающий кадр), Velocity = 0.02, Gravity = 0, Birth Size = 0.01, Max Opacity = 40%, Longevity ≈ 5. Добавьте в сцену <span class="menu">Effect → Generate → CC Light Rays</span> (на отдельный Adjustment Layer или на фоновый слой; Center — на окно, Intensity ≈ 150, Radius ≈ 60), чтобы пыль мерцала в луче света.</p></div></li>
+    <li><div class="st-card"><div class="st-title">5. Финал</div>
+      <p>Создайте новую композицию <b>Final_10s</b> (10 s), перетащите из панели Project в Timeline композиции Sparks, City_Rain, Campfire и Dust и расположите их одну за другой (по ≈ 2,5 s); для переходов используйте ключевые кадры Opacity. Отрендерьте через <span class="menu">Composition → Add to Render Queue</span> (<kbd>Ctrl</kbd>+<kbd>M</kbd>) (см. раздел «Сохранение и сдача файла» ниже).</p></div></li>
+  </ol>
+
+  <div class="widget" id="l20-dust">
+    <div class="w-head"><span class="w-badge">Образец</span><span class="w-title">Ожидаемый результат: пыль в луче света (Dust + CC Light Rays)</span></div>
+    <p class="w-desc">Сравните свою работу: частицы пыли почти неподвижны и мерцают только попадая в луч. Выключите <b>Light Rays</b> — пыль станет почти невидимой (эффект Тиндаля). <b>Перетащите</b> центр луча по холсту (CC Light Rays → Center).</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="l20-cv" id="l20-dust-cv"></canvas><div class="l20-hud"><span>Частицы: <b id="l20-dust-n">0</b></span></div></div>
+      <div class="controls">
+        <div class="l20-chk" style="display:grid;gap:6px"><label><input type="checkbox" id="l20-dust-rays" checked> CC Light Rays</label></div>
+        <div class="ctrl"><label>Velocity <output></output></label><input data-k="v" type="range" min="0" max="0.3" step="0.01" value="0.02"></div>
+        <div class="ctrl"><label>Max Opacity <output></output></label><input data-k="o" type="range" min="5" max="100" value="40"></div>
+        <div class="ctrl"><label>Ray Intensity <output></output></label><input data-k="i" type="range" min="0" max="300" step="10" value="150"></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Пауза</button><button class="btn sm" type="button" data-act="reset">↺ Сброс</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Опыты</h2>
+  <p class="lead-p">Выполните 10 опытов ниже в After Effects один за другим (большинство из них можно сначала испытать в симуляторах на этой странице). В каждом сначала предскажите результат, затем проверьте и сравните с объяснением.</p>
+  <div class="w-trials" data-title="10 опытов с частицами"><script type="application/json">
+  [
+   {"t":"Birth Rate и Longevity: как меняется количество частиц?","time":"4 мин",
+    "task":"<ol><li>Выберите слой Particles из 20.1 (Birth Rate = 2, Longevity = 1.5).</li><li>Откройте панель Info (<kbd>Ctrl</kbd>+<kbd>2</kbd>) и посмотрите кадр на 3-й секунде.</li><li>Увеличьте Longevity до <b>3</b> (Birth Rate не меняйте) и снова посмотрите 3-ю секунду.</li></ol>",
+    "observe":"Плотность частиц и высота/ширина фонтана.",
+    "predict":{"q":"Если Longevity увеличить вдвое, как изменится число частиц в кадре?","o":["Не изменится — число зависит только от Birth Rate","Примерно удвоится, и они будут лететь дальше","Уменьшится вдвое"],"a":1},
+    "result":"Число частиц примерно удваивается, фонтан становится больше — искры живут, пока не упадут ближе к земле, и предпросмотр замедляется.",
+    "why":"В установившемся режиме число живых частиц равно <b>N ≈ Birth Rate × Longevity</b>. Число рождающихся в секунду частиц не изменилось, но каждая «живёт» вдвое дольше — значит, на экране одновременно вдвое больше частиц. Это напрямую влияет и на время рендера: в тяжёлых сценах сначала уменьшайте Longevity до минимально необходимого значения.",
+    "more":"Оставьте Longevity = 1.5 и поставьте Birth Rate = 4 — похож ли результат? Чем он отличается (высота фонтана)?"},
+   {"t":"Типы Animation: Explosive → Direction Axis → Vortex","time":"4 мин",
+    "task":"<ol><li>На слое Particles по очереди переключайте Physics → Animation на <b>Explosive</b>, <b>Direction Axis</b>, <b>Cone Axis</b>, <b>Vortex</b>.</li><li>С каждым делайте предпросмотр 2 секунды. В Direction Axis попробуйте поставить Physics → Direction Axis Y = −1.</li></ol>",
+    "observe":"Направление частиц и форма траекторий.",
+    "predict":{"q":"Как движутся частицы в режиме Direction Axis?","o":["Разлетаются во все стороны, как в Explosive","Текут в одну сторону вдоль заданной оси","Вращаются на месте"],"a":1},
+    "result":"Explosive — из центра во все стороны; Direction Axis — поток вдоль одной оси (похоже на столб дыма); Cone Axis — внутри конуса; Vortex — спиральная траектория вокруг оси.",
+    "why":"Тип Animation определяет, как выбирается <b>начальный вектор скорости</b> частицы, а в некоторых типах добавляет дополнительную (вращающую) силу. Поэтому он — «скелет» характера эффекта: Explosive для фонтана/салюта, Direction или Cone Axis для дыма/брызг, Twirl/Vortex для магических эффектов.",
+    "more":"Попробуйте также Jet Sideways и Viscouse и запишите, какому природному явлению каждый подходит."},
+   {"t":"Смените знак Gravity: 0.5 → −0.5","time":"3 мин",
+    "task":"<ol><li>В режиме Explosive сделайте предпросмотр с Gravity = <b>0.5</b>.</li><li>Поставьте Gravity = <b>−0.5</b> и снова сделайте предпросмотр.</li><li>Попробуйте также Gravity = 0.</li></ol>",
+    "observe":"Направление, в котором изгибаются траектории.",
+    "predict":{"q":"Если Gravity = −0.5, в какую сторону изгибаются искры?","o":["Вверх — отрицательная тяжесть поднимает частицы","Вниз, только медленнее","Никакой разницы не будет"],"a":0},
+    "result":"При отрицательном Gravity дуги переворачиваются: частицы «падают» вверх — как языки огня или поднимающиеся пузырьки. При Gravity = 0 разлёт идёт по прямым (как в космосе).",
+    "why":"Gravity — постоянное ускорение, добавляемое к скорости в каждом кадре: <b>v ← v + g·Δt</b>. Знак задаёт направление. В дыме и огне горячий газ поднимается (плавучесть), поэтому для них Gravity задают отрицательным (20.2: −0.05; 20.3: −0.3).",
+    "more":"Поставьте Gravity = 1.5 — искры описывают короткую низкую дугу: впечатление «тяжёлых» осколков."},
+   {"t":"Transfer Mode: Add и Composite","time":"3 мин",
+    "task":"<ol><li>Посмотрите один кадр с искрами при Particle → Transfer Mode = <b>Add</b>.</li><li>Поставьте Transfer Mode = <b>Composite</b>.</li><li>Затем поставьте белый Solid в качестве фона и снова сравните оба варианта.</li></ol>",
+    "observe":"Как окрашиваются частицы там, где они густые; как они выглядят на светлом фоне.",
+    "predict":{"q":"Как выглядят густые искры на чёрном фоне в режиме Add?","o":["Места наложения становятся ярче и белеют","Так же — остаются отдельными кружками","Темнеют"],"a":0},
+    "result":"В Add густые места «раскаляются» и горят бело-жёлтым; в Composite частицы закрывают друг друга и выглядят плоско. На белом фоне Add-частицы почти не видны (белый + цвет = белый).",
+    "why":"В режиме Add значения пикселей <b>складываются</b> — это соответствует физике светящихся объектов: две лампы светят вдвое ярче. Прибавление чёрного (0) ничего не меняет — поэтому он идеален для огня и искр на чёрном фоне. Дым же закрывает свет — ему нужен Composite/Normal.",
+    "more":"Переключите слой дыма (20.2) в режим Add — дым превратится в «светящийся туман». Это распространённая ошибка."},
+   {"t":"Без Glow и с Glow: откуда берётся свечение?","time":"3 мин",
+    "task":"<ol><li>Выключите Glow на Adjustment Layer (значок fx).</li><li>Включите и измените Glow Radius с 10 на 60.</li><li>Поднимите Glow Threshold до 80%.</li></ol>",
+    "observe":"Яркая «дымка» вокруг искр и её размер.",
+    "predict":{"q":"Что будет, если Glow Threshold поднять до 80%?","o":["Всё светится сильнее","Светятся только самые яркие (густые) места, редкие искры остаются без свечения","Glow полностью перестаёт работать в любом случае"],"a":1},
+    "result":"Без Glow искры — «сухие» точки; с Glow — как источники света. При росте Threshold светится только самый яркий центр.",
+    "why":"Glow выделяет части изображения, <b>более яркие, чем Threshold</b>, размывает их и добавляет к исходному изображению. Это имитирует реакцию объектива камеры и глаза на яркий источник (bloom). Threshold определяет, какие пиксели считаются «источником света», а Radius — как далеко расходится свечение.",
+    "more":"Примените Glow дважды: один с малым радиусом (ядро), другой с большим радиусом и малой интенсивностью (атмосфера)."},
+   {"t":"Дождь: один слой и два слоя","time":"4 мин",
+    "task":"<ol><li>В City_Rain выключите слой Rain_Near — оставьте только дальний план.</li><li>Затем выключите Rain_Far и посмотрите только ближний план.</li><li>Включите оба.</li></ol>",
+    "observe":"Глубина сцены и ощущение «силы» дождя.",
+    "predict":{"q":"Почему два слоя реалистичнее одного густого слоя?","o":["Потому что количество капель увеличивается","Слои разного размера, скорости и размытия дают ощущение параллакса и глубины","Потому что второй слой делает дождь цветным"],"a":1},
+    "result":"Один слой выглядит как плоские «линии поверх экрана»; с двумя слоями дождь кажется идущим внутри сцены — спереди и сзади.",
+    "why":"В реальной камере близкие капли крупные, быстрые (на экране проходят больше пикселей) и не в фокусе (размытые); далёкие выглядят мелкими, густыми и медленными. Эти различия — <b>сигналы глубины</b> (перспектива, параллакс, DOF). Поэтому в 20.2 ближнему слою задают Fast Blur и большой Size.",
+    "more":"Добавьте третий, очень дальний слой: Drops = 8000, Size = 1, Opacity = 15%."},
+   {"t":"CC Rainfall: отношение Wind к Speed","time":"3 мин",
+    "task":"<ol><li>На Rain_Far Wind = 300, Speed = 4000 — запомните наклон капель.</li><li>Уменьшите Speed до 2000 (Wind не меняйте).</li><li>Затем поставьте Wind = 1500.</li></ol>",
+    "observe":"Угол наклона и длина капель.",
+    "predict":{"q":"Если Wind не меняется, а Speed уменьшается, как изменится наклон капель?","o":["Станут более наклонными — горизонтальная доля вырастет","Станут более вертикальными","Oʻzgarmaydi"],"a":0},
+    "result":"Когда Speed уменьшается, капли более наклонные и короткие; при Wind = 1500 дождь стелется, как при сильном ветре.",
+    "why":"Траектория капли — сумма вертикальной (Speed) и горизонтальной (Wind) скоростей. Угол наклона ≈ <b>arctan(Wind / Speed)</b>: 300/4000 ≈ 4°, 300/2000 ≈ 9°, 1500/4000 ≈ 21°. Это рассказывает о «погоде» сцены: отвесный дождь — штиль, косой — буря.",
+    "more":"Задайте двум слоям разный Wind — почему это выглядит ошибкой?"},
+   {"t":"Дым: мелкие частицы и крупные прозрачные частицы","time":"4 мин",
+    "task":"<ol><li>На слое Smoke поставьте Birth Size = 0.02, Death Size = 0.05, Opacity = 100% и выключите Gaussian Blur.</li><li>Затем верните значения из 20.2: 0.2 → 1.2, Opacity = 15%, Blur = 20.</li></ol>",
+    "observe":"Похож ли дым на «песок» или на «облако»; скорость предпросмотра.",
+    "predict":{"q":"Как выглядит дым из мелких полностью непрозрачных частиц?","o":["Более реалистичный и плотный","Поток отдельных точек — как песок или пыль, а не дым","Становится невидимым"],"a":1},
+    "result":"Мелкие частицы видны как отдельные точки; крупные, полупрозрачные, расширяющиеся частицы сливаются друг с другом и образуют мягкий объёмный дым.",
+    "why":"Дым — объём, частично поглощающий свет. Его лучше имитируют <b>крупные полупрозрачные спрайты</b>, многократно наложенные друг на друга: каждый слой немного затемняет, а границы незаметны. Death Size &gt; Birth Size — по мере подъёма дым рассеивается и расширяется (диффузия). Gaussian Blur и Turbulent Displace скрывают формы частиц.",
+    "more":"Сравните Opacity = 15% и 40%: какой вариант — дым, а какой — «стена дыма»?"},
+   {"t":"Fractal Noise: уберите выражение Evolution","time":"4 мин",
+    "task":"<ol><li>На слое Fire_Body временно отключите выражение в Evolution (щёлкните по значку =).</li><li>Сделайте предпросмотр. Затем отключите выражение Offset Turbulence и верните Evolution.</li><li>Включите оба.</li></ol>",
+    "observe":"«Течёт» ли огонь, «кипит» или и то и другое.",
+    "predict":{"q":"Если работает только Offset Turbulence (−time*300), как выглядит огонь?","o":["Живой, естественный огонь","Один и тот же узор скользит вверх — как «конвейерная лента», форма не меняется","Огонь вообще не движется"],"a":1},
+    "result":"Только Offset — застывший узор сдвигается вверх; только Evolution — узор «кипит» на месте, но не поднимается. Оба вместе — живой огонь, который поднимается и постоянно меняет форму.",
+    "why":"Offset Turbulence <b>сдвигает поле шума в пространстве</b> (адвекция — перенос потоком), а Evolution <b>меняет само поле во времени</b> (движение по третьему измерению — «времени»). В настоящем огне есть и то, и другое: горячий газ поднимается, и при этом вихри меняют форму.",
+    "more":"Измените коэффициент Evolution с 400 на 1500 — огонь становится нервным и «быстрым». Какое значение правдоподобно для костра?"},
+   {"t":"Сделайте ошибку намеренно: впишите в Offset Turbulence только −time*300","time":"3 мин",
+    "task":"<ol><li>Замените выражение Offset Turbulence на <code>-time*300</code> (без массива).</li><li>Прочитайте предупреждение на экране.</li><li>Верните правильный вариант: <code>[value[0], value[1] - time*300]</code>.</li></ol>",
+    "observe":"Что AE говорит об ошибке выражения и как выглядит слой.",
+    "predict":{"q":"Что даёт выражение без массива?","o":["Огонь течёт вверх, всё работает","Сдвигается только по оси X","Ошибка выражения: результат должен быть двумерным; выражение отключается"],"a":2},
+    "result":"AE показывает жёлтое предупреждение (Expression result must be of dimension 2, not 1) и отключает выражение — узор не движется.",
+    "why":"Offset Turbulence — <b>2D-точка</b> [x, y]. Выражение тоже должно возвращать именно такой массив. <code>value</code> — значение параметра без выражения, <code>value[0]</code> — X, <code>value[1]</code> — Y. Благодаря этому X остаётся неизменным, а Y со временем уменьшается. Это правило относится ко всем многомерным параметрам, таким как Position, Anchor Point и Scale.",
+    "more":"Лёгкий ветер для огня: <code>[value[0] + time*40, value[1] - time*300]</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Частые ошибки</h2>
+  <div class="dodont">
+    <div class="do"><h4>Правильно</h4><ul>
+      <li>Разрешение Half/Quarter и небольшой Birth Rate при настройке; Full и нужный Birth Rate перед рендером.</li>
+      <li>Огонь и искры — Add; дым и пыль — Composite/Normal.</li>
+      <li>Дождь в 2–3 слоя с одинаковым Wind.</li>
+      <li>Дым: Birth Size &lt; Death Size, низкий Opacity, Blur.</li>
+      <li>Симуляция: смотрите предпросмотр последовательно с начала.</li>
+    </ul></div>
+    <div class="dont"><h4>Неправильно</h4><ul>
+      <li>Начинать с Birth Rate = 50, Longevity = 10 — AE «зависает».</li>
+      <li>Делать дым в режиме Add — получится светящийся туман.</li>
+      <li>Один густой слой дождя — сцена плоская.</li>
+      <li>Мелкие полностью непрозрачные частицы дыма — «песок».</li>
+      <li>Перескакивать индикатором времени в случайные места и оценивать результат.</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">Ошибка: частицы не видны</span><p><b>Причина:</b> Birth Rate = 0, слишком маленький Longevity, Producer вне кадра или Max Opacity = 0. После добавления камеры эмиттер мог оказаться за камерой. <b>Исправление:</b> включите Grid &amp; Guides, верните Producer Position в 0/0/0 и сбросьте (Reset) камеру.</p></div>
+  <div class="callout bad"><span class="ct">Ошибка: огонь «квадратный» или с резкими краями</span><p><b>Причина:</b> маска не нарисована или Feather = 0; после CC Toner слой в режиме Normal — чёрные участки закрывают фон. <b>Исправление:</b> Mask Feather = 60, режим слоя Mode = Add, разрушьте края с помощью Turbulent Displace.</p></div>
+  <div class="callout bad"><span class="ct">Ошибка: слои дождя идут в разные стороны</span><p><b>Причина:</b> у ближнего и дальнего слоёв разный Wind. <b>Исправление:</b> одинаковый Wind в обоих слоях (300); разница должна быть только в Drops, Size, Speed, Opacity и Blur.</p></div>
+  <div class="callout bad"><span class="ct">Ошибка: предпросмотр очень медленный, память заполнена</span><p><b>Причина:</b> разрешение Full, большой Birth Rate, несколько Glow и Blur. <b>Исправление:</b> Half/Quarter, Region of Interest, временно уменьшите Birth Rate; <span class="menu">Edit → Purge → All Memory &amp; Disk Cache</span>.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>Индивидуальное задание</h2>
+  <p>Возьмите свой вариант и создайте эффект частиц в сцене на 5–8 секунд. В каждом варианте должны вместе использоваться как минимум одна система частиц и одна процедурная текстура (Fractal Noise) или готовый генератор (CC Rainfall/Snowfall/Drizzle).</p>
+  <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
+  ["Кухня: пар (дым), поднимающийся над кастрюлей, + пламя плиты","Зимний Андижан: два слоя снега (CC Snowfall) и снежинки в свете уличного фонаря","Весенний ливень: двухслойный дождь на фоне города + кольца на луже (CC Drizzle)","Новогодний салют: 3 взрыва Explosive разных цветов и в разное время + Glow","Свет свечи: небольшой процедурный язычок пламени + лёгкая струйка дыма","Пустыня: песок/пыль, летящие по ветру (Direction Axis) + дрожание горячего воздуха (Turbulent Displace)","Волшебная палочка: след из искр Vortex/Twirl + частицы-звёздочки (Star)","Ночь у костра: тело огня, искры и дым, поднимающийся вверх","Библиотека: пыль, плывущая в свете из окна (CC Light Rays)","Космический полёт: CC Star Burst + пламя двигателя (Fractal Noise)","Под водой: пузырьки CC Bubbles + свет, падающий сверху","Появление логотипа: частицы, собирающиеся с помощью Particle Playground или CC Particle World"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzini baholash">
+  <h2>Критерии оценивания</h2>
+  <ul class="checklist">
+    <li data-pts="2">Задание 20.1: фонтан искр — Explosive, правильный Gravity, Faded Sphere, Add, смена цвета, камера вращается, есть Glow.</li>
+    <li data-pts="2">Задание 20.2: двухслойный дождь (заметна разница дальнего/ближнего плана), кольца CC Drizzle, синеватый оттенок через Curves.</li>
+    <li data-pts="1">Дым: поднимается, расширяется, мягкий и прозрачный (Blur + Turbulent Displace).</li>
+    <li data-pts="2">Задание 20.3: тело огня — Fractal Noise + правильные выражения, маска, CC Toner, Turbulent Displace; искры с Animation = Fire.</li>
+    <li data-pts="1">Пыль: мерцает в луче (CC Light Rays), частицы почти неподвижны.</li>
+    <li data-pts="1">Итоговый 10-секундный ролик отрендерен, переходы плавные.</li>
+    <li data-pts="1">Проект аккуратный: слои названы, композиции разделены, файлы лежат в папке «Lab20_Familiya»; студент может ответить на контрольные вопросы.</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Formatlar">
+  <h2>Сохранение и сдача файла</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Проект</h4><p><code>Lab20_Familiya.aep</code> — <span class="menu">File → Save</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Перед сдачей выполните <span class="menu">File → Dependencies → Collect Files</span> — проект вместе с фоновыми изображениями соберётся в одну папку.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Рендер</h4><p><span class="menu">Composition → Add to Render Queue</span> (<kbd>Ctrl</kbd>+<kbd>M</kbd>). AE 2018: Output Module → QuickTime, Format Options → H.264 или <span class="menu">Add to Adobe Media Encoder Queue</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>) → H.264, Match Source – High bitrate. Render Settings → Best Settings, разрешение Full.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Именование файлов</h4><p><code>Lab20_Familiya_Final.mp4</code> (10 s, 1920×1080, 25 fps) + по одному PNG-кадру из каждого задания: <code>Lab20_Familiya_Sparks.png</code>, <code>_Rain.png</code>, <code>_Fire.png</code>, <code>_Dust.png</code> (<span class="menu">Composition → Save Frame As → File</span>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>).</p></div>
+  </div>
+  <div class="callout note"><span class="ct">В AE 2024+</span><p>В Render Queue напрямую доступен формат <b>H.264 (MP4)</b> (начиная с AE 2023) — Media Encoder не нужен. CC Particle World и другие CC-эффекты сохранили те же названия и в новых версиях.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Контрольные вопросы</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. К какому типу слоя применяется CC Particle World, и назовите его основные группы параметров.</summary><p>Применяется к слою <b>Solid</b> (цвет Solid не виден — эффект заменяет его). Эффект работает с камерой композиции. Основные группы: <b>Birth Rate</b> и <b>Longevity</b> (число и время жизни частиц); <b>Producer</b> (положение и размер эмиттера – Position, Radius X/Y/Z); <b>Physics</b> (тип Animation, Velocity, Gravity, Resistance, Extra); <b>Particle</b> (Particle Type, Birth/Death Size, Opacity, Birth/Death Color, Transfer Mode). Дополнительно — Grid &amp; Guides.</p></details>
+    <details class="qa"><summary>2. Чем отличаются типы Explosive и Direction Axis параметра Animation?</summary><p><b>Explosive</b> — частицы разлетаются из Producer во все стороны (фонтан искр, салют, взрыв). <b>Direction Axis</b> — частицы текут в одном направлении вдоль заданной оси (Direction Axis X/Y/Z) (столб дыма, брызги). Поэтому в 20.1 используется Explosive, а для дыма в 20.2 — Direction Axis.</p></details>
+    <details class="qa"><summary>3. Почему для реалистичного эффекта дождя используют несколько слоёв?</summary><p>В настоящей сцене капли находятся на разном расстоянии: далёкие выглядят мелкими, густыми, бледными и медленными; ближние — крупными, редкими, быстрыми и не в фокусе (размытыми). Один слой этого дать не может — результат получается плоским. Два–три слоя (например, дальний: Drops 5000, Size 2, Speed 4000, Opacity 30%; ближний: Drops 800, Size 8, Speed 6000, Opacity 60%, Fast Blur 2) создают ощущение глубины и параллакса.</p></details>
+    <details class="qa"><summary>4. Какие параметры выбираются для частиц дыма?</summary><p>В CC Particle World: Animation = Direction Axis, Gravity = −0.05 (медленно вверх), Velocity = 0.3, Particle Type = Faded Sphere, Birth Size = 0.2, Death Size = 1.2 (расширяется), Opacity = 15% (полупрозрачный), Birth Color = Death Color = серый, Transfer Mode — Composite. Сверху — Gaussian Blur (20) и Turbulent Displace: формы частиц исчезают, и получается мягкий, клубящийся дым.</p></details>
+    <details class="qa"><summary>5. Какую роль играют Fractal Noise и Turbulent Displace при создании эффекта огня?</summary><p><b>Fractal Noise</b> даёт процедурную текстуру тела огня: тип Turbulent Smooth, высокий Contrast, <code>time*400</code> в Evolution — «кипение», <code>[value[0], value[1]-time*300]</code> в Offset Turbulence — течение узора вверх. Маска задаёт форму, CC Toner — цвет. <b>Turbulent Displace</b> случайно смещает края языков, создавая дрожание и «рваность» — огонь выглядит живым, а не механическим.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>Самопроверка</h2>
+  <div class="w-quiz" data-title="Самопроверка — 10 вопросов"><script type="application/json">
+  [{"q":"В каком меню находится CC Particle World?","o":["Effect → Simulation (Эффект → Моделирование)","Effect → Generate","Effect → Noise &amp; Grain","Layer → New → Particle"],"a":0,"e":"Все CC-эффекты частиц и симуляции находятся в группе Simulation."},
+   {"q":"Какой Transfer Mode выбирают для искр в задании 20.1?","o":["Add","Composite","Multiply","Screen"],"a":0,"e":"Add — светящиеся искры становятся ярче при наложении."},
+   {"q":"Как задать Gravity, чтобы дым поднимался вверх?","o":["Отрицательный (−0.05)","Положительный (0.5)","Ноль","Gravity на это не влияет"],"a":0,"e":"Отрицательная тяжесть — это плавучесть, подъём горячего газа."},
+   {"q":"Почему к ближнему слою дождя добавляют Fast Blur (2)?","o":["Близкие капли вне фокуса камеры — выглядят размытыми","Чтобы ускорить рендер","Чтобы сделать капли синими","Чтобы замедлить дождь"],"a":0,"e":"Имитация глубины резкости (DOF) — сигнал глубины."},
+   {"q":"Что создаёт эффект CC Drizzle?","o":["Кольца, расходящиеся от капель, упавших на поверхность воды","Линии падающего дождя","Поднимающиеся пузырьки","Снежинки"],"a":0,"e":"Для эффекта лужи."},
+   {"q":"Что будет, если в Evolution у Fractal Noise записать <code>time*400</code>?","o":["Шум «вращается» на 400° в секунду, и его форма непрерывно меняется","Шум сдвигается на 400 пикселей вверх","Contrast увеличивается до 400","Ничего — в Evolution нельзя записать выражение"],"a":0,"e":"Evolution — параметр-угол; time измеряется в секундах."},
+   {"q":"Какой эффект используется в 20.3 для окрашивания тела огня?","o":["CC Toner (Shadows/Midtones/Highlights)","Fill","Tint","Hue/Saturation"],"a":0,"e":"Сопоставляет яркость трём цветам: тёмно-красный → тёмно-оранжевый → светло-жёлтый. Альтернатива — Colorama."},
+   {"q":"Какие Animation и Gravity выбирают для искр в 20.3?","o":["Fire, −0.3","Explosive, 0.5","Direction Axis, −0.05","Vortex, 0"],"a":0,"e":"Тип Fire поднимается и колеблется; отрицательная тяжесть — вверх."},
+   {"q":"Как настраиваются частицы пыли?","o":["Radius X/Y/Z = 1, Velocity = 0.02, Gravity = 0, Birth Size = 0.01, Opacity 40%","Radius = 0, Velocity = 3, Gravity = 1","Birth Size = 1, Opacity = 100%, Add","Animation = Explosive, Gravity = −1"],"a":0,"e":"Параллелепипед, покрывающий весь кадр, почти неподвижные, очень мелкие частицы; видны благодаря лучу CC Light Rays."},
+   {"q":"Что делают для производительности при настройке частиц?","o":["Разрешение Half/Quarter и небольшой Birth Rate; перед рендером увеличить","Разрешение Full и максимальный Birth Rate","Добавить Glow дважды","Увеличить Longevity"],"a":0,"e":"Примечание в книге: эффекты частиц тяжёлые."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="16-mavzu">
+  <h2>Самостоятельная работа</h2>
+  <p>Тема <b>16</b> программы курса: «Создание динамических визуальных эффектов, таких как дым, огонь, дождь, пыль или взрыв, с помощью Particle Systems» (6 часов, в малой группе).</p>
+  <ol class="num-list">
+    <li><b>Композиция взрыва.</b> На основе «Композитора взрыва» из лекции 10 соберите в AE взрыв минимум из 5 слоёв: вспышка (2–3 кадра, Solid + Opacity), огненный шар (Fractal Noise + CC Toner, 10–20 кадров), искры (CC Particle World, Explosive, мгновенный Birth Rate), дым (настройки из 20.2, несколько секунд), тряска камеры (<code>wiggle(15,20)</code> только в течение 10 кадров).</li>
+    <li><b>Таблица параметров.</b> Для каждого слоя запишите использованные эффекты и параметры в таблицу.</li>
+    <li><b>Презентация.</b> Распределите задачи между участниками группы (огонь, дым, искры, композитинг), представьте итоговый 5-секундный ролик и таблицу.</li>
+  </ol>
+</section>
+
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function hex2rgb(h){ h=h.replace('#',''); var n=parseInt(h,16); return [n>>16&255,n>>8&255,n&255]; }
+  function mix(a,b,t){ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]; }
+  function rgbs(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a==null?1:a)+')'; }
+  function fit(cv, rW, rN, VW, onR){ var o={cv:cv,ctx:cv.getContext('2d'),W:0,H:0,VW:VW,VH:0,k:1,d:1};
+    function rs(){ var w=cv.clientWidth||cv.parentNode.clientWidth||600, r=w<520?rN:rW, h=Math.round(w*r); if(w===o.W&&h===o.H) return;
+      var d=Math.min(2,window.devicePixelRatio||1); o.W=w;o.H=h;o.d=d; cv.style.height=h+'px'; cv.width=Math.round(w*d); cv.height=Math.round(h*d); o.k=w/VW; o.VH=h/o.k; o.ctx.setTransform(d*o.k,0,0,d*o.k,0,0); if(onR&&o.ready) onR(o); }
+    o.resize=rs; rs(); o.ready=true; if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv); else window.addEventListener('resize',rs);
+    o.pt=function(e){ var b=cv.getBoundingClientRect(); return [(e.clientX-b.left)/o.k,(e.clientY-b.top)/o.k]; }; return o; }
+  function runner(root, step){ var st={playing:!RM,vis:false,raf:0,last:0}, pb=root.querySelector('[data-act=play]');
+    function lbl(){ if(pb) pb.textContent=st.playing?'❚❚ Пауза':'▶ Пуск'; }
+    function tick(t){ st.raf=0; if(!st.playing||!st.vis||document.hidden) return; var dt=(t-st.last)/1000; st.last=t; if(!(dt>0)) dt=1/60; if(dt>.05) dt=.05; step(dt); st.raf=requestAnimationFrame(tick); }
+    function kick(){ if(!st.raf&&st.playing&&st.vis&&!document.hidden){ st.last=performance.now(); st.raf=requestAnimationFrame(tick); } }
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ st.vis=es[0].isIntersecting; kick(); },{rootMargin:'60px'}).observe(root); else st.vis=true;
+    document.addEventListener('visibilitychange',kick); if(pb) pb.addEventListener('click',function(){ st.playing=!st.playing; lbl(); kick(); });
+    lbl(); st.kick=kick; st.set=function(p){ st.playing=p; lbl(); kick(); }; return st; }
+  var PERM=new Uint8Array(512); (function(){ var p=[],i,j,t,s=4242; for(i=0;i<256;i++) p[i]=i; for(i=255;i>0;i--){ s=(s*16807)%2147483647; j=s%(i+1); t=p[i];p[i]=p[j];p[j]=t; } for(i=0;i<512;i++) PERM[i]=p[i&255]; })();
+  function fd(t){ return t*t*t*(t*(t*6-15)+10); }
+  function gr(h,x,y,z){ h&=15; var u=h<8?x:y, v=h<4?y:(h===12||h===14?x:z); return ((h&1)?-u:u)+((h&2)?-v:v); }
+  function noise3(x,y,z){ var X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255; x-=Math.floor(x); y-=Math.floor(y); z-=Math.floor(z);
+    var u=fd(x),v=fd(y),w=fd(z),A=PERM[X]+Y,AA=PERM[A]+Z,AB=PERM[A+1]+Z,B=PERM[X+1]+Y,BA=PERM[B]+Z,BB=PERM[B+1]+Z;
+    function L(a,b,t){ return a+t*(b-a); }
+    return L(L(L(gr(PERM[AA],x,y,z),gr(PERM[BA],x-1,y,z),u),L(gr(PERM[AB],x,y-1,z),gr(PERM[BB],x-1,y-1,z),u),v),L(L(gr(PERM[AA+1],x,y,z-1),gr(PERM[BA+1],x-1,y,z-1),u),L(gr(PERM[AB+1],x,y-1,z-1),gr(PERM[BB+1],x-1,y-1,z-1),u),v),w); }
+  var SPR={}; function sprite(c){ var key=(c[0]|0)+','+(c[1]|0)+','+(c[2]|0); if(SPR[key]) return SPR[key]; var s=document.createElement('canvas'); s.width=s.height=64; var x=s.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,rgbs(c,1)); g.addColorStop(.4,rgbs(c,.5)); g.addColorStop(1,rgbs(c,0)); x.fillStyle=g; x.fillRect(0,0,64,64); return SPR[key]=s; }
+  function q8(c){ return [Math.round(c[0]/12)*12,Math.round(c[1]/12)*12,Math.round(c[2]/12)*12]; }
+
+  /* Nusxa olish tugmalari */
+  $$('.l20-code [data-copy]').forEach(function(b){ b.addEventListener('click',function(){ var t=b.parentNode.querySelector('code').innerText; function ok(){ b.textContent='✓ Скопировано'; setTimeout(function(){ b.textContent='Копировать'; },1400); }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok).catch(function(){}); } else { var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){} document.body.removeChild(ta); } }catch(e){} }); });
+
+  /* ===== 1) CC Particle World 3D simulyatori ===== */
+  (function(){
+    var root=$('#l20-pw'); if(!root) return; var MAX=2600, C=fit($('#l20-pw-cv'),.5625,.85,800);
+    var BASE={rate:2,life:1.5,rx:.025,ry:.025,anim:'Explosive',vel:1.2,grav:.5,res:0,type:'faded',s0:.05,s1:.01,op:100,blend:'lighter',c0:'#FFF2B0',c1:'#FF7A1A',glow:false,py:.15};
+    var PRE={sparks:{},
+      smoke:{rate:1.2,life:4.5,rx:.05,ry:.02,anim:'Direction Axis',vel:.3,grav:-.05,res:.6,s0:.2,s1:1.2,op:15,blend:'source-over',c0:'#9A9A9E',c1:'#9A9A9E',py:.35},
+      fire:{rate:.8,life:1.4,rx:.15,ry:.02,anim:'Fire',vel:.6,grav:-.3,res:.3,s0:.03,s1:.01,op:100,blend:'lighter',c0:'#FFF0B0',c1:'#FF5A10',glow:true,py:.4},
+      dust:{rate:1.0,life:5,rx:1,ry:1,anim:'Explosive',vel:.02,grav:0,res:0,s0:.01,s1:.01,op:40,blend:'lighter',c0:'#FFF3D0',c1:'#FFF3D0',py:0}};
+    var P={}, ps=[], carry=0, yaw=.35, pitch=.28, auto=false, drag=null, T=0, fF=0,fT=0, c0,c1;
+    var FMT={rate:f1,life:f1,rx:f3,ry:f3,vel:f2,grav:f3,res:f1,s0:f3,s1:f3,op:function(v){return v+'%';}};
+    function f1(v){return (+v).toFixed(1);} function f2(v){return (+v).toFixed(2);} function f3(v){return (+v).toFixed(3);}
+    function load(n){ var k; P={}; for(k in BASE) P[k]=BASE[k]; for(k in PRE[n]) P[k]=PRE[n][k]; sync(); ps=[]; carry=0; for(var i=0;i<60;i++) step(1/30,true); }
+    function sync(){ $$('input[data-k]',root).forEach(function(i){ i.value=P[i.dataset.k]; out(i); }); $('#l20-pw-anim').value=P.anim; $('#l20-pw-type').value=P.type; $('#l20-pw-blend').value=P.blend; $('#l20-pw-c0').value=P.c0; $('#l20-pw-c1').value=P.c1; $('#l20-pw-glow').checked=P.glow; c0=hex2rgb(P.c0); c1=hex2rgb(P.c1); ae(); }
+    function out(i){ var o=i.parentNode.querySelector('output'); if(o) o.textContent=(FMT[i.dataset.k]||String)(i.value); }
+    function ae(){ $('#l20-pw-ae').textContent='fx CC Particle World\n  Birth Rate ......... '+f1(P.rate)+'\n  Longevity (sec) .... '+f1(P.life)+'\n  Producer → Radius X/Y/Z ... '+f3(P.rx)+' / '+f3(P.ry)+' / '+f3(P.rx)+'\n  Physics → Animation  '+P.anim+'   Velocity '+f2(P.vel)+'   Gravity '+f3(P.grav)+'   Resistance '+f1(P.res)+'\n  Particle → Type '+$('#l20-pw-type').selectedOptions[0].text+'   Birth/Death Size '+f3(P.s0)+' / '+f3(P.s1)+'   Max Opacity '+P.op+'%\n             Birth Color '+P.c0.toUpperCase()+'   Death Color '+P.c1.toUpperCase()+'   Transfer Mode '+(P.blend==='lighter'?'Add':'Composite')+(P.glow?'\n+ fx Glow (Stylize)':''); }
+    function spawn(){ if(ps.length>=MAX) return; var x=rnd(-1,1)*P.rx, y=P.py+rnd(-1,1)*P.ry, z=rnd(-1,1)*P.rx, v=P.vel, vx,vy,vz, a=P.anim;
+      function sph(){ var u=rnd(-1,1), t=rnd(0,6.283), s=Math.sqrt(1-u*u); return [s*Math.cos(t),u,s*Math.sin(t)]; }
+      var d;
+      if(a==='Explosive'||a==='Viscouse'){ d=sph(); vx=d[0]*v; vy=d[1]*v; vz=d[2]*v; }
+      else if(a==='Direction Axis'){ vx=rnd(-.08,.08)*v; vy=-v; vz=rnd(-.08,.08)*v; }
+      else if(a==='Cone Axis'){ var th=rnd(0,6.283), r=Math.sqrt(Math.random())*Math.tan(.45); vx=Math.cos(th)*r*v; vy=-v; vz=Math.sin(th)*r*v; }
+      else if(a==='Twirl'||a==='Vortex'){ d=sph(); vx=d[0]*v*.4; vy=-Math.abs(d[1])*v*.6; vz=d[2]*v*.4; }
+      else if(a==='Fire'){ vx=rnd(-.25,.25)*v; vy=-v*rnd(.6,1.1); vz=rnd(-.25,.25)*v; }
+      else { vx=v; vy=rnd(-.15,.15)*v; vz=rnd(-.15,.15)*v; }
+      ps.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,age:0,life:P.life*rnd(.8,1.2),ph:Math.random()*6.28}); }
+    function step(dt,silent){ T+=dt; if(auto && !drag) yaw+=dt*.5; carry+=P.rate*60*dt; var n=Math.floor(carry); carry-=n; for(var i=0;i<n;i++) spawn();
+      var res=P.res+(P.anim==='Viscouse'?4:0);
+      for(i=ps.length-1;i>=0;i--){ var p=ps[i]; p.age+=dt; if(p.age>=p.life){ ps[i]=ps[ps.length-1]; ps.pop(); continue; }
+        var ax=0, ay=P.grav*1.6, az=0;
+        if(P.anim==='Twirl'||P.anim==='Vortex'){ var r=Math.sqrt(p.x*p.x+p.z*p.z)+.05, k=P.anim==='Vortex'?3.2:1.6; ax+=-p.z/r*k-(P.anim==='Vortex'?p.x*1.2:0); az+=p.x/r*k-(P.anim==='Vortex'?p.z*1.2:0); }
+        if(P.anim==='Fire'){ ax+=Math.sin(T*9+p.ph)*1.4; az+=Math.cos(T*7+p.ph)*1.4; }
+        p.vx+=(ax-res*p.vx)*dt; p.vy+=(ay-res*p.vy)*dt; p.vz+=(az-res*p.vz)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; }
+      if(silent) return; draw(); fF++; fT+=dt; if(fT>=.5){ $('#l20-pw-fps').textContent=Math.round(fF/fT); fF=0; fT=0; } $('#l20-pw-n').textContent=ps.length; $('#l20-pw-cam').textContent=Math.round(((yaw*57.3)%360+360)%360)+'°'; }
+    function proj(x,y,z){ var cy=Math.cos(yaw), sy=Math.sin(yaw), X=x*cy-z*sy, Z=x*sy+z*cy, cp=Math.cos(pitch), sp=Math.sin(pitch), Y=y*cp-Z*sp, Z2=y*sp+Z*cp, D=3.2, f=D/(D+Z2); return [400+X*f*C.VH*.62, C.VH*.5+Y*f*C.VH*.62, f]; }
+    function draw(){ var x=C.ctx, VH=C.VH; x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.fillStyle='#000'; x.fillRect(0,0,800,VH);
+      if($('#l20-pw-grid').checked){ x.strokeStyle='rgba(70,120,190,.45)'; x.lineWidth=1; for(var g=-1;g<=1.001;g+=.25){ var a=proj(g,.7,-1), b=proj(g,.7,1), c=proj(-1,.7,g), d=proj(1,.7,g); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.moveTo(c[0],c[1]); x.lineTo(d[0],d[1]); x.stroke(); }
+        var e=proj(0,P.py,0); x.strokeStyle='rgba(255,193,69,.7)'; x.beginPath(); x.arc(e[0],e[1],5,0,6.283); x.stroke(); }
+      var arr=ps.map(function(p){ var q=proj(p.x,p.y,p.z); return [q,p]; }); arr.sort(function(a,b){ return a[0][2]-b[0][2]; });
+      x.globalCompositeOperation=P.blend; var op=P.op/100;
+      for(var i=0;i<arr.length;i++){ var q=arr[i][0], p=arr[i][1], t=p.age/p.life, s=(P.s0+(P.s1-P.s0)*t)*VH*.55*q[2], c=q8(mix(c0,c1,t)), a=op*(1-t*.6)*Math.min(1,t*10);
+        x.globalAlpha=clamp(a,0,1);
+        if(P.type==='faded'){ var r=Math.max(1,s*1.4); x.drawImage(sprite(c),q[0]-r,q[1]-r,2*r,2*r); }
+        else if(P.type==='line'){ var q2=proj(p.x-p.vx*.06,p.y-p.vy*.06,p.z-p.vz*.06); x.strokeStyle=rgbs(c); x.lineWidth=Math.max(.8,s*.3); x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(q2[0],q2[1]); x.stroke(); }
+        else if(P.type==='star'){ x.strokeStyle=rgbs(c); x.lineWidth=1; var rr=Math.max(2,s); x.beginPath(); x.moveTo(q[0]-rr,q[1]); x.lineTo(q[0]+rr,q[1]); x.moveTo(q[0],q[1]-rr); x.lineTo(q[0],q[1]+rr); x.stroke(); x.fillStyle=rgbs(c); x.fillRect(q[0]-1,q[1]-1,2,2); }
+        else { x.strokeStyle=rgbs(c); x.lineWidth=1; x.beginPath(); x.arc(q[0],q[1],Math.max(1.5,s*.7),0,6.283); x.stroke(); } }
+      x.globalAlpha=1;
+      if(P.glow && x.filter!==undefined){ x.globalCompositeOperation='lighter'; x.filter='blur(10px)'; x.globalAlpha=.8; x.setTransform(1,0,0,1,0,0); x.drawImage(C.cv,0,0); x.filter='none'; x.setTransform(C.d*C.k,0,0,C.d*C.k,0,0); x.globalAlpha=1; }
+      x.globalCompositeOperation='source-over'; }
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ P[i.dataset.k]=+i.value; out(i); ae(); if(!st.playing) draw(); }); });
+    $('#l20-pw-anim').onchange=function(){ P.anim=this.value; ae(); }; $('#l20-pw-type').onchange=function(){ P.type=this.value; ae(); if(!st.playing) draw(); }; $('#l20-pw-blend').onchange=function(){ P.blend=this.value; ae(); if(!st.playing) draw(); };
+    $('#l20-pw-c0').oninput=function(){ P.c0=this.value; c0=hex2rgb(P.c0); ae(); }; $('#l20-pw-c1').oninput=function(){ P.c1=this.value; c1=hex2rgb(P.c1); ae(); };
+    $('#l20-pw-glow').onchange=function(){ P.glow=this.checked; ae(); if(!st.playing) draw(); }; $('#l20-pw-grid').onchange=function(){ if(!st.playing) draw(); };
+    $('#l20-pw-orbit').onclick=function(){ auto=!auto; this.classList.toggle('primary',auto); };
+    $$('#l20-pw-pre button').forEach(function(b){ b.onclick=function(){ $$('#l20-pw-pre button').forEach(function(z){ z.classList.toggle('on',z===b); }); load(b.dataset.p); draw(); }; });
+    $('[data-act=reset]',root).onclick=function(){ load($('#l20-pw-pre .on').dataset.p); yaw=.35; draw(); };
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ drag=[e.clientX,yaw,e.clientY,pitch]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove',function(e){ if(!drag) return; yaw=drag[1]+(e.clientX-drag[0])*.01; pitch=clamp(drag[3]+(e.clientY-drag[2])*.005,-.2,.9); if(!st.playing) draw(); });
+    function up(){ drag=null; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    var st=runner(root,step); load('sparks'); draw();
+  })();
+
+  /* ===== 2) Yomgʻirli shahar ===== */
+  (function(){
+    var root=$('#l20-rain'); if(!root) return; var C=fit($('#l20-rain-cv'),.5625,.8,800,function(){ bg=null; });
+    var DEF={fd:5000,fs:2,fv:4000,fw:300,fo:30,nd:800,ns:8,nv:6000,no:60}, P={}, far=[], near=[], rings=[], bg=null, off=document.createElement('canvas'), ox=off.getContext('2d'), fF=0,fT=0, K=800/1920;
+    function setDef(){ for(var k in DEF) P[k]=DEF[k]; $$('input[data-k]',root).forEach(function(i){ i.value=P[i.dataset.k]; out(i); }); ['far','near','blur','dr','cv2'].forEach(function(n){ $('#l20-rain-'+n).checked=true; }); fill(); ae(); }
+    function out(i){ var o=i.parentNode.querySelector('output'), v=i.value; if(o) o.textContent=/o$/.test(i.dataset.k)?v+'%':v; }
+    function fill(){ var VH=C.VH; function mk(n,arr){ arr.length=0; for(var i=0;i<n;i++) arr.push([Math.random()*900-50,Math.random()*VH,rnd(.75,1.25)]); } mk(Math.round(P.fd/4),far); mk(Math.round(P.nd/2),near); }
+    function ae(){ $('#l20-rain-ae').textContent='Rain_Far:  fx CC Rainfall  Drops '+P.fd+'  Size '+P.fs+'  Speed '+P.fv+'  Wind '+P.fw+'  Opacity '+P.fo+'%\nRain_Near: fx CC Rainfall  Drops '+P.nd+'  Size '+P.ns+'  Speed '+P.nv+'  Wind '+P.fw+'  Opacity '+P.no+'%'+($('#l20-rain-blur').checked?'  + fx Fast Blur 2':'')+'\n'+($('#l20-rain-dr').checked?'Puddle:    fx CC Drizzle (маска — нижняя часть)\n':'')+($('#l20-rain-cv2').checked?'City_bg:   fx Curves (RGB вниз, Blue немного вверх)':''); }
+    function makeBg(){ var VH=C.VH, c=document.createElement('canvas'); c.width=800; c.height=Math.ceil(VH); var x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,VH); g.addColorStop(0,'#8A96A8'); g.addColorStop(1,'#C9C2B6'); x.fillStyle=g; x.fillRect(0,0,800,VH);
+      var B=[[0,.42,90,'#6F7480'],[95,.28,70,'#7D8290'],[170,.5,110,'#666B78'],[285,.33,80,'#747A88'],[370,.18,75,'#5E6370'],[450,.4,95,'#6A707D'],[550,.3,70,'#787E8B'],[625,.46,90,'#626774'],[720,.36,80,'#717683']];
+      B.forEach(function(b){ x.fillStyle=b[3]; x.fillRect(b[0],VH*b[1],b[2],VH); x.fillStyle='rgba(255,230,170,.55)'; for(var yy=VH*b[1]+10;yy<VH*.82;yy+=18) for(var xx=b[0]+8;xx<b[0]+b[2]-8;xx+=16) if(((xx*7+yy*3)|0)%5<2) x.fillRect(xx,yy,7,9); });
+      x.fillStyle='#4A4D55'; x.fillRect(0,VH*.82,800,VH*.18); return c; }
+    function step(dt){ var VH=C.VH, x=C.ctx; if(!bg) bg=makeBg(); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.drawImage(bg,0,0,800,VH);
+      if($('#l20-rain-cv2').checked){ x.globalCompositeOperation='multiply'; x.fillStyle='#3A4A68'; x.fillRect(0,0,800,VH); x.globalCompositeOperation='source-over'; x.fillStyle='rgba(10,16,30,.25)'; x.fillRect(0,0,800,VH); }
+      if($('#l20-rain-dr').checked){ if(Math.random()<dt*14) rings.push([rnd(0,800),rnd(VH*.84,VH*.99),0]); x.strokeStyle='rgba(200,215,240,.6)'; x.lineWidth=1.2;
+        for(var i=rings.length-1;i>=0;i--){ var r=rings[i]; r[2]+=dt; if(r[2]>1){ rings.splice(i,1); continue; } x.globalAlpha=1-r[2]; x.beginPath(); x.ellipse(r[0],r[1],4+r[2]*26,1.2+r[2]*6,0,0,6.283); x.stroke(); } x.globalAlpha=1; }
+      function layer(arr,on,size,spd,op,ctx){ if(!on) return; var vy=spd*K*.45, vx=P.fw*K*.45, len=Math.max(4,spd*K*.012); ctx.strokeStyle='rgba(215,228,250,'+(op/100)+')'; ctx.lineWidth=Math.max(.6,size*.45); ctx.beginPath();
+        for(var i=0;i<arr.length;i++){ var d=arr[i]; d[1]+=vy*d[2]*dt; d[0]+=vx*d[2]*dt; if(d[1]>VH){ d[1]-=VH+len; d[0]=Math.random()*900-50-vx*.3; } if(d[0]>850) d[0]-=900; if(d[0]<-50) d[0]+=900; var L=len*d[2]; ctx.moveTo(d[0],d[1]); ctx.lineTo(d[0]-vx/vy*L,d[1]-L); } ctx.stroke(); }
+      layer(far,$('#l20-rain-far').checked,P.fs,P.fv,P.fo,x);
+      if($('#l20-rain-near').checked){ var bl=$('#l20-rain-blur').checked && x.filter!==undefined; if(bl){ if(off.width!==C.cv.width||off.height!==C.cv.height){ off.width=C.cv.width; off.height=C.cv.height; } ox.setTransform(1,0,0,1,0,0); ox.clearRect(0,0,off.width,off.height); ox.setTransform(C.d*C.k,0,0,C.d*C.k,0,0); layer(near,true,P.ns,P.nv,P.no,ox); x.save(); x.setTransform(1,0,0,1,0,0); x.filter='blur('+(2*C.k*C.d*.8).toFixed(1)+'px)'; x.drawImage(off,0,0); x.filter='none'; x.restore(); } else layer(near,true,P.ns,P.nv,P.no,x); }
+      fF++; fT+=dt; if(fT>=.5){ $('#l20-rain-fps').textContent=Math.round(fF/fT); fF=0; fT=0; } $('#l20-rain-n').textContent=(($('#l20-rain-far').checked?far.length:0)+($('#l20-rain-near').checked?near.length:0)); }
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ P[i.dataset.k]=+i.value; out(i); if(/d$/.test(i.dataset.k)) fill(); ae(); if(!st.playing) step(0); }); });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.addEventListener('change',function(){ ae(); if(!st.playing) step(0); }); });
+    $('[data-act=reset]',root).onclick=function(){ setDef(); step(0); };
+    setDef(); var st=runner(root,step); step(1/60);
+  })();
+
+  /* ===== 3) Protsedurali olov ===== */
+  (function(){
+    var root=$('#l20-fire'); if(!root) return; var C=fit($('#l20-fire-cv'),.95,1.1,500);
+    var GW=96, GH=110, buf=document.createElement('canvas'); buf.width=GW; buf.height=GH; var bx=buf.getContext('2d'), img=bx.createImageData(GW,GH), T=0, sparks=[], glowC=document.createElement('canvas'), gx=glowC.getContext('2d');
+    var S={}; $$('input[data-k]',root).forEach(function(i){ S[i.dataset.k]=+i.value; });
+    var STOPS=[[0,[0,0,0]],[.25,[90,10,0]],[.55,[232,99,10]],[.85,[255,233,160]],[1,[255,255,240]]];
+    function toner(v){ for(var i=1;i<STOPS.length;i++){ if(v<=STOPS[i][0]){ var a=STOPS[i-1],b=STOPS[i],t=(v-a[0])/(b[0]-a[0]); return mix(a[1],b[1],t); } } return STOPS[STOPS.length-1][1]; }
+    function lbl(){ $$('input[data-k]',root).forEach(function(i){ i.parentNode.querySelector('output').textContent=i.value; }); }
+    function render(){ var d=img.data, ev=T*S.ev/360, oy=-T*S.oy, sc=S.sc, con=S.con/100, msk=$('#l20-fire-mask').checked, ton=$('#l20-fire-ton').checked, td=$('#l20-fire-td').checked;
+      var unit=GW/(sc*1.6);
+      for(var j=0;j<GH;j++){ for(var i=0;i<GW;i++){ var u=i, v=j;
+          if(td){ u+=noise3(i*.09,j*.09+T*1.2,T*.6)*5.5; v+=noise3(i*.09+40,j*.09,T*.6)*3; }
+          var nx=u/(GW*.35)*(60/sc)*1.6, ny=(v-oy*unit*.012)/(GW*.35)*(60/sc)*1.6, n=0, amp=1, f=1, tot=0;
+          for(var o=0;o<4;o++){ n+=noise3(nx*f,ny*f,ev*f*.4+o*7)*amp; tot+=amp; amp*=.5; f*=2; }
+          n=clamp((n/tot)*con*.9+.5,0,1);
+          if(msk){ var cx=(u/GW-.5)*2, cyy=clamp(v/GH,0,1), w=.18+.7*Math.pow(cyy,1.3), dm=Math.abs(cx)/w; var m=clamp(1-(dm-.35)/.65,0,1)*clamp((.98-cyy)/.05,0,1); n=clamp(n*m*(.35+.9*cyy)+ (m*(cyy-.55))*.6,0,1); }
+          if(!(n>=0)) n=0; var c=ton?toner(n):[n*255,n*255,n*255], k=(j*GW+i)*4; d[k]=c[0]; d[k+1]=c[1]; d[k+2]=c[2]; d[k+3]=255; } }
+      bx.putImageData(img,0,0); }
+    function step(dt){ T+=dt; render(); var x=C.ctx, VH=C.VH; x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.fillStyle='#08070A'; x.fillRect(0,0,500,VH);
+      x.fillStyle='#2A1C14'; x.fillRect(0,VH*.9,500,VH*.1); x.fillStyle='#3A2418'; x.save(); x.translate(250,VH*.9); x.rotate(.18); x.fillRect(-120,-12,240,18); x.rotate(-.36); x.fillRect(-120,-12,240,18); x.restore();
+      x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; var fw=300, fh=fw*GH/GW, fx=250-fw/2, fy=VH*.9-fh+10; x.drawImage(buf,fx,fy,fw,fh);
+      if($('#l20-fire-sp').checked){ if(Math.random()<dt*35) sparks.push({x:250+rnd(-50,50),y:VH*.82,vx:rnd(-30,30),vy:rnd(-160,-90),age:0,life:rnd(1,2),ph:Math.random()*6}); }
+      for(var i=sparks.length-1;i>=0;i--){ var p=sparks[i]; p.age+=dt; if(p.age>p.life){ sparks.splice(i,1); continue; } p.vx+=Math.sin(T*8+p.ph)*120*dt; p.vy-=40*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; var t=p.age/p.life; x.globalAlpha=1-t; x.fillStyle=rgbs(mix([255,240,180],[255,90,20],t)); x.fillRect(p.x-1.2,p.y-1.2,2.4,2.4); }
+      x.globalAlpha=1;
+      if($('#l20-fire-gl').checked){ if(glowC.width!==24){ glowC.width=24; glowC.height=28; } gx.clearRect(0,0,24,28); gx.drawImage(buf,0,0,24,28); x.globalCompositeOperation='lighter'; x.globalAlpha=.55; x.drawImage(glowC,fx-fw*.25,fy-fh*.2,fw*1.5,fh*1.3); x.globalAlpha=1; }
+      x.globalCompositeOperation='source-over'; x.globalAlpha=1;
+      $('#l20-fire-ev').textContent=Math.round(T*S.ev%3600)+'°'; $('#l20-fire-oy').textContent=Math.round(-T*S.oy); }
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S[i.dataset.k]=+i.value; lbl(); if(!st.playing) step(0); }); });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.addEventListener('change',function(){ if(!st.playing) step(0); }); });
+    $('[data-act=reset]',root).onclick=function(){ T=0; sparks=[]; step(0); };
+    lbl(); var st=runner(root,step); step(1/60);
+  })();
+
+  /* ===== 4) Nurdagi chang ===== */
+  (function(){
+    var root=$('#l20-dust'); if(!root) return; var C=fit($('#l20-dust-cv'),.72,1.0,600);
+    var N=650, ps=[], S={v:.02,o:40,i:150}, cx=150, cy=40, drag=false, T=0;
+    function fresh(){ ps=[]; for(var i=0;i<N;i++) ps.push([Math.random()*600,Math.random()*C.VH,rnd(-1,1),rnd(-1,1),Math.random()*6.28,rnd(.5,1.4)]); }
+    function lbl(){ $$('input[data-k]',root).forEach(function(i){ i.parentNode.querySelector('output').textContent=i.dataset.k==='o'?i.value+'%':i.value; }); }
+    var ANG=.55, DIR=1.05;
+    function inRay(x,y){ var dx=x-cx, dy=y-cy, a=Math.atan2(dy,dx)-DIR; while(a>Math.PI) a-=6.283; while(a<-Math.PI) a+=6.283; var e=Math.abs(a)/(ANG/2); return e<1?(1-e*e):0; }
+    function step(dt){ T+=dt; var x=C.ctx, VH=C.VH, rays=$('#l20-dust-rays').checked, I=S.i/150;
+      x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.fillStyle='#0F0D0C'; x.fillRect(0,0,600,VH);
+      x.fillStyle='#1B1714'; x.fillRect(0,VH*.85,600,VH*.15); x.fillStyle='#2A2420'; x.fillRect(cx-46,cy-34,92,60); x.fillStyle='#F6E7C4'; x.fillRect(cx-40,cy-28,80,48); x.strokeStyle='#2A2420'; x.lineWidth=4; x.beginPath(); x.moveTo(cx,cy-28); x.lineTo(cx,cy+20); x.moveTo(cx-40,cy-4); x.lineTo(cx+40,cy-4); x.stroke();
+      if(rays && I>0){ x.globalCompositeOperation='lighter'; var L=Math.hypot(600,VH)*1.1; for(var k=0;k<14;k++){ var a=DIR+(k/13-.5)*ANG, w=.02+.02*Math.sin(k*2.3+T*.4); var g=x.createLinearGradient(cx,cy,cx+Math.cos(a)*L,cy+Math.sin(a)*L); g.addColorStop(0,'rgba(255,236,190,'+(.10*I)+')'); g.addColorStop(1,'rgba(255,236,190,0)'); x.fillStyle=g; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.cos(a-w)*L,cy+Math.sin(a-w)*L); x.lineTo(cx+Math.cos(a+w)*L,cy+Math.sin(a+w)*L); x.closePath(); x.fill(); } }
+      x.globalCompositeOperation='lighter'; var sp=S.v*600, op=S.o/100;
+      for(var i=0;i<ps.length;i++){ var p=ps[i]; p[4]+=dt*.6; p[0]+=(p[2]*sp+Math.sin(p[4])*4)*dt; p[1]+=(p[3]*sp+Math.cos(p[4]*1.3)*3)*dt; if(p[0]<0) p[0]+=600; if(p[0]>600) p[0]-=600; if(p[1]<0) p[1]+=VH; if(p[1]>VH) p[1]-=VH;
+        var b=rays?inRay(p[0],p[1])*Math.min(1.6,I):0, a=op*(.05+.95*b)*(.6+.4*Math.sin(p[4]*3)); if(a<.01) continue; x.globalAlpha=Math.min(1,a); x.fillStyle='#FFF1CF'; var s=p[5]*(1+b*.6); x.fillRect(p[0]-s/2,p[1]-s/2,s,s); }
+      x.globalAlpha=1; x.globalCompositeOperation='source-over'; $('#l20-dust-n').textContent=ps.length; }
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S[i.dataset.k]=+i.value; lbl(); if(!st.playing) step(0); }); });
+    $('#l20-dust-rays').onchange=function(){ if(!st.playing) step(0); };
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ drag=true; var m=C.pt(e); cx=m[0]; cy=m[1]; cv.setPointerCapture(e.pointerId); if(!st.playing) step(0); });
+    cv.addEventListener('pointermove',function(e){ if(!drag) return; var m=C.pt(e); cx=clamp(m[0],20,580); cy=clamp(m[1],20,C.VH-20); if(!st.playing) step(0); });
+    cv.addEventListener('pointerup',function(){ drag=false; }); cv.addEventListener('pointercancel',function(){ drag=false; });
+    $('[data-act=reset]',root).onclick=function(){ cx=150; cy=40; fresh(); step(0); };
+    lbl(); fresh(); var st=runner(root,step); step(1/60);
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Ваш результат на этом занятии</h2>
+  <p style="color:var(--text-2);margin:0">Результаты сохраняются в этом браузере. Прочитайте все разделы и выполните упражнения.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Мои личные заметки</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Печать / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Очистить результаты</button></div>
+</section>
+<nav class="pager"><a class="prev" href="19_Fizikaga_asoslangan_animatsiya_toqnashuv_ogirlik_va_dinamik_.html"><small>← Предыдущее занятие</small><b>Лабораторная 19. Анимация на основе физики: моделирование столкновений, гравитации и динамического движения</b></a><a class="next" href="21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html"><small>Следующее занятие →</small><b>Лабораторная 21. Итоговый лабораторный проект: создание, рендеринг и презентация короткой анимационной сцены</b></a></nav>
+<footer class="foot">По учебнику «Компьютерная анимация» и программе дисциплины (KMA1506) Hakimov B.M. · Андижанский государственный университет · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Раздел'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' раздел'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Вкладка '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Проверьте свои знания');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Вопрос '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Верно!</b> ':'<b>Неверно.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Назад'); var nextBtn=el('button','btn sm primary','Далее →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Далее →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Отлично! Вы хорошо освоили тему.':p>=71?'Хороший результат. Ещё раз просмотрите вопросы, в которых вы ошиблись.':p>=56?'Удовлетворительно. Прочитайте тему ещё раз.':'Перечитайте тему и пройдите тест ещё раз.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' правильных ответов (из '+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Пройти заново</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Предыдущий результат: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Верно / Неверно','Верно ли утверждение?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">Верно</button><button class="btn sm" type="button" data-v="0">Неверно</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'Верно':'Неверно')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Верно/Неверно'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Заново'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Сопоставление','Найдите пару');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Нажмите элемент в левом столбце, затем соответствующий ему элемент в правом столбце.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Последовательность','Расставьте в правильном порядке');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Перетащите элементы или используйте кнопки ↑ ↓, чтобы расставить их в правильном порядке, затем нажмите «Проверить».'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Правильный порядок!</b> Отлично.':'<b>'+got+' / '+data.length+'</b> элементов на своих местах. Переставьте отмеченные красным.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Последовательность'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Открыть все'), b=el('button','btn sm','Закрыть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Список всех горячих клавиш</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Какая клавиша?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Верно: <b>'+right+'</b> / '+total+'</span><span>Подряд: <b>'+streak+'</b></span><span>Рекорд: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Горячие клавиши'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Карта интерфейса','Изучайте, нажимая на точки');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Выберите точку</b><p>Нажимайте на пронумерованные точки на рисунке — здесь появится назначение каждого элемента.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' изучено'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Индивидуальное задание','Найдите свой вариант');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Ваш порядковый номер в журнале:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="например, 7"><button class="btn primary sm" type="button">Показать</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Введите число');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Ваш вариант — номер '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' по циклическому повторению списка соответствует варианту'+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('вариант',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('вариант',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' баллов'):(n+' / '+items.length+' выполнено'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' б</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Старт</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Продолжить';return;} bs[0].textContent='Пауза'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Старт';toast('⏰ Время вышло!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Старт'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>прочитано разделов</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>выполнено упражнений</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>общий результат в упражнениях</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>выполнено шагов лабораторной работы</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Удалить все результаты и отметки в этом занятии?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Выполняйте каждую пробу в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Открыть все</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Выполнено: <b>'+d+' / '+data.length+'</b>'+(p?' · Верных предсказаний: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Предсказания по опытам'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Закрыть все':'Открыть все'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Опыт '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Задание — выполните</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предсказать, обучение будет эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

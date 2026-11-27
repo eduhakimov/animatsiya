@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验课 15. 绑定（Rigging）基础：使用骨骼系统和连接 — 计算机动画</title>
+<meta name="description" content="我们给角色绑上“骨骼”和“线”：用 Expression Controls 制作控制面板，用 Create Nulls From Paths 和 Puppet 图钉制作柔软的尾巴，用 Duik Bassel 生成自动骨骼。每个概念你都可以直接在浏览器里拖动、旋转来试一试。">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ch">
+<script type="application/json" id="lesson-meta">{"id": "L15", "kind": "lab", "num": 15, "prog": "ch", "title": "绑定（Rigging）基础：使用骨骼系统和连接", "lead": "我们给角色绑上“骨骼”和“线”：用 Expression Controls 制作控制面板，用 Create Nulls From Paths 和 Puppet 图钉制作柔软的尾巴，用 Duik Bassel 生成自动骨骼。每个概念你都可以直接在浏览器里拖动、旋转来试一试。", "duration": "2 学时（80 分钟）", "goals": ["能够解释 rig、骨骼（bone）、关节（joint）、控制器和骨骼层级的概念", "能够给 Null 图层添加 Expression Controls，并用一个滑块/角度控制多个属性", "能够基于 Create Nulls From Paths（Points Follow Nulls）和 Puppet 图钉制作柔软的尾巴绑定", "能够安装 Duik Bassel，并按 Structures → Parent → Auto-Rig 的顺序制作手臂和腿的绑定", "能够通过变形测试检查绑定是否正常，并找出常见错误（anchor point、层级）"], "plan": ["用 Expression Controls 制作控制面板", "基于 Create Nulls From Paths 和 Puppet Tool 的柔性绑定", "安装 Duik Bassel 并生成自动绑定"], "equipment": "电脑（Windows 10，内存至少 8 GB，建议配独立显卡）；Adobe After Effects CC 2018 (15.1) 软件；Duik Bassel 脚本（可从 rainboxlab.org 免费获取）；实验课 14 中的角色；工作文件夹：“Lab15_Familiya”。", "file": "15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ch</span><span>计算机动画</span></a>
+  <span class="crumb">/ 实验课 / 实验课 15</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="更换主题颜色" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握进度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验课 · 角色与绑定</span>
+  <h1>绑定（Rigging）基础：使用骨骼系统和连接</h1>
+  <p class="lead">我们给角色绑上“骨骼”和“线”：用 Expression Controls 制作控制面板，用 Create Nulls From Paths 和 Puppet 图钉制作柔软的尾巴，用 Duik Bassel 生成自动骨骼。每个概念你都可以直接在浏览器里拖动、旋转来试一试。</p>
+  <div class="meta">
+    <span class="chip">📘 <b>实验课 15</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛠 <b>角色与绑定</b></span>
+    <span class="chip">🎓 60610300 – 计算机工程</span>
+  </div>
+  <div class="num">15</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课，你将……</h4><ul class="clean"><li>能够解释 rig、骨骼（bone）、关节（joint）、控制器和骨骼层级的概念</li><li>能够给 Null 图层添加 Expression Controls，并用一个滑块/角度控制多个属性</li><li>能够基于 Create Nulls From Paths（Points Follow Nulls）和 Puppet 图钉制作柔软的尾巴绑定</li><li>能够安装 Duik Bassel，并按 Structures → Parent → Auto-Rig 的顺序制作手臂和腿的绑定</li><li>能够通过变形测试检查绑定是否正常，并找出常见错误（anchor point、层级）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>用 Expression Controls 制作控制面板</li><li>基于 Create Nulls From Paths 和 Puppet Tool 的柔性绑定</li><li>安装 Duik Bassel 并生成自动绑定</li></ol></div></div><div class="callout note"><span class="ct">所需设备和软件</span><p>电脑（Windows 10，内存至少 8 GB，建议配独立显卡）；Adobe After Effects CC 2018 (15.1) 软件；Duik Bassel 脚本（可从 rainboxlab.org 免费获取）；实验课 14 中的角色；工作文件夹：“Lab15_Familiya”。</p></div></section>
+<style>
+  .l15-pre{position:relative;margin:16px 0;border-radius:14px;border:1px solid var(--line);background:#0E111A;overflow:hidden}
+  .l15-pre pre{margin:0;padding:16px 18px;overflow-x:auto;font:500 .86rem/1.6 var(--f-mono,Consolas,monospace);color:#E6E9F2;white-space:pre}
+  .l15-pre pre code{background:none;padding:0;font:inherit;color:inherit;overflow-wrap:normal}
+  .l15-pre .cm{color:#7F8AA6}.l15-pre .kw{color:#FFC145}.l15-pre .st{color:#7EE0B5}.l15-pre .nu{color:#FF9D7A}
+  .l15-pre .ph{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#171B27;border-bottom:1px solid rgba(255,255,255,.08);font:600 .78rem var(--f-body);color:#9AA3BC}
+  .l15-pre .ph button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#E6E9F2;border-radius:8px;padding:4px 10px;cursor:pointer;font:600 .76rem var(--f-body)}
+  .l15-cv{display:block;width:100%;touch-action:none;cursor:crosshair}
+  .l15-read{font:600 .82rem var(--f-mono,monospace);color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.55;overflow-wrap:anywhere}
+  .l15-read b{color:var(--accent)}
+  #l15-skel .demo .stage,#l15-tail .demo .stage,#l15-pup .demo .stage{place-items:stretch}
+  #l15-face .stage{place-items:stretch}
+  #l15-face svg{width:100%;height:auto;display:block;touch-action:none}
+  .l15-chk{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2);cursor:pointer}
+  .l15-chk input{accent-color:var(--accent);width:18px;height:18px}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>核心术语</h2>
+  <p class="lead-p">绑定（Rigging）把角色变成“木偶”：里面是骨骼，外面是控制线。点击卡片，背面是定义。</p>
+  <div class="w-flip" data-title="绑定词汇表（14 个术语）"><script type="application/json">
+  [
+   {"t":"Rig","d":"为让角色动起来而搭建的控制系统：由骨骼、连接（Parent、表达式）和动画师操作的控制器组成。"},
+   {"t":"Rigging","d":"创建 rig 的过程：把各部分连成层级，设置关节点，添加控制器和自动化。在制作动画<b>之前</b>完成。"},
+   {"t":"骨骼（Bone）","d":"两个关节之间的刚性部分（上臂、前臂、大腿）。在 After Effects 中，骨骼通常由图像图层或 Duik 结构来充当。"},
+   {"t":"关节（Joint）","d":"骨骼绕之旋转的点（肘、膝）。在 AE 中，关节 = 图层的 <b>Anchor Point</b>（<kbd>Y</kbd> — 用 Pan Behind 工具移动）。"},
+   {"t":"骨骼层级","d":"父子（parent–child）链：骨盆 → 脊柱 → 胸 → 肩 → 前臂 → 手。父级运动时，所有子级都会跟随。"},
+   {"t":"控制器（Controller）","d":"动画师操作的控制元素（通常是 Null 或形状）。关键帧打在它上面，其余由 rig 计算。"},
+   {"t":"Null Object","d":"一个不会被渲染的不可见图层。可用作控制器、层级节点或 Expression Controls 的“面板”。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>"},
+   {"t":"Expression Controls","d":"Effect → Expression Controls 组中的“空”效果（Slider、Angle、Checkbox、Point、Color、Layer）。它们本身不改变图像，而是表达式的数值来源。"},
+   {"t":"Pick whip","d":"螺旋图标：把它拖到另一个属性或效果上，AE 会自动写出连接用的表达式。"},
+   {"t":"Create Nulls From Paths","d":"AE CC 2018 自带的脚本面板：在路径点上创建 null。3 种模式：Points Follow Nulls、Nulls Follow Points、Trace Path。"},
+   {"t":"Puppet Pin（Pin）","d":"用 Puppet Tool <kbd>Ctrl</kbd>+<kbd>P</kbd> 放在位图/矢量图层上的点。它周围的网格（mesh）会随之变形。"},
+   {"t":"Starch pin","d":"“淀粉”图钉：使周围的网格变硬，减少多余的拉伸和扭曲。它不能被移动，只提供硬度。"},
+   {"t":"Duik Bassel","d":"由 RxLab（Rainbox Laboratory）免费发布的绑定与动画脚本（Duik 16）。提供结构、IK、Auto-Rig 和自动化（Spring、Walk Cycle）。"},
+   {"t":"蒙皮（Skinning / Weight）","d":"在 3D 和基于骨骼的 2D 软件（Blender、Maya、Spine）中，设定网格每个点跟随每根骨骼的程度。在 AE 中，这项工作由 Puppet 图钉完成。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>简要理论</h2>
+  <p>关键帧动画中，可以给每个图层的每个属性打关键帧，但对角色来说，这很快就会变成难以掌控的“森林”：走一步就要动 20–30 个属性。<strong>Rig</strong> 解决了这个问题：各部分被合理地连成<strong>层级</strong>，复杂的依赖关系用<strong>表达式</strong>自动化，动画师只需操作几个方便的<strong>控制器</strong>。</p>
+  <div class="callout def"><span class="ct">定义</span><p><strong>绑定（Rigging）</strong>是给角色模型或图画添加骨骼系统（骨骼和关节），把它们按层级连接，把图像附着到骨骼上，并为动画师创建便于操作的控制元素的过程。结果就是 <strong>rig</strong>。</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>骨骼（变形图层）</h4><p>骨骼和关节：运动在<em>哪里</em>旋转。在 AE 中 — 图层 + Anchor Point + Parent；在 Duik 中 — 蓝色的“结构”图层。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>连接（links）</h4><p>Parent、表达式、constraint：一个值如何控制另一个值。例如，脖子 = 头的一半。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>控制器</h4><p>动画师操作的“把手”：null、滑块、IK 目标。在好的 rig 中，关键帧<em>只</em>打在控制器上。</p></div>
+  </div>
+
+  <h3>骨骼层级和关节点</h3>
+  <p>在人体骨骼中，运动从<strong>骨盆（pelvis）</strong>开始 — 因此几乎所有 rig 中它都是<strong>根（root）</strong>。从它向上分出脊柱 → 胸 → 脖子 → 头，向两侧分出肩 → 前臂 → 手，向下分出大腿 → 小腿 → 脚。在 After Effects 中，这条链通过 <strong>Parent</strong> 列（用 <kbd>Shift</kbd>+<kbd>F4</kbd> 显示）建立：子图层跟随父图层的 Position、Rotation 和 Scale 变化（不包括 Opacity）。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 380" role="img" aria-label="角色骨骼和层级树">
+      <defs><linearGradient id="l15-gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFC145"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+      <rect x="10" y="10" width="300" height="360" rx="18" class="svg-surface svg-stroke" stroke-width="1"/>
+      <g transform="translate(160,190)" stroke-linecap="round">
+        <circle cx="0" cy="-128" r="26" fill="none" class="svg-stroke" stroke-width="3"/>
+        <path d="M0 0 L0 -70 L0 -100" fill="none" style="stroke:var(--accent)" stroke-width="7"/>
+        <path d="M0 -70 L-40 -20 L-52 30 M0 -70 L40 -22 L60 24" fill="none" style="stroke:var(--accent)" stroke-width="6" opacity=".85"/>
+        <path d="M0 0 L-22 70 L-26 140 L4 146 M0 0 L22 70 L26 140 L56 146" fill="none" style="stroke:var(--accent)" stroke-width="7"/>
+        <g class="svg-text">
+          <circle cx="0" cy="0" r="9" fill="#FF5470"/>
+          <circle cx="0" cy="-70" r="6" fill="currentColor"/><circle cx="0" cy="-100" r="6" fill="currentColor"/>
+          <circle cx="-40" cy="-20" r="6" fill="currentColor"/><circle cx="40" cy="-22" r="6" fill="currentColor"/>
+          <circle cx="-52" cy="30" r="5" fill="currentColor"/><circle cx="60" cy="24" r="5" fill="currentColor"/>
+          <circle cx="-22" cy="70" r="6" fill="currentColor"/><circle cx="22" cy="70" r="6" fill="currentColor"/>
+          <circle cx="-26" cy="140" r="6" fill="currentColor"/><circle cx="26" cy="140" r="6" fill="currentColor"/>
+        </g>
+        <text x="16" y="6" font-size="14" fill="#FF5470" font-weight="700">ROOT（骨盆）</text>
+      </g>
+      <g font-size="15">
+        <rect x="350" y="22" width="130" height="34" rx="10" fill="#FF5470"/><text x="415" y="44" text-anchor="middle" fill="#fff" font-weight="700">骨盆（root）</text>
+        <path d="M415 56 V80 M415 80 H380 V96 M415 80 H560 V96 M415 80 H690 V96" fill="none" class="svg-stroke" stroke-width="2"/>
+        <rect x="330" y="96" width="100" height="32" rx="9" class="svg-surface svg-stroke"/><text x="380" y="117" text-anchor="middle" class="svg-text">脊柱</text>
+        <rect x="505" y="96" width="110" height="32" rx="9" class="svg-surface svg-stroke"/><text x="560" y="117" text-anchor="middle" class="svg-text">大腿 (L)</text>
+        <rect x="640" y="96" width="110" height="32" rx="9" class="svg-surface svg-stroke"/><text x="695" y="117" text-anchor="middle" class="svg-text">大腿 (R)</text>
+        <path d="M380 128 V150 M560 128 V150 M695 128 V150" class="svg-stroke" stroke-width="2"/>
+        <rect x="330" y="150" width="100" height="32" rx="9" class="svg-surface svg-stroke"/><text x="380" y="171" text-anchor="middle" class="svg-text">胸</text>
+        <rect x="505" y="150" width="110" height="32" rx="9" class="svg-surface svg-stroke"/><text x="560" y="171" text-anchor="middle" class="svg-text">小腿</text>
+        <rect x="640" y="150" width="110" height="32" rx="9" class="svg-surface svg-stroke"/><text x="695" y="171" text-anchor="middle" class="svg-text">小腿</text>
+        <path d="M380 182 V204 M380 204 H345 V222 M380 204 H460 V222 M560 182 V222 M695 182 V222" fill="none" class="svg-stroke" stroke-width="2"/>
+        <rect x="300" y="222" width="90" height="32" rx="9" class="svg-surface svg-stroke"/><text x="345" y="243" text-anchor="middle" class="svg-text">脖子</text>
+        <rect x="410" y="222" width="100" height="32" rx="9" class="svg-surface svg-stroke"/><text x="460" y="243" text-anchor="middle" class="svg-text">肩</text>
+        <rect x="520" y="222" width="80" height="32" rx="9" class="svg-surface svg-stroke"/><text x="560" y="243" text-anchor="middle" class="svg-text">手</text>
+        <rect x="655" y="222" width="80" height="32" rx="9" class="svg-surface svg-stroke"/><text x="695" y="243" text-anchor="middle" class="svg-text">手</text>
+        <path d="M345 254 V276 M460 254 V276" class="svg-stroke" stroke-width="2"/>
+        <rect x="300" y="276" width="90" height="32" rx="9" class="svg-surface svg-stroke"/><text x="345" y="297" text-anchor="middle" class="svg-text">头</text>
+        <rect x="410" y="276" width="100" height="32" rx="9" class="svg-surface svg-stroke"/><text x="460" y="297" text-anchor="middle" class="svg-text">前臂</text>
+        <path d="M460 308 V326" class="svg-stroke" stroke-width="2"/>
+        <rect x="410" y="326" width="100" height="32" rx="9" class="svg-surface svg-stroke"/><text x="460" y="347" text-anchor="middle" class="svg-text">手（手臂）</text>
+        <text x="540" y="300" class="svg-muted" font-size="14">父级运动时 —</text>
+        <text x="540" y="320" class="svg-muted" font-size="14">所有子级都会跟随。</text>
+        <text x="540" y="345" font-size="14" style="fill:var(--accent)" font-weight="700">● = 关节 = Anchor Point</text>
+      </g>
+    </svg>
+    <figcaption><b>图 15.0。</b> 角色骨骼：关节（点）、骨骼（线）和 Parent 层级树（补充）</figcaption>
+  </figure>
+
+  <div class="widget" id="l15-skel">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">骨骼层级：Parent 和 Anchor Point 测试</span></div>
+    <p class="w-desc">点击关节选择骨骼，并拖动 Rotation 滑块。然后关闭“Parent”，或开启“Anchor Point 在中心”错误，看看 rig 是怎么“散架”的。▶ — 现成的姿势动画。</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l15-cv" id="l15-skel-cv" aria-label="骨骼演示"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>所选骨骼</label><select id="l15-skel-sel"></select></div>
+        <div class="ctrl"><label>Rotation <output id="l15-skel-ro">0°</output></label><input id="l15-skel-r" type="range" min="-150" max="150" value="0"></div>
+        <label class="l15-chk"><input type="checkbox" id="l15-skel-par" checked> 已开启 Parent 连接</label>
+        <label class="l15-chk"><input type="checkbox" id="l15-skel-anc"> 错误：Anchor Point 在骨骼中间</label>
+        <div class="l15-read" id="l15-skel-info">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l15-skel-play">▶ 播放</button><button class="btn sm" type="button" id="l15-skel-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">表 15.0（补充）。不同软件中的 rig 元素</div>
+  <table><thead><tr><th>概念</th><th>After Effects</th><th>Blender / Maya (3D)</th><th>Spine, Moho, Rive (2D bone)</th></tr></thead><tbody>
+  <tr><td>骨骼</td><td>图层或 Duik 结构</td><td>Armature bone / Joint</td><td>Bone</td></tr>
+  <tr><td>关节</td><td>Anchor Point</td><td>Bone head / Joint</td><td>Bone origin</td></tr>
+  <tr><td>层级</td><td>Parent 列</td><td>Parent (Outliner)</td><td>Bone tree</td></tr>
+  <tr><td>附着图像</td><td>Parent（刚性）、Puppet pin（柔性）</td><td>Skinning, Weight Paint</td><td>Mesh weights</td></tr>
+  <tr><td>控制器</td><td>Null, Expression Controls</td><td>Custom shape bone, Control curve</td><td>IK target bone, slider</td></tr>
+  <tr><td>IK</td><td>表达式或 Duik IK</td><td>IK constraint / IK handle</td><td>IK constraint</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">实用建议：命名</span><p>在工作室里，rig 图层的命名非常严格：一侧前缀（<code>L_</code> — 左，<code>R_</code> — 右）、类型（<code>CTRL_</code> — 控制器，<code>B_</code> — 骨骼），然后是名称：<code>CTRL_L_Qol</code>、<code>B_R_Son</code>。因为表达式是通过图层<strong>名称</strong>来引用的，之后改名可能会让表达式出错 — 请在搭建 rig <strong>之前</strong>理顺好名称（实验课 14）。</p></div>
+
+  <div class="w-tf" data-title="快速检查：层级"><script type="application/json">
+  [{"s":"子图层也会跟随父图层的 Opacity 值。","a":false,"e":"Parent 只传递变换（Position、Rotation、Scale）。Opacity、效果和颜色不会传递。"},
+   {"s":"在 After Effects 中，图层的 Anchor Point 起关节的作用。","a":true,"e":"图层的 Rotation 和 Scale 正是绕 Anchor Point 进行的 — 所以它必须位于肘、膝等关节处。"},
+   {"s":"几乎所有角色 rig 中，骨盆（pelvis）都是层级的根。","a":true,"e":"整个身体的重量围绕骨盆运动：走路时骨盆升降，其余部分跟随它。"}]
+  </script></div>
+</section>
+<script>
+(function(){
+  var cv=document.getElementById('l15-skel-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+  var VW=600,VH=420,sc=1,vis=true,raf=0,playing=false,t0=0;
+  // suyaklar: [nom, ota, uzunlik, dam holatdagi lokal burchak (gradus)]
+  var B=[['骨盆（root）',-1,0,-90],['Umurtqa',0,70,0],['Koʻkrak',1,40,0],['Boʻyin',2,18,0],['Bosh',3,34,0],
+         ['肩 (R)',2,58,150],['前臂 (R)',5,54,-20],['手 (R)',6,20,0],
+         ['肩 (L)',2,58,-150],['前臂 (L)',8,54,20],['手 (L)',9,20,0],
+         ['大腿 (R)',0,72,160],['小腿 (R)',11,70,15],['脚 (R)',12,26,-95],
+         ['大腿 (L)',0,72,-160],['小腿 (L)',14,70,-15],['脚 (L)',15,26,95]];
+  var rot=B.map(function(){return 0;}), sel=6;
+  var selEl=document.getElementById('l15-skel-sel'), r=document.getElementById('l15-skel-r'), ro=document.getElementById('l15-skel-ro'),
+      par=document.getElementById('l15-skel-par'), anc=document.getElementById('l15-skel-anc'), info=document.getElementById('l15-skel-info'),
+      pb=document.getElementById('l15-skel-play');
+  B.forEach(function(b,i){ if(i===0) return; var o=document.createElement('option'); o.value=i; o.textContent=b[0]; selEl.appendChild(o); });
+  selEl.value=sel;
+  function rad(a){return a*Math.PI/180;}
+  function solve(useRot){
+    var W=[]; var root={x:300,y:200,a:-90,ex:300,ey:200};
+    B.forEach(function(b,i){
+      if(i===0){ W.push({x:300,y:200,a:-90+useRot[0],ex:300,ey:200}); return; }
+      var p=W[b[1]], restP=WR[b[1]];
+      var sx,sy,a, rest=WR[i];
+      if(par.checked){ sx=p.ex; sy=p.ey; a=p.a+b[3]+useRot[i]; }
+      else { sx=rest.x; sy=rest.y; a=rest.a+useRot[i]; }
+      var aNo=a-useRot[i], L=b[2], ex, ey;
+      if(anc.checked && i===sel){ var mx=sx+Math.cos(rad(aNo))*L/2, my=sy+Math.sin(rad(aNo))*L/2; sx=mx-Math.cos(rad(a))*L/2; sy=my-Math.sin(rad(a))*L/2; }
+      ex=sx+Math.cos(rad(a))*L; ey=sy+Math.sin(rad(a))*L;
+      W.push({x:sx,y:sy,a:a,ex:ex,ey:ey});
+    });
+    return W;
+  }
+  var WR=null; (function(){ var tmp=[]; B.forEach(function(b,i){ if(i===0){tmp.push({x:300,y:200,a:-90,ex:300,ey:200});return;} var p=tmp[b[1]]; var a=p.a+b[3]; tmp.push({x:p.ex,y:p.ey,a:a,ex:p.ex+Math.cos(rad(a))*b[2],ey:p.ey+Math.sin(rad(a))*b[2]}); }); WR=tmp; })();
+  function col(n){ return getComputedStyle(document.body).getPropertyValue(n).trim()||'#FFC145'; }
+  function isDesc(i,anc){ while(i>0){ i=B[i][1]; if(i===anc) return true; } return false; }
+  function draw(){
+    var acc=col('--accent'), tx=col('--text'), mu=col('--muted'), ln=col('--line-2');
+    ctx.clearRect(0,0,VW,VH);
+    ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(20,372); ctx.lineTo(580,372); ctx.stroke();
+    // dam holat soyasi
+    ctx.globalAlpha=.18; ctx.strokeStyle=tx; ctx.lineWidth=3; WR.forEach(function(w,i){ if(!i) return; ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.ex,w.ey); ctx.stroke(); }); ctx.globalAlpha=1;
+    var W=solve(rot);
+    W.forEach(function(w,i){ if(!i) return; var s=(i===sel), d=isDesc(i,sel);
+      ctx.lineCap='round'; ctx.strokeStyle=s?acc:(d?acc:tx); ctx.globalAlpha=s?1:(d?.55:.85); ctx.lineWidth=i===4?0:(s?11:8);
+      if(i!==4){ ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.ex,w.ey); ctx.stroke(); }
+      else { ctx.lineWidth=s?4:3; ctx.beginPath(); var cx=(w.x+w.ex)/2, cy=(w.y+w.ey)/2; ctx.arc(cx,cy,19,0,7); ctx.stroke(); }
+      ctx.globalAlpha=1;
+    });
+    W.forEach(function(w,i){ ctx.fillStyle=i===0?'#FF5470':(i===sel?acc:tx); ctx.beginPath(); ctx.arc(w.x,w.y,i===0?8:(i===sel?7:5),0,7); ctx.fill();
+      if(i===sel){ ctx.strokeStyle=acc; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(w.x,w.y,14,0,7); ctx.stroke(); } });
+    ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('灰色阴影 — 静止姿势（rest pose）。红色 — 根（骨盆）。',20,400);
+    var g=W[sel], gp=sel>0?W[B[sel][1]]:null, gap=gp?Math.hypot(g.x-gp.ex,g.y-gp.ey):0;
+    var kids=B.filter(function(b,i){return isDesc(i,sel);}).length;
+    info.innerHTML='骨骼：<b>'+B[sel][0]+'</b> · 父级：'+(sel>0?B[B[sel][1]][0]:'—')+'<br>跟随的子级：<b>'+kids+'</b> 个<br>关节处的断开：<b>'+gap.toFixed(1)+' px</b>'+(gap>1?' ⚠':' ✓');
+  }
+  function resize(){ var w=cv.parentNode.clientWidth||600; sc=w/VW; var d=window.devicePixelRatio||1; cv.style.height=(VH*sc)+'px'; cv.width=Math.round(w*d); cv.height=Math.round(VH*sc*d); ctx.setTransform(d*sc,0,0,d*sc,0,0); draw(); }
+  function pick(e){ var rc=cv.getBoundingClientRect(), x=(e.clientX-rc.left)/sc, y=(e.clientY-rc.top)/sc, W=solve(rot), best=-1, bd=1e9;
+    W.forEach(function(w,i){ if(!i) return; var mx=(w.x+w.ex)/2,my=(w.y+w.ey)/2; var dd=Math.min(Math.hypot(mx-x,my-y),Math.hypot(w.ex-x,w.ey-y)+4); if(dd<bd){bd=dd;best=i;} });
+    if(best>0 && bd<40){ sel=best; selEl.value=sel; r.value=rot[sel]; ro.textContent=rot[sel]+'°'; draw(); } }
+  cv.addEventListener('pointerdown',pick);
+  selEl.onchange=function(){ sel=+selEl.value; r.value=rot[sel]; ro.textContent=rot[sel]+'°'; draw(); };
+  r.oninput=function(){ rot[sel]=+r.value; ro.textContent=r.value+'°'; draw(); };
+  par.onchange=draw; anc.onchange=draw;
+  function loop(ts){ raf=0; if(!playing) return; if(!vis||document.hidden){ return; } var t=(ts-t0)/1000;
+    rot[5]=-60+Math.sin(t*2)*25; rot[6]=-50+Math.sin(t*2-0.6)*35; rot[7]=Math.sin(t*2-1.2)*25; rot[1]=Math.sin(t*2)*6; rot[4]=Math.sin(t*2-0.8)*8;
+    rot[8]=20+Math.sin(t*2+1)*10; rot[11]=Math.sin(t*2)*6; rot[14]=-Math.sin(t*2)*6;
+    r.value=Math.round(rot[sel]); ro.textContent=Math.round(rot[sel])+'°'; draw(); raf=requestAnimationFrame(loop); }
+  function go(){ if(!raf && playing && vis && !document.hidden) raf=requestAnimationFrame(loop); }
+  pb.onclick=function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; if(playing){ t0=performance.now(); go(); } };
+  document.getElementById('l15-skel-reset').onclick=function(){ playing=false; pb.textContent='▶ 播放'; rot=B.map(function(){return 0;}); par.checked=true; anc.checked=false; r.value=0; ro.textContent='0°'; draw(); };
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ vis=es[0].isIntersecting; go(); }).observe(cv); }
+  document.addEventListener('visibilitychange',go);
+  if('ResizeObserver' in window) new ResizeObserver(resize).observe(cv.parentNode); else window.addEventListener('resize',resize);
+  resize();
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+
+<section class="sec" data-tocuz="Expression Controls" data-sub="1-reja">
+  <h2>用 Expression Controls 制作控制面板</h2>
+  <p>为了方便操控 rig，许多属性都通过添加在同一个控制图层（通常是 <strong>Null</strong>）上的 <strong>Expression Controls</strong> 效果来控制。例如，一个“Koz_yumish”（眨眼）滑块控制眼睑图层的 Scale Y，而“Bosh_burilish”（转头）角度控制头和脖子的旋转。连接通过 <strong>pick whip</strong> 完成（按住 <kbd>Alt</kbd> 点击秒表，再把螺旋图标拖到效果上）。</p>
+  <div class="callout info"><span class="ct">为什么只用一个面板？</span><p>动画师不用在 15 个图层里找眼睑：所有“脸部”和“姿势”控制都放在同一个 Null 的 Effect Controls 面板（<kbd>F3</kbd>）里。在专业 rig 中，这被称为<em>“control panel”</em>或<em>“rig UI”</em>。关键帧也集中在一处 — 编辑、复制以及在 Graph Editor 中查看都更方便。</p></div>
+
+  <div class="table-wrap"><div class="cap">表 15.1. Expression Controls 效果</div>
+  <table><thead><tr><th>效果</th><th>值类型</th><th>rig 中的示例</th><th>在表达式中读取（补充）</th></tr></thead><tbody>
+  <tr><td><b>Slider Control</b></td><td>数字</td><td>眼睛闭合程度（0–100）、微笑程度</td><td><code>effect("Koz_yumish")("Slider")</code></td></tr>
+  <tr><td><b>Angle Control</b></td><td>角度</td><td>转头、手指弯曲</td><td><code>effect("Bosh")("Angle")</code></td></tr>
+  <tr><td><b>Checkbox Control</b></td><td>是 / 否</td><td>切换手的外观、开启 IK</td><td><code>effect("IK")("Checkbox")</code> → 0 yoki 1</td></tr>
+  <tr><td><b>Point Control</b></td><td>X、Y 点</td><td>眼球瞳孔的注视点</td><td><code>effect("Qarash")("Point")</code> → [x, y]</td></tr>
+  <tr><td><b>Color Control</b></td><td>颜色</td><td>角色衣服的颜色</td><td><code>effect("Kiyim")("Color")</code> → [r, g, b, a]</td></tr>
+  <tr><td><b>Layer Control</b></td><td>图层</td><td>选择注视目标图层</td><td><code>effect("Nishon")("Layer")</code> → qatlam obyekti</td></tr>
+  </tbody></table></div>
+  <p class="svg-muted" style="font-size:.9rem">在 AE CC 2018 中，即使界面是俄语，表达式里的效果和参数名称也要用<b>英文</b>书写（“Slider”、“Angle”）；可靠的做法是用 pick whip 连接，再看 AE 自己写出的文本。在 AE 2022+ 中，这一组还新增了 <b>Dropdown Menu Control</b>（例如，从列表中选择手的形状）。</p>
+
+  <div class="widget" id="l15-face">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">“Kontrol” null：Slider + Angle + Point + Checkbox</span></div>
+    <p class="w-desc">这是 AE 中 Effect Controls 面板的实时模型。拖动滑块：眼睑通过 <code>[100, s]</code> 表达式闭合，头转动 <code>Angle</code>，脖子转动它的<b>一半</b>（<code>* 0.5</code>）。拖动图中的黄色目标，看瞳孔如何跟随 Point Control。▶ — 眨眼和转头的自动动画。</p>
+    <div class="demo">
+      <div class="stage">
+        <svg viewBox="0 0 400 330" id="l15-face-svg" role="img" aria-label="角色头部 rig">
+          <rect x="0" y="0" width="400" height="330" fill="none"/>
+          <line x1="20" y1="312" x2="380" y2="312" class="svg-stroke" stroke-width="1" opacity=".5"/>
+          <g id="l15-f-body"><path d="M130 330 Q140 262 200 256 Q260 262 270 330 Z" fill="#3B82F6"/></g>
+          <g id="l15-f-neck" style="transform-origin:200px 262px"><rect x="186" y="214" width="28" height="52" rx="10" fill="#E9B48C"/>
+            <g id="l15-f-head" style="transform-origin:200px 226px">
+              <ellipse cx="200" cy="150" rx="78" ry="84" fill="#F2C9A0"/>
+              <path d="M124 128 Q140 58 206 62 Q270 66 278 130 Q252 98 200 100 Q150 100 124 128Z" fill="#3A2A20"/>
+              <g id="l15-f-eyes">
+                <ellipse cx="170" cy="152" rx="17" ry="19" fill="#fff"/><ellipse cx="232" cy="152" rx="17" ry="19" fill="#fff"/>
+                <circle id="l15-f-pl" cx="170" cy="153" r="8" fill="#1B2240"/><circle id="l15-f-pr" cx="232" cy="153" r="8" fill="#1B2240"/>
+                <rect id="l15-f-ll" x="151" y="131" width="38" height="0" fill="#E7B88E" style="transform-origin:170px 131px"/>
+                <rect id="l15-f-lr" x="213" y="131" width="38" height="0" fill="#E7B88E" style="transform-origin:232px 131px"/>
+              </g>
+              <path id="l15-f-mouth" d="M180 196 Q200 206 220 196" fill="none" stroke="#9A4B3A" stroke-width="4" stroke-linecap="round"/>
+              <g id="l15-f-anchor"><circle cx="170" cy="131" r="3.5" fill="#FF5470"/><circle cx="232" cy="131" r="3.5" fill="#FF5470"/></g>
+            </g>
+          </g>
+          <g id="l15-f-tgt" style="cursor:grab"><circle r="13" fill="none" style="stroke:var(--accent)" stroke-width="3"/><path d="M-18 0H18M0-18V18" style="stroke:var(--accent)" stroke-width="2"/></g>
+          <text x="14" y="22" class="svg-muted" font-size="13">● 红色 — 眼睑 Anchor Point（上边缘）</text>
+        </svg>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>Koz_yumish (Slider) <output id="l15-f-so">0</output></label><input id="l15-f-s" type="range" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>Bosh (Angle) <output id="l15-f-ao">0°</output></label><input id="l15-f-a" type="range" min="-40" max="40" value="0"></div>
+        <div class="ctrl"><label>Tabassum (Slider) <output id="l15-f-mo">20</output></label><input id="l15-f-m" type="range" min="-100" max="100" value="20"></div>
+        <label class="l15-chk"><input type="checkbox" id="l15-f-anc" checked> 眼睑 Anchor Point 在上边缘</label>
+        <label class="l15-chk"><input type="checkbox" id="l15-f-look" checked> Qarash (Point Control) 已开启 — Checkbox</label>
+        <div class="l15-read" id="l15-f-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l15-f-play">▶ 播放</button><button class="btn sm" type="button" id="l15-f-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i);}; var svg=$('l15-face-svg'); if(!svg) return;
+    var S=$('l15-f-s'),A=$('l15-f-a'),M=$('l15-f-m'),anc=$('l15-f-anc'),look=$('l15-f-look'),rd=$('l15-f-read'),pb=$('l15-f-play');
+    var tgt={x:330,y:80}, playing=false, raf=0, vis=true, t0=0;
+    function upd(){
+      var s=+S.value, a=+A.value, m=+M.value;
+      $('l15-f-so').textContent=s; $('l15-f-ao').textContent=a+'°'; $('l15-f-mo').textContent=m;
+      $('l15-f-head').style.transform='rotate('+a+'deg)';
+      $('l15-f-neck').style.transform='rotate('+(a*0.5)+'deg)';
+      var h=40*s/100; ['l15-f-ll','l15-f-lr'].forEach(function(id,k){ var el=$(id); el.setAttribute('height',40); el.style.transform='scale(1,'+(s/100)+')';
+        el.style.transformOrigin=anc.checked?((k?232:170)+'px 131px'):((k?232:170)+'px 151px'); });
+      $('l15-f-anchor').style.display=anc.checked?'':'none';
+      $('l15-f-mouth').setAttribute('d','M180 196 Q200 '+(196+m*0.22)+' 220 196');
+      $('l15-f-tgt').setAttribute('transform','translate('+tgt.x+','+tgt.y+')');
+      $('l15-f-tgt').style.display=look.checked?'':'none';
+      // qorachiqlar: boshning lokal koordinatasida nishon yo'nalishi
+      var ang=-(a+a*0.5)*Math.PI/180;
+      [['l15-f-pl',170],['l15-f-pr',232]].forEach(function(p){ var el=$(p[0]); var dx=0,dy=0;
+        if(look.checked){ var cx=p[1],cy=152; var vx=tgt.x-cx, vy=tgt.y-cy; var rx=vx*Math.cos(ang)-vy*Math.sin(ang), ry=vx*Math.sin(ang)+vy*Math.cos(ang); var L=Math.hypot(rx,ry)||1; var k=Math.min(7,L/14); dx=rx/L*k; dy=ry/L*k; }
+        el.setAttribute('cx',p[1]+dx); el.setAttribute('cy',153+dy); });
+      rd.innerHTML='眼睑 Scale = <b>[100,'+s+']</b><br>头 Rotation = <b>'+a+'°</b><br>脖子 Rotation = Angle × 0.5 = <b>'+(a*0.5).toFixed(1)+'°</b><br>注视 (Point) = <b>['+Math.round(tgt.x)+', '+Math.round(tgt.y)+']</b> · Checkbox = <b>'+(look.checked?1:0)+'</b>';
+    }
+    [S,A,M].forEach(function(e){e.oninput=upd;}); anc.onchange=upd; look.onchange=upd;
+    var drag=false, T=$('l15-f-tgt');
+    function pt(e){ var r=svg.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*400,y:(e.clientY-r.top)/r.height*330}; }
+    T.style.touchAction='none'; svg.style.touchAction='none';
+    svg.addEventListener('pointerdown',function(e){ if(!look.checked) return; drag=true; try{svg.setPointerCapture(e.pointerId);}catch(_){} var p=pt(e); tgt.x=p.x; tgt.y=p.y; upd(); });
+    svg.addEventListener('pointermove',function(e){ if(!drag) return; var p=pt(e); tgt.x=Math.max(10,Math.min(390,p.x)); tgt.y=Math.max(10,Math.min(320,p.y)); upd(); });
+    svg.addEventListener('pointerup',function(){drag=false;});
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden) return; var t=(ts-t0)/1000;
+      var bl=t%2.4; S.value=bl<0.08?Math.round(bl/0.08*100):(bl<0.2?Math.round((0.2-bl)/0.12*100):0);
+      A.value=Math.round(Math.sin(t*1.2)*28); tgt.x=200+Math.sin(t*0.9)*150; tgt.y=110+Math.cos(t*0.7)*60; upd(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden) raf=requestAnimationFrame(loop); }
+    pb.onclick=function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; if(playing){t0=performance.now();go();} };
+    $('l15-f-reset').onclick=function(){ playing=false; pb.textContent='▶ 播放'; S.value=0;A.value=0;M.value=20;anc.checked=true;look.checked=true;tgt={x:330,y:80};upd(); };
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){vis=es[0].isIntersecting;go();}).observe(svg);
+    document.addEventListener('visibilitychange',go); upd();
+  })();
+  </script>
+
+  <h3>表达式及其说明</h3>
+  <p>下面的表达式用于教材中的任务。打开表达式输入框：按住 <kbd>Alt</kbd> 点击属性名旁的秒表（俄语界面同样如此）。输入或粘贴文本，然后点击输入框之外。</p>
+  <div class="l15-pre"><div class="ph"><span>眼睑图层 → Transform → Scale</span><button type="button" class="l15-copy">复制</button></div><pre><code><span class="cm">// 1) 读取“Kontrol” null 上 Koz_yumish 滑块的值 (0..100)</span>
+s = thisComp.layer(<span class="st">"Kontrol"</span>).effect(<span class="st">"Koz_yumish"</span>)(<span class="st">"Slider"</span>);
+<span class="cm">// 2) Scale 是二维数组 [X, Y]。X 始终为 100 %，Y = 滑块。</span>
+<span class="cm">//    Slider 0  -> 眼睑高度为 0（眼睛睁开）</span>
+<span class="cm">//    Slider 100 -> 眼睑完整（眼睛闭合）</span>
+[<span class="nu">100</span>, s]</code></pre></div>
+  <div class="l15-pre"><div class="ph"><span>头图层 → Rotation（pick whip 的结果）</span><button type="button" class="l15-copy">复制</button></div><pre><code>thisComp.layer(<span class="st">"Kontrol"</span>).effect(<span class="st">"Bosh"</span>)(<span class="st">"Angle"</span>)</code></pre></div>
+  <div class="l15-pre"><div class="ph"><span>脖子图层 → Rotation</span><button type="button" class="l15-copy">复制</button></div><pre><code><span class="cm">// 脖子转动头的一半 — 运动“分散”到整个身体</span>
+thisComp.layer(<span class="st">"Kontrol"</span>).effect(<span class="st">"Bosh"</span>)(<span class="st">"Angle"</span>) * <span class="nu">0.5</span></code></pre></div>
+  <details class="acc"><summary>补充：用 Point Control 控制瞳孔，用 Checkbox 开关</summary>
+  <p>给瞳孔图层的 Position 写一个朝 Point Control 中目标方向偏移、但不会超出眼睛边界的表达式：</p>
+  <div class="l15-pre"><div class="ph"><span>瞳孔 → Position（补充）</span><button type="button" class="l15-copy">复制</button></div><pre><code>c = thisComp.layer(<span class="st">"Kontrol"</span>);
+on  = c.effect(<span class="st">"Qarash_yoq"</span>)(<span class="st">"Checkbox"</span>);   <span class="cm">// 0 或 1</span>
+tgt = c.effect(<span class="st">"Qarash"</span>)(<span class="st">"Point"</span>);         <span class="cm">// 合成坐标</span>
+me  = toComp(anchorPoint);                          <span class="cm">// 瞳孔在合成中的位置</span>
+v   = tgt - me;                                     <span class="cm">// 指向目标的向量</span>
+d   = length(v);
+k   = Math.min(<span class="nu">8</span>, d / <span class="nu">12</span>);                       <span class="cm">// 最大偏移 8 px</span>
+off = (d &gt; <span class="nu">0</span>) ? v / d * k : [<span class="nu">0</span>, <span class="nu">0</span>];
+value + off * on                                    <span class="cm">// 若 Checkbox=0，则不偏移</span></code></pre></div>
+  <p>这里的 <code>length()</code> 和 <code>toComp()</code> 是 AE 表达式语言的向量函数。多亏了 <code>toComp</code>，即使父图层旋转，计算在合成坐标中依然正确（简化版本；头部大幅旋转时，用 <code>fromComp</code> 转回局部坐标更准确）。</p>
+  </details>
+  <div class="callout warn"><span class="ct">重要</span><p>要让眼睑从上边缘“落下”，请用 Pan Behind（<kbd>Y</kbd>）工具把它的 <b>Anchor Point</b> 移到眼睑的<b>上边缘</b>。否则 Scale Y 会从中心向两边增长 — 眼睑会从眼睛中间“张开”。在上面的演示中取消“Anchor Point 在上边缘”进行对比。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 15.1" data-sub="Koʻz va bosh boshqaruvi">
+  <h2>实验任务 15.1. 眼睛和头的控制</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 15.1 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">打开角色并检查图层</div><p>打开实验课 14 中的角色项目（<span class="menu">File → Open Project</span>，<kbd>Ctrl</kbd>+<kbd>O</kbd>），并用 <span class="menu">File → Save As</span> 保存为 <code>Lab15_Familiya/L15_Familiya.aep</code>。在角色合成中，检查 <b>Bosh</b>（头）、<b>Boʻyin</b>（脖子）、<b>Qovoq_L</b>、<b>Qovoq_R</b>（眼睑）图层是否是独立的。眼睑是画在眼睛上的肤色矩形/椭圆形。</p></div></li>
+    <li><div class="st-card"><div class="st-title">1. 控制图层（Null“Kontrol”）</div><p><span class="menu">Layer → New → Null Object</span>（俄语界面：<span class="menu">Слой → Создать → Пустой объект</span>），<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>。按 <kbd>Enter</kbd> 把它命名为 <b>Kontrol</b>（名称必须完全一致 — 表达式通过这个名称来引用）。把 null 拖到合成边缘：它不会被渲染。</p></div></li>
+    <li><div class="st-card"><div class="st-title">添加 Slider 和 Angle</div><p>选中 Kontrol 后：<span class="menu">Effect → Expression Controls → Slider Control</span>（俄语界面：<span class="menu">Эффект → Элементы управления выражениями → Ползунок</span>）。在 Effect Controls 面板（<kbd>F3</kbd>）中选中该效果，按 <kbd>Enter</kbd> 将其命名为 <b>Koz_yumish</b>。同样再添加 <span class="menu">Effect → Expression Controls → Angle Control</span>，命名为 <b>Bosh</b>。</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. 眼睑的 Anchor Point</div><p>选中眼睑图层，用 <b>Pan Behind Tool</b>（<kbd>Y</kbd>）把 Anchor Point 移到眼睑的<b>上边缘</b>。更精确的做法：选中图层，按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> 放到中心，然后用 <kbd>A</kbd> 把 Anchor Point 的 Y 值减去眼睑高度的一半（并向相反方向修正 Position）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Scale 表达式</div><p>在眼睑图层上打开 <kbd>S</kbd>（Scale），按住 <kbd>Alt</kbd> 点击秒表打开表达式输入框，写入：<code>s = thisComp.layer("Kontrol").effect("Koz_yumish")("Slider"); [100, s]</code>。把同样的表达式复制到第二个眼睑（<span class="menu">Edit → Copy Expression Only</span> → 选中第二个图层的 Scale，按 <kbd>Ctrl</kbd>+<kbd>V</kbd>）。滑块为 0 时眼睑消失（眼睛睁开），为 100 时眼睛闭合。</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. 头的 Rotation — pick whip</div><p>在头图层上按 <kbd>R</kbd>，按住 <kbd>Alt</kbd> 点击秒表。把出现的<b>螺旋</b>（pick whip）图标拖到 Effect Controls 面板里的 <b>Bosh → Angle</b> 参数上。AE 会自己写出：<code>thisComp.layer("Kontrol").effect("Bosh")("Angle")</code>。头的 Anchor Point 应该在<b>脖子根部</b>（下巴下方）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">脖子的 Rotation — 一半的角度</div><p>脖子图层的 Rotation 表达式：<code>thisComp.layer("Kontrol").effect("Bosh")("Angle") * 0.5</code>。脖子的 Anchor Point 在两肩之间。如果你把头设成了脖子的子级（Parent），头的角度会叠加（0.5 + 1 = 1.5 × Angle）— 请注意：有 Parent 时，把头的表达式改为 <code>… * 0.5</code>，这样总旋转就等于 Angle。</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. 测试 — 眨眼和转头</div><p>在 Kontrol 上打开 Koz_yumish 的秒表：0:00 时为 0，0:02 时为 100，0:04 时为 0（快速闭合 — 2 帧，缓慢睁开 — 2–3 帧，更自然）。头的 Angle：0:00 时 0°，0:12 时 20°，1:00 时 −15°。选中关键帧，按 <kbd>F9</kbd>（Easy Ease）。用 <kbd>Space</kbd>/<kbd>0</kbd>（小键盘）预览。</p>
+    <p><b>预期结果：</b>所有关键帧只在 <b>Kontrol</b> 图层上；眼睑、头和脖子上没有关键帧，只有表达式（<b>蓝色</b>“=”标记，而不是红色）。</p></div></li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Egiluvchan rig" data-sub="2-reja">
+  <h2>基于 Create Nulls From Paths 和 Puppet Tool 的柔性绑定</h2>
+  <p>有些部分（尾巴、一缕头发、蛇、“橡皮管”手臂）不是一块刚性的整体，而是<strong>柔软的</strong>。对它们有两种方法：<strong>形状路径 + Create Nulls From Paths</strong>（Points Follow Nulls）和 <strong>Advanced Puppet Tool 图钉</strong>。两种情况下，弯曲都通过 <strong>null 控制器</strong>来控制。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 420" role="img" aria-label="绑定在猫尾巴路径点上的 null 控制器，以及 Create Nulls From Paths 面板">
+      <style>#l15-f1 .tl{animation:l15sway 3.2s ease-in-out infinite alternate;transform-origin:258px 255px}@keyframes l15sway{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}</style>
+      <g id="l15-f1">
+        <g fill="#F2A65A">
+          <ellipse cx="160" cy="270" rx="108" ry="66"/><circle cx="62" cy="196" r="56"/>
+          <path d="M26 166 L40 104 L66 150Z M76 146 L96 104 L106 166Z"/>
+          <rect x="102" y="316" width="20" height="78" rx="10"/><rect x="170" y="316" width="20" height="78" rx="10"/>
+        </g>
+        <g class="tl">
+          <path d="M258 255 C 310 215, 360 160, 362 104 S 340 46, 338 46" fill="none" stroke="#F2A65A" stroke-width="28" stroke-linecap="round"/>
+          <path d="M258 255 L326 200 L366 120 L338 48" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="3 5"/>
+          <g fill="none" stroke="#E5484D" stroke-width="4">
+            <rect x="247" y="244" width="22" height="22"/><rect x="315" y="189" width="22" height="22"/><rect x="355" y="109" width="22" height="22"/><rect x="327" y="37" width="22" height="22"/>
+          </g>
+          <g fill="#E5484D" font-size="16" font-weight="700"><text x="276" y="282">Null 1</text><text x="344" y="216">Null 2</text><text x="384" y="128">Null 3</text><text x="356" y="44">Null 4</text></g>
+        </g>
+      </g>
+      <g font-family="Segoe UI,sans-serif">
+        <rect x="500" y="80" width="270" height="250" rx="10" fill="#2B2D33"/>
+        <text x="635" y="118" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Create Nulls From Paths</text>
+        <rect x="520" y="140" width="230" height="40" rx="8" fill="#F08C2A"/><text x="635" y="166" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Points Follow Nulls</text>
+        <rect x="520" y="196" width="230" height="40" rx="8" fill="#43464E" stroke="#5B5F68"/><text x="635" y="222" text-anchor="middle" fill="#fff" font-size="15">Nulls Follow Points</text>
+        <rect x="520" y="252" width="230" height="40" rx="8" fill="#43464E" stroke="#5B5F68"/><text x="635" y="278" text-anchor="middle" fill="#fff" font-size="15">Trace Path</text>
+      </g>
+    </svg>
+    <figcaption><b>图 15.1。</b> 柔性部分的 rig：绑定在尾巴路径点上的 null 控制器。</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">表 15.3（补充）。Create Nulls From Paths 面板的三种模式</div>
+  <table><thead><tr><th>模式</th><th>创建什么</th><th>谁控制谁</th><th>何时使用</th></tr></thead><tbody>
+  <tr><td><b>Points Follow Nulls</b></td><td>为路径上每个点（vertex）创建 null + 在 Path 属性上写表达式</td><td>Null → 点（移动 null，路径就会弯曲）</td><td>尾巴、头发、蛇、“橡皮管”手臂、线条式 rig</td></tr>
+  <tr><td><b>Nulls Follow Points</b></td><td>为每个点创建 null，并在其 Position 上写表达式</td><td>点 → null（null 跟随路径动画）</td><td>把另一个图层（叶子、符号）“粘”到动画路径上</td></tr>
+  <tr><td><b>Trace Path</b></td><td>一个“Trace” null：带 <i>Progress</i>（%）滑块和 <i>Loop</i> 复选框</td><td>路径 → null（null 沿路径移动）</td><td>让物体沿曲线运动：汽车、蝴蝶、粒子</td></tr>
+  </tbody></table></div>
+  <p style="font-size:.92rem;color:var(--text-2)">该面板自 AE CC 2017 起随软件一同提供（<span class="menu">Window → Create Nulls From Paths.jsx</span>）；要让它工作，必须先选中形状图层上的 <b>Path</b> 属性（或蒙版路径），而不是整个图层。</p>
+
+  <div class="widget" id="l15-tail">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">柔软的尾巴 rig：拖动 null 控制器</span></div>
+    <p class="w-desc">拖动方形 null — 尾巴路径会跟随它们（Points Follow Nulls）。开启“层级 4→3→2→1”：现在移动 Null 2 时，3 和 4 也会跟随。用“绑定到身体”来拖动身体。也试试其他模式。</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l15-cv" id="l15-tail-cv" aria-label="尾巴 rig"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l15-tail-mode"><button class="on" type="button" data-m="0">Points Follow Nulls</button><button type="button" data-m="1">Nulls Follow Points</button><button type="button" data-m="2">Trace Path</button></div>
+        <label class="l15-chk"><input type="checkbox" id="l15-tail-h"> 层级：4 → 3 → 2 → 1 (Parent)</label>
+        <label class="l15-chk"><input type="checkbox" id="l15-tail-b" checked> Null 1 已绑定到身体</label>
+        <div class="ctrl"><label>Stroke Width <output id="l15-tail-wo">25</output></label><input id="l15-tail-w" type="range" min="4" max="45" value="25"></div>
+        <div class="ctrl" id="l15-tail-pc"><label>Trace: Progress <output id="l15-tail-po">0%</output></label><input id="l15-tail-p" type="range" min="0" max="100" value="0"></div>
+        <div class="l15-read" id="l15-tail-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l15-tail-play">▶ 播放</button><button class="btn sm" type="button" id="l15-tail-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l15-tail-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+    var VW=600,VH=400,sc=1, mode=0, vis=true, raf=0, playing=false, t0=0, tr=0;
+    var REST=[[250,260],[330,205],[372,125],[340,55]], P, body;
+    var H=document.getElementById('l15-tail-h'), BB=document.getElementById('l15-tail-b'), Wd=document.getElementById('l15-tail-w'), Pr=document.getElementById('l15-tail-p'), rd=document.getElementById('l15-tail-read'), pb=document.getElementById('l15-tail-play');
+    function reset(){ P=REST.map(function(p){return p.slice();}); body={x:0,y:0}; tr=0; Pr.value=0; }
+    reset();
+    function C(n){return getComputedStyle(document.body).getPropertyValue(n).trim();}
+    function curvePts(Q){ // Catmull-Rom → nuqtalar ro'yxati
+      var out=[]; for(var i=0;i<Q.length-1;i++){ var p0=Q[Math.max(0,i-1)],p1=Q[i],p2=Q[i+1],p3=Q[Math.min(Q.length-1,i+2)];
+        for(var t=0;t<1;t+=0.05){ var t2=t*t,t3=t2*t; out.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+          0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]); } }
+      out.push(Q[Q.length-1].slice()); return out; }
+    function animPts(t){ return REST.map(function(p,i){ return [p[0]+Math.sin(t*2.2-i*0.9)*i*14, p[1]+Math.cos(t*2.2-i*0.9)*i*5]; }); }
+    function draw(){
+      var acc=C('--accent'), tx=C('--text'), mu=C('--muted');
+      ctx.clearRect(0,0,VW,VH);
+      var bx=body.x, by=body.y;
+      // tana
+      ctx.fillStyle='#F2A65A'; ctx.beginPath(); ctx.ellipse(160+bx,275+by,110,66,0,0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(62+bx,200+by,54,0,7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(26+bx,170+by); ctx.lineTo(40+bx,110+by); ctx.lineTo(66+bx,154+by); ctx.moveTo(76+bx,150+by); ctx.lineTo(96+bx,110+by); ctx.lineTo(106+bx,170+by); ctx.fill();
+      ctx.fillRect(102+bx,320+by,20,64); ctx.fillRect(170+bx,320+by,20,64);
+      ctx.fillStyle='#2b2b2b'; ctx.beginPath(); ctx.arc(46+bx,196+by,5,0,7); ctx.arc(80+bx,196+by,5,0,7); ctx.fill();
+      var Q = mode===1 ? animPts(tr) : P;
+      var pts=curvePts(Q);
+      ctx.strokeStyle='#F2A65A'; ctx.lineWidth=+Wd.value; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); pts.forEach(function(p,i){ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); ctx.stroke();
+      ctx.strokeStyle='#E5484D'; ctx.lineWidth=1.5; ctx.setLineDash([3,5]); ctx.beginPath(); Q.forEach(function(p,i){ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); ctx.stroke(); ctx.setLineDash([]);
+      if(mode!==2){
+        if(H.checked){ ctx.strokeStyle=acc; ctx.globalAlpha=.6; ctx.lineWidth=2; for(var i=1;i<4;i++){ var a=Q[i-1],b=Q[i]; var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2, ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+          ctx.beginPath(); ctx.moveTo(mx-Math.cos(ang-0.5)*9,my-Math.sin(ang-0.5)*9); ctx.lineTo(mx,my); ctx.lineTo(mx-Math.cos(ang+0.5)*9,my-Math.sin(ang+0.5)*9); ctx.stroke(); } ctx.globalAlpha=1; }
+        Q.forEach(function(p,i){ ctx.strokeStyle='#E5484D'; ctx.lineWidth=3; ctx.strokeRect(p[0]-11,p[1]-11,22,22); if(drag===i){ ctx.fillStyle='rgba(229,72,77,.25)'; ctx.fillRect(p[0]-11,p[1]-11,22,22);} ctx.fillStyle='#E5484D'; ctx.font='bold 14px Segoe UI,sans-serif'; ctx.fillText('Null '+(i+1),p[0]+16,p[1]+5); });
+      } else {
+        // trace: yoy uzunligi bo'yicha
+        var L=[0]; for(var k=1;k<pts.length;k++) L.push(L[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+        var target=L[L.length-1]*(+Pr.value/100), j=1; while(j<pts.length-1&&L[j]<target) j++;
+        var f=(target-L[j-1])/((L[j]-L[j-1])||1), x=pts[j-1][0]+(pts[j][0]-pts[j-1][0])*f, y=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*f, an=Math.atan2(pts[j][1]-pts[j-1][1],pts[j][0]-pts[j-1][0]);
+        ctx.save(); ctx.translate(x,y); ctx.rotate(an); ctx.fillStyle=acc; ctx.beginPath(); ctx.moveTo(-12,-10); ctx.quadraticCurveTo(0,-26,10,-4); ctx.lineTo(12,0); ctx.lineTo(10,4); ctx.quadraticCurveTo(0,26,-12,10); ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.strokeStyle=acc; ctx.lineWidth=3; ctx.strokeRect(x-9,y-9,18,18); ctx.fillStyle=acc; ctx.font='bold 14px Segoe UI,sans-serif'; ctx.fillText('Trace Path null',x+14,y-12);
+      }
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText(mode===0?'拖动 null 和身体':(mode===1?'路径动画 — null 跟随各点':'Progress 滑块或 ▶'),16,22);
+      var info=['Points Follow Nulls: <b>null → 点</b>','Nulls Follow Points: <b>点 → null</b>','Trace Path: Progress = <b>'+Pr.value+'%</b>'][mode];
+      rd.innerHTML=info+'<br>Null 4: ['+Math.round(Q[3][0])+', '+Math.round(Q[3][1])+']<br>层级：<b>'+(H.checked?'4→3→2→1':'无（各自独立）')+'</b>';
+      document.getElementById('l15-tail-po').textContent=Pr.value+'%';
+    }
+    var drag=-1, last=null;
+    function pt(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]; }
+    cv.addEventListener('pointerdown',function(e){ if(mode!==0) return; var p=pt(e); drag=-1;
+      for(var i=3;i>=0;i--){ if(Math.abs(P[i][0]-p[0])<18&&Math.abs(P[i][1]-p[1])<18){drag=i;break;} }
+      if(drag<0 && Math.hypot((p[0]-160-body.x)/110,(p[1]-275-body.y)/66)<1) drag=9;
+      if(drag<0 && Math.hypot(p[0]-62-body.x,p[1]-200-body.y)<54) drag=9;
+      if(drag>=0){ last=p; try{cv.setPointerCapture(e.pointerId);}catch(_){} draw(); } });
+    cv.addEventListener('pointermove',function(e){ if(drag<0) return; var p=pt(e), dx=p[0]-last[0], dy=p[1]-last[1]; last=p;
+      if(drag===9){ body.x+=dx; body.y+=dy; if(BB.checked){ var from=0; for(var i=0;i<4;i++){ if(i===0||H.checked){P[i][0]+=dx;P[i][1]+=dy;} } } }
+      else { for(var k=drag;k<4;k++){ if(k===drag||H.checked){ P[k][0]+=dx; P[k][1]+=dy; } } }
+      draw(); });
+    cv.addEventListener('pointerup',function(){ drag=-1; draw(); });
+    var segB=document.querySelectorAll('#l15-tail-mode button');
+    Array.prototype.forEach.call(segB,function(b){ b.onclick=function(){ Array.prototype.forEach.call(segB,function(x){x.classList.remove('on');}); b.classList.add('on'); mode=+b.dataset.m; draw(); }; });
+    H.onchange=draw; BB.onchange=draw; Wd.oninput=function(){ document.getElementById('l15-tail-wo').textContent=Wd.value; draw(); }; Pr.oninput=draw;
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden) return; var t=(ts-t0)/1000; tr=t;
+      if(mode===0){ for(var i=1;i<4;i++){ P[i][0]=REST[i][0]+body.x+Math.sin(t*2.4-i*0.7)*i*12; P[i][1]=REST[i][1]+body.y+Math.cos(t*2.4-i*0.7)*i*4; } }
+      if(mode===2){ Pr.value=Math.round((t*25)%100); }
+      draw(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden) raf=requestAnimationFrame(loop); }
+    pb.onclick=function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; if(playing){t0=performance.now();go();} };
+    document.getElementById('l15-tail-reset').onclick=function(){ playing=false; pb.textContent='▶ 播放'; reset(); draw(); };
+    function resize(){ var w=cv.parentNode.clientWidth||600; sc=w/VW; var d=window.devicePixelRatio||1; cv.style.height=(VH*sc)+'px'; cv.width=Math.round(w*d); cv.height=Math.round(VH*sc*d); ctx.setTransform(d*sc,0,0,d*sc,0,0); draw(); }
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){vis=es[0].isIntersecting;go();}).observe(cv);
+    document.addEventListener('visibilitychange',go);
+    if('ResizeObserver' in window) new ResizeObserver(resize).observe(cv.parentNode); else window.addEventListener('resize',resize);
+    resize();
+  })();
+  </script>
+
+  <h3>Advanced Puppet Tool：图钉类型</h3>
+  <p><b>Puppet Tool</b> 会在图层上建立一个由三角形组成的不可见<b>网格（mesh）</b>；图钉牵拉这个网格。AE CC 2018 (15.1) 中的 <b>Advanced Puppet Engine</b> 计算弯曲比以前更自然（Effect Controls → Puppet → <i>Puppet Engine: Advanced</i>）。网格密度用 <b>Triangles</b> 参数调节，向边缘外扩展用 <b>Expansion</b> 参数调节。</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">📍</div><h4>Position (Deform) pin</h4><p><kbd>Ctrl</kbd>+<kbd>P</kbd>。基本图钉：移动时牵拉周围的网格。每个图钉在 Timeline 中都作为 <i>Puppet Pin N</i> 的 Position 属性打关键帧。</p></div>
+    <div class="feature"><div class="ic">🧊</div><h4>Starch pin</h4><p>“淀粉”：使周围区域<b>变硬</b>，减少拉伸和“橡皮感”。它有 <i>Amount</i> 和大小（Starch Extent）；不产生运动。</p></div>
+    <div class="feature"><div class="ic">⧉</div><h4>Overlap pin</h4><p>当图像自身重叠时，决定哪一部分在<b>前面</b>（例如，尾巴从身体前面经过时）。取值为 <i>In Front</i>。</p></div>
+    <div class="feature"><div class="ic">↻</div><h4>Bend pin (15.1)</h4><p>控制的不是位置，而是<b>旋转和缩放</b> — 适合关节弯曲。</p></div>
+    <div class="feature"><div class="ic">✚</div><h4>Advanced pin (15.1)</h4><p>同时控制 Position + Rotation + Scale（例如，手的旋转和移动）。</p></div>
+    <div class="feature"><div class="ic">🔗</div><h4>把图钉连接到 null</h4><p>给图钉的 Position 写表达式：<code>fromComp(thisComp.layer("Null 2").toComp([0,0]))</code> — 图钉跟随 null 控制器（在 Duik 中，<i>Bone</i> 按钮会自动完成这件事）。</p></div>
+  </div>
+
+  <div class="widget" id="l15-pup">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">Puppet 图钉和 Starch pin：网格变形</span></div>
+    <p class="w-desc">尾巴图像上放了 4 个黄色的 Deform 图钉。先拖动 Pin 2，再把尖端的 Pin 4 向上或向下拖动。然后开启“Starch pin”，再次移动 Pin 2：尾巴根部区域变硬，拉伸和扭曲减少。“显示网格”能显示三角形如何被拉伸；颜色越红，拉伸越多。</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l15-cv" id="l15-pup-cv" aria-label="Puppet 网格"></canvas></div>
+      <div class="controls">
+        <label class="l15-chk"><input type="checkbox" id="l15-pup-st"> Starch pin（在尾巴根部）</label>
+        <div class="ctrl"><label>Starch Amount <output id="l15-pup-ao">80%</output></label><input id="l15-pup-a" type="range" min="0" max="100" value="80"></div>
+        <label class="l15-chk"><input type="checkbox" id="l15-pup-mesh" checked> 显示网格 (Mesh)</label>
+        <div class="ctrl"><label>Triangles（网格密度） <output id="l15-pup-to">16</output></label><input id="l15-pup-t" type="range" min="6" max="30" value="16"></div>
+        <div class="l15-read" id="l15-pup-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l15-pup-play">▶ 播放</button><button class="btn sm" type="button" id="l15-pup-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l15-pup-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+    var VW=600,VH=360,sc=1,vis=true,raf=0,playing=false,t0=0;
+    var X0=80,X1=540,YC=180,HW=26;
+    var REST=[[90,180],[240,180],[390,180],[530,180]], pins, drag=-1;
+    var st=document.getElementById('l15-pup-st'), am=document.getElementById('l15-pup-a'), me=document.getElementById('l15-pup-mesh'), tri=document.getElementById('l15-pup-t'), rd=document.getElementById('l15-pup-read'), pb=document.getElementById('l15-pup-play');
+    function reset(){ pins=REST.map(function(p){return p.slice();}); }
+    reset();
+    function C(n){return getComputedStyle(document.body).getPropertyValue(n).trim();}
+    function spl(Q,u){ // Catmull-Rom: u in [0,3]
+      var i=Math.max(0,Math.min(2,Math.floor(u))), t=u-i; var p0=Q[Math.max(0,i-1)],p1=Q[i],p2=Q[i+1],p3=Q[Math.min(3,i+2)];
+      if(i===0) p0=[2*p1[0]-p2[0],2*p1[1]-p2[1]]; if(i===2) p3=[2*p2[0]-p1[0],2*p2[1]-p1[1]];
+      function f(k){ return 0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t*t+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t*t*t); }
+      function g(k){ return 0.5*((-p0[k]+p2[k])+2*(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t+3*(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t*t); }
+      return [f(0),f(1),g(0),g(1)]; }
+    function upar(x){ for(var i=0;i<3;i++){ if(x<=REST[i+1][0]||i===2) return i+(x-REST[i][0])/(REST[i+1][0]-REST[i][0]); } }
+    function deform(x,y){
+      var u=Math.max(-0.2,Math.min(3.05,upar(x))), uu=Math.max(0,Math.min(3,u)), c=spl(pins,uu), L=Math.hypot(c[2],c[3])||1, tx=c[2]/L, ty=c[3]/L, off=y-YC;
+      var ext=(u-uu)*(REST[1][0]-REST[0][0]);
+      var px=c[0]+tx*ext-ty*off, py=c[1]+ty*ext+tx*off;
+      if(st.checked){ var sx=REST[0][0]+70, d=Math.abs(x-sx), R=150*(+am.value/100)+20; if(d<R){ var k=Math.pow(1-d/R,0.7)*(+am.value/100);
+        var a1=Math.atan2(pins[1][1]-pins[0][1],pins[1][0]-pins[0][0])*0.25, lx=x-REST[0][0], ly=y-REST[0][1];
+        var rx=pins[0][0]+lx*Math.cos(a1)-ly*Math.sin(a1), ry=pins[0][1]+lx*Math.sin(a1)+ly*Math.cos(a1);
+        px=px*(1-k)+rx*k; py=py*(1-k)+ry*k; } }
+      return [px,py]; }
+    function draw(){
+      var acc=C('--accent'), tx=C('--text'), mu=C('--muted');
+      ctx.clearRect(0,0,VW,VH);
+      var nx=+tri.value, ny=4, G=[];
+      for(var j=0;j<=ny;j++){ G.push([]); for(var i=0;i<=nx;i++){ var u=i/nx, x=X0+(X1-X0)*u, hw=HW*(1-0.55*u), y=YC-hw+2*hw*j/ny; G[j].push({r:[x,y],p:deform(x,y)}); } }
+      var maxS=0, tris=[];
+      for(var j=0;j<ny;j++) for(var i=0;i<nx;i++){ var a=G[j][i],b=G[j][i+1],c=G[j+1][i],d=G[j+1][i+1]; [[a,b,d],[a,d,c]].forEach(function(T){
+        function L(p,q,k){return Math.hypot(p[k][0]-q[k][0],p[k][1]-q[k][1]);}
+        var s=(L(T[0],T[1],'p')+L(T[1],T[2],'p')+L(T[2],T[0],'p'))/(L(T[0],T[1],'r')+L(T[1],T[2],'r')+L(T[2],T[0],'r'));
+        var str=Math.abs(s-1); maxS=Math.max(maxS,str); tris.push([T,str]); }); }
+      tris.forEach(function(o){ var T=o[0]; ctx.beginPath(); ctx.moveTo(T[0].p[0],T[0].p[1]); ctx.lineTo(T[1].p[0],T[1].p[1]); ctx.lineTo(T[2].p[0],T[2].p[1]); ctx.closePath();
+        var k=Math.min(1,o[1]*4); ctx.fillStyle=me.checked?'rgb('+Math.round(242+13*k)+','+Math.round(166-100*k)+','+Math.round(90-30*k)+')':'#F2A65A'; ctx.fill();
+        if(me.checked){ ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=.8; ctx.stroke(); } else { ctx.strokeStyle='#F2A65A'; ctx.lineWidth=1; ctx.stroke(); } });
+      // tana chetini ko'rsatish
+      ctx.fillStyle='#D98B45'; ctx.beginPath(); ctx.ellipse(40,180,60,70,0,0,7); ctx.fill();
+      if(st.checked){ ctx.strokeStyle='#6EC8FF'; ctx.setLineDash([4,4]); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(REST[0][0]+70,YC,(150*(+am.value/100)+20)*0.6,0,7); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#6EC8FF'; ctx.beginPath(); ctx.arc(REST[0][0]+70,YC,7,0,7); ctx.fill(); ctx.font='bold 13px Segoe UI,sans-serif'; ctx.fillText('Starch',REST[0][0]+52,YC+48); }
+      pins.forEach(function(p,i){ ctx.fillStyle='#FFD43B'; ctx.strokeStyle='#222'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p[0],p[1],8,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle=tx; ctx.font='12px Segoe UI,sans-serif'; ctx.fillText('Pin '+(i+1),p[0]-16,p[1]-14); });
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('Pin 1 在尾巴根部（粘在身体上）。拖动黄色图钉。',16,22);
+      rd.innerHTML='三角形数量：<b>'+tris.length+'</b><br>最大拉伸：<b>'+(maxS*100).toFixed(1)+'%</b><br>Starch：<b>'+(st.checked?'已开启，'+am.value+'%':'yoʻq')+'</b>';
+    }
+    function pt(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]; }
+    cv.addEventListener('pointerdown',function(e){ var p=pt(e); drag=-1; for(var i=0;i<4;i++) if(Math.hypot(pins[i][0]-p[0],pins[i][1]-p[1])<20) drag=i; if(drag>=0){ try{cv.setPointerCapture(e.pointerId);}catch(_){} } });
+    cv.addEventListener('pointermove',function(e){ if(drag<0) return; var p=pt(e); pins[drag]=[Math.max(10,Math.min(590,p[0])),Math.max(10,Math.min(350,p[1]))]; draw(); });
+    cv.addEventListener('pointerup',function(){drag=-1;});
+    st.onchange=draw; me.onchange=draw; am.oninput=function(){document.getElementById('l15-pup-ao').textContent=am.value+'%';draw();}; tri.oninput=function(){document.getElementById('l15-pup-to').textContent=tri.value;draw();};
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden) return; var t=(ts-t0)/1000;
+      for(var i=1;i<4;i++){ pins[i][1]=REST[i][1]-Math.sin(t*2-i*0.6)*i*30; pins[i][0]=REST[i][0]-Math.abs(Math.sin(t*2-i*0.6))*i*10; } draw(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden) raf=requestAnimationFrame(loop); }
+    pb.onclick=function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; if(playing){t0=performance.now();go();} };
+    document.getElementById('l15-pup-reset').onclick=function(){ playing=false; pb.textContent='▶ 播放'; reset(); st.checked=false; draw(); };
+    function resize(){ var w=cv.parentNode.clientWidth||600; sc=w/VW; var d=window.devicePixelRatio||1; cv.style.height=(VH*sc)+'px'; cv.width=Math.round(w*d); cv.height=Math.round(VH*sc*d); ctx.setTransform(d*sc,0,0,d*sc,0,0); draw(); }
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){vis=es[0].isIntersecting;go();}).observe(cv);
+    document.addEventListener('visibilitychange',go);
+    if('ResizeObserver' in window) new ResizeObserver(resize).observe(cv.parentNode); else window.addEventListener('resize',resize);
+    resize();
+  })();
+  </script>
+
+  <div class="dodont">
+    <div class="do"><h4>Shape + Create Nulls From Paths</h4><ul><li>矢量：任意放大都清晰</li><li>用 Stroke Width、Taper（AE 2020+）很容易控制尾巴的形状</li><li>每个点都能精确控制</li><li>轻量 — 预览快</li></ul></div>
+    <div class="dont"><h4>Puppet 图钉</h4><ul><li>位图（PSD、PNG）— 保留绘制的纹理</li><li>网格拉伸可能让图像变得“像橡皮” → 需要 Starch</li><li>图钉通过表达式连接到 null</li><li>处理复杂图像的唯一办法</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 15.2" data-sub="Egiluvchan dum rigʻi">
+  <h2>实验任务 15.2. 柔软的尾巴 rig</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 15.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. 路径 — 用 Pen Tool 画尾巴</div><p>在角色合成中不选中任何图层（<kbd>F2</kbd> — 取消选择），选取 <b>Pen Tool</b>（<kbd>G</kbd>）。在工具栏中设置 <b>Fill: None</b>，<b>Stroke</b> 设为尾巴的颜色。从尾巴根部到尖端依次放置 <b>4 个点</b>（点击并拖动一个点，会得到平滑的贝塞尔点）。按 <kbd>Enter</kbd> — 形状完成。把图层命名为 <b>Dum</b>（尾巴）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Stroke 设置</div><p>在 Timeline 中：<span class="menu">Dum → Contents → Shape 1 → Stroke 1</span>：<b>Stroke Width = 25</b>，<b>Line Cap = Round Cap</b>（俄语界面：<i>Закругленное окончание</i>），<b>Line Join = Round Join</b>。AE 2020+ 中另外：在 <i>Taper</i> 部分把 <b>End Length</b> 设为 60–80%，尾巴尖端就会变细（CC 2018 中没有此功能 — 可改用第二个形状或 Puppet 方法，让 Stroke Width 向尖端变小）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. 选中 Path 属性</div><p><span class="menu">Dum → Contents → Shape 1 → Path 1 → Path</span> — 正好点击 <b>Path</b> 这个字样本身（它会被高亮）。必须选中 Path 属性，而不是整个图层 — 否则脚本会弹出“Please select a path”的提示。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Points Follow Nulls</div><p>打开 <span class="menu">Window → Create Nulls From Paths.jsx</span>（<span class="menu">Окно → Create Nulls From Paths.jsx</span>）面板，点击 <b>Points Follow Nulls</b>。每个点会生成一个 null，共 <b>4 个 null</b>（名称类似 <i>Dum: Path 1 [1.1.0]</i> … <i>[1.1.3]</i>）。表达式会写在 Path 属性上 — 移动 null，对应的点就会跟随。可以把 null 重命名为 <b>Null 1 … Null 4</b>：表达式会自动更新名称（重命名时 AE 会跟踪表达式中的图层名称）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. 层级 4 → 3 → 2 → 1</div><p>在 Parent 列中（<kbd>Shift</kbd>+<kbd>F4</kbd>）：<b>Null 4</b> → Parent：<b>Null 3</b>；<b>Null 3</b> → <b>Null 2</b>；<b>Null 2</b> → <b>Null 1</b>。现在旋转 Null 2（<kbd>R</kbd>），它后面的整条尾巴都会弯曲 — 就像 FK 链。把 <b>Null 1</b> 设为角色<b>身体</b>图层的子级（Parent）：角色走动时，尾巴也会跟随。</p>
+    <figure class="fig" style="margin:12px 0"><svg viewBox="0 0 800 120" role="img" aria-label="null 链的层级">
+      <g font-size="15" text-anchor="middle">
+        <rect x="20" y="40" width="120" height="44" rx="12" fill="#3B82F6"/><text x="80" y="67" fill="#fff" font-weight="700">身体</text>
+        <rect x="190" y="40" width="120" height="44" rx="12" class="svg-surface svg-stroke"/><text x="250" y="67" class="svg-text">Null 1</text>
+        <rect x="360" y="40" width="120" height="44" rx="12" class="svg-surface svg-stroke"/><text x="420" y="67" class="svg-text">Null 2</text>
+        <rect x="530" y="40" width="120" height="44" rx="12" class="svg-surface svg-stroke"/><text x="590" y="67" class="svg-text">Null 3</text>
+        <rect x="700" y="40" width="90" height="44" rx="12" class="svg-surface svg-stroke"/><text x="745" y="67" class="svg-text">Null 4</text>
+        <g style="stroke:var(--accent)" stroke-width="3" fill="none"><path d="M185 62 H145 m10 -8 l-10 8 l10 8"/><path d="M355 62 H315 m10 -8 l-10 8 l10 8"/><path d="M525 62 H485 m10 -8 l-10 8 l10 8"/><path d="M695 62 H655 m10 -8 l-10 8 l10 8"/></g>
+        <text x="400" y="110" class="svg-muted" font-size="14">箭头：子级 → 父级（Parent）。父级运动时，右边所有 null 都会跟随。</text>
+        <text x="400" y="24" class="svg-muted" font-size="14">根（身体）← 尾巴根部 ← … ← 尾巴尖端</text>
+      </g></svg></figure></div></li>
+    <li><div class="st-card"><div class="st-title">制作尾巴动画（测试）</div><p>在 Null 2、Null 3 的 Rotation 上，于 0:00、0:12、1:00 打关键帧（例如 15°、−15°、15°）；让 Null 3 比 Null 2 <b>延迟</b>3–4 帧 — 就会出现“波浪”（overlapping action）。可用 <code>loopOut("pingpong")</code> 让循环无限进行。</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Puppet 方案</div><p>导入尾巴的<b>位图</b>图像（PNG/PSD）（<kbd>Ctrl</kbd>+<kbd>I</kbd>），放进合成。用 <b>Puppet Pin Tool</b>（<kbd>Ctrl</kbd>+<kbd>P</kbd>）沿着尾巴从根部到尖端放置 <b>4 个图钉</b>。然后在工具栏中按住 Puppet 按钮，选择 <b>Puppet Starch Tool</b>，在尾巴<b>根部</b>放一个 Starch pin（在工具栏中开启 <i>Show: Mesh</i> 就能看到网格）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">比较弯曲效果</div><p>移动第三个和第四个图钉。比较有 Starch 和没有 Starch 的情况（要临时从 Timeline 中去掉 Starch pin：选中 <span class="menu">Effects → Puppet → Mesh 1 → Deform → Puppet Pin N</span>，按 <kbd>Delete</kbd>，然后 <kbd>Ctrl</kbd>+<kbd>Z</kbd>）。把两种方法（Shape + Null 和 Puppet）写进同一张表：哪个更平滑，哪个设置更快，哪个能保持图像质量。</p></div></li>
+  </ol>
+  <div class="callout tip"><span class="ct">实用建议：把图钉连接到 null</span><p>用鼠标给 Puppet 图钉打关键帧很不方便。为每个图钉创建一个 null，并给图钉的 Position 写表达式：<code>n = thisComp.layer("Null 2"); fromComp(n.toComp(n.anchorPoint))</code>。这样图钉就会跟随 null，而且你还可以把 null 接入 Parent 链。在 Duik Bassel 中，<b>Links &amp; Constraints → Bone</b> 按钮会自动完成这项工作。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Duik Bassel" data-sub="3-reja">
+  <h2>安装 Duik Bassel 并生成自动绑定</h2>
+  <p><b>Duik</b> 是由法国动画师 Nicolas Dufresne（Duduf）和 RxLab（Rainbox Laboratory）团队开发的<b>免费开源</b>绑定与动画工具。<b>Duik Bassel</b>（16 版）适用于 After Effects CC 2018；它的后继版本 <b>Duik Angela</b>（17 版）面向之后的 AE 版本。</p>
+  <p><b>安装 Duik Bassel：</b>把压缩包中的 <code>Duik Bassel.jsx</code> 文件复制到 <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code> 文件夹（需要管理员权限），然后重启 After Effects。接着在 <span class="menu">Edit → Preferences → General</span>（俄语界面为“Общие”）中勾选 <b>Allow Scripts to Write Files and Access Network</b>。面板通过 <span class="menu">Window → Duik Bassel.jsx</span> 打开。</p>
+  <div class="callout note"><span class="ct">注意</span><p>如果 Duik 面板报“Unable to execute script”错误，请检查 Scripting 设置，并确认你使用的是适用于 CC 2018 的脚本版本（16.x）。Duik Angela（17 版）面向之后的 After Effects 版本。</p></div>
+  <p style="font-size:.92rem;color:var(--text-2)">在 AE 2020+ 中，这个选项被移到了 <span class="menu">Edit → Preferences → Scripting &amp; Expressions</span> 部分。如果文件不在 <code>ScriptUI Panels</code> 文件夹中，面板就不会出现在 <span class="menu">Window</span> 菜单里 — 只能通过 <span class="menu">File → Scripts → Run Script File</span> 作为一次性窗口运行。</p>
+
+  <div class="w-hotspot" data-title="Duik Bassel 面板（简化示意）">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="Duik Bassel 面板示意图">
+      <rect width="1000" height="560" fill="#232323"/>
+      <rect width="1000" height="34" fill="#2E2E2E"/><text x="16" y="22" fill="#E6E6E6" font-size="15" font-family="Segoe UI,sans-serif">Duik Bassel.jsx  ≡</text>
+      <g font-family="Segoe UI,sans-serif" font-size="15">
+        <rect x="16" y="48" width="968" height="52" rx="6" fill="#2B2B2B"/>
+        <rect x="26" y="56" width="140" height="36" rx="6" fill="#EA6A47"/><text x="96" y="80" text-anchor="middle" fill="#fff" font-weight="700">Rigging</text>
+        <rect x="176" y="56" width="140" height="36" rx="6" fill="#3A3A3A"/><text x="246" y="80" text-anchor="middle" fill="#ddd">Links &amp; Constr.</text>
+        <rect x="326" y="56" width="140" height="36" rx="6" fill="#3A3A3A"/><text x="396" y="80" text-anchor="middle" fill="#ddd">Automation</text>
+        <rect x="476" y="56" width="140" height="36" rx="6" fill="#3A3A3A"/><text x="546" y="80" text-anchor="middle" fill="#ddd">Animation</text>
+        <rect x="626" y="56" width="140" height="36" rx="6" fill="#3A3A3A"/><text x="696" y="80" text-anchor="middle" fill="#ddd">Camera</text>
+        <rect x="776" y="56" width="200" height="36" rx="6" fill="#3A3A3A"/><text x="876" y="80" text-anchor="middle" fill="#ddd">Settings / Tools</text>
+        <text x="30" y="135" fill="#9AA0A6">Structures</text>
+        <g fill="#3A6FD8"><rect x="30" y="148" width="150" height="46" rx="6"/><rect x="190" y="148" width="150" height="46" rx="6"/><rect x="350" y="148" width="150" height="46" rx="6"/><rect x="510" y="148" width="150" height="46" rx="6"/><rect x="670" y="148" width="150" height="46" rx="6"/><rect x="830" y="148" width="150" height="46" rx="6"/></g>
+        <g fill="#fff" text-anchor="middle"><text x="105" y="177">Arm</text><text x="265" y="177">Leg</text><text x="425" y="177">Spine</text><text x="585" y="177">Hair</text><text x="745" y="177">Tail</text><text x="905" y="177">Custom…</text></g>
+        <text x="30" y="232" fill="#9AA0A6">Side / Location</text>
+        <rect x="30" y="244" width="300" height="38" rx="6" fill="#303030" stroke="#555"/><text x="46" y="269" fill="#ddd">Front ▾   ·   Left / Right ▾</text>
+        <rect x="30" y="310" width="460" height="64" rx="8" fill="#EA6A47"/><text x="260" y="350" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">Auto-Rig</text>
+        <rect x="510" y="310" width="230" height="64" rx="8" fill="#3A3A3A"/><text x="625" y="348" text-anchor="middle" fill="#ddd">Controllers</text>
+        <rect x="750" y="310" width="230" height="64" rx="8" fill="#3A3A3A"/><text x="865" y="348" text-anchor="middle" fill="#ddd">Bake / Extract</text>
+        <rect x="16" y="400" width="968" height="140" rx="8" fill="#1B1B1B"/>
+        <text x="40" y="432" fill="#9AA0A6">Links &amp; Constraints（另一个标签页）：</text>
+        <g text-anchor="middle"><rect x="40" y="448" width="170" height="40" rx="6" fill="#3A3A3A"/><text x="125" y="474" fill="#fff">Parent</text>
+        <rect x="220" y="448" width="170" height="40" rx="6" fill="#3A3A3A"/><text x="305" y="474" fill="#fff">IK</text>
+        <rect x="400" y="448" width="170" height="40" rx="6" fill="#3A3A3A"/><text x="485" y="474" fill="#fff">Bone</text>
+        <rect x="580" y="448" width="170" height="40" rx="6" fill="#3A3A3A"/><text x="665" y="474" fill="#fff">Zero</text>
+        <rect x="760" y="448" width="200" height="40" rx="6" fill="#3A3A3A"/><text x="860" y="474" fill="#fff">Path / Orient…</text></g>
+        <text x="40" y="520" fill="#7C8188" font-size="13">示意图为教学目的做了简化；按钮位置因 Duik 版本而异。</text>
+      </g>
+    </svg>
+    <script type="application/json">
+    [{"x":3.2,"y":9.5,"t":"Rigging 标签页","d":"骨骼结构（Structures）和 <b>Auto-Rig</b> 都在这里。你从这个标签页开始工作。"},
+     {"x":18.2,"y":9.5,"t":"Links & Constraints","d":"连接工具：<b>Parent</b>（把图像连到骨骼）、<b>IK</b>、<b>Bone</b>（Puppet 图钉或形状点上的 null）、<b>Zero</b>（把控制器归零的父级 null）。"},
+     {"x":33.2,"y":9.5,"t":"Automation","d":"自动化：<b>Spring</b>（弹簧式延迟）、<b>Wiggle</b>、<b>Swing</b>、<b>Wheel</b>、<b>Effector</b>、<b>Walk Cycle</b> 等。"},
+     {"x":3.5,"y":26.5,"t":"Arm（手臂结构）","d":"创建肩–前臂–手的骨骼。近侧（前面）和远侧手臂分别创建；L/R 前缀按 <i>Side</i> 添加。"},
+     {"x":19.5,"y":26.5,"t":"Leg（腿结构）","d":"大腿–小腿–脚（+ 脚趾）的骨骼。Auto-Rig 会为腿创建 IK 和脚的“roll”控制器。"},
+     {"x":35.5,"y":26.5,"t":"Spine","d":"从髋（hips）到头的脊柱：骨盆、脊柱段、脖子、头。"},
+     {"x":51.5,"y":26.5,"t":"Hair / Tail","d":"多关节的柔性链（头发、尾巴、耳朵）。Auto-Rig 会给它们 FK 链，需要时还会加上 Spring 自动化。"},
+     {"x":31.5,"y":47,"t":"Side / Location","d":"结构的一侧（Left/Right）和位置（Front/Back）。它会给图层名称添加前缀 — 之后 Auto-Rig 才能正确配对。"},
+     {"x":5,"y":58,"t":"Auto-Rig","d":"选中所有结构图层后点击：IK、控制器、关节连接和 Effect Controls 中的参数会<b>自动</b>生成。"},
+     {"x":4.5,"y":80.5,"t":"Parent","d":"把选中的图像图层设为最后选中骨骼的子级（Parent）（可一次选多个）。"},
+     {"x":22.5,"y":80.5,"t":"IK","d":"选中链上的图层和控制器后点击 — 会创建 1、2 或 3 关节的 IK（实验课 17）。"}]
+    </script>
+  </div>
+
+  <div class="table-wrap"><div class="cap">表 15.2. 用 Duik Bassel 绑定角色的顺序</div>
+  <table><thead><tr><th>步骤</th><th>Duik 部分</th><th>结果</th></tr></thead><tbody>
+  <tr><td>1. 创建结构</td><td>Rigging → Structures → Arm, Leg, Spine, Hair</td><td>带蓝色线条的“骨骼”图层</td></tr>
+  <tr><td>2. 调整结构</td><td>手动</td><td>把骨骼端点移到角色的关节上</td></tr>
+  <tr><td>3. 连接各部分</td><td>Links &amp; Constraints → Parent / Bone</td><td>图像各部分被连到骨骼上</td></tr>
+  <tr><td>4. Auto-Rig</td><td>Rigging → Auto-Rig</td><td>自动生成 IK、控制器和连接</td></tr>
+  <tr><td>5. 测试</td><td>移动控制器</td><td>角色摆出自然的姿势</td></tr>
+  </tbody></table></div>
+
+  <div class="widget" id="l15-auto">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">Duik 工作流模拟器：结构 → 调整 → Parent → Auto-Rig → 测试</span></div>
+    <p class="w-desc">依次点击步骤按钮。在第 2 步，把蓝色结构的关节（小圆圈）拖到角色的关节上。在第 5 步，拖动黄色的腿和手臂控制器 — IK 会自己弯曲膝盖和肘部。</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l15-cv" id="l15-auto-cv" aria-label="Duik 工作流"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l15-auto-seg"><button type="button" class="on" data-s="0">1 结构</button><button type="button" data-s="1">2 调整</button><button type="button" data-s="2">3 Parent</button><button type="button" data-s="3">4 Auto-Rig</button><button type="button" data-s="4">5 测试</button></div>
+        <div class="l15-read" id="l15-auto-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l15-auto-play">▶ 播放</button><button class="btn sm" type="button" id="l15-auto-reset">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l15-auto-cv'); if(!cv) return; var ctx=cv.getContext('2d');
+    var VW=600,VH=460,sc=1,vis=true,raf=0,playing=false,stage=0,t0=0;
+    var TG={sh:[300,150],el:[340,222],wr:[372,288],hp:[290,280],kn:[300,360],an:[296,432]};
+    var J, ctrl, body, drag=null, last=null;
+    var rd=document.getElementById('l15-auto-read'), pb=document.getElementById('l15-auto-play');
+    function reset(){ J={sh:[470,90],el:[520,150],wr:[548,210],hp:[470,260],kn:[480,335],an:[476,402]}; ctrl=null; body=[0,0]; stage=0; setSeg(); }
+    function C(n){return getComputedStyle(document.body).getPropertyValue(n).trim();}
+    function d(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+    function ik(a,t,L1,L2,s){ var dx=t[0]-a[0],dy=t[1]-a[1],D=Math.min(Math.hypot(dx,dy),L1+L2-0.01); D=Math.max(D,Math.abs(L1-L2)+0.01);
+      var base=Math.atan2(dy,dx), c=(L1*L1+D*D-L2*L2)/(2*L1*D), al=Math.acos(Math.max(-1,Math.min(1,c)));
+      var a1=base+s*al, e=[a[0]+Math.cos(a1)*L1,a[1]+Math.sin(a1)*L1]; var a2=Math.atan2(t[1]-e[1],t[0]-e[0]); return [e,[e[0]+Math.cos(a2)*L2,e[1]+Math.sin(a2)*L2]]; }
+    var aligned=function(){ var k,m=0; for(k in TG) m=Math.max(m,d(J[k],TG[k])); return m; };
+    function pose(){ // joriy suyak holati
+      if(stage<4||!ctrl) return J;
+      var P={}; var sh=[J.sh[0]+body[0],J.sh[1]+body[1]], hp=[J.hp[0]+body[0],J.hp[1]+body[1]];
+      var a=ik(sh,ctrl.wr,d(J.sh,J.el),d(J.el,J.wr),-1), l=ik(hp,ctrl.an,d(J.hp,J.kn),d(J.kn,J.an),-1);
+      P.sh=sh;P.el=a[0];P.wr=a[1];P.hp=hp;P.kn=l[0];P.an=l[1]; return P; }
+    function seg(a,b,w,c){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+    function draw(){
+      var acc=C('--accent'), tx=C('--text'), mu=C('--muted');
+      ctx.clearRect(0,0,VW,VH);
+      ctx.strokeStyle=C('--line-2'); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(20,440); ctx.lineTo(580,440); ctx.stroke();
+      var P=pose(), art = stage>=2 ? P : TG, off=stage>=4?body:[0,0];
+      // tana (ildiz bilan)
+      var bx=stage>=4?body[0]:0, by=stage>=4?body[1]:0;
+      ctx.fillStyle='#2F6FD6'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(240+bx,140+by,90,150,26):ctx.rect(240+bx,140+by,90,150); ctx.fill();
+      ctx.fillStyle='#F2C9A0'; ctx.beginPath(); ctx.arc(285+bx,100+by,40,0,7); ctx.fill();
+      ctx.fillStyle='#3A2A20'; ctx.beginPath(); ctx.arc(285+bx,90+by,40,Math.PI,0); ctx.fill();
+      // uzoq oyoq (statik, bog'lanmagan)
+      seg([268+bx,285+by],[262+bx,436],26,'#1E3A6B');
+      // qo'l va oyoq tasvirlari
+      seg(art.hp,art.kn,30,'#244E9A'); seg(art.kn,art.an,26,'#244E9A');
+      ctx.fillStyle='#3A2A20'; ctx.beginPath(); ctx.ellipse(art.an[0]+14,art.an[1]+4,26,10,0,0,7); ctx.fill();
+      seg(art.sh,art.el,24,'#2F6FD6'); seg(art.el,art.wr,20,'#F2C9A0'); ctx.fillStyle='#F2C9A0'; ctx.beginPath(); ctx.arc(art.wr[0],art.wr[1],13,0,7); ctx.fill();
+      // maqsad boʻgʻimlari (stage 1)
+      if(stage===1){ for(var k in TG){ ctx.strokeStyle=acc; ctx.setLineDash([3,3]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(TG[k][0],TG[k][1],12,0,7); ctx.stroke(); ctx.setLineDash([]); } }
+      // strukturalar (koʻk suyaklar)
+      var B=stage>=4?P:J; ctx.globalAlpha=stage>=3?.55:1;
+      [['sh','el'],['el','wr'],['hp','kn'],['kn','an']].forEach(function(p){ seg(B[p[0]],B[p[1]],4,'#4DA3FF'); });
+      for(var k in B){ ctx.fillStyle='#4DA3FF'; ctx.beginPath(); ctx.arc(B[k][0],B[k][1],7,0,7); ctx.fill(); ctx.strokeStyle='#0B2A55'; ctx.lineWidth=2; ctx.stroke(); }
+      ctx.globalAlpha=1;
+      if(stage===2){ ctx.strokeStyle=acc; ctx.setLineDash([2,4]); ctx.lineWidth=1.5; [['sh','el'],['el','wr'],['hp','kn'],['kn','an']].forEach(function(p){ var a=P[p[0]],b=P[p[1]],m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; ctx.beginPath(); ctx.moveTo(m[0]+30,m[1]-10); ctx.lineTo(m[0],m[1]); ctx.stroke(); }); ctx.setLineDash([]); }
+      if(stage>=3&&ctrl){ var cs=[ctrl.wr,ctrl.an]; cs.forEach(function(c){ ctx.strokeStyle='#FFD43B'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(c[0],c[1],18,0,7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(c[0]-24,c[1]); ctx.lineTo(c[0]+24,c[1]); ctx.moveTo(c[0],c[1]-24); ctx.lineTo(c[0],c[1]+24); ctx.stroke(); });
+        ctx.strokeStyle='#FF5470'; ctx.lineWidth=3; ctx.strokeRect(255+bx,200+by,60,60); ctx.fillStyle='#FF5470'; ctx.font='bold 12px Segoe UI,sans-serif'; ctx.fillText('C_Body',262+bx,234+by);
+        ctx.fillStyle='#FFD43B'; ctx.fillText('C_Hand',ctrl.wr[0]+22,ctrl.wr[1]-18); ctx.fillText('C_Foot',ctrl.an[0]+22,ctrl.an[1]-18); }
+      var msg=['1. Rigging → Structures → Arm 和 Leg：蓝色骨骼已创建在角色旁边。','2. 把蓝色关节拖到虚线小圆圈上（或点击 ▶）。','3. Links & Constraints → Parent：图像各部分已连到骨骼。','4. Auto-Rig：已创建 IK 以及 C_Hand、C_Foot、C_Body 控制器。','5. 拖动黄色控制器和红色的 C_Body。'][stage];
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText(msg,14,22);
+      var al=aligned();
+      rd.innerHTML='步骤：<b>'+(stage+1)+' / 5</b><br>结构调整：最大偏差 <b>'+al.toFixed(0)+' px</b>'+(al<8?'✓':'⚠')+(stage>=2&&al>=8?'<br><span style="color:#FF6B7A">未经调整就做了 Parent — 图像错误地粘到了骨骼上！</span>':'')+(stage>=4&&ctrl?'<br>肘：<b>'+Math.round(angAt(P.sh,P.el,P.wr))+'°</b> · 膝：<b>'+Math.round(angAt(P.hp,P.kn,P.an))+'°</b>':'');
+    }
+    function angAt(a,b,c){ var v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]]; return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(v1[0],v1[1])*Math.hypot(v2[0],v2[1])))))*180/Math.PI; }
+    function setSeg(){ Array.prototype.forEach.call(document.querySelectorAll('#l15-auto-seg button'),function(b){ b.classList.toggle('on',+b.dataset.s===stage); }); }
+    function goStage(s){ stage=s; if(s>=3&&!ctrl){ ctrl={wr:J.wr.slice(),an:J.an.slice()}; } if(s<3) ctrl=null; if(s<4) body=[0,0]; setSeg(); draw(); }
+    Array.prototype.forEach.call(document.querySelectorAll('#l15-auto-seg button'),function(b){ b.onclick=function(){ goStage(+b.dataset.s); }; });
+    function pt(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]; }
+    cv.addEventListener('pointerdown',function(e){ var p=pt(e); drag=null;
+      if(stage===1){ for(var k in J) if(d(J[k],p)<18) drag=k; }
+      if(stage===4&&ctrl){ if(d(ctrl.wr,p)<26) drag='cw'; else if(d(ctrl.an,p)<26) drag='ca'; else if(p[0]>250+body[0]&&p[0]<320+body[0]&&p[1]>195+body[1]&&p[1]<265+body[1]) drag='cb'; }
+      if(drag){ last=p; try{cv.setPointerCapture(e.pointerId);}catch(_){} } });
+    cv.addEventListener('pointermove',function(e){ if(!drag) return; var p=pt(e);
+      if(stage===1){ var q=p.slice(); var k=drag; if(d(q,TG[k])<12) q=TG[k].slice(); J[k]=q; }
+      else if(drag==='cw') ctrl.wr=p; else if(drag==='ca') ctrl.an=[p[0],Math.min(432,p[1])]; else if(drag==='cb'){ body[0]+=p[0]-last[0]; body[1]+=p[1]-last[1]; }
+      last=p; draw(); });
+    cv.addEventListener('pointerup',function(){drag=null;});
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden) return; var t=(ts-t0)/1000;
+      if(stage<=1){ if(stage===0) goStage(1); var done=true; for(var k in J){ J[k][0]+=(TG[k][0]-J[k][0])*0.08; J[k][1]+=(TG[k][1]-J[k][1])*0.08; if(d(J[k],TG[k])>0.6) done=false; else J[k]=TG[k].slice(); } if(done){ goStage(2); setTimeout(function(){goStage(3);setTimeout(function(){goStage(4);},700);},700); } }
+      else if(stage===4&&ctrl){ body=[0,Math.max(0,Math.sin(t*1.6))*55]; ctrl.wr=[372+Math.sin(t*1.6)*30,288-Math.max(0,Math.sin(t*1.6))*120]; }
+      draw(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden) raf=requestAnimationFrame(loop); }
+    pb.onclick=function(){ playing=!playing; pb.textContent=playing?'❚❚ 暂停':'▶ 播放'; if(playing){t0=performance.now();go();} };
+    document.getElementById('l15-auto-reset').onclick=function(){ playing=false; pb.textContent='▶ 播放'; reset(); draw(); };
+    function resize(){ var w=cv.parentNode.clientWidth||600; sc=w/VW; var dp=window.devicePixelRatio||1; cv.style.height=(VH*sc)+'px'; cv.width=Math.round(w*dp); cv.height=Math.round(VH*sc*dp); ctx.setTransform(dp*sc,0,0,dp*sc,0,0); draw(); }
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){vis=es[0].isIntersecting;go();}).observe(cv);
+    document.addEventListener('visibilitychange',go);
+    reset();
+    if('ResizeObserver' in window) new ResizeObserver(resize).observe(cv.parentNode); else window.addEventListener('resize',resize);
+    resize();
+  })();
+  </script>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Auto-Rig 会创建什么？（补充）</h4><ul class="clean">
+      <li><b>控制器</b> — 手（C_Hand）、脚（C_Foot）、身体/骨盆（C_Body）、头和胸的形状图层。</li>
+      <li><b>IK</b> — 手臂和腿的双关节 IK；腿上还有脚跟–脚掌–脚趾的转动（“foot roll”）。</li>
+      <li><b>Effect Controls 参数</b> — IK/FK 切换、Reverse、Auto-stretch、Softness（实验课 17）。</li>
+      <li><b>层级</b> — 结构自动连成链，图像图层跟随骨骼。</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">现代工具</h4><ul class="clean">
+      <li><b>Duik Angela</b>（17）— 新界面、rig 的“控制器面板”、Connector、Kleaner；AE 2020+。</li>
+      <li><b>AE Character Animator</b> — 用摄像头和麦克风实时驱动的“木偶”（独立软件）。</li>
+      <li><b>RubberHose</b> 和 <b>Joysticks ’n Sliders</b>（Battle Axe）— 商业 AE 插件：“橡皮管”手臂腿部和面部 rig。</li>
+      <li><b>Spine</b>、<b>Moho</b>、<b>Rive</b>、<b>Blender</b>（Armature）— 真正的 bone + weight skinning 系统。</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 15.3" data-sub="Duik Bassel bilan qoʻl va oyoq rigʻi">
+  <h2>实验任务 15.3. 用 Duik Bassel 绑定手臂和腿</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 15.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. 安装</div><p>从 <b>rainboxlab.org</b> 下载并解压 Duik Bassel 压缩包。把 <code>Duik Bassel.jsx</code> 文件（16.x 版）复制到 <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code>（Windows 询问时，用管理员权限确认）。关闭并重新打开 After Effects。</p></div></li>
+    <li><div class="st-card"><div class="st-title">权限与打开面板</div><p>在 <span class="menu">Edit → Preferences → General</span>（<span class="menu">Правка → Настройки → Общие</span>）中勾选 <b>Allow Scripts to Write Files and Access Network</b>（<i>Разрешить сценариям выполнять запись файлов и осуществлять доступ к сети</i>）。然后打开 <span class="menu">Window → Duik Bassel.jsx</span>。把面板停靠在界面边缘。首次运行时 Duik 会创建设置文件夹 — 请等待几秒钟。</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. 结构：Arm 和 Leg</div><p>打开角色合成。在 <span class="menu">Rigging → Structures</span> 中把 <i>Side</i> 设为 <b>Left</b>（近侧），点击 <b>Arm</b> — 会出现蓝色的骨骼图层，如 <i>L Arm</i>、<i>L Forearm</i>、<i>L Hand</i>。然后点击 <b>Leg</b>（<i>L Thigh</i>、<i>L Calf</i>、<i>L Foot</i>、<i>L Toes</i>……）。蓝色的结构图层不会被渲染（guide）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">调整结构</div><p>用 <b>Selection Tool</b>（<kbd>V</kbd>）拖动结构的<b>关节点</b>（骨骼端点），把它们准确放在角色的肩、肘、腕、髋、膝、踝位置。拖动时只有一个骨骼图层移动 — 它的子级会跟随。把肘和膝放成<b>略微弯曲</b>的状态：IK 根据这个位置判断弯曲方向（笔直的线 — 方向不明确）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. 连接（Parent）</div><p>先选中<b>肩的图像</b>，再（按住 <kbd>Ctrl</kbd>）选中 <b>L Arm</b> 结构，点击 <span class="menu">Links &amp; Constraints → Parent</span>。同样：前臂 → L Forearm，手 → L Hand；大腿 → L Thigh，小腿 → L Calf，脚 → L Foot。规则：先选<b>子级</b>，最后选<b>父级</b>（骨骼）。图像图层的 Anchor Point 也必须在关节处（实验课 14）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Auto-Rig</div><p>在 Timeline 中选中<b>所有</b>结构图层（蓝色图层；快速方法是按标签颜色：点击图层颜色，选择 <i>Select Label Group</i>）。点击 <span class="menu">Rigging → Auto-Rig</span>。几秒钟后，控制器（黄色/红色形状）和 IK 就会出现。</p></div></li>
+    <li><div class="st-card"><div class="st-title">测试 — 检查 IK 是否工作</div><p>移动手的控制器：肘应该自己弯曲。抬高脚的控制器：膝盖弯曲。把身体（Body/Hips）控制器向下移：脚留在地面上，膝盖弯曲。选中控制器时按 <kbd>F3</kbd> — 在 Effect Controls 中查看 IK 参数。如果肘向反方向弯曲，切换 <b>Reverse</b> 选项。</p>
+    <p><b>预期结果：</b>在 5 秒的合成中，用控制器做出 3 个姿势（站立、蹲下、举手）；关键帧只在控制器上。</p></div></li>
+  </ol>
+  <div class="w-order" data-title="用 Duik 绑定的顺序"><script type="application/json">
+  ["把 Duik Bassel.jsx 复制到 ScriptUI Panels 文件夹并重新打开 AE","开启 Allow Scripts to Write Files and Access Network","创建 Structures → Arm / Leg 结构","把结构关节调整到角色的关节上","把图像各部分 Parent 到骨骼","选中所有结构并执行 Auto-Rig","移动控制器来测试 IK"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+  <h2>绑定常用快捷键</h2>
+  <div class="w-kbd" data-title="绑定快捷键"><script type="application/json">
+  [{"k":"Ctrl+Alt+Shift+Y","d":"新建 Null Object"},
+   {"k":"Ctrl+P","d":"Puppet Pin Tool"},
+   {"k":"Y","d":"Pan Behind Tool — 移动 Anchor Point"},
+   {"k":"Shift+F4","d":"在 Timeline 中显示/隐藏 Parent 列"},
+   {"k":"F3","d":"打开 Effect Controls 面板"},
+   {"k":"Alt+点击（秒表）","d":"给属性添加表达式（expression）"},
+   {"k":"G","d":"Pen Tool — 绘制路径"},
+   {"k":"Ctrl+Alt+Home","d":"把 Anchor Point 放到图层中心"},
+   {"k":"EE","d":"在 Timeline 中显示带表达式的属性"},
+   {"k":"F2","d":"取消选择所有图层"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>测试</h2>
+  <p class="lead-p">Rig 是一套机制：只有“弄坏”它才能真正理解。请在 After Effects 中完成下面的 10 个测试：先预测结果，再检查并与解释对照。</p>
+  <div class="w-trials" data-title="10 个绑定测试"><script type="application/json">
+[
+ {
+  "t": "让眼睑的 Anchor Point 留在中心",
+  "time": "3 分钟",
+  "task": "<ol><li>用 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> 把眼睑图层的 Anchor Point 放回中心。</li><li>把 Kontrol 上的 <b>Koz_yumish</b> 滑块从 0 → 50 → 100 拖动。</li></ol>",
+  "observe": "眼睑是从哪边“闭合”的：从上到下，还是从中间向两边？",
+  "predict": {
+   "q": "当 Anchor Point 在中心、Scale Y 减小时，眼睑如何收缩？",
+   "o": [
+    "向上边缘收拢",
+    "从中间向上下等量收缩",
+    "Umuman oʻzgarmaydi"
+   ],
+   "a": 1
+  },
+  "result": "眼睑在眼睛中间变成一条线并向两边张开 — 眼睛不是“从上面闭合”的。",
+  "why": "Scale 始终绕 Anchor Point 进行。锚点在中心，增长也是从中心向两边。真实的眼睑是从上边缘（眉毛下面）落下来的，所以 Anchor Point 必须在上边缘。这是绑定的基本规则：<b>关节 = Anchor Point</b>。",
+  "more": "也试试把 Anchor Point 放到下边缘 — 眼睑会“从下往上”升起（适合下眼睑）。"
+ },
+ {
+  "t": "把滑块的值设为超过 100",
+  "time": "2 分钟",
+  "task": "<ol><li>点击 Koz_yumish 滑块，用键盘输入数值 <b>150</b>。</li><li>然后输入 <b>−30</b>。</li></ol>",
+  "observe": "眼睑会超出眼睛边界吗？负值时会发生什么？",
+  "predict": {
+   "q": "如果在 Slider Control 中输入 150 会怎样？",
+   "o": [
+    "数值自动限制为 100",
+    "眼睑被拉伸到 150 % 的高度 — 超出眼睛",
+    "表达式报错"
+   ],
+   "a": 1
+  },
+  "result": "虽然滑块条显示 0–100，但手动输入的 150 会被接受，眼睑会向下超出眼睛；-30 时眼睑会翻转（向上）。",
+  "why": "Slider Control 的 <i>slider range</i> 只是滑块条的界限，而数值的范围要宽得多（−1 000 000 … 1 000 000）。为了让 rig 更安全，需要在表达式中加以限制：<code>s = clamp(effect(\"Koz_yumish\")(\"Slider\"), 0, 100)</code>。在专业 rig 中，每个控制器都是这样限制的。",
+  "more": "在滑块上点右键 → <i>Edit Value…</i>，把滑块条范围设为 0–100。"
+ },
+ {
+  "t": "更改脖子的系数",
+  "time": "3 分钟",
+  "task": "<ol><li>把脖子 Rotation 表达式中的 <code>* 0.5</code> 先改成 <code>* 0</code>，再改成 <code>* 1</code>。</li><li>每次都在头 Angle = 30° 时观察角色。</li></ol>",
+  "observe": "哪种情况看起来最自然？",
+  "predict": {
+   "q": "系数为 0 时，头转 30° 会看到什么？",
+   "o": [
+    "脖子也转 30°",
+    "头不转动",
+    "脖子不动，头像“木偶”一样单独转动"
+   ],
+   "a": 2
+  },
+  "result": "系数为 0 时脖子保持直立 — 头“脱离”脖子转动；为 1 时整个上半身一起僵硬地转；0.5 时运动被分散，看起来最自然。",
+  "why": "在活的身体中，旋转会<b>分散</b>到几个关节上（头、脖子、胸）。绑定师用系数来模拟这一点：一个控制器 → 多个关节，每个关节占一份。这也有助于迪士尼的“arcs”和“follow through”原则。",
+  "more": "给胸图层加上 <code>* 0.2</code>，把旋转分散到三个关节上。"
+ },
+ {
+  "t": "用 pick whip 连接，然后重命名效果",
+  "time": "3 分钟",
+  "task": "<ol><li>用 pick whip 把头的 Rotation 连接到 Angle Control。</li><li>在 Effect Controls 中把效果名称从 <b>Bosh</b> 改成 <b>Head</b>。</li><li>现在把 <b>Kontrol</b> 图层本身重命名为 <b>Kontroller</b>。</li></ol>",
+  "observe": "表达式还能继续工作吗？表达式文本会变吗？",
+  "predict": {
+   "q": "重命名效果和图层时，表达式会怎样？",
+   "o": [
+    "表达式报错（黄色警告）",
+    "AE 自动更新表达式文本，连接保持不变",
+    "头的 Rotation 变成 0"
+   ],
+   "a": 1
+  },
+  "result": "After Effects 会自动更新表达式文本中的名称 — 表达式继续工作。",
+  "why": "重命名时，AE 会扫描该合成中的表达式，把旧名称替换为新名称。但这只对打开的项目中的表达式有效；如果你把表达式作为<b>文本</b>从别处复制粘贴，或者从另一个合成中引用，旧名称会保留并报错。所以在搭建 rig 之前理顺名称是个好习惯。",
+  "more": "用 <i>Copy Expression Only</i> 把表达式复制到另一个项目，并阅读错误信息。"
+ },
+ {
+  "t": "Points Follow Nulls — 选择 Path，而不是图层",
+  "time": "2 分钟",
+  "task": "<ol><li>在 Timeline 中只选中 <b>Dum</b> 图层的名称（不是 Path 属性）。</li><li>在 Create Nulls From Paths 面板中点击 <b>Points Follow Nulls</b>。</li></ol>",
+  "observe": "会出现什么信息？会创建 null 吗？",
+  "predict": {
+   "q": "如果没有选中 Path 属性，会怎样？",
+   "o": [
+    "脚本给出“请选择 path”之类的警告，不会创建 null",
+    "会为所有图层创建 null",
+    "尾巴消失"
+   ],
+   "a": 0
+  },
+  "result": "脚本不运行，并弹出要求选择 Path 属性的警告。",
+  "why": "脚本读取选中的<b>属性</b>：它需要明确的路径（Shape Path 或 Mask Path）。一个图层上可能有多条路径 — 只有你才能指明是哪一条。同样的规则也适用于“Nulls Follow Points”和“Trace Path”。",
+  "more": "也试试选中蒙版路径（Mask Path）— 蒙版的点也会跟随 null。"
+ },
+ {
+  "t": "没有 null 链和有 null 链时的弯曲",
+  "time": "4 分钟",
+  "task": "<ol><li>在没有 Parent 的情况下，把 Null 2 向上移 40 px。</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>，现在把 4 → 3 → 2 → 1 链设置好 Parent，再次移动 / 旋转 Null 2（<kbd>R</kbd>）。</li></ol>",
+  "observe": "第一种情况只有一个点移动吗？第二种情况尾巴尖端也会跟随吗？",
+  "predict": {
+   "q": "没有链时，移动 Null 2，尾巴会怎样变化？",
+   "o": [
+    "整条尾巴一起移动到尖端",
+    "尾巴完全不变",
+    "只有第 2 个点移动，尾巴就在那里“折断”或被拉长"
+   ],
+   "a": 2
+  },
+  "result": "没有链 — 只有一个点移动，尾巴被拉长折断。有链 — Null 2 之后的部分整体弯曲，长度保持不变（旋转时）。",
+  "why": "Points Follow Nulls 把每个点连到独立的 null。加上层级后，null 变成 FK 链：父级旋转，子级就绕它旋转。这让尾巴、头发、长尾的“波浪”动画变得非常容易 — 只需给每个关节一个稍有延迟的 Rotation。",
+  "more": "给 Null 3 和 Null 4 同样的 Rotation，但延迟 3 帧 — 观察“overlapping action”。"
+ },
+ {
+  "t": "Puppet：没有 Starch 和有 Starch",
+  "time": "4 分钟",
+  "task": "<ol><li>在位图尾巴上放 4 个 Puppet 图钉，不放 Starch。</li><li>猛地向上拉第 3 个图钉 — 看尾巴根部。</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>，在根部放一个 Starch pin，重复这个动作。</li></ol>",
+  "observe": "根部的图像会被拉伸或扭曲吗？纹理（线条、斑点）能保持形状吗？",
+  "predict": {
+   "q": "放上 Starch pin 后，尾巴根部会怎样变形？",
+   "o": [
+    "拉伸得更厉害",
+    "保持更硬，弯曲转移到靠近尖端的位置",
+    "Starch 像 Deform pin 一样移动"
+   ],
+   "a": 1
+  },
+  "result": "没有 Starch 时根部也会被拉伸而变得“像橡皮”；有 Starch 时根部保持坚硬，弯曲主要发生在尖端部分。",
+  "why": "Puppet 网格由三角形组成；Deform 图钉牵拉它们。Starch pin 给周围的三角形增加“硬度” — 它们会尽量保持形状。这是 3D 中 weight painting 的简化类比：你控制每个区域变形多少。",
+  "more": "把 Starch pin 的 Amount 在 0 → 100 % 之间改变看看。"
+ },
+ {
+  "t": "减小 Puppet Triangles",
+  "time": "3 分钟",
+  "task": "<ol><li>在 Effect Controls → <b>Puppet → Mesh 1 → Triangles</b> 中把数值从 500 降到 <b>50</b>。</li><li>移动图钉；然后把数值设为 <b>1500</b>。</li></ol>",
+  "observe": "弯曲是平滑的还是有棱角的？预览速度有变化吗？",
+  "predict": {
+   "q": "Triangles 非常少时，结果如何？",
+   "o": [
+    "弯曲有棱角，看起来“折断”",
+    "弯曲变得更加平滑",
+    "没有任何区别"
+   ],
+   "a": 0
+  },
+  "result": "在 50 时弯曲呈折线状有棱角；在 1500 时平滑，但预览变慢。",
+  "why": "变形只在网格的顶点上计算，三角形内部的图像是线性拉伸的。三角形少 — 曲线只用很少的线段近似绘制。三角形多 — 更精确，但计算更重。这正是 3D 建模中多边形数量（low-poly / high-poly）的取舍。",
+  "more": "增大 Expansion 参数，观察网格超出图像边缘多远。"
+ },
+ {
+  "t": "Duik：不调整结构直接 Auto-Rig",
+  "time": "4 分钟",
+  "task": "<ol><li>在复制的合成中创建 Arm 结构，但<b>不要把关节调整</b>到角色上。</li><li>立即执行 Parent 和 Auto-Rig，并移动手的控制器。</li></ol>",
+  "observe": "手臂图像在哪里转动 — 在肘部还是别的地方？",
+  "predict": {
+   "q": "如果不调整结构会怎样？",
+   "o": [
+    "Duik 自动调整",
+    "Auto-Rig 报错并且无法工作",
+    "手臂在错误的点上弯曲，图像“折断”"
+   ],
+   "a": 2
+  },
+  "result": "Rig 能工作，但弯曲发生在结构关节所在的（错误）位置 — 肘在前臂中间“折断”。",
+  "why": "Duik 自己并不知道图层的<b>位置</b> — 骨骼在哪里，旋转就发生在哪里。所以调整（第 2 步）是最重要的手工工作。Auto-Rig 之后移动结构会破坏 rig — 先调整，再做 rig。",
+  "more": "把一个结构关节移开 10 px，评估这个错误有多明显。"
+ },
+ {
+  "t": "Duik IK：Reverse 与膝盖方向",
+  "time": "3 分钟",
+  "task": "<ol><li>Auto-Rig 之后，选中脚的控制器，按 <kbd>F3</kbd>。</li><li>在 Effect Controls 的 IK 参数中切换 <b>Reverse</b> 选项。</li><li>把身体控制器向下移。</li></ol>",
+  "observe": "膝盖向哪个方向弯曲？",
+  "predict": {
+   "q": "开启 Reverse 后会有什么变化？",
+   "o": [
+    "腿的长度改变",
+    "膝盖向相反方向（向后）弯曲",
+    "IK 关闭并切换到 FK"
+   ],
+   "a": 1
+  },
+  "result": "膝盖向相反的方向弯曲 — 对人来说不自然（像鸟或“蚱蜢”的腿）。",
+  "why": "双关节 IK 问题有<b>两个</b>解：关节在线的一侧或另一侧。Reverse 决定选哪个解（在 3D 中这项工作由 <i>pole vector</i> 完成）。你会在实验课 17 的公式中看到这一点。",
+  "more": "对手臂 IK 也切换一下 Reverse，观察肘的方向。"
+ }
+]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+  <h2>预期结果 — 实时示例</h2>
+  <p>完成后，角色大致应该这样运动：眼睛眨动（Kontrol → Koz_yumish），头和脖子分散地转动（Angle × 0.5），尾巴随 null 链摆动。</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 320" role="img" aria-label="预期结果动画" id="l15-res">
+      <style>
+        #l15-res .hd{transform-origin:330px 190px;animation:l15h 3s ease-in-out infinite}
+        #l15-res .nk{transform-origin:330px 226px;animation:l15n 3s ease-in-out infinite}
+        #l15-res .lid{transform-origin:0 0;animation:l15b 3s linear infinite}
+        #l15-res .t1{transform-origin:398px 282px;animation:l15t 1.6s ease-in-out infinite alternate}
+        #l15-res .t2{transform-origin:470px 268px;animation:l15t 1.6s ease-in-out .2s infinite alternate}
+        #l15-res .t3{transform-origin:528px 228px;animation:l15t 1.6s ease-in-out .4s infinite alternate}
+        @keyframes l15h{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+        @keyframes l15n{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+        @keyframes l15b{0%,90%,100%{transform:scaleY(0)}94%{transform:scaleY(1)}}
+        @keyframes l15t{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+      </style>
+      <ellipse cx="330" cy="290" rx="120" ry="10" class="svg-muted" style="fill:currentColor" opacity=".2"/>
+      <path d="M260 290 Q252 230 330 222 Q408 230 400 290Z" fill="#3B82F6"/>
+      <g class="t1"><path d="M398 282 L470 268" stroke="#F2A65A" stroke-width="20" stroke-linecap="round"/>
+        <g class="t2"><path d="M470 268 L528 228" stroke="#F2A65A" stroke-width="16" stroke-linecap="round"/>
+          <g class="t3"><path d="M528 228 L548 172" stroke="#F2A65A" stroke-width="12" stroke-linecap="round"/><rect x="540" y="164" width="16" height="16" fill="none" stroke="#E5484D" stroke-width="3"/></g>
+          <rect x="520" y="220" width="16" height="16" fill="none" stroke="#E5484D" stroke-width="3"/></g>
+        <rect x="462" y="260" width="16" height="16" fill="none" stroke="#E5484D" stroke-width="3"/></g>
+      <g class="nk"><rect x="318" y="180" width="24" height="48" rx="9" fill="#E9B48C"/>
+        <g class="hd"><ellipse cx="330" cy="130" rx="62" ry="66" fill="#F2C9A0"/><path d="M270 112 Q284 58 334 60 Q384 64 392 114 Q370 88 330 90 Q292 90 270 112Z" fill="#3A2A20"/>
+          <ellipse cx="308" cy="132" rx="13" ry="15" fill="#fff"/><ellipse cx="354" cy="132" rx="13" ry="15" fill="#fff"/><circle cx="311" cy="134" r="6" fill="#1B2240"/><circle cx="357" cy="134" r="6" fill="#1B2240"/>
+          <g transform="translate(294,116)"><rect class="lid" width="28" height="32" fill="#E7B88E"/></g><g transform="translate(340,116)"><rect class="lid" width="28" height="32" fill="#E7B88E"/></g>
+          <path d="M314 168 Q330 178 346 168" fill="none" stroke="#9A4B3A" stroke-width="4" stroke-linecap="round"/></g></g>
+      <g font-size="14"><rect x="600" y="40" width="180" height="120" rx="12" fill="#2B2B2B"/><text x="614" y="64" fill="#ddd" font-weight="700">Kontrol (Null)</text>
+        <text x="614" y="92" fill="#aaa">fx Koz_yumish</text><text x="614" y="116" fill="#aaa">fx Bosh</text><text x="614" y="140" fill="#FFC145">◆ 关键帧在这里</text></g>
+    </svg>
+    <figcaption><b>示例。</b> 各任务的结果：眨眼、分散的转头和带 null 链的尾巴（CSS 动画）</figcaption>
+  </figure>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>常见错误</h2>
+  <div class="callout bad"><span class="ct">手臂不是在肘部，而是从中间转动</span><p><b>原因：</b>前臂图层的 Anchor Point 在中心。<b>解决：</b>用 <kbd>Y</kbd>（Pan Behind）把 Anchor Point 移到肘关节；在 Duik 中，准确调整结构关节。</p></div>
+  <div class="callout bad"><span class="ct">表达式错误：“Couldn’t find layer named Kontrol”</span><p><b>原因：</b>图层名称与表达式中的不同（大小写、空格、拉丁/西里尔字母“К”）。<b>解决：</b>让名称完全一致，或用 pick whip 重新创建表达式。</p></div>
+  <div class="callout bad"><span class="ct">Window 菜单中没有 Duik 面板</span><p><b>原因：</b>.jsx 文件被复制到了 <code>Scripts</code>，而不是 <code>ScriptUI Panels</code>，或者没有重启 AE。<b>解决：</b>复制到正确的文件夹并重新打开 AE；如果出现“Unable to execute script”— 开启 Allow Scripts… 并使用 16.x 版本。</p></div>
+  <div class="callout bad"><span class="ct">角色身体走动时，尾巴留在原地</span><p><b>原因：</b>Null 1 没有 Parent 到身体上。<b>解决：</b>Null 1 → Parent：身体。链的其余部分通过 Null 1 跟随。</p></div>
+  <div class="callout bad"><span class="ct">头转得太多（1.5 倍）</span><p><b>原因：</b>头被设为脖子的子级（Parent），而两者都有 Angle 表达式 — 角度叠加了。<b>解决：</b>把头的表达式改为 <code>… * 0.5</code>，或者去掉 Parent。</p></div>
+  <div class="dodont">
+    <div class="do"><h4>正确</h4><ul><li>先命名并设置 Anchor Point，再做 rig</li><li>关键帧只打在控制器上</li><li>用 <code>clamp()</code> 限制控制器的值</li><li>在做动画之前测试 rig</li></ul></div>
+    <div class="dont"><h4>错误</h4><ul><li>直接给图像图层打关键帧</li><li>Auto-Rig 之后移动结构</li><li>创建 Parent 循环（A → B → A）</li><li>两个图层同名（表达式会混乱）</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>个人任务</h2>
+  <p>针对你的方案中的角色或部件：(1) 一个带 Expression Controls 面板的 Null（至少 1 个 Slider 和 1 个 Angle），(2) 柔性部件的 rig（Create Nulls From Paths 或 Puppet），(3) 用 Duik Bassel 做至少一条手臂或一条腿的 IK rig。</p>
+  <div class="w-variant" data-title="个人任务方案"><script type="application/json">
+  ["猫：眨眼 + 柔软的尾巴 + 前腿 IK","蛇：6 个点的柔软身体（Points Follow Nulls）+ 舌头滑块","女孩：一缕头发（Puppet + Starch）+ 头/脖子 Angle + 手臂 IK","鱼：尾鳍（Puppet）+ 张嘴（Slider）+ 身体弯曲","恐龙：长尾巴（null 链）+ 下颌（Angle）+ 后腿 IK","机器人：刚性关节（Parent）+ 天线（Puppet）+ 手臂 IK","鸟：翅膀（Angle Control）+ 分散的脖子旋转 + 腿 IK","松鼠：大而柔软的尾巴（Puppet + 2 个 Starch）+ 耳朵 Checkbox","龙：尾巴和脖子（Create Nulls）+ 眼睛注视点（Point Control）","足球少年：腿 IK + 手臂 FK + 头 Angle","毛绒熊：“橡皮管”手臂（Shape + nulls）+ 闭眼","蚱蜢：向后弯曲的腿 IK（Reverse）+ 触须（Puppet）"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+  <h2>评分标准</h2>
+  <ul class="checklist">
+    <li data-pts="1">文件放在“Lab15_Familiya”文件夹中，图层按规范命名（L_/R_、CTRL_ 前缀）</li>
+    <li data-pts="2">“Kontrol” null 上有 Slider 和 Angle Control；眼睑 Scale 和头/脖子 Rotation 的表达式工作正确</li>
+    <li data-pts="1">眼睑和关节的 Anchor Point 位置正确（上边缘、关节处）</li>
+    <li data-pts="2">柔性部件用 Create Nulls From Paths 完成绑定（4 个 null，4→3→2→1 层级，已绑定到身体）</li>
+    <li data-pts="1">Puppet 方案：4 个图钉 + Starch pin，并写有对比结论</li>
+    <li data-pts="2">Duik Bassel：Arm 和 Leg 结构已调整、已 Parent、已执行 Auto-Rig，IK 正常工作</li>
+    <li data-pts="1">测试动画（眨眼、转头、尾巴波浪、蹲下）已渲染</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>保存和提交文件</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">AEP</div><h4>项目</h4><p><code>L15_Familiya.aep</code> — <span class="menu">File → Save As</span>。如果你用了 Duik，老师的电脑上不一定要安装 Duik：表达式保存在项目里。</p></div>
+    <div class="feature"><div class="ic">MP4</div><h4>视频</h4><p><span class="menu">Composition → Add to Render Queue</span>（<kbd>Ctrl</kbd>+<kbd>M</kbd>）→ QuickTime/H.264，或通过 AME 输出 H.264：<code>L15_Familiya_rig.mp4</code>，5–10 秒。</p></div>
+    <div class="feature"><div class="ic">ZIP</div><h4>打包</h4><p><span class="menu">File → Dependencies → Collect Files…</span>（CC 2018：<span class="menu">File → Collect Files</span>）— 得到包含所有图像的一个文件夹，然后压缩。</p></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>思考题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. Expression Controls 效果在 rig 中起什么作用？</summary><p>它们是不改变图像的“空”效果，作为表达式的<b>数值来源</b>。在控制用的 Null 上添加 Slider、Angle、Checkbox、Point、Color、Layer Control，就可以在一个地方控制许多属性：例如，“Koʻz_yumish”滑块控制眼睑的 Scale Y，“Bosh_burilish”角度控制头和脖子的 Rotation。这样，动画师在同一个面板里打所有关键帧，其余的由 rig 通过表达式计算。</p></details>
+    <details class="qa"><summary>2. 如何用 Slider Control 控制眼睛闭合？</summary><p>在 null“Kontrol”上添加 Slider Control（名为“Koz_yumish”）。把眼睑图层的 Anchor Point 放在它的上边缘，并在 Scale 属性上写表达式：<code>s = thisComp.layer("Kontrol").effect("Koz_yumish")("Slider"); [100, s]</code>。滑块为 0 时眼睑高度为 0（眼睛睁开），为 100 时完整（眼睛闭合）。要眨眼，就在滑块上打 0 → 100 → 0 的关键帧。</p></details>
+    <details class="qa"><summary>3. 说明 Create Nulls From Paths 面板的三种模式。</summary><p><b>Points Follow Nulls</b> — 为路径的每个点创建 null，点跟随 null（移动 null，路径就会弯曲）— 用于柔性 rig。<b>Nulls Follow Points</b> — null 跟随现有（有动画的）路径的点 — 用于把其他物体“粘”到路径上。<b>Trace Path</b> — 创建一个 null，它按 Progress 滑块沿路径移动（用 Loop 选项可重复）— 用于让物体沿路线运动。</p></details>
+    <details class="qa"><summary>4. Advanced Puppet Tool 中的 Starch pin 为什么需要？</summary><p>Starch pin 使它周围的网格区域变硬：Deform 图钉移动时，这个区域不会多余地拉伸、扭曲，也不会像橡皮一样变形。例如，在尾巴根部放 Starch，根部就保持坚硬，弯曲转移到尖端。Starch pin 不产生运动，只提供硬度（Amount）。</p></details>
+    <details class="qa"><summary>5. 列出在 Duik Bassel 中绑定角色的步骤。</summary><p>(0) 把 Duik Bassel.jsx 安装到 ScriptUI Panels 文件夹，并开启 Allow Scripts…。(1) 通过 Rigging → Structures → Arm, Leg, Spine, Hair 创建蓝色的骨骼结构。(2) 手动把结构关节调整到角色的关节上。(3) 用 Links &amp; Constraints → Parent / Bone 把图像各部分连到骨骼。(4) 选中所有结构，执行 Rigging → Auto-Rig — 自动生成 IK、控制器和连接。(5) 移动控制器进行测试 — 角色应摆出自然的姿势。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>自测</h2>
+  <div class="w-quiz" data-title="绑定基础 — 10 道题"><script type="application/json">
+  [{"q":"在 After Effects 中，图层绕哪个点旋转？","o":["Anchor Point","始终绕 Position 点","合成的中心","父图层的中心"],"a":0,"e":"Rotation 和 Scale 是绕 Anchor Point 进行的 — 所以它必须在关节处。"},
+   {"q":"在眼睑 Scale 表达式 <code>[100, s]</code> 中，<code>s</code> 是什么？","o":["Kontrol null 上 Koz_yumish 滑块的值","眼睑的宽度","时间（秒）","合成的高度"],"a":0,"e":"s = thisComp.layer(\"Kontrol\").effect(\"Koz_yumish\")(\"Slider\") — Y 方向缩放等于这个值。"},
+   {"q":"为什么在脖子的 Rotation 中写 <code>…(\"Angle\") * 0.5</code>？","o":["把旋转分配给头和脖子，得到自然的运动","加速表达式","把角度转换为弧度","让脖子反向转动"],"a":0,"e":"在活的身体中，旋转会分散到几个关节上；脖子转动头的一半。"},
+   {"q":"眼睛瞳孔的注视点适合用哪个 Expression Control？","o":["Point Control","Checkbox Control","Color Control","Slider Control"],"a":0,"e":"Point Control 给出 [x, y] 坐标 — 注视目标正需要这个。"},
+   {"q":"在 Points Follow Nulls 模式下，谁控制谁？","o":["null 控制路径点","路径点控制 null","null 沿路径移动","Puppet 图钉控制 null"],"a":0,"e":"移动 null，对应的路径点就会跟随。反过来是 Nulls Follow Points。"},
+   {"q":"在 null 链 4 → 3 → 2 → 1 中旋转 Null 2 会怎样？","o":["Null 3 和 Null 4 也绕它旋转","Faqat Null 2 aylanadi","Null 1 也旋转","链断开"],"a":0,"e":"子图层跟随父级的变换；Null 1 是父级，它不会动。"},
+   {"q":"Puppet Pin Tool 的快捷键是什么？","o":["<kbd>Ctrl</kbd>+<kbd>P</kbd>","<kbd>Ctrl</kbd>+<kbd>Y</kbd>","<kbd>Alt</kbd>+<kbd>P</kbd>","<kbd>P</kbd>"],"a":0,"e":"Ctrl+P 是 Puppet Pin Tool；单独的 P 在 Timeline 中打开 Position 属性。"},
+   {"q":"把 Duik Bassel.jsx 复制到哪个文件夹，它才会作为面板出现在 Window 菜单中？","o":["Support Files\\Scripts\\ScriptUI Panels","Support Files\\Plug-ins","Documents\\Adobe","Support Files\\Presets"],"a":0,"e":"只有 ScriptUI Panels 文件夹中的脚本才会成为可停靠面板并出现在 Window 菜单中。"},
+   {"q":"在 Duik 中何时点击 Auto-Rig？","o":["结构调整好、图像也 Parent 之后，选中所有结构时","在创建结构之前","只选中一个图像图层时","渲染之前"],"a":0,"e":"Auto-Rig 根据已有的结构建立 IK 和控制器 — 所以结构必须准备好并调整到位。"},
+   {"q":"“Unable to execute script”错误的可能原因是什么？","o":["Allow Scripts to Write Files and Access Network 未开启，或版本不匹配","合成不是 25 fps","角色上没有 Null","Puppet 图钉太多"],"a":0,"e":"教材中的说明：检查 Scripting 设置，并使用适用于 CC 2018 的 16.x 版本。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12-mavzu">
+  <h2>自主学习</h2>
+  <p>课程大纲中的自主学习主题 12：<b>“基于绑定、骨骼系统、joint 和 bone 元素为角色创建控制系统”</b>（6 学时，小组完成）。</p>
+  <ol class="num-list">
+    <li><b>小组角色。</b>和小组一起选一个角色（或实验课 14 中的某个角色），画出它完整的骨骼图（如图 15.0）：所有关节、层级、控制器清单。</li>
+    <li><b>Rig UI。</b>在一个“CTRL_Panel” null 上，至少做 6 个 Expression Control：闭眼（L/R）、注视（Point）、嘴、眉毛、手的外观（Checkbox）。每一个都要用 <code>clamp()</code> 加以限制。</li>
+    <li><b>比较两种方法。</b>一只手臂用 Duik IK 绑定，另一只用 Shape + Create Nulls From Paths（“橡皮管”手臂）绑定。用表格比较工作时间和结果质量。</li>
+    <li><b>Rig 文档。</b>一页的“rig 使用说明”：每个控制器做什么、数值范围、命名规则 — 让另一位动画师凭这份文档就能使用你的 rig。</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>总结</h2>
+  <div class="takeaways">
+    <div><b>Rig = 骨骼 + 连接 + 控制器</b>动画师只操作控制器，其余由层级和表达式计算。</div>
+    <div><b>关节 = Anchor Point</b>旋转和缩放都绕 Anchor Point 进行 — 它不对，整个 rig 就会“散架”。</div>
+    <div><b>一个面板 — 多个属性</b>Expression Controls（Slider、Angle、Checkbox、Point、Color、Layer）在 Null 上汇集成控制面板。</div>
+    <div><b>柔性部件</b>Shape + Create Nulls From Paths（Points Follow Nulls）或 Puppet 图钉 + Starch — 两者都用 null 控制器来控制。</div>
+    <div><b>Duik Bassel</b>结构 → 调整 → Parent → Auto-Rig → 测试：几秒钟就能做好 IK 和控制器。</div>
+    <div><b>先测试，再做动画</b>在极端姿势下测试 rig — 如果动画开始后才修正错误，工作量会翻倍。</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var bs=document.querySelectorAll('.l15-copy');
+  Array.prototype.forEach.call(bs,function(b){ b.addEventListener('click',function(){
+    var code=b.parentNode.parentNode.querySelector('code'); var txt=code?code.innerText:'';
+    function ok(){ var o=b.textContent; b.textContent='✓ 已复制'; setTimeout(function(){b.textContent=o;},1400); }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(function(){}); } else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');ok();}catch(e){} document.body.removeChild(ta); } }catch(e){}
+  }); });
+})();
+</script>
+<section class="final" id="natija">
+  <h2>你在本课的成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有部分并完成练习。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的个人笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 打印 / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html"><small>← 上一课</small><b>实验课 14. 为动画准备角色模型：整理并连接对象的各部分</b></a><a class="next" href="16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html"><small>下一课 →</small><b>实验课 16. 用骨骼动画制作角色的运动</b></a></nav>
+<footer class="foot">依据 Hakimov B.M. 的《计算机动画》教材和课程大纲（KMA1506）· 安集延国立大学 · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'部分'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 部分'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b>':'<b>错误。</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一题'); var nextBtn=el('button','btn sm primary','下一题 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'下一题 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'太棒了！你已经很好地掌握了这个主题。':p>=71?'成绩不错。请重新看看答错的题。':p>=56?'基本合格。请再读一遍这个主题。':'请重新阅读这个主题，再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 道答对（每'+data.length+' 道）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'对 / 错','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">对</button><button class="btn sm" type="button" data-v="0">错</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'对':'错')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'对/错'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 重来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'配对','找出配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确的顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项，或用 ↑ ↓ 按钮把它们排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'核心术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>所有快捷键列表</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>快捷键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个快捷键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连续：<b>'+streak+'</b></span><span>纪录：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面图','点击圆点来学习');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个点</b><p>点击图上带编号的圆点 — 每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','找到你的方案');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的方案是 —'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'号，按名单循环重复，对应方案'+(k+1)+'。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('方案',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('方案',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读部分</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习中的总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实验步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">测试</span><span class="w-title">'+esc(w.dataset.title||'试一试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在软件中完成每个测试：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'测试预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>测试'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务 — 动手做</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？— 解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测会学得更有效。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

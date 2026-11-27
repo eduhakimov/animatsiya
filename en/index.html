@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Animation — interactive lessons</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+
+.hub-hero .kicker{display:inline-flex;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);position:relative}
+@keyframes hubgrad{to{background-position:100% 0}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 70px}
+.hub-hero{margin:34px 0 26px;padding:clamp(28px,5vw,60px);border-radius:32px;border:1px solid var(--line);position:relative;overflow:hidden;background:var(--surface)}
+.hub-hero .blobs{position:absolute;inset:0;pointer-events:none}
+.hub-hero .blobs i{position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(70px);opacity:.45}
+.hub-hero h1{font-size:clamp(2.2rem,6vw,4.4rem);font-weight:800;line-height:1.02;margin:16px 0;position:relative;max-width:14ch}
+.hub-hero h1 span{background:linear-gradient(90deg,#2DD4BF,#9999FF,#FF8A3D,#FF5470,#FFC145);background-size:300% 100%;animation:hubgrad 8s ease-in-out infinite alternate;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hub-hero p{position:relative;color:var(--text-2);font-size:1.1rem;max-width:60ch}
+.hub-hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 28px}
+.progs div{padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.progs b{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:800 1rem var(--f-display);color:#0B0D14;flex:none}
+.progs span{font-size:.9rem;color:var(--text-2)}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 18px;position:sticky;top:58px;z-index:20;padding:10px 0;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px)}
+.toolbar input{flex:1;min-width:220px;padding:12px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit}
+.group-h{display:flex;align-items:baseline;gap:14px;margin:38px 0 16px}
+.group-h h2{font-size:1.7rem} .group-h span{color:var(--muted)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.lcard{--c:139,124,255;display:flex;flex-direction:column;padding:20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(var(--c),.13),var(--surface) 55%);text-decoration:none;color:var(--text);transition:.25s;position:relative;overflow:hidden}
+.lcard:hover{transform:translateY(-4px);border-color:rgba(var(--c),.6);box-shadow:0 14px 40px rgba(var(--c),.15)}
+.lcard[data-prog=th]{--c:45,212,191}.lcard[data-prog=ae]{--c:153,153,255}.lcard[data-prog=3d]{--c:255,138,61}.lcard[data-prog=ch]{--c:255,193,69}.lcard[data-prog=fx]{--c:255,84,112}.lcard[data-prog=rt]{--c:52,211,153}
+.lc-top{display:flex;justify-content:space-between;align-items:center}
+.lc-badge{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgb(var(--c));color:#0B0D14;font:800 .85rem var(--f-display)}
+.lc-no{font:800 2.2rem/1 var(--f-display);color:transparent;-webkit-text-stroke:1.2px rgba(var(--c),.6)}
+.lcard h3{font-size:1.08rem;margin:14px 0 6px;line-height:1.3}
+.lcard p{margin:0;color:var(--text-2);font-size:.88rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lc-foot{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.78rem;color:var(--muted)}
+.lc-prog{flex:1;max-width:90px;height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.lc-prog i{display:block;height:100%;width:0;background:rgb(var(--c))}
+.lcard.hide{display:none}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:40px}
+</style><meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<header class="topbar"><a class="brand" href="index.html"><span class="logo">CA</span><span>Computer Animation</span></a><span class="crumb">/ Interactive lessons</span>
+<div class="actions"><button class="icon-btn" id="themeBtn" type="button" aria-label="Mode">☀</button></div></header>
+<div class="wrap">
+<section class="hub-hero"><div class="blobs"><i style="background:#31A8FF;left:-60px;top:-60px"></i><i style="background:#FF3D7F;right:-40px;top:20px"></i><i style="background:#FF9A00;left:40%;bottom:-140px"></i></div>
+<span class="kicker">ADU · Department of Computer Engineering · 2026–2027</span>
+<h1>Computer <span>Animation</span></h1>
+<p>Interactive lessons based on the syllabus and textbook of the course “Computer Animation” (KMA1506): 15 lectures and 21 lab works. Each lesson has theory, live animation demos, After Effects interface maps, trainers, tests and step-by-step lab tasks — you can study on your own, even without a teacher.</p>
+<div class="meta"><span class="chip">📘 <b>15</b> lectures</span><span class="chip">🧪 <b>21</b> lab works</span><span class="chip">🎓 60610300 – Computer Engineering · Year 3</span><span class="chip">🎬 Adobe After Effects</span><span class="chip">✍ Hakimov B.M.</span></div>
+</section>
+<div class="progs"><div><b style="background:#2DD4BF">Th</b><span>Animation theory</span></div><div><b style="background:#9999FF">Ae</b><span>Adobe After Effects</span></div><div><b style="background:#FF8A3D">3D</b><span>3D scene, camera, lighting</span></div><div><b style="background:#FFC145">Ch</b><span>Character and rigging</span></div><div><b style="background:#FF5470">Fx</b><span>Physics and VFX</span></div><div><b style="background:#34D399">Rt</b><span>Interactive and real-time</span></div></div>
+<div class="toolbar"><input id="q" type="search" placeholder="Search by topic or program…"><div class="seg" id="flt"><button class="on" data-p="">All</button><button data-p="th">Theory</button><button data-p="ae">After Effects</button><button data-p="3d">3D</button><button data-p="ch">Character</button><button data-p="fx">VFX</button><button data-p="rt">Real-time</button></div></div>
+<div class="group-h"><h2>Lectures</h2><span>15 topics · 1_Maruza_darslari</span></div>
+<div class="lgrid"><a class="lcard" data-prog="th" data-id="M01" data-q="kompyuter animatsiyasining nazariy asoslari va asosiy tamoyillari animatsiya nazariyasi" href="1_Maruza_darslari/01_Kompyuter_animatsiyasining_nazariy_asoslari_va_asosiy_tamoyi.html">
+  <div class="lc-top"><span class="lc-badge">Th</span><span class="lc-no">01</span></div>
+  <h3>Theoretical foundations and core principles of computer animation</h3>
+  <p>Where is motion born? Not on the screen, but in our brain! In this lesson you will try the phi phenomenon and frame rate with your own eyes, “spin” a zoetrope, compare the 12 Disney principles in live examples and get to know the After Effects workspace.</p>
+  <div class="lc-foot"><span>Animation theory</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="th" data-id="M02" data-q="animatsiyada vaqt, fazo, harakat va kadrlar ketma-ketligi tushunchalari animatsiya nazariyasi" href="1_Maruza_darslari/02_Animatsiyada_vaqt_fazo_harakat_va_kadrlar_ketma_ketligi_tush.html">
+  <div class="lc-top"><span class="lc-badge">Th</span><span class="lc-no">02</span></div>
+  <h3>The concepts of time, space, motion and frame sequence in animation</h3>
+  <p>The same ball travelling the same path looks light in 10 frames and heavy in 40. In this lesson you will adjust time (timing, timecode), space (coordinates, Transform), motion (spacing, acceleration) and frame sequence (keyframe, loop, motion blur) by hand on live rulers and simulators.</p>
+  <div class="lc-foot"><span>Animation theory</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="th" data-id="M03" data-q="2d animatsiya texnologiyalari va ularning raqamli media mahsulotlaridagi oʻrni animatsiya nazariyasi" href="1_Maruza_darslari/03_2D_animatsiya_texnologiyalari_va_ularning_raqamli_media_mahs.html">
+  <div class="lc-top"><span class="lc-badge">Th</span><span class="lc-no">03</span></div>
+  <h3>2D animation technologies and their role in digital media products</h3>
+  <p>From a logo in an advert to a button in a mobile app, most animation in digital media is two-dimensional. In this lesson you will explore 2D technologies (frame-by-frame, tweening, cut-out, motion graphics, rotoscoping), the difference between raster and vector, After Effects shape, text and mask tools, and formats and platforms, all in live demos.</p>
+  <div class="lc-foot"><span>Animation theory</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="M04" data-q="3d animatsiya asoslari: obyekt, sahna, kamera va yorugʻlik bilan ishlash 3d sahna" href="1_Maruza_darslari/04_3D_animatsiya_asoslari_obyekt_sahna_kamera_va_yoruglik_bilan.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">04</span></div>
+  <h3>3D animation basics: working with objects, scenes, cameras and lights</h3>
+  <p>A 3D animator does not draw: they build a virtual world, light it and “film” it with a camera. In this lesson you will try out coordinates, transformations, camera optics and lighting by hand in live 3D demos.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="M05" data-q="obyektlarni modellashtirish va animatsiyaga tayyorlash texnologiyalari 3d sahna" href="1_Maruza_darslari/05_Obyektlarni_modellashtirish_va_animatsiyaga_tayyorlash_texno.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">05</span></div>
+  <h3>Modelling objects and preparing them for animation</h3>
+  <p>A beautiful model is not yet an animation-ready model. In this lesson you will select vertices, edges and faces by hand, see how subdivision smooths a mesh and how bad topology “eats” an elbow, and learn to hand a model over to an animator with a proper pivot, naming and format.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="M06" data-q="material, tekstura va yorugʻlikning animatsion sahnadagi ahamiyati 3d sahna" href="1_Maruza_darslari/06_Material_tekstura_va_yoruglikning_animatsion_sahnadagi_ahami.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">06</span></div>
+  <h3>The role of materials, textures and lighting in an animated scene</h3>
+  <p>Two spheres of the same shape, one gold and one rubber, look completely different on screen. In this lesson you will see in live demos how a surface reflects light, and how texture maps, PBR, Fresnel, colour temperature and shadows “bring a scene to life”.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="M07" data-q="character animation: personaj yaratish va harakatlantirish asoslari personaj va rigging" href="1_Maruza_darslari/07_Character_animation_personaj_yaratish_va_harakatlantirish_as.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">07</span></div>
+  <h3>Character animation: basics of creating and moving a character</h3>
+  <p>A character animator is “an actor who plays with a pencil”. In this lesson you will try out character design, pose and silhouette, centre of gravity, the walk cycle, facial expressions and lip sync in live demos, and get to know the After Effects tools.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="M08" data-q="rigging va skeletal animation: skelet tizimi, bogʻlamlar va deformatsiya personaj va rigging" href="1_Maruza_darslari/08_Rigging_va_skeletal_animation_skelet_tizimi_boglamlar_va_def.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">08</span></div>
+  <h3>Rigging and skeletal animation: skeleton system, joints and deformation</h3>
+  <p>Before you can animate a character, you must make it controllable. In this lesson you will learn how a digital “puppet”, a rig, is built: the hierarchy of joints and bones, skinning and weight painting, the “candy wrapper” problem, constraints, controllers, and After Effects parenting, expressions, Create Nulls From Paths and Duik Bassel, all in live demos.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="fx" data-id="M09" data-q="fizikaga asoslangan animatsiya: ogʻirlik, inertsiya, toʻqnashuv va dinamik harakatlar fizika va vfx" href="1_Maruza_darslari/09_Fizikaga_asoslangan_animatsiya_ogirlik_inertsiya_toqnashuv_v.html">
+  <div class="lc-top"><span class="lc-badge">Fx</span><span class="lc-no">09</span></div>
+  <h3>Physics-based animation: weight, inertia, collision and dynamic motion</h3>
+  <p>Why does a ball bounce lower each time, why does a heavy crate start moving slowly, and when does a wheel look like it is “slipping”? In this lesson you will test Newton’s laws in live simulations and learn to turn them into After Effects expressions.</p>
+  <div class="lc-foot"><span>Physics and VFX</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="fx" data-id="M10" data-q="particle systems: tutun, olov, yomgʻir, chang va portlash effektlarini yaratish fizika va vfx" href="1_Maruza_darslari/10_Particle_systems_tutun_olov_yomgir_chang_va_portlash_effektl.html">
+  <div class="lc-top"><span class="lc-badge">Fx</span><span class="lc-no">10</span></div>
+  <h3>Particle systems: creating smoke, fire, rain, dust and explosion effects</h3>
+  <p>Smoke, fire, rain, snow and explosions have no definite shape: they consist of thousands of tiny particles. In this lesson you will tune the inner workings of a particle system (emitter → life cycle → forces → render) by hand in live labs and get to know the particle tools in After Effects.</p>
+  <div class="lc-foot"><span>Physics and VFX</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="fx" data-id="M11" data-q="suyuqlik, mato va yumshoq jismlar animatsiyasi asoslari fizika va vfx" href="1_Maruza_darslari/11_Suyuqlik_mato_va_yumshoq_jismlar_animatsiyasi_asoslari.html">
+  <div class="lc-top"><span class="lc-badge">Fx</span><span class="lc-no">11</span></div>
+  <h3>Basics of animating fluids, cloth and soft bodies</h3>
+  <p>A river flows, a flag flutters, jelly wobbles, hair sways with every step. In this lesson the physical models of deformable media (Navier–Stokes, SPH, FLIP, mass-spring, Verlet, shape matching) are explored in live simulations, and you will see how to imitate them in After Effects.</p>
+  <div class="lc-foot"><span>Physics and VFX</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="M12" data-q="kamera animatsiyasi, sahna kompozitsiyasi va vizual tasvirlash texnologiyalari 3d sahna" href="1_Maruza_darslari/12_Kamera_animatsiyasi_sahna_kompozitsiyasi_va_vizual_tasvirlas.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">12</span></div>
+  <h3>Camera animation, scene composition and visual storytelling technologies</h3>
+  <p>The camera is the viewer’s eye: where it stands, where it looks and how it moves shapes the feeling of the story. In this lecture you will try out the language of cinematography by hand in live 3D demos (shot sizes and angles, camera moves, composition, parallax and editing rules) and get to know the After Effects camera, rigs and the 3D Camera Tracker.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="M13" data-q="rendering jarayoni: animatsion sahnani yakuniy tasvirga aylantirish bosqichlari 3d sahna" href="1_Maruza_darslari/13_Rendering_jarayoni_animatsion_sahnani_yakuniy_tasvirga_aylan.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">13</span></div>
+  <h3>The rendering process: stages of turning an animated scene into the final image</h3>
+  <p>The scene is ready, and now it must be turned into pixels. Through live demos you will learn how rasterization, ray tracing and path tracing work, sampling and noise, anti-aliasing, motion blur, render passes, colour depth, the alpha channel, codecs, and correct export with the Render Queue and Media Encoder in After Effects.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="rt" data-id="M14" data-q="interaktiv animatsiya va real vaqt rejimida ishlovchi animatsion tizimlar interaktiv va real vaqt" href="1_Maruza_darslari/14_Interaktiv_animatsiya_va_real_vaqt_rejimida_ishlovchi_animat.html">
+  <div class="lc-top"><span class="lc-badge">Rt</span><span class="lc-no">14</span></div>
+  <h3>Interactive animation and animation systems that work in real time</h3>
+  <p>Film animation is rendered once, while animation in a game, an app or a web page is calculated every frame, in response to the user, within milliseconds. In this lesson you will learn the game loop, the frame budget, the state machine, the blend tree, web animation and the path from After Effects to Lottie through live demos.</p>
+  <div class="lc-foot"><span>Interactive and real-time</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="rt" data-id="M15" data-q="kompyuter animatsiyasining multimedia, oʻyin texnologiyalari, vr/ar va ta’limdagi qoʻllanilishi interaktiv va real vaqt" href="1_Maruza_darslari/15_Kompyuter_animatsiyasining_multimedia_oyin_texnologiyalari_V.html">
+  <div class="lc-top"><span class="lc-badge">Rt</span><span class="lc-no">15</span></div>
+  <h3>Applications of computer animation in multimedia, game technologies, VR/AR and education</h3>
+  <p>Animation today goes far beyond the cinema: smartphones, learning platforms, museums, medical simulators, VR headsets and car dashboards. In the final lecture, through live demos, we look at the fields, their technical requirements (360°, 90 fps, equirectangular projection), Mayer’s principles of educational animation and your professional paths.</p>
+  <div class="lc-foot"><span>Interactive and real-time</span><span class="lc-prog"><i></i></span></div>
+</a></div>
+<div class="group-h"><h2>Lab works</h2><span>21 works · 2_Laboratoriya_ishlari</span></div>
+<div class="lgrid"><a class="lcard" data-prog="ae" data-id="L01" data-q="kompyuter animatsiyasi dasturiy muhitlari bilan tanishish va ishchi interfeysni sozlash adobe after effects" href="2_Laboratoriya_ishlari/01_Kompyuter_animatsiyasi_dasturiy_muhitlari_bilan_tanishish_va.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">01</span></div>
+  <h3>Getting to know computer animation software environments and setting up the working interface</h3>
+  <p>An animator’s first job is to organize the workshop. In this lab you will safely set up After Effects CC 2018, create your own “Animation” workspace and organize a project in a professional folder structure.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L02" data-q="animatsion loyiha yaratish: sahna, obyekt, kamera va yorugʻlik elementlarini joylashtirish 3d sahna" href="2_Laboratoriya_ishlari/02_Animatsion_loyiha_yaratish_sahna_obyekt_kamera_va_yoruglik_e.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">02</span></div>
+  <h3>Creating an animation project: placing scene, object, camera and light elements</h3>
+  <p>Starting from an empty composition, you will build a scene with a floor, walls, a cube assembled from flat solids and 3D text, then add a camera and a light that casts shadows. You can try each step in advance in a live 3D mockup in the browser.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L03" data-q="oddiy geometrik obyektlar asosida harakat animatsiyasini yaratish adobe after effects" href="2_Laboratoriya_ishlari/03_Oddiy_geometrik_obyektlar_asosida_harakat_animatsiyasini_yar.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">03</span></div>
+  <h3>Creating motion animation from simple geometric objects</h3>
+  <p>Circle, square and triangle are the “alphabet” of animation. In this lab you will draw shape layers, move them with Position, Rotation, Scale and Opacity, and turn a straight path into a smooth arc.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L04" data-q="kadrlar ketma-ketligi va vaqt chizigʻi asosida sodda animatsion harakat hosil qilish adobe after effects" href="2_Laboratoriya_ishlari/04_Kadrlar_ketma_ketligi_va_vaqt_chizigi_asosida_sodda_animatsi.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">04</span></div>
+  <h3>Creating simple animated motion from a frame sequence and a timeline</h3>
+  <p>Animation is frames placed in time. In this lab you will learn to “feel” the Timeline: count frames, work with the Work Area, make a bouncing ball from 8 images, and assemble a simple scene by trimming and placing layers in time.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L05" data-q="keyframe animatsiya yordamida obyekt harakatini boshqarish adobe after effects" href="2_Laboratoriya_ishlari/05_Keyframe_animatsiya_yordamida_obyekt_harakatini_boshqarish.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">05</span></div>
+  <h3>Controlling object motion with keyframe animation</h3>
+  <p>Keyframes are an animator’s most powerful tool. In this lab you will learn to select, stretch, copy and reverse keyframes, build a car with a Parent hierarchy, and create the flight of a “living” fly with Motion Sketch, Wiggler and Smoother.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L06" data-q="interpolatsiya va easing usullari orqali harakat silliqligini ta’minlash adobe after effects" href="2_Laboratoriya_ishlari/06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">06</span></div>
+  <h3>Making motion smooth with interpolation and easing methods</h3>
+  <p>You control what happens between two keyframes. With Linear, Bezier, Hold, Easy Ease and the Graph Editor, you will learn to turn “robotic” motion into lively, weighty and “premium” motion.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L07" data-q="2d obyektlar asosida qisqa animatsion sahna yaratish adobe after effects" href="2_Laboratoriya_ishlari/07_2D_obyektlar_asosida_qisqa_animatsion_sahna_yaratish.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">07</span></div>
+  <h3>Creating a short animated scene from 2D objects</h3>
+  <p>From a paper sketch to a finished MP4: you will draw a storyboard, turn an Illustrator logo into shape layers, and create an 8–10 second logo clip with Trim Paths, Text Animator and masks.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L08" data-q="3d obyektlarni modellashtirish va ularni animatsiyaga tayyorlash 3d sahna" href="2_Laboratoriya_ishlari/08_3D_obyektlarni_modellashtirish_va_ularni_animatsiyaga_tayyor.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">08</span></div>
+  <h3>Modelling 3D objects and preparing them for animation</h3>
+  <p>Three ways to create volumetric objects inside After Effects CC 2018: extrusion with the Cinema 4D renderer, an unfolding box made of flat layers and controlled by a Null, and Cinema 4D Lite + Cineware. You will first try every parameter in live 3D demos in the browser.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L09" data-q="obyektlarga material va tekstura berish hamda ularni animatsion sahnada qoʻllash 3d sahna" href="2_Laboratoriya_ishlari/09_Obyektlarga_material_va_tekstura_berish_hamda_ularni_animats.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">09</span></div>
+  <h3>Applying materials and textures to objects and using them in an animated scene</h3>
+  <p>From a single orange square you will make paper, plastic, metal and rubber; you will “grow” cloud, marble and cell textures with Fractal Noise and Cell Pattern and animate them on a lit, rotating 3D tile.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L10" data-q="yorugʻlik manbalari bilan ishlash va sahna yoritilishini sozlash 3d sahna" href="2_Laboratoriya_ishlari/10_Yoruglik_manbalari_bilan_ishlash_va_sahna_yoritilishini_sozl.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">10</span></div>
+  <h3>Working with light sources and setting up scene lighting</h3>
+  <p>Light is the scene’s “second director”: it creates form, depth and mood. In this lab you will try the four types of After Effects lights in live ray-tracing demos, build three-point lighting and create a night scene with a flickering lamp and a passing headlight.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L11" data-q="kamera joylashuvi, rakurs va fokus masofasini amaliy sozlash 3d sahna" href="2_Laboratoriya_ishlari/11_Kamera_joylashuvi_rakurs_va_fokus_masofasini_amaliy_sozlash.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">11</span></div>
+  <h3>Practical setup of camera position, angle and focal length</h3>
+  <p>The same scene tells a completely different story through a 15 mm and a 200 mm lens. In this lab you will calculate and test the optical parameters of the After Effects camera, assemble a clip of six shot sizes and angles, and shift focus from one object to another (rack focus), trying each step in advance in live 3D demos in the browser.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L12" data-q="kamera animatsiyasi: pan, tilt, zoom, dolly va tracking harakatlarini yaratish 3d sahna" href="2_Laboratoriya_ishlari/12_Kamera_animatsiyasi_pan_tilt_zoom_dolly_va_tracking_harakatl.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">12</span></div>
+  <h3>Camera animation: creating pan, tilt, zoom, dolly and tracking moves</h3>
+  <p>Bring the virtual camera to life: you will build a professional camera rig from Null objects, animate pan, tilt, zoom, dolly and truck moves with keyframes, and then create orbit, Vertigo (dolly zoom) and handheld camera effects.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="3d" data-id="L13" data-q="sahna kompozitsiyasi asosida vizual markaz va obyektlar muvozanatini shakllantirish 3d sahna" href="2_Laboratoriya_ishlari/13_Sahna_kompozitsiyasi_asosida_vizual_markaz_va_obyektlar_muvo.html">
+  <div class="lc-top"><span class="lc-badge">3D</span><span class="lc-no">13</span></div>
+  <h3>Forming the visual centre and balance of objects through scene composition</h3>
+  <p>Build the frame “for the eye”: you will apply the rule of thirds with After Effects grids and safe zones, set off the visual centre with contrast, light, size and motion, and test symmetric and asymmetric balance and parallax depth in practice.</p>
+  <div class="lc-foot"><span>3D scene</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="L14" data-q="personaj modelini animatsiyaga tayyorlash: obyekt qismlarini tartiblash va bogʻlash personaj va rigging" href="2_Laboratoriya_ishlari/14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">14</span></div>
+  <h3>Preparing a character model for animation: arranging and linking object parts</h3>
+  <p>Good animation starts with a well-prepared character. In this lab you will split a cut-out character into layers, standardize the names, place each part’s anchor point on its joint and build a full Parent hierarchy starting from the “Personaj_Boshqaruv” null.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="L15" data-q="rigging asoslari: skelet tizimi va bogʻlamlar bilan ishlash personaj va rigging" href="2_Laboratoriya_ishlari/15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">15</span></div>
+  <h3>Rigging basics: working with a skeleton system and joints</h3>
+  <p>We attach “bones” and “strings” to the character: an Expression Controls panel, a flexible tail with Create Nulls From Paths and Puppet pins, and an automatic skeleton with Duik Bassel. You will try out each concept in the browser by dragging and turning.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="L16" data-q="skeletal animation yordamida personaj harakatini yaratish personaj va rigging" href="2_Laboratoriya_ishlari/16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">16</span></div>
+  <h3>Creating character motion with skeletal animation</h3>
+  <p>We breathe “life” into the rigged character: a jump using the pose to pose method, a 24-frame walk cycle (Contact – Down – Passing – Up), an endless repeat with loopOut, and a walk on stage where the feet do not slide. You will review every pose frame by frame, with onion skin.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="L17" data-q="forward kinematics va inverse kinematics asosida harakatni boshqarish personaj va rigging" href="2_Laboratoriya_ishlari/17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">17</span></div>
+  <h3>Controlling motion with forward kinematics and inverse kinematics</h3>
+  <p>Controlling an arm with angles (FK) or with a hand target (IK) are the two main languages of character animation. You will write a two-joint IK expression from the law of cosines, drag the target to see how the elbow “thinks”, control a multi-joint chain with FABRIK, and compare leg IK with FK.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ch" data-id="L18" data-q="motion capture ma’lumotlari asosida personaj animatsiyasini hosil qilish personaj va rigging" href="2_Laboratoriya_ishlari/18_Motion_capture_malumotlari_asosida_personaj_animatsiyasini_h.html">
+  <div class="lc-top"><span class="lc-badge">Ch</span><span class="lc-no">18</span></div>
+  <h3>Creating character animation from motion capture data</h3>
+  <p>A phone camera, three coloured stickers and the After Effects Tracker: with these you will “record” your own hand’s motion, transfer it to a character, clean up the noise and animate facial expressions in Character Animator.</p>
+  <div class="lc-foot"><span>Character and rigging</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="fx" data-id="L19" data-q="fizikaga asoslangan animatsiya: toʻqnashuv, ogʻirlik va dinamik harakatlarni modellashtirish fizika va vfx" href="2_Laboratoriya_ishlari/19_Fizikaga_asoslangan_animatsiya_toqnashuv_ogirlik_va_dinamik_.html">
+  <div class="lc-top"><span class="lc-badge">Fx</span><span class="lc-no">19</span></div>
+  <h3>Physics-based animation: modelling collision, weight and dynamic motion</h3>
+  <p>A calculator, the Graph Editor and a few expressions: with these you will bounce a ball by the laws of physics, swing a pendulum, roll a wheel without slipping and topple a chain of dominoes.</p>
+  <div class="lc-foot"><span>Physics and VFX</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="fx" data-id="L20" data-q="particle systems yordamida tutun, yomgʻir, olov yoki chang effektlarini yaratish fizika va vfx" href="2_Laboratoriya_ishlari/20_Particle_systems_yordamida_tutun_yomgir_olov_yoki_chang_effe.html">
+  <div class="lc-top"><span class="lc-badge">Fx</span><span class="lc-no">20</span></div>
+  <h3>Creating smoke, rain, fire or dust effects with particle systems</h3>
+  <p>From a black Solid to a fountain of sparks, a rainy city, smoke, a campfire and dust in a beam of light: you will create natural phenomena with the built-in After Effects particle effects, trying each parameter first in the browser simulator and then repeating it in the program.</p>
+  <div class="lc-foot"><span>Physics and VFX</span><span class="lc-prog"><i></i></span></div>
+</a><a class="lcard" data-prog="ae" data-id="L21" data-q="yakuniy laboratoriya loyihasi: qisqa animatsion sahnani yaratish, rendering qilish va taqdim etish adobe after effects" href="2_Laboratoriya_ishlari/21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html">
+  <div class="lc-top"><span class="lc-badge">Ae</span><span class="lc-no">21</span></div>
+  <h3>Final lab project: creating, rendering and presenting a short animated scene</h3>
+  <p>You will combine everything you learned in the course into one 20–40 second clip: from the idea and logline to the storyboard and animatic, from the Master composition and precomp structure to the render, Collect Files and a 5-minute defence.</p>
+  <div class="lc-foot"><span>Adobe After Effects</span><span class="lc-prog"><i></i></span></div>
+</a></div>
+<div class="howto">
+<div class="feature"><div class="ic">1</div><h4>Read</h4><p>Read the sections in order. The table of contents on the left marks the sections you have read.</p></div>
+<div class="feature"><div class="ic">2</div><h4>Try it</h4><p>Reinforce concepts with interactive demos, interface maps and flip cards.</p></div>
+<div class="feature"><div class="ic">3</div><h4>Do it</h4><p>In the lab works, do the steps in the program and press the “Done” button.</p></div>
+<div class="feature"><div class="ic">4</div><h4>Check</h4><p>Assess yourself with tests, matching exercises and trainers. Your result is saved in the browser.</p></div>
+</div>
+<footer class="foot">Hakimov B.M. “Computer Animation”. Textbook. – Andijan: ADU, 2026 · Course syllabus KMA1506 (M.K. Djuraboyev, B.M. Xakimov)</footer>
+</div>
+<script>
+(function(){var r=document.documentElement;document.getElementById('themeBtn').onclick=function(){var t=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',t);try{localStorage.setItem('ka26:theme',t)}catch(e){}};
+var cards=[].slice.call(document.querySelectorAll('.lcard')),q=document.getElementById('q'),p='';
+function f(){var s=q.value.trim().toLowerCase();cards.forEach(function(c){c.classList.toggle('hide',!((!p||c.dataset.prog===p)&&(!s||c.dataset.q.indexOf(s)>-1)))})}
+q.addEventListener('input',f);[].slice.call(document.querySelectorAll('#flt button')).forEach(function(b){b.onclick=function(){[].slice.call(document.querySelectorAll('#flt button')).forEach(function(x){x.classList.remove('on')});b.classList.add('on');p=b.dataset.p;f()}});
+cards.forEach(function(c){try{var s=JSON.parse(localStorage.getItem('ka26:'+c.dataset.id+':seen')||'{}'),t=JSON.parse(localStorage.getItem('ka26:'+c.dataset.id+':secTotal')||'0');var n=Object.keys(s).length;if(t)c.querySelector('.lc-prog i').style.width=Math.min(100,n/t*100)+'%'}catch(e){}});})();
+</script></body></html>

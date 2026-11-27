@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab work 16. Creating character motion with skeletal animation — Computer Animation</title>
+<meta name="description" content="We bring a rigged character to life: a jump using the pose to pose method, a 24-frame walk cycle (Contact – Down – Passing – Up), an endless loop with loopOut and a walk in a scene where the feet do not slide. You will review every pose frame by frame with onion skin.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ch">
+<script type="application/json" id="lesson-meta">{"id": "L16", "kind": "lab", "num": 16, "prog": "ch", "title": "Creating character motion with skeletal animation", "lead": "We bring a rigged character to life: a jump using the pose to pose method, a 24-frame walk cycle (Contact – Down – Passing – Up), an endless loop with loopOut and a walk in a scene where the feet do not slide. You will review every pose frame by frame with onion skin.", "duration": "2 academic hours (80 minutes)", "goals": ["you can apply the pose to pose workflow (key pose → breakdown → inbetween → timing/easing)", "you can use Hold and Easy Ease keyframes step by step", "you know the four main poses of the walk cycle (Contact, Down, Passing, Up) and their frames, and can build them", "you can create a seamless repeat with loopOut(\"cycle\") and other loop modes", "you can match step length and travel speed and remove foot sliding", "you can create secondary motion (head, hair, bag) and character variants such as a “tired walk”"], "plan": ["Character poses: key poses and breakdowns", "Creating a walk cycle", "Applying the walk cycle in a scene and secondary motion"], "equipment": "A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); the rigged character from Lab 15; working folder: “Lab16_Familiya”.", "file": "16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ch</span><span>Computer Animation</span></a>
+  <span class="crumb">/ Lab work / Lab work 16</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme color" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Progress: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lab work · Character and rigging</span>
+  <h1>Creating character motion with skeletal animation</h1>
+  <p class="lead">We bring a rigged character to life: a jump using the pose to pose method, a 24-frame walk cycle (Contact – Down – Passing – Up), an endless loop with loopOut and a walk in a scene where the feet do not slide. You will review every pose frame by frame with onion skin.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Lab work 16</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">🛠 <b>Character and rigging</b></span>
+    <span class="chip">🎓 60610300 – Computer Engineering</span>
+  </div>
+  <div class="num">16</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goal and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>you can apply the pose to pose workflow (key pose → breakdown → inbetween → timing/easing)</li><li>you can use Hold and Easy Ease keyframes step by step</li><li>you know the four main poses of the walk cycle (Contact, Down, Passing, Up) and their frames, and can build them</li><li>you can create a seamless repeat with loopOut("cycle") and other loop modes</li><li>you can match step length and travel speed and remove foot sliding</li><li>you can create secondary motion (head, hair, bag) and character variants such as a “tired walk”</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Character poses: key poses and breakdowns</li><li>Creating a walk cycle</li><li>Applying the walk cycle in a scene and secondary motion</li></ol></div></div><div class="callout note"><span class="ct">Equipment and software needed</span><p>A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); the rigged character from Lab 15; working folder: “Lab16_Familiya”.</p></div></section>
+<style>
+  .l16-cv{display:block;width:100%;touch-action:none}
+  .l16-read{font:600 .82rem var(--f-mono,monospace);color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.55;overflow-wrap:anywhere}
+  .l16-read b{color:var(--accent)}
+  .l16-chk{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2);cursor:pointer}
+  .l16-chk input{accent-color:var(--accent);width:18px;height:18px}
+  #l16-jump .stage,#l16-walk .stage,#l16-scene .stage,#l16-loop .stage{place-items:stretch}
+  .l16-pre{position:relative;margin:16px 0;border-radius:14px;border:1px solid var(--line);background:#0E111A;overflow:hidden}
+  .l16-pre pre{margin:0;padding:16px 18px;overflow-x:auto;font:500 .86rem/1.6 var(--f-mono,Consolas,monospace);color:#E6E9F2;white-space:pre}
+  .l16-pre pre code{background:none;padding:0;font:inherit;color:inherit;overflow-wrap:normal}
+  .l16-pre .cm{color:#7F8AA6}.l16-pre .st{color:#7EE0B5}.l16-pre .nu{color:#FF9D7A}.l16-pre .kw{color:#FFC145}
+  .l16-pre .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;background:#171B27;border-bottom:1px solid rgba(255,255,255,.08);font:600 .78rem var(--f-body);color:#9AA3BC}
+  .l16-pre .ph button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#E6E9F2;border-radius:8px;padding:4px 10px;cursor:pointer;font:600 .76rem var(--f-body);flex:none}
+  .l16-wf{animation:l16wf 0.96s steps(8) infinite}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Key terms</h2>
+  <p class="lead-p">The skeleton is ready — now the language of motion: poses, cycle and time. Click a card to see its definition on the back.</p>
+  <div class="w-flip" data-title="Character motion glossary (14 terms)"><script type="application/json">
+  [
+   {"t":"Skeletal animation","d":"Animating not the image or mesh directly, but its <b>skeleton</b> (bones, controllers). The image follows the skeleton."},
+   {"t":"Pose to pose","d":"Key poses first, then in-between poses, and timing last — a planned method. The opposite is <i>straight ahead</i> (drawing sequentially from the first frame)."},
+   {"t":"Key pose","d":"The most important poses that tell what the motion is about (in a jump: standing, crouching, push-off, peak, landing)."},
+   {"t":"Breakdown","d":"A pose between two key poses that defines the <b>path</b> of the motion (for example, passing along an arc, the order in which the body turns)."},
+   {"t":"Inbetween","d":"The remaining frames between key and breakdown. On a computer, interpolation calculates them."},
+   {"t":"Hold keyframe","d":"The value does not change until the next keyframe — a “jump” from pose to pose. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>. For the blocking stage."},
+   {"t":"Easy Ease","d":"Slowing down before a keyframe and slowly speeding up after it (influence 33.33%). <kbd>F9</kbd>; ease in only — <kbd>Shift</kbd>+<kbd>F9</kbd>, ease out only — <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>."},
+   {"t":"Walk cycle","d":"A segment of motion made of two steps whose end connects exactly to its beginning. Usually 24–26 frames at 25 fps."},
+   {"t":"Contact","d":"The pose where the front heel has touched the ground and both legs are spread widest. Step length shows here."},
+   {"t":"Down","d":"Weight shifts onto the front leg and the knee bends — the body is at its <b>lowest</b> point."},
+   {"t":"Passing","d":"The back leg passes next to the supporting leg; the body is at middle height."},
+   {"t":"Up","d":"The supporting foot pushes off with its toes — the body is at its <b>highest</b> point, then Contact again."},
+   {"t":"loopOut()","d":"An expression that repeats the animation after the last keyframe: <code>\"cycle\"</code>, <code>\"pingpong\"</code>, <code>\"offset\"</code>, <code>\"continue\"</code>."},
+   {"t":"Secondary motion","d":"Additional motion that results from the main motion (head sway, hair, bag) — the follow through and overlapping action principles."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Brief theory</h2>
+  <p>In Lab 15 the character got a “skeleton”. Now we give it <strong>motion</strong>. In skeletal animation we animate not the image layers but the <strong>controllers</strong> (hand and foot IK controllers, body/pelvis, head) — the image follows them. This gives more control with fewer keyframes.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Straight ahead</h4><p>Sequentially from the first frame to the last. Good for unexpected, “alive” motion (fire, water, chaotic movement), but timing and proportions can “run away”.</p></div>
+    <div class="card"><h4 style="margin-top:0">Pose to pose ✓</h4><p>Key poses first, then breakdown, then inbetween. The motion is planned precisely, and timing is easy to change. The main method in character animation — on a computer, interpolation provides the inbetweens.</p></div>
+  </div>
+  <p>In professional studios this process is divided into stages: <b>Blocking</b> (key poses only, Hold/“stepped” keyframes) → <b>Breakdown</b> (in-between poses) → <b>Spline</b> (turning interpolation on, Easy Ease) → <b>Polish</b> (cleaning up curves in the Graph Editor, secondary motion). The director reviews the work at the end of each stage — fixing a wrong pose in blocking is cheap, in polish it is expensive.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 210" role="img" aria-label="Stages of pose to pose work">
+      <g font-size="15" text-anchor="middle">
+        <g><rect x="10" y="40" width="175" height="96" rx="16" fill="#FF5470"/><text x="97" y="76" fill="#fff" font-weight="700">1. Key poses</text><text x="97" y="100" fill="#fff" font-size="13">Hold keyframe</text><text x="97" y="120" fill="#fff" font-size="13">Ctrl+Alt+H</text></g>
+        <g><rect x="210" y="40" width="175" height="96" rx="16" fill="#FF8A3D"/><text x="297" y="76" fill="#fff" font-weight="700">2. Breakdown</text><text x="297" y="100" fill="#fff" font-size="13">motion path, arcs</text><text x="297" y="120" fill="#fff" font-size="13">in-between poses</text></g>
+        <g><rect x="410" y="40" width="175" height="96" rx="16" style="fill:var(--accent)"/><text x="497" y="76" fill="#1b1b1b" font-weight="700">3. Inbetween</text><text x="497" y="100" fill="#1b1b1b" font-size="13">interpolation</text><text x="497" y="120" fill="#1b1b1b" font-size="13">Easy Ease (F9)</text></g>
+        <g><rect x="610" y="40" width="180" height="96" rx="16" fill="#34D399"/><text x="700" y="76" fill="#0b2a1e" font-weight="700">4. Timing / Polish</text><text x="700" y="100" fill="#0b2a1e" font-size="13">Graph Editor,</text><text x="700" y="120" fill="#0b2a1e" font-size="13">secondary motion</text></g>
+        <g class="svg-stroke" stroke-width="2.5" fill="none"><path d="M187 88h18m-6-6 6 6-6 6M387 88h18m-6-6 6 6-6 6M587 88h18m-6-6 6 6-6 6"/></g>
+        <text x="400" y="175" class="svg-muted" font-size="14">A review after every stage: the sooner you find a mistake, the cheaper it is to fix.</text>
+      </g>
+    </svg>
+    <figcaption><b>Diagram 16.0.</b> Pose to pose workflow: blocking → breakdown → spline → polish (additional)</figcaption>
+  </figure>
+</section>
+
+<section class="sec" data-tocuz="Kalit pozalar" data-sub="1-reja">
+  <h2>Character poses: key poses and breakdowns</h2>
+  <p>Skeletal animation is done with the <strong>pose to pose</strong> method: first the key poses of the motion are created, then the breakdown poses between them, and finally timing and easing are tuned. It is recommended to set keyframes on <strong>all controllers</strong> in the key poses – this lets you edit the poses independently of each other.</p>
+  <div class="callout note"><span class="ct">Note</span><p>At the key pose stage, make all keyframes <b>Hold</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>). Then the animation jumps from pose to pose and you judge only the poses and their timing. Once the poses are approved, switch the keyframes to <b>Easy Ease</b> (<kbd>F9</kbd>).</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">◆</div><h4>Why on all controllers?</h4><p>If at 0:10 you set a keyframe only on the body controller, the hand controller interpolates between its own nearest keyframes — and if you change the pose at 0:10, the other poses “float” too. A keyframe on every controller makes each pose independent.</p></div>
+    <div class="feature"><div class="ic">⏸</div><h4>What does Hold give you?</h4><p>Interpolation does not create “fake” motion — you see only the <i>silhouette</i> and the <i>timing</i>. If a pose is wrong, smooth in-between frames will not hide it.</p></div>
+    <div class="feature"><div class="ic">⧗</div><h4>Timecode at 25 fps</h4><p><code>0:10</code> = frame 10, <code>0:22</code> = frame 22, <code>1:06</code> = 1 s + 6 frames = frame 31, <code>1:14</code> = frame 39. In AE, hold <kbd>Ctrl</kbd> and click the time display to switch between timecode and frame-number views.</p></div>
+  </div>
+
+  <div class="widget" id="l16-jump">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Jump: 5 key poses — Hold, Linear and Easy Ease</span></div>
+    <p class="w-desc">Poses of Task 16.1 from the textbook: 0:00 standing, 0:10 crouching, 0:14 push-off, 0:22 peak, 1:06 landing (+ 1:14 recovery). Switch the interpolation type, view the “silhouette” of the key poses with onion skin, and jump to an exact frame with the frame slider.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-jump-cv" aria-label="Jump poses"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-jump-mode"><button type="button" class="on" data-m="hold">Hold</button><button type="button" data-m="lin">Linear</button><button type="button" data-m="ease">Easy Ease</button></div>
+        <div class="ctrl"><label>Frame <output id="l16-jump-fo">0</output></label><input id="l16-jump-f" type="range" min="0" max="45" value="0"></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-on"> Onion skin (silhouettes of key poses)</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-rec" checked> 1:14 recovery pose</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-jump-tr"> Draw the pelvis trajectory</label>
+        <div class="l16-read" id="l16-jump-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-jump-play">▶ Play</button><button class="btn sm" type="button" id="l16-jump-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Sakrash harakatining kalit pozalari">
+  <h2>Lab task 16.1. Key poses of the jump</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Preparation</div><p>Open the rigged character project from Lab 15 and save it with <span class="menu">File → Save As</span> as <code>Lab16_Familiya/L16_Familiya.aep</code>. Check that the character composition is <b>25 fps</b> and at least <b>2 s</b> long (<span class="menu">Composition → Composition Settings</span>, <kbd>Ctrl</kbd>+<kbd>K</kbd>). Controllers to animate: <b>C_Body</b> (pelvis), <b>C_Foot_L/R</b>, <b>C_Hand_L/R</b>, head. Stack them at the top of the Timeline and hide the other layers with <b>Shy</b> (🙈).</p></div></li>
+    <li><div class="st-card"><div class="st-title">1. Pose 1 — 0:00 standing</div><p>Move the current-time indicator to 0:00 (<kbd>Home</kbd>). Select all controllers and set keyframes with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (Position) and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Rotation). A neutral but “alive” pose: a little weight on one leg, arms relaxed.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Pose 2 — 0:10 crouch (anticipation)</div><p>Go to 0:10 (<kbd>Ctrl</kbd>+<kbd>G</kbd> → 10, or press <kbd>Page Down</kbd> 10 times). Lower C_Body (the feet stay on the ground — IK bends the knees), lean the body forward and pull the arms <b>back</b>. This is the preparation before the motion: the deeper the crouch, the stronger the jump looks.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Pose 3 — 0:14 push-off</div><p>The arms start a sharp swing from behind to forward and up, the body is <b>stretched</b>, the legs are almost straight, the toes are on the ground (heels lifted). From crouch to push-off is only <b>4 frames</b> — a fast, powerful motion.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Pose 4 — 0:22 peak of the flight</div><p>C_Body is high and shifted forward, the foot controllers are also in the air (knees bent, legs tucked), the arms are up. The body leans slightly forward. At the peak the motion <b>slows down</b> (gravity) — easing does this.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Pose 5 — 1:06 landing</div><p>The feet have touched the ground (further ahead than before), <b>the knees are bent</b> to absorb the impact, the body leans forward, the arms are forward for balance. This is the squash pose.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Hold mode</div><p>Select all keyframes in the Timeline (<kbd>Ctrl</kbd>+<kbd>A</kbd> with layers selected, press <kbd>U</kbd> to reveal them and drag a box around them) → <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> (<span class="menu">Animation → Toggle Hold Keyframe</span>). The keyframe icons change to a square-half shape. Press <kbd>Space</kbd> and watch the sequence of poses: do the silhouettes read? Is there enough time?</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Interpolation and recovery</div><p>Once the poses are approved, select all keyframes and press <kbd>F9</kbd> (Easy Ease). Add the standing pose at <b>1:14</b> (copy the keyframes from 0:00 — <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> — and match the X coordinate to the landing spot). The recovery after landing takes 8 frames — the body rises slowly.</p>
+    <p><b>Expected result:</b> a 1.6-second jump similar to the “Easy Ease” mode in the demo above; compare it using onion skin.</p></div></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Practical tip: breakdown</span><p>Between 0:14 → 0:22 the pelvis should move along an <b>arc</b> (parabola). Easy Ease sometimes gives a straight line — set a breakdown keyframe at 0:18 and bring the pelvis onto the arc. In AE the Position path (motion path) is shown as a dotted line in the Composition panel; you can also drag its Bezier handles.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Yurish sikli" data-sub="2-reja">
+  <h2>Creating a walk cycle</h2>
+  <p>At 25 fps a walk cycle is usually <strong>24–26 frames</strong> (one step ≈ 12 frames). The cycle is built on four key poses: <b>Contact</b> (frame 0), <b>Down</b> (3), <b>Passing</b> (6), <b>Up</b> (9), then it repeats with the opposite leg: Contact (12), Down (15), Passing (18), Up (21) and Contact again (24) = frame 0. The character <strong>walks in place</strong>, and forward travel is added separately later.</p>
+
+  <div class="table-wrap"><div class="cap">Table 16.1. Walk cycle: frames and main states (25 fps, 24-frame cycle)</div>
+  <table><thead><tr><th>Frame</th><th>Pose</th><th>Body (pelvis) height</th><th>Legs</th><th>Arms</th></tr></thead><tbody>
+  <tr><td>0</td><td><b>Contact</b></td><td>Middle</td><td>Right in front, left behind</td><td>Left in front, right behind</td></tr>
+  <tr><td>3</td><td><b>Down</b></td><td>Lowest</td><td>Weight shifts onto the right leg</td><td>Largest swing</td></tr>
+  <tr><td>6</td><td><b>Passing</b></td><td>Middle</td><td>The left leg passes next to the right</td><td>Beside the body</td></tr>
+  <tr><td>9</td><td><b>Up</b></td><td>Highest</td><td>The right foot pushes off with the toes</td><td>Moving the opposite way</td></tr>
+  <tr><td>12</td><td><b>Contact</b></td><td>Middle</td><td>Left in front, right behind</td><td>Right in front, left behind</td></tr>
+  <tr><td>24</td><td>Contact (= 0)</td><td>Middle</td><td>The cycle closes</td><td>The cycle closes</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Eight poses of the walk cycle" id="l16-fig1"></svg>
+    <figcaption><b>Figure 16.1.</b> Main poses of the walk cycle: Contact, Down, Passing, Up. Red dashed line — pelvis (head) height; dark — right (near) arm and leg, gray — left (far)</figcaption>
+  </figure>
+
+  <div class="widget" id="l16-walk">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Walk cycle player: frame by frame, onion skin, speed</span></div>
+    <p class="w-desc">Drag the frame slider or use the ◀ ▶ buttons to move one frame at a time. Change the cycle length (12/16/24/32) — the character walks faster or slower. Onion skin shows the previous (blue) and next (green) frames. In “Run” mode a <b>flight phase</b> appears in which both feet leave the ground. The graph below is the pelvis height curve.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-walk-cv" aria-label="Walk cycle"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-walk-type"><button type="button" class="on" data-t="walk">Walk</button><button type="button" data-t="run">Run</button></div>
+        <div class="ctrl"><label>Frame <output id="l16-walk-fo">0 · Contact</output></label><input id="l16-walk-f" type="range" min="0" max="23" value="0" step="1"></div>
+        <div class="row"><button class="btn sm" type="button" id="l16-walk-prev">◀ −1 frame</button><button class="btn sm" type="button" id="l16-walk-next">+1 frame ▶</button></div>
+        <div class="ctrl"><label>Cycle length (frames) <output id="l16-walk-no">24</output></label><select id="l16-walk-n"><option value="12">12 — very fast (6 per step)</option><option value="16">16 — fast</option><option value="24" selected>24 — normal (12 per step)</option><option value="32">32 — slow, stroll</option><option value="40">40 — very slow / tired</option></select></div>
+        <div class="ctrl"><label>Step length <output id="l16-walk-so">100</output></label><input id="l16-walk-s" type="range" min="40" max="140" value="100"></div>
+        <div class="ctrl"><label>Pelvis swing (Down/Up) <output id="l16-walk-ao">5</output></label><input id="l16-walk-a" type="range" min="0" max="14" value="5"></div>
+        <div class="ctrl"><label>Playback speed <output id="l16-walk-vo">1×</output></label><input id="l16-walk-v" type="range" min="0.1" max="2" step="0.1" value="1"></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-walk-on" checked> Onion skin (±2 frames)</label>
+        <div class="l16-read" id="l16-walk-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-walk-play">▶ Play</button><button class="btn sm" type="button" id="l16-walk-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Table 16.2 (additional). Step timing and character (based on R. Williams, “The Animator’s Survival Kit”, 24 fps)</div>
+  <table><thead><tr><th>One step</th><th>Full cycle</th><th>Impression</th></tr></thead><tbody>
+  <tr><td>4 frames</td><td>8 frames</td><td>Very fast run</td></tr>
+  <tr><td>6 frames</td><td>12 frames</td><td>Run or very fast walk</td></tr>
+  <tr><td>8 frames</td><td>16 frames</td><td>Fast walk, light jog</td></tr>
+  <tr><td><b>12 frames</b></td><td><b>24 frames</b></td><td><b>Normal, natural walk</b> (2 steps per second)</td></tr>
+  <tr><td>16 frames</td><td>32 frames</td><td>Stroll, relaxed walk</td></tr>
+  <tr><td>20–24 frames</td><td>40–48 frames</td><td>Elderly, tired, very slow walk</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="callout info"><span class="ct">Did you know?</span><p>The main difference between walking and running: <b>in walking</b> at least one foot is always on the ground (both at Contact), <b>in running</b> there is a <b>flight phase</b> in which both feet leave the ground. That is why in running the pelvis is lowest over the supporting leg and highest in the air. The research of Eadweard Muybridge (late 19th century), who first photographed human and animal motion frame by frame, is still a reference for animators today.</p></div>
+    <div class="callout tip"><span class="ct">Practical tip: “walking = stopping a fall”</span><p>Animators describe walking as “falling at every step and catching yourself with a leg”. That is why the body leans slightly <b>forward</b> and in the Down pose the weight “drops” onto the leg. Walking with a straight, upright body looks like a robot.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Joyida yurish sikli">
+  <h2>Lab task 16.2. Walk cycle in place</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. Composition</div><p>Duplicate the character composition (<kbd>Ctrl</kbd>+<kbd>D</kbd> in the Project panel) and rename it <b>Walk_Cycle</b>. <kbd>Ctrl</kbd>+<kbd>K</kbd>: Frame Rate = <b>25</b>. Set the Work Area to frames 0–24: put the current-time indicator at 0 and press <kbd>B</kbd>, put it at 24 and press <kbd>N</kbd>. With the work area <b>0–24</b> frame 24 is also visible — but the cycle consists of frames 0–23, and 24 = 0.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Key poses: Contact (0, 12, 24)</div><p>At frame 0: the right foot controller is in front, the left behind (step length — for example, 160 px), the right arm back, the left arm forward. Set keyframes on all controllers. At frame 12 — the same, but the legs and arms are <b>swapped</b>. Select the frame 0 keyframes, copy them and paste at frame 24 — frame 24 must be an <b>exact copy</b> of frame 0.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Passing (6, 18)</div><p>Frame 6: the supporting (right) foot is under the body, the left foot has lifted off the ground and is passing by it (knee bent); arms beside the body. Frame 18 is the opposite. According to the table in the textbook, keyframes on the legs and arms are set at 0, 6, 12, 18, 24.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Foot controller motion (in place)</div><p>In a walk in place the supporting foot controller moves from front to back over frames 0 → 12 <b>evenly</b> (Linear) — just like on a treadmill. The foot in the air lifts along an arc from back to front and returns. Keep the supporting foot Position X keyframes <b>Linear</b> (right-click → <span class="menu">Keyframe Interpolation → Linear</span>), otherwise Easy Ease will “stop” the foot at every step.</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Height: Down (3, 15) and Up (9, 21)</div><p>Body controller (C_Body) Position Y: at the <b>Down</b> frames (3, 15) <b>down</b>, at the <b>Up</b> frames (9, 21) <b>up</b> by 10–15 px. If you split Position into X and Y with <span class="menu">Separate Dimensions</span> (right-click), it is easy to keyframe only Y. As a result the pelvis moves along a wavy line (the red dashed line in Figure 16.1).</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Cycle — loopOut("cycle")</div><p>On every animated property (press <kbd>U</kbd> to reveal them all) hold <kbd>Alt</kbd> and click the stopwatch and type the expression: <code>loopOut("cycle")</code>. Faster: write it on one property, use <span class="menu">Edit → Copy Expression Only</span>, then select all the other properties and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. Extend the work area to 5 seconds (press <kbd>N</kbd> at 5:00) and press <kbd>Space</kbd> — the walk should repeat continuously, with no “jump” at frame 24.</p></div></li>
+  </ol>
+
+  <div class="l16-pre"><div class="ph"><span>On every animated property (Position, Rotation …)</span><button type="button" class="l16-copy">Copy</button></div><pre><code><span class="cm">// After the last keyframe, repeats the first..last range again and again.</span>
+<span class="cm">// REQUIRED: the value of the last keyframe (frame 24) must equal the first (frame 0),</span>
+<span class="cm">// otherwise a "jump" appears every 24 frames.</span>
+loopOut(<span class="st">"cycle"</span>)</code></pre></div>
+
+  <div class="widget" id="l16-loop">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">loopOut() modes: cycle, pingpong, offset, continue</span></div>
+    <p class="w-desc">The graph shows the hand Rotation keyframes over frames 0–24 (yellow diamonds) and the result of the expression after them (dashed line). Switch the mode. Turn off the “frame 24 = frame 0” checkbox to see what happens in cycle mode. The red line is the current time.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-loop-cv" aria-label="loopOut graph"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l16-loop-mode"><button type="button" class="on" data-m="cycle">cycle</button><button type="button" data-m="pingpong">pingpong</button><button type="button" data-m="offset">offset</button><button type="button" data-m="continue">continue</button></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-loop-eq" checked> Frame 24 value = frame 0 (30°)</label>
+        <div class="ctrl"><label>Interpolation</label><select id="l16-loop-int"><option value="ease">Easy Ease (F9)</option><option value="lin">Linear</option><option value="auto">Auto Bezier (smooth)</option></select></div>
+        <div class="l16-read" id="l16-loop-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-loop-play">▶ Play</button><button class="btn sm" type="button" id="l16-loop-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Table 16.3 (additional). Types of loopOut() and loopIn()</div>
+  <table><thead><tr><th>Expression</th><th>Result</th><th>In character animation</th></tr></thead><tbody>
+  <tr><td><code>loopOut("cycle")</code></td><td>The keyframe range repeats exactly</td><td>Walk in place, breathing, blinking</td></tr>
+  <tr><td><code>loopOut("pingpong")</code></td><td>Forward — back — forward…</td><td>Pendulum swing, tail wagging</td></tr>
+  <tr><td><code>loopOut("offset")</code></td><td>Each repeat adds the difference last − first</td><td>Walking across the scene (Position X keeps growing), a rolling wheel</td></tr>
+  <tr><td><code>loopOut("continue")</code></td><td>Continues at the last speed</td><td>Letting motion continue “by itself”</td></tr>
+  <tr><td><code>loopOut("cycle", 2)</code></td><td>Repeats only the range between the last 2 keyframes</td><td>A loop after an entrance motion</td></tr>
+  <tr><td><code>loopIn("cycle")</code></td><td>Repeats <i>before</i> the first keyframe</td><td>So the walk is already going at the start of the composition</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-tocuz="Sahnada yurish" data-sub="3-reja">
+  <h2>Applying the walk cycle in a scene and secondary motion</h2>
+  <p>To move a character walking in place across the scene, animate the <b>Position X of the control null</b>. For the feet not to “slide” on the ground, the travel speed must match the step length: if one step is <b>160 px</b> and <b>12 frames</b>, the character must move <b>≈13.3 px</b> each frame. For such linear motion keep the keyframes <b>Linear</b> or use an expression: <code>value + [time * 333, 0]</code> (25 fps × 13.3 px).</p>
+  <div class="card" style="text-align:center;font-size:1.05rem">
+    <p style="margin:.3em 0"><b>v</b> (px/frame) = <b>step length</b> ÷ <b>frames per step</b> = 160 ÷ 12 ≈ <b style="color:var(--accent)">13.3 px/frame</b></p>
+    <p style="margin:.3em 0"><b>v</b> (px/s) = 13.3 × 25 fps ≈ <b style="color:var(--accent)">333 px/s</b> &nbsp;→&nbsp; <code>value + [time * 333, 0]</code></p>
+  </div>
+  <div class="l16-pre"><div class="ph"><span>Control null (Walker) → Position</span><button type="button" class="l16-copy">Copy</button></div><pre><code><span class="cm">// If we put the step parameters into variables, tuning later is easy</span>
+qadam  = <span class="nu">160</span>;          <span class="cm">// length of one step, px (distance between the feet in the Contact pose)</span>
+kadrlar = <span class="nu">12</span>;          <span class="cm">// frames per step (half of the 24-frame cycle)</span>
+fps    = <span class="nu">1</span> / thisComp.frameDuration;   <span class="cm">// 25</span>
+v      = qadam / kadrlar * fps;           <span class="cm">// ≈ 333 px/s</span>
+value + [time * v, <span class="nu">0</span>]           <span class="cm">// time is in seconds; even travel along the X axis</span></code></pre></div>
+
+  <div class="widget" id="l16-scene">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Walking in a scene: slide detector, parallax, Spring</span></div>
+    <p class="w-desc">Move the travel speed slider away from the “correct value” — a <b style="color:#FF5470">red trace</b> appears under the supporting foot (the foot is sliding). If you change the step length, the correct speed changes too. Turn on the secondary motions and the “tired walk”.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l16-cv" id="l16-scene-cv" aria-label="Walking in a scene"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Travel speed (px/frame) <output id="l16-sc-vo">13.3</output></label><input id="l16-sc-v" type="range" min="0" max="30" step="0.1" value="13.3"></div>
+        <div class="ctrl"><label>Step length (px) <output id="l16-sc-so">160</output></label><input id="l16-sc-s" type="range" min="80" max="220" value="160"></div>
+        <div class="row"><button class="btn sm" type="button" id="l16-sc-fix">⇄ Match speed to step</button></div>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-head" checked> Head: delayed sway</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-bag" checked> Bag: Spring</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-tired"> “Tired walk” variant</label>
+        <label class="l16-chk"><input type="checkbox" id="l16-sc-cam" checked> Camera follows the character (parallax)</label>
+        <div class="l16-read" id="l16-sc-read">—</div>
+        <div class="row"><button class="btn sm primary" type="button" id="l16-sc-play">▶ Play</button><button class="btn sm" type="button" id="l16-sc-reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info"><span class="ct">Did you know?</span><p>Duik Bassel’s <b>Walk Cycle</b> automation creates a parametric walk cycle automatically from the arm and leg IK controllers: step length, speed, body sway and more are adjusted with sliders in the Effect Controls panel. Compare it with a cycle you made by hand.</p></div>
+
+  <h3>Secondary motions</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">◔</div><h4>Head delay</h4><p>The head repeats the pelvis motion <b>delayed</b> by 2–3 frames and “wobbles” a little. With an expression: a delayed link such as <code>value + thisComp.layer("C_Body").transform.position.valueAtTime(time - 0.1)[1] * 0.1</code> on the head Rotation (choose the coefficient).</p></div>
+    <div class="feature"><div class="ic">〰</div><h4>Spring</h4><p><span class="menu">Duik Bassel → Automation → Spring</span> adds a decaying oscillation that “lags behind” the parent’s motion to the Position/Rotation of the selected layer (bag, hair, ear). Parameters: <i>Elasticity</i>, <i>Damping</i>. The physics is a spring pendulum.</p></div>
+    <div class="feature"><div class="ic">☁</div><h4>Character</h4><p>The same skeleton — different characters: tired (body leaning forward, short and slow steps, arms hanging), cheerful (“bouncing” upward, large pelvis swing), proud (chest forward, head high), sneaky (crouched, big steps).</p></div>
+  </div>
+  <div class="l16-pre"><div class="ph"><span>Extra: simplified Spring expression (bag → Rotation)</span><button type="button" class="l16-copy">Copy</button></div><pre><code><span class="cm">// Responds to the parent layer’s (body) motion with a decaying oscillation.</span>
+<span class="cm">// We sum the parent’s velocity looking back several frames (the Duik Spring idea).</span>
+amp = <span class="nu">0.08</span>;   freq = <span class="nu">3.0</span>;   decay = <span class="nu">4.0</span>;   <span class="cm">// strength, frequency (Hz), decay</span>
+p = parent;   s = <span class="nu">0</span>;   n = <span class="nu">15</span>;
+<span class="kw">for</span> (i = <span class="nu">1</span>; i &lt;= n; i++) {
+  t = i * thisComp.frameDuration;
+  vx = p.transform.position.velocityAtTime(time - t)[<span class="nu">0</span>];   <span class="cm">// velocity t seconds ago</span>
+  s += vx * Math.sin(freq * t * <span class="nu">2</span> * Math.PI) / Math.exp(decay * t);
+}
+value - s * amp * thisComp.frameDuration</code></pre></div>
+</section>
+<script>
+(function(){
+  /* ===== Umumiy yordamchilar ===== */
+  function C(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setup(cv,VW,VH,draw){
+    var o={sc:1,ctx:cv.getContext('2d'),VW:VW,VH:VH};
+    function rs(){ var w=cv.parentNode.clientWidth||VW; o.sc=w/VW; var d=window.devicePixelRatio||1; cv.style.height=(VH*o.sc)+'px'; cv.width=Math.round(w*d); cv.height=Math.round(VH*o.sc*d); o.ctx.setTransform(d*o.sc,0,0,d*o.sc,0,0); draw(); }
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    o.resize=rs; o.pt=function(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/o.sc,(e.clientY-r.top)/o.sc]; };
+    rs(); return o;
+  }
+  function runner(el,btn,step){ // rAF faqat ko'rinayotganda va ijro yoqilganda
+    var o={playing:false,vis:true,raf:0,last:0};
+    function loop(ts){ o.raf=0; if(!o.playing||!o.vis||document.hidden){ o.last=0; return; } var dt=o.last?Math.min(0.1,(ts-o.last)/1000):0; o.last=ts; step(dt); o.raf=requestAnimationFrame(loop); }
+    o.go=function(){ if(!o.raf&&o.playing&&o.vis&&!document.hidden){ o.last=0; o.raf=requestAnimationFrame(loop);} };
+    o.set=function(v){ o.playing=v; btn.textContent=v?'❚❚ Pause':'▶ Play'; if(v) o.go(); };
+    btn.addEventListener('click',function(){ o.set(!o.playing); });
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ o.vis=es[0].isIntersecting; o.go(); }).observe(el);
+    document.addEventListener('visibilitychange',o.go);
+    return o;
+  }
+  function ik2(hx,hy,tx,ty,L1,L2,dir){ // ikki bo'g'inli IK (kosinuslar teoremasi)
+    var dx=tx-hx,dy=ty-hy,d=Math.hypot(dx,dy); d=Math.max(Math.abs(L1-L2)+.01,Math.min(L1+L2-.01,d));
+    var base=Math.atan2(dy,dx), a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+    var a1=base+dir*a, kx=hx+Math.cos(a1)*L1, ky=hy+Math.sin(a1)*L1, a2=Math.atan2(ty-ky,tx-kx);
+    return {kx:kx,ky:ky,ex:kx+Math.cos(a2)*L2,ey:ky+Math.sin(a2)*L2};
+  }
+  function line(ctx,a,b,w,c,al){ ctx.globalAlpha=al==null?1:al; ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); for(var i=2;i<arguments.length&&Array.isArray(arguments[i]);i++){} ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.globalAlpha=1; }
+  function poly(ctx,P,w,c,al){ ctx.globalAlpha=al==null?1:al; ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]); for(var i=1;i<P.length;i++) ctx.lineTo(P[i][0],P[i][1]); ctx.stroke(); ctx.globalAlpha=1; }
+
+  /* ===== Yurish/yugurish pozasi (joyida) ===== */
+  var LT=48, LS=46, UA=34, FA=32, SP=62; // son, boldir, yelka, bilak, umurtqa
+  function walkPose(p,o){ // p: 0..1 sikl fazasi; o: {S, bob, run, lean, armA}
+    p=((p%1)+1)%1; var S=o.S, run=o.run, P={};
+    var H0=Math.sqrt(Math.pow((LT+LS)*(run?0.9:0.985),2)-Math.pow(S*(run?0.3:0.5),2));
+    var q=(p*2)%1, off = run ? o.bob*Math.cos(2*Math.PI*(q-0.15)) : o.bob*Math.sin(2*Math.PI*q);
+    P.hip=[0,-H0+off];
+    function foot(ph){ ph=((ph%1)+1)%1; var st=run?0.3:0.5;
+      if(ph<st){ var u=ph/st; return {x:(run?0.3:0.5)*S-u*(run?0.6:1)*S, y:0, toe:0, stance:true}; }
+      var u=(ph-st)/(1-st), x0=-(run?0.3:0.5)*S, x1=(run?0.3:0.5)*S, sm=u*u*(3-2*u);
+      var lift = run ? (Math.sin(Math.PI*u)*S*0.42 + Math.sin(Math.PI*Math.min(1,u*2))*S*0.1) : Math.sin(Math.PI*u)*Math.max(12,S*0.14);
+      return {x:x0+(x1-x0)*sm - (run?Math.sin(Math.PI*Math.min(1,u*1.6))*S*0.25:0), y:-lift, toe:Math.sin(Math.PI*u)*(run?0.9:0.5), stance:false}; }
+    P.fR=foot(p); P.fL=foot(p+0.5);
+    var lean=(o.lean||0)*Math.PI/180;
+    P.sh=[P.hip[0]+Math.sin(lean)*SP, P.hip[1]-Math.cos(lean)*SP];
+    P.head=[P.hip[0]+Math.sin(lean)*(SP+26)+ (o.headDx||0), P.hip[1]-Math.cos(lean)*(SP+26)];
+    function leg(f){ var r=ik2(P.hip[0],P.hip[1],f.x,f.y,LT,LS,-1); // tizza oldinga
+      var fa=-0.15+f.toe; return {k:[r.kx,r.ky],a:[r.ex,r.ey],t:[r.ex+Math.cos(fa)*16,r.ey+Math.sin(fa)*16],h:[r.ex-Math.cos(fa)*5,r.ey-Math.sin(fa)*5]}; }
+    P.lR=leg(P.fR); P.lL=leg(P.fL);
+    function arm(ph,sgn){ var A=(o.armA==null?(run?40:28):o.armA)*Math.PI/180; var sw=-A*Math.cos(2*Math.PI*(ph-0.04));
+      var ua=Math.PI/2 - sw + lean*0.5, e=[P.sh[0]+Math.cos(ua)*UA, P.sh[1]+Math.sin(ua)*UA];
+      var bend=(run?1.5:0.25)+Math.max(0,-Math.sin(ua-Math.PI/2))*0.5, fa=ua-bend;
+      return {e:e,w:[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]}; }
+    P.aR=arm(p,1); P.aL=arm(p+0.5,-1);
+    return P; }
+  function drawFig(ctx,P,ox,oy,s,cNear,cFar,al,skin){
+    function T(a){ return [ox+a[0]*s, oy+a[1]*s]; }
+    var w=s;
+    // uzoq tomon (chap)
+    poly(ctx,[T(P.sh),T(P.aL.e),T(P.aL.w)],7*w,cFar,al);
+    poly(ctx,[T(P.hip),T(P.lL.k),T(P.lL.a),T(P.lL.t)],8*w,cFar,al);
+    // tana
+    poly(ctx,[T(P.hip),T(P.sh)],15*w,skin?'#2F6FD6':cNear,al);
+    ctx.globalAlpha=al==null?1:al; ctx.fillStyle=skin?'#F2C9A0':cNear; var hd=T(P.head); ctx.beginPath(); ctx.arc(hd[0],hd[1],14*w,0,7); ctx.fill(); ctx.globalAlpha=1;
+    // yaqin tomon (o'ng)
+    poly(ctx,[T(P.hip),T(P.lR.k),T(P.lR.a),T(P.lR.t)],8*w,cNear,al);
+    poly(ctx,[T(P.sh),T(P.aR.e),T(P.aR.w)],7*w,cNear,al);
+  }
+  var NAMES=['Contact','Down','Passing','Up','Contact','Down','Passing','Up'];
+  function poseName(f,N){ var k=f*8/N; if(Math.abs(k-Math.round(k))<1e-6) return NAMES[Math.round(k)%8]; return 'inbetween'; }
+
+  /* ===== 16.1-rasm (SVG) ===== */
+  (function(){
+    var svg=document.getElementById('l16-fig1'); if(!svg) return; var ns='http://www.w3.org/2000/svg', h='';
+    var o={S:100,bob:6,run:false,lean:4};
+    var heads=[];
+    for(var i=0;i<8;i++){ var P=walkPose(i/8,o), ox=55+i*98, oy=262, s=1;
+      function T(a){ return (ox+a[0]*s).toFixed(1)+','+(oy+a[1]*s).toFixed(1); }
+      function pl(arr,w,st,extra){ return '<polyline points="'+arr.map(T).join(' ')+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+st+(extra||'')+'/>'; }
+      h+=pl([P.sh,P.aL.e,P.aL.w],7,'stroke="#7C8BA8"')+pl([P.hip,P.lL.k,P.lL.a,P.lL.t],8,'stroke="#7C8BA8"');
+      h+=pl([P.hip,P.sh],15,'stroke="#2F6FD6"');
+      var hd=[ox+P.head[0],oy+P.head[1]]; heads.push(hd);
+      h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="14" fill="#F2C9A0" class="svg-stroke" stroke-width="2"/>';
+      h+=pl([P.hip,P.lR.k,P.lR.a,P.lR.t],8,'class="svg-text" style="stroke:currentColor;fill:none"')+pl([P.sh,P.aR.e,P.aR.w],7,'class="svg-text" style="stroke:currentColor;fill:none"');
+      h+='<text x="'+ox+'" y="30" text-anchor="middle" font-size="18" font-weight="700" class="svg-text">'+(i*3)+'</text>';
+      h+='<text x="'+ox+'" y="300" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent)">'+NAMES[i]+'</text>';
+    }
+    h='<line x1="10" y1="264" x2="790" y2="264" class="svg-stroke" stroke-width="2"/><text x="12" y="52" font-size="13" class="svg-muted">frame number ↑</text>'+
+      '<polyline points="'+heads.map(function(p){return p[0].toFixed(1)+','+(p[1]-20).toFixed(1);}).join(' ')+'" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="7 5"/>'+h;
+    svg.innerHTML=h;
+  })();
+
+  /* ===== Sakrash: kalit pozalar ===== */
+  (function(){
+    var cv=document.getElementById('l16-jump-cv'); if(!cv) return;
+    var K=[ {f:0, n:'Standing',      hx:0,  hy:-92, ln:2,  fx:0,  fy:0,  ar:12, kd:0},
+            {f:10,n:'Crouch (anticipation)', hx:12, hy:-58, ln:34, fx:0,  fy:0,  ar:-70, kd:0},
+            {f:14,n:'Itarilish',       hx:34, hy:-98, ln:18, fx:6,  fy:-4, ar:150, kd:0},
+            {f:22,n:'Flight — peak', hx:120,hy:-176,ln:10, fx:122,fy:-58,ar:165, kd:1},
+            {f:31,n:'Landing (knees bent)', hx:214,hy:-60, ln:30, fx:214,fy:0,  ar:55, kd:0},
+            {f:39,n:'Recovery — standing', hx:218,hy:-92, ln:2,  fx:214,fy:0,  ar:12, kd:0} ];
+    var mode='hold', F=0, fr=document.getElementById('l16-jump-f'), fo=document.getElementById('l16-jump-fo'), on=document.getElementById('l16-jump-on'), rec=document.getElementById('l16-jump-rec'), tr=document.getElementById('l16-jump-tr'), rd=document.getElementById('l16-jump-read');
+    function keys(){ return rec.checked?K:K.slice(0,5); }
+    function ease(u){ return u*u*(3-2*u); }
+    function at(f){ var k=keys(); if(f<=k[0].f) return k[0]; if(f>=k[k.length-1].f) return k[k.length-1];
+      for(var i=0;i<k.length-1;i++) if(f<k[i+1].f){ var a=k[i],b=k[i+1]; if(mode==='hold') return a; var u=(f-a.f)/(b.f-a.f); if(mode==='ease') u=ease(u);
+        var r={}; ['hx','hy','ln','fx','fy','ar'].forEach(function(p){ r[p]=a[p]+(b[p]-a[p])*u; }); r.n=null; r.kd=a.kd*(1-u)+b.kd*u;
+        // parvozda tos parabola bo'ylab (breakdown) — faqat ease rejimida
+        if(mode==='ease' && a.f===14 && b.f===22){ r.hy=a.hy+(b.hy-a.hy)*Math.sin(Math.PI/2*(f-a.f)/(b.f-a.f)); }
+        if(mode==='ease' && a.f===22 && b.f===31){ var v=(f-a.f)/(b.f-a.f); r.hy=a.hy+(b.hy-a.hy)*v*v; r.hx=a.hx+(b.hx-a.hx)*v; }
+        return r; } }
+    function body(p){ var P={}; P.hip=[p.hx,p.hy]; var l=p.ln*Math.PI/180; P.sh=[p.hx+Math.sin(l)*SP,p.hy-Math.cos(l)*SP]; P.head=[p.hx+Math.sin(l)*(SP+26),p.hy-Math.cos(l)*(SP+26)];
+      function leg(dx,dir){ var fx=p.fx+dx, fy=p.fy; var r=ik2(P.hip[0],P.hip[1],fx,fy,LT,LS,-1); var tA=p.kd>0.5?0.9:(p.fy<0?0.5:-0.1); return {k:[r.kx,r.ky],a:[r.ex,r.ey],t:[r.ex+Math.cos(tA)*16,r.ey+Math.sin(tA)*16]}; }
+      P.lR=leg(8); P.lL=leg(-8);
+      function arm(off){ var a=Math.PI/2 - (p.ar+off)*Math.PI/180 + l*0.3; var e=[P.sh[0]+Math.cos(a)*UA,P.sh[1]+Math.sin(a)*UA]; var fa=a-0.35; return {e:e,w:[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]}; }
+      P.aR=arm(0); P.aL=arm(-14); return P; }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,380); var gy=330, ox=150;
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(10,gy); ctx.lineTo(590,gy); ctx.stroke();
+      if(on.checked) keys().forEach(function(k,i){ drawFig(ctx,body(k),ox,gy,1,i%2?'#4DA3FF':'#34D399','#888',0.22,false); });
+      if(tr.checked){ ctx.strokeStyle=acc; ctx.setLineDash([3,4]); ctx.lineWidth=2; ctx.beginPath(); for(var f=0;f<=45;f++){ var p=at(f); var x=ox+p.hx,y=gy+p.hy; f?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.setLineDash([]);
+        for(var f2=0;f2<=45;f2++){ var q=at(f2); ctx.fillStyle=acc; ctx.beginPath(); ctx.arc(ox+q.hx,gy+q.hy,2.2,0,7); ctx.fill(); } }
+      var p=at(F); drawFig(ctx,body(p),ox,gy,1,tx,mu,1,true);
+      ctx.fillStyle='#FF5470'; ctx.beginPath(); ctx.arc(ox+p.hx,gy+p.hy,5,0,7); ctx.fill();
+      // timeline
+      var tx0=20, tx1=580, ty=356; ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tx0,ty); ctx.lineTo(tx1,ty); ctx.stroke();
+      keys().forEach(function(k){ var x=tx0+(tx1-tx0)*k.f/45; ctx.fillStyle=acc; ctx.save(); ctx.translate(x,ty); ctx.rotate(Math.PI/4); if(mode==='hold') ctx.fillRect(-5,-5,10,10); else { ctx.beginPath(); ctx.arc(0,0,5,0,7); ctx.fill(); } ctx.restore();
+        ctx.fillStyle=mu; ctx.font='11px Segoe UI,sans-serif'; ctx.textAlign='center'; ctx.fillText(Math.floor(k.f/25)+':'+('0'+k.f%25).slice(-2),x,ty+18); });
+      var xc=tx0+(tx1-tx0)*F/45; ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xc,ty-12); ctx.lineTo(xc,ty+6); ctx.stroke(); ctx.textAlign='left';
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText({hold:'Hold: pose → pose jump (blocking)',lin:'Linear: even, “robotic” motion',ease:'Easy Ease + breakdown: natural jump'}[mode],14,22);
+      var key=null; keys().forEach(function(k){ if(k.f===Math.round(F)) key=k; }); var cur=null; keys().forEach(function(k){ if(k.f<=F) cur=k; });
+      fo.textContent=Math.round(F)+' ('+Math.floor(F/25)+':'+('0'+Math.round(F)%25).slice(-2)+')';
+      rd.innerHTML='Frame: <b>'+Math.round(F)+'</b> '+(key?'· key pose: <b>'+key.n+'</b>':'· in-between frame')+'<br>Last key pose: '+cur.n+'<br>Pelvis height: <b>'+Math.round(-p.hy)+' px</b> · X: '+Math.round(p.hx)+' px';
+    }
+    R=setup(cv,600,380,draw); R.resize();
+    var run=runner(cv,document.getElementById('l16-jump-play'),function(dt){ var last=keys()[keys().length-1].f+6; F+=dt*25; if(F>Math.min(45,last)) F=0; fr.value=Math.round(F); draw(); });
+    fr.oninput=function(){ F=+fr.value; draw(); };
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-jump-mode button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-jump-mode button'),function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; draw(); }; });
+    on.onchange=draw; rec.onchange=draw; tr.onchange=draw;
+    document.getElementById('l16-jump-reset').onclick=function(){ run.set(false); F=0; fr.value=0; draw(); };
+  })();
+
+  /* ===== Yurish sikli pleyeri ===== */
+  (function(){
+    var cv=document.getElementById('l16-walk-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var fr=$('l16-walk-f'), N=24, F=0, type='walk', Sx=$('l16-walk-s'), Ax=$('l16-walk-a'), Vx=$('l16-walk-v'), On=$('l16-walk-on'), Nx=$('l16-walk-n'), rd=$('l16-walk-read');
+    var RN=['Contact','Down','Itarilish','Parvoz','Contact','Down','Itarilish','Parvoz'];
+    function opt(){ return {S:+Sx.value,bob:+Ax.value,run:type==='run',lean:type==='run'?12:4}; }
+    function name(f){ var k=f*8/N; if(Math.abs(k-Math.round(k))<1e-6) return (type==='run'?RN:NAMES)[Math.round(k)%8]; return 'inbetween'; }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,450); var gy=312, ox=300, s=1.45, o=opt();
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(20,gy); ctx.lineTo(580,gy); ctx.stroke();
+      for(var i=0;i<14;i++){ var x=((i*48 - (F/N)*o.S*2*s*(type==='run'?0.6:1)) % 672 + 672)%672 - 40; ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x-10,gy+10); ctx.stroke(); }
+      if(On.checked){ [-2,-1,1,2].forEach(function(d){ var P=walkPose((F+d)/N,o); drawFig(ctx,P,ox,gy,s,d<0?'#4DA3FF':'#34D399',d<0?'#4DA3FF':'#34D399',0.18+(2-Math.abs(d))*0.08,false); }); }
+      var P=walkPose(F/N,o); drawFig(ctx,P,ox,gy,s,tx,'#7C8BA8',1,true);
+      [P.fR,P.fL].forEach(function(f,i){ if(f.stance){ var a=i?P.lL.a:P.lR.a; ctx.fillStyle=acc; ctx.beginPath(); ctx.ellipse(ox+a[0]*s+6,gy+3,16,4,0,0,7); ctx.fill(); } });
+      ctx.fillStyle='#FF5470'; ctx.beginPath(); ctx.arc(ox+P.hip[0]*s,gy+P.hip[1]*s,5,0,7); ctx.fill();
+      // grafik: tos balandligi
+      var g0=346,g1=428,x0=40,x1=570; ctx.fillStyle=C('--surface-2'); ctx.fillRect(x0,g0,x1-x0,g1-g0);
+      var ys=[]; for(var f=0;f<=N;f+=0.25) ys.push(walkPose(f/N,o).hip[1]); var mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys), rg=Math.max(4,mx-mn);
+      ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ys.forEach(function(y,i){ var X=x0+(x1-x0)*(i*0.25)/N, Y=g0+8+(y-mn)/rg*(g1-g0-16); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.stroke();
+      ctx.font='11px Segoe UI,sans-serif'; ctx.textAlign='center';
+      for(var k=0;k<=8;k++){ var X=x0+(x1-x0)*k/8; ctx.strokeStyle=ln; ctx.beginPath(); ctx.moveTo(X,g0); ctx.lineTo(X,g1); ctx.stroke(); ctx.fillStyle=mu; ctx.fillText(String(k*N/8),X,g1+13); if(k<8){ ctx.fillText((type==='run'?RN:NAMES)[k],X+(x1-x0)/16,g0-4); } }
+      var Xc=x0+(x1-x0)*F/N; ctx.strokeStyle=acc; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(Xc,g0); ctx.lineTo(Xc,g1); ctx.stroke(); ctx.textAlign='left';
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI,sans-serif'; ctx.fillText('↑ high',4,g0+10); ctx.fillText('↓ low',4,g1-2);
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('Walk in place (in place) · yellow dot — supporting foot · red — pelvis',14,22);
+      var fi=Math.round(F*100)/100; $('l16-walk-fo').textContent=(Math.abs(F-Math.round(F))<1e-6?Math.round(F):F.toFixed(1))+' · '+name(Math.round(F)===F?F:-1);
+      var both=P.fR.stance&&P.fL.stance, none=!P.fR.stance&&!P.fL.stance;
+      rd.innerHTML='Cycle: <b>'+N+'</b> frames = '+(N/25).toFixed(2)+' s · one step <b>'+(N/2)+'</b> frames<br>Steps per second: <b>'+(50/N).toFixed(2)+'</b><br>Support: <b>'+(both?'ikkala oyoq':(none?'neither — FLIGHT':(P.fR.stance?'right (near) leg':'left (far) leg')))+'</b>';
+    }
+    R=setup(cv,600,450,draw); R.resize();
+    function setN(n){ N=n; fr.max=N-1; F=Math.min(F,N-1); fr.value=Math.round(F); $('l16-walk-no').textContent=N; }
+    var run=runner(cv,$('l16-walk-play'),function(dt){ F=(F+dt*25*(+Vx.value))%N; fr.value=Math.floor(F); draw(); });
+    fr.oninput=function(){ F=+fr.value; draw(); };
+    $('l16-walk-prev').onclick=function(){ run.set(false); F=(Math.round(F)-1+N)%N; fr.value=F; draw(); };
+    $('l16-walk-next').onclick=function(){ run.set(false); F=(Math.round(F)+1)%N; fr.value=F; draw(); };
+    Nx.onchange=function(){ setN(+Nx.value); draw(); };
+    Sx.oninput=function(){ $('l16-walk-so').textContent=Sx.value; draw(); };
+    Ax.oninput=function(){ $('l16-walk-ao').textContent=Ax.value; draw(); };
+    Vx.oninput=function(){ $('l16-walk-vo').textContent=(+Vx.value).toFixed(1)+'×'; };
+    On.onchange=draw;
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(x){x.classList.remove('on');}); b.classList.add('on'); type=b.dataset.t;
+      if(type==='run'){ Nx.value='16'; setN(16); Ax.value=9; Sx.value=120; } else { Nx.value='24'; setN(24); Ax.value=5; Sx.value=100; } $('l16-walk-ao').textContent=Ax.value; $('l16-walk-so').textContent=Sx.value; draw(); }; });
+    $('l16-walk-reset').onclick=function(){ run.set(false); type='walk'; Array.prototype.forEach.call(document.querySelectorAll('#l16-walk-type button'),function(x,i){x.classList.toggle('on',i===0);}); Nx.value='24'; setN(24); F=0; fr.value=0; Sx.value=100; Ax.value=5; Vx.value=1; $('l16-walk-vo').textContent='1×'; $('l16-walk-so').textContent='100'; $('l16-walk-ao').textContent='5'; On.checked=true; draw(); };
+    if(!RM){ /* avtomatik ijro yo'q — foydalanuvchi bosadi */ }
+  })();
+
+  /* ===== loopOut rejimlari ===== */
+  (function(){
+    var cv=document.getElementById('l16-loop-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var mode='cycle', T=0, eq=$('l16-loop-eq'), it=$('l16-loop-int'), rd=$('l16-loop-read');
+    function keys(){ return [[0,30],[6,0],[12,-30],[18,0],[24,eq.checked?30:12]]; }
+    function base(f){ var k=keys(); f=Math.max(0,Math.min(24,f)); var i=0; while(i<k.length-2&&f>k[i+1][0]) i++; var a=k[i],b=k[i+1],u=(f-a[0])/(b[0]-a[0]);
+      if(it.value==='lin') return a[1]+(b[1]-a[1])*u;
+      if(it.value==='ease'){ u=u*u*(3-2*u); return a[1]+(b[1]-a[1])*u; }
+      var p0=k[Math.max(0,i-1)][1],p1=a[1],p2=b[1],p3=k[Math.min(k.length-1,i+2)][1];
+      return 0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); }
+    function val(f){ var k=keys(), v0=k[0][1], v1=k[4][1]; if(f<=24) return base(f);
+      var n=Math.floor(f/24), u=f-n*24;
+      if(mode==='cycle') return base(u);
+      if(mode==='pingpong') return base(n%2?24-u:u);
+      if(mode==='offset') return base(u)+n*(v1-v0);
+      var sl=(base(24)-base(23.9))/0.1; return v1+sl*(f-24); }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,360); var x0=50,x1=430,y0=40,y1=300, F=72;
+      function X(f){return x0+(x1-x0)*f/F;} function Y(v){ return y0+(y1-y0)*(1-(v+80)/200); }
+      ctx.fillStyle=C('--surface-2'); ctx.fillRect(x0,y0,(x1-x0)/3,y1-y0);
+      ctx.strokeStyle=ln; ctx.lineWidth=1; ctx.font='11px Segoe UI,sans-serif'; ctx.fillStyle=mu; ctx.textAlign='center';
+      for(var f=0;f<=F;f+=12){ ctx.beginPath(); ctx.moveTo(X(f),y0); ctx.lineTo(X(f),y1); ctx.stroke(); ctx.fillText(String(f),X(f),y1+14); }
+      ctx.textAlign='right'; [-60,-30,0,30,60,90,120].forEach(function(v){ ctx.beginPath(); ctx.moveTo(x0,Y(v)); ctx.lineTo(x1,Y(v)); ctx.stroke(); ctx.fillText(v+'°',x0-6,Y(v)+4); }); ctx.textAlign='left';
+      ctx.strokeStyle=acc; ctx.lineWidth=3; ctx.beginPath(); for(var f2=0;f2<=24;f2+=0.25){ var y=Y(val(f2)); f2?ctx.lineTo(X(f2),y):ctx.moveTo(X(f2),y);} ctx.stroke();
+      ctx.setLineDash([6,5]); ctx.lineWidth=2.5; ctx.strokeStyle=tx; ctx.beginPath(); for(var f3=24;f3<=F;f3+=0.25){ var yy=Math.max(y0-30,Math.min(y1+30,Y(val(f3)))); f3===24?ctx.moveTo(X(f3),yy):ctx.lineTo(X(f3),yy);} ctx.stroke(); ctx.setLineDash([]);
+      // sakrash belgisi
+      var jump=Math.abs(val(24.01)-val(23.99))>2; if(jump){ for(var n=1;n<3;n++){ ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(24*n),Y(val(24*n+0.01)),9,0,7); ctx.stroke(); } }
+      keys().forEach(function(k){ ctx.fillStyle=acc; ctx.save(); ctx.translate(X(k[0]),Y(k[1])); ctx.rotate(Math.PI/4); ctx.fillRect(-5,-5,10,10); ctx.restore(); });
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI,sans-serif'; ctx.fillText('keyframes (0–24)',x0+4,y0-8); ctx.fillText('loopOut("'+mode+'") result →',X(26),y0-8);
+      var tc=T%F; ctx.strokeStyle='#FF5470'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(tc),y0); ctx.lineTo(X(tc),y1); ctx.stroke();
+      // qo'l (Rotation)
+      var v=val(tc), cx=515, cy=110; ctx.fillStyle='#2F6FD6'; ctx.fillRect(cx-22,cy-10,44,130); ctx.fillStyle='#F2C9A0'; ctx.beginPath(); ctx.arc(cx,cy-36,22,0,7); ctx.fill();
+      var a=Math.PI/2 - v*Math.PI/180; line(ctx,[cx,cy],[cx+Math.cos(a)*90,cy+Math.sin(a)*90],14,'#F2C9A0');
+      ctx.fillStyle=mu; ctx.textAlign='center'; ctx.fillText('Rotation = '+v.toFixed(1)+'°',cx,y1+14); ctx.textAlign='left';
+      var desc={cycle:'exact repeat',pingpong:'oldinga-orqaga',offset:'each repeat adds (last − first)',continue:'continues at the last speed'}[mode];
+      rd.innerHTML='Mode: <b>'+mode+'</b> — '+desc+'<br>Frame '+tc.toFixed(0)+': <b>'+v.toFixed(1)+'°</b><br>Break at frame 24: <b>'+(jump?'YES — jump!':'no ✓')+'</b>';
+    }
+    R=setup(cv,600,360,draw); R.resize();
+    var run=runner(cv,$('l16-loop-play'),function(dt){ T=(T+dt*25)%72; draw(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#l16-loop-mode button'),function(b){ b.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('#l16-loop-mode button'),function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; draw(); }; });
+    eq.onchange=draw; it.onchange=draw;
+    $('l16-loop-reset').onclick=function(){ run.set(false); T=0; eq.checked=true; it.value='ease'; draw(); };
+  })();
+
+  /* ===== Sahnadagi yurish ===== */
+  (function(){
+    var cv=document.getElementById('l16-scene-cv'); if(!cv) return;
+    var $=function(i){return document.getElementById(i);};
+    var V=$('l16-sc-v'), S=$('l16-sc-s'), hd=$('l16-sc-head'), bg=$('l16-sc-bag'), td=$('l16-sc-tired'), cam=$('l16-sc-cam'), rd=$('l16-sc-read');
+    var sc=1.6, F=0, WX=0, bag={a:0,w:0}, prevAnchor=null, prevVel=null, prints=[], curPrint=[null,null];
+    function N(){ return td.checked?36:24; }
+    function step(){ return +S.value*(td.checked?0.7:1); }
+    function opt(){ var t=td.checked; return {S:step()/sc,bob:t?2.5:5,run:false,lean:t?20:4,armA:t?10:28,headDx:hd.checked?(t?4:2.5)*Math.sin(2*Math.PI*(2*F/N()-0.18)):0}; }
+    function ideal(){ return step()/(N()/2); }
+    var R;
+    function draw(){ if(!R) return; var ctx=R.ctx, acc=C('--accent'), tx=C('--text'), mu=C('--muted'), ln=C('--line-2');
+      ctx.clearRect(0,0,600,420); var gy=388;
+      var camX = cam.checked ? WX-260 : 0, sx = WX - camX;
+      if(!cam.checked && sx>640){ WX=-60; prints=[]; curPrint=[null,null]; camX=0; sx=WX; }
+      // parallaks fon
+      ctx.fillStyle='rgba(120,140,190,.25)'; for(var i=-1;i<6;i++){ var bx=((i*220 - camX*0.2)%1320+1320)%1320-220; ctx.beginPath(); ctx.moveTo(bx,gy-40); ctx.lineTo(bx+110,gy-170); ctx.lineTo(bx+220,gy-40); ctx.fill(); }
+      ctx.fillStyle='rgba(52,211,153,.35)'; for(var j=-1;j<10;j++){ var tx2=((j*90 - camX*0.5)%990+990)%990-90; ctx.beginPath(); ctx.arc(tx2,gy-70,26,0,7); ctx.fill(); ctx.fillRect(tx2-4,gy-50,8,50); }
+      ctx.strokeStyle=ln; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(600,gy); ctx.stroke();
+      for(var k=-1;k<14;k++){ var gx=((k*50 - camX)%700+700)%700-50; ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-12,gy+14); ctx.stroke(); }
+      // izlar
+      prints.forEach(function(p){ var a=p[0]-camX, b=p[1]-camX, L=Math.abs(b-a); ctx.fillStyle=L>6?'#FF5470':acc; ctx.globalAlpha=.75; ctx.fillRect(Math.min(a,b)-4,gy+2,L+8,5); ctx.globalAlpha=1; });
+      var o=opt(), P=walkPose(F/N(),o);
+      // sumka (yelkadan osilgan)
+      var shx=sx+P.sh[0]*sc, shy=gy+P.sh[1]*sc+8;
+      drawFig(ctx,P,sx,gy,sc,tx,'#7C8BA8',1,true);
+      if(bg.checked){ var L=58, ang=bag.a; ctx.strokeStyle='#8B5E34'; ctx.lineWidth=3; var bxp=shx+Math.sin(ang)*L, byp=shy+Math.cos(ang)*L; ctx.beginPath(); ctx.moveTo(shx,shy); ctx.lineTo(bxp,byp); ctx.stroke(); ctx.fillStyle='#B7793F'; ctx.save(); ctx.translate(bxp,byp); ctx.rotate(-ang); ctx.fillRect(-16,-2,32,26); ctx.restore(); }
+      // sirpanish ko'rsatkichi
+      var slip=+V.value-ideal();
+      [[P.fR,P.lR],[P.fL,P.lL]].forEach(function(q){ if(q[0].stance && Math.abs(slip)>0.4){ var ax=sx+q[1].a[0]*sc; ctx.strokeStyle='#FF5470'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ax,gy+12); ctx.lineTo(ax-slip*5,gy+12); ctx.stroke(); } });
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI,sans-serif'; ctx.fillText('Walker null: Position X = '+Math.round(WX)+' px'+(cam.checked?' · camera is following':''),14,22);
+      $('l16-sc-vo').textContent=(+V.value).toFixed(1); $('l16-sc-so').textContent=S.value;
+      rd.innerHTML='Correct speed: '+step().toFixed(0)+' ÷ '+(N()/2)+' = <b>'+ideal().toFixed(1)+' px/frame</b> (= '+(ideal()*25).toFixed(0)+' px/s)<br>Current: <b>'+(+V.value).toFixed(1)+'</b> → sliding: <b style="color:'+(Math.abs(slip)>0.4?'#FF5470':'inherit')+'">'+(slip>0.05?'+':'')+(Math.abs(slip)<0.05?'0.0':slip.toFixed(1))+' px/frame</b> '+(Math.abs(slip)<=0.4?'✓':(slip>0?'(the supporting foot slides forward — “skating”)':'(the supporting foot slides backward — “moonwalk”)'))+'<br>Expression: <code>value + [time * '+(+V.value*25).toFixed(0)+', 0]</code>';
+    }
+    function tick(dt){ var df=dt*25, o, P0, P1;
+      F=(F+df)%N(); WX+=(+V.value)*df;
+      // izlar: tayanch oyoq dunyo koordinatasi
+      o=opt(); P1=walkPose(F/N(),o);
+      [[P1.fR,P1.lR,0],[P1.fL,P1.lL,1]].forEach(function(q){ var wx=WX+q[1].a[0]*sc; if(q[0].stance){ if(!curPrint[q[2]]){ curPrint[q[2]]=[wx,wx]; prints.push(curPrint[q[2]]); if(prints.length>14) prints.shift(); } else curPrint[q[2]][1]=wx; } else curPrint[q[2]]=null; });
+      // prujina (sumka)
+      var ax=WX+P1.sh[0]*sc, ay=P1.sh[1]*sc; var sub=4, h=df/sub;
+      if(prevAnchor){ var vx=(ax-prevAnchor[0])/Math.max(df,1e-3), vy=(ay-prevAnchor[1])/Math.max(df,1e-3); if(prevVel){ var acx=(vx-prevVel[0])/Math.max(df,1e-3), acy=(vy-prevVel[1])/Math.max(df,1e-3);
+        for(var s=0;s<sub;s++){ var g=0.6, L=58; var al=-(g+acy)/L*Math.sin(bag.a) - acx/L*Math.cos(bag.a)*6 - 0.12*bag.w; bag.w+=al*h; bag.a+=bag.w*h; } } prevVel=[vx,vy]; }
+      prevAnchor=[ax,ay]; if(!bg.checked){ bag.a=0; bag.w=0; }
+      draw(); }
+    R=setup(cv,600,420,draw); R.resize();
+    var run=runner(cv,$('l16-sc-play'),tick);
+    V.oninput=draw; S.oninput=draw; hd.onchange=draw; bg.onchange=draw; cam.onchange=function(){ prints=[]; curPrint=[null,null]; draw(); };
+    td.onchange=function(){ V.value=ideal().toFixed(1); prints=[]; curPrint=[null,null]; draw(); };
+    $('l16-sc-fix').onclick=function(){ V.value=ideal().toFixed(1); prints=[]; curPrint=[null,null]; draw(); };
+    $('l16-sc-reset').onclick=function(){ run.set(false); F=0; WX=0; V.value=13.3; S.value=160; td.checked=false; hd.checked=true; bg.checked=true; cam.checked=true; prints=[]; curPrint=[null,null]; bag={a:0,w:0}; prevAnchor=null; prevVel=null; draw(); };
+  })();
+
+  /* ===== Nusxa olish tugmalari ===== */
+  Array.prototype.forEach.call(document.querySelectorAll('.l16-copy'),function(b){ b.addEventListener('click',function(){
+    var code=b.parentNode.parentNode.querySelector('code'), txt=code?code.innerText:'';
+    function ok(){ var o=b.textContent; b.textContent='✓ Copied'; setTimeout(function(){b.textContent=o;},1400); }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(function(){}); }catch(e){}
+  }); });
+})();
+</script>
+
+<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Sahnadagi yurish va ikkilamchi harakatlar">
+  <h2>Lab task 16.3. Walking in a scene and secondary motion</h2>
+  <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">1. Background</div><p>A new composition <b>Scene_Walk</b> (1920×1080, 25 fps, 10 s). Parallax background: 3 layers — far (mountains), middle (trees), near (ground/path). The camera or the background layers move at different speeds: far — slow (for example, 20% of the near speed), middle — 50%, near — 100%. The 3D way: make the layers 3D, move them apart along Z and add a Camera (Lab 12). Drag the character composition (<b>Walk_Cycle</b>) from the Project panel into it.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Control null</div><p>A new Null — <b>Walker</b>. Parent the Walk_Cycle layer to it. Now moving Walker moves the whole character, while the cycle runs inside (<code>loopOut</code> inside the precomp). If the Walk_Cycle precomp is shorter than Scene_Walk — right-click the layer → <span class="menu">Time → Enable Time Remapping</span> and write <code>loopOut("cycle")</code> on Time Remap, or make the precomp 10 s long.</p></div></li>
+    <li><div class="st-card"><div class="st-title">2. Travel expression</div><p>Add an expression to Walker Position: <code>value + [time * 333, 0]</code>. Measure your step length: the difference between the X coordinates of the two foot controllers at frame 0 inside Walk_Cycle (Info panel, <kbd>Ctrl</kbd>+<kbd>2</kbd>). Coefficient = step ÷ 12 × 25. For example, if the step is 140 px: 140 ÷ 12 × 25 ≈ <b>292</b>. If the Walk_Cycle layer is scaled (Scale 50%), the step shrinks by the same amount — scale the coefficient accordingly.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Checking for sliding</div><p>On the frame where the supporting foot touches the ground (Contact, frame 0), place a temporary <b>Guide</b> line or a small shape under the foot. Step from frame 1 to frame 6 with <kbd>Page Down</kbd>: the foot must not move away from that mark. If it does, fix the coefficient (if the foot goes backward — decrease it, if it slides forward — increase it).</p></div></li>
+    <li><div class="st-card"><div class="st-title">3. Secondary motion: head</div><p>Inside Walk_Cycle, add a small sway to the head Rotation that is <b>delayed</b> relative to the pelvis motion: <code>value + Math.sin((time - 0.12) * Math.PI * 2 * 25/12) * 2</code> (at a one-step = 12-frame frequency, a 3-frame delay, ±2°). Or link it to the body’s Y motion with <code>valueAtTime(time - 0.1)</code>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Spring: bag or hair</div><p>Set the Anchor Point of the bag (or hair tuft) layer at its hanging point (the shoulder strap) and Parent it to the body. Select the layer and apply <span class="menu">Duik Bassel → Automation → Spring</span>. Adjust the parameters that appear in Effect Controls: increase elasticity for stronger oscillation, increase damping for faster decay. Result: at every step the bag lags slightly and swings.</p></div></li>
+    <li><div class="st-card"><div class="st-title">4. Character: “tired walk”</div><p>Duplicate Walk_Cycle in the Project panel (<kbd>Ctrl</kbd>+<kbd>D</kbd>) → <b>Walk_Tired</b>. In it: C_Body Rotation — the body leans forward 15–20°; head down; arm swing 2–3 times smaller; step length ~30% shorter; the cycle is <b>36 frames</b> instead of 24 (select the keyframes, hold <kbd>Alt</kbd> and drag the last one to stretch the time 1.5 times). Small pelvis swing — the foot lifts “dragging”.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Comparison and render</div><p>Place Walk_Tired in a second Scene composition and <b>recalculate</b> the travel coefficient (small step, many frames → much lower speed). Render both versions: <span class="menu">Composition → Add to Render Queue</span> → <code>L16_Familiya_walk.mp4</code> and <code>L16_Familiya_tired.mp4</code>. Watch them side by side and describe the difference in character in 3–4 sentences.</p></div></li>
+  </ol>
+  <div class="w-order" data-title="Walk cycle workflow"><script type="application/json">
+  ["Set the composition to 25 fps and the work area to frames 0–24","Contact poses: 0, 12 and 24 (= a copy of 0)","Passing poses: 6 and 18","Pelvis height: Down (3, 15) lower, Up (9, 21) higher","loopOut(\"cycle\") on all properties","On the control null: value + [time * k, 0] and match the coefficient","Secondary motion: head delay, Spring"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+  <h2>Shortcuts for character animation</h2>
+  <div class="w-kbd" data-title="Pose and cycle shortcuts"><script type="application/json">
+  [{"k":"Ctrl+Alt+H","d":"Toggle a keyframe to Hold / back"},
+   {"k":"F9","d":"Easy Ease"},
+   {"k":"Shift+F9","d":"Easy Ease In (slowing down on entry)"},
+   {"k":"Ctrl+Shift+F9","d":"Easy Ease Out (slow start on exit)"},
+   {"k":"Page Down","d":"One frame forward"},
+   {"k":"Page Up","d":"One frame back"},
+   {"k":"B / N","d":"Set the work area start / end"},
+   {"k":"J / K","d":"Jump to the previous / next keyframe"},
+   {"k":"U","d":"Show all animated properties"},
+   {"k":"Alt+Shift+P","d":"Set a Position keyframe"},
+   {"k":"Ctrl+G (Timeline)","d":"Jump to a specific time (Go To Time)"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Experiments</h2>
+  <p class="lead-p">The walk cycle is an animator’s “touchstone”. The 10 experiments below let you feel how each parameter affects the motion. Predict first, then check in After Effects (or in the demos above).</p>
+  <div class="w-trials" data-title="10 experiments on poses and the walk cycle"><script type="application/json">
+[
+ {
+  "t": "Compare Hold and Easy Ease",
+  "time": "3 min",
+  "task": "<ol><li>Select the 16.1 jump keyframes and press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> — Hold.</li><li><kbd>Space</kbd> to watch it, then switch to Easy Ease with <kbd>F9</kbd> and watch again.</li></ol>",
+  "observe": "With Hold, what can you judge better: the silhouette of a pose or the smoothness of the motion?",
+  "predict": {
+   "q": "What does the animation look like in Hold mode?",
+   "o": [
+    "Smooth, but slow",
+    "It jumps from pose to pose and freezes between frames",
+    "It doesn’t move at all"
+   ],
+   "a": 1
+  },
+  "result": "With Hold the character “freezes” at each key pose and instantly jumps to the next; with Easy Ease the in-between frames appear and the motion becomes smooth.",
+  "why": "Hold is a tool of the blocking stage: it reveals problems that interpolation hides (a wrong silhouette, a weak pose, not enough time). The animator first approves the “what” and “when”, then moves on to the “how”. At Pixar and Disney, blocking is usually reviewed in “stepped” (Hold) form.",
+  "more": "Keep only the 0:10 crouch pose Linear and set the rest to Easy Ease — can you notice the difference?"
+ },
+ {
+  "t": "Remove the anticipation",
+  "time": "3 min",
+  "task": "<ol><li>Delete the crouch keyframes at 0:10 (or make them equal to the 0:00 pose).</li><li>Watch the jump.</li></ol>",
+  "observe": "Is the jump believable? Can you feel where the force comes from?",
+  "predict": {
+   "q": "What impression does a jump without a crouch make?",
+   "o": [
+    "Stronger and faster",
+    "The character looks pulled by a string, weak and artificial",
+    "There is no noticeable difference"
+   ],
+   "a": 1
+  },
+  "result": "The character rises as if pulled up from above — no muscle force or weight can be felt.",
+  "why": "Anticipation is one of the 12 principles of animation: a small motion in the opposite direction before the main motion. It lets the viewer “read” the action, and it is physically correct too: to jump you first have to bend the knees to store energy.",
+  "more": "Make the crouch twice as deep — does the jump look higher?"
+ },
+ {
+  "t": "Make frame 24 differ from frame 0",
+  "time": "3 min",
+  "task": "<ol><li>In Walk_Cycle, set C_Body Position Y at frame 24 10 px lower than at frame 0.</li><li><code>loopOut(\"cycle\")</code> — watch it for 5 seconds.</li></ol>",
+  "observe": "What happens at frames 24, 48, 72…?",
+  "predict": {
+   "q": "How does cycle work if the last keyframe is not equal to the first?",
+   "o": [
+    "AE fixes it automatically",
+    "The cycle does not work and the animation stops",
+    "At every cycle boundary the body instantly “jumps” 10 px"
+   ],
+   "a": 2
+  },
+  "result": "Every 24 frames the body sharply “jumps” back into place within one frame — a shock is visible in the cycle.",
+  "why": "<code>loopOut(\"cycle\")</code> repeats the range between the first and last keyframes exactly: right after the last frame comes the first value. If they are not equal — a break. That is why the textbook says “frame 24 must be an exact copy of frame 0”. In the loopOut demo above, turn off the checkbox and see this very jump.",
+  "more": "Now try <code>loopOut(\"pingpong\")</code> — the jump disappears, but the walk goes “backwards”. Why is it unsuitable for walking?"
+ },
+ {
+  "t": "Set Easy Ease on the supporting foot",
+  "time": "3 min",
+  "task": "<ol><li>In a walk in place, select the supporting foot Position X keyframes (0 and 12) and press <kbd>F9</kbd>.</li><li>Watch it in the scene (with Walker).</li></ol>",
+  "observe": "Does the foot stay evenly on the ground?",
+  "predict": {
+   "q": "What happens if the supporting foot motion is Easy Ease?",
+   "o": [
+    "The foot “floats” back and forth on the ground",
+    "The walk is smoother and more natural",
+    "Nothing changes"
+   ],
+   "a": 0
+  },
+  "result": "Walker moves evenly, but the supporting foot slows down and speeds up — as a result the foot slides back and forth on the ground.",
+  "why": "The world coordinate of a foot on the ground must not change: <i>foot speed (in place) = −Walker speed</i>. Since Walker is Linear, the foot must be Linear too. Easy Ease is only for the foot in the air and the body.",
+  "more": "In the Graph Editor (Speed Graph), check that the supporting foot speed is a horizontal straight line."
+ },
+ {
+  "t": "Give a wrong travel coefficient",
+  "time": "3 min",
+  "task": "<ol><li>In the Walker expression, instead of 333 type first <b>200</b>, then <b>500</b>.</li><li>Watch the mark under the supporting foot (or drag the slider in the scene demo above).</li></ol>",
+  "observe": "Which way does the foot slide?",
+  "predict": {
+   "q": "If the coefficient is 200 (less than the required 333)?",
+   "o": [
+    "The supporting foot slides backward on the ground — “moonwalk”",
+    "The supporting foot slides forward — “skating”",
+    "The character walks slower, no sliding"
+   ],
+   "a": 0
+  },
+  "result": "At 200 the supporting foot slides backward on the ground (as on a treadmill, a “moonwalk”); at 500 the body drags the foot forward with it (“skating”).",
+  "why": "In a walk in place, the supporting foot moves back 13.3 px per frame inside the precomp. The scene (world) speed = Walker speed − 13.3. If the coefficient is 200, Walker moves 8 px per frame: 8 − 13.3 = −5.3 px/frame — the foot slides backward on the ground; at 500, 20 − 13.3 = +6.7 — forward. The formula for zero: <code>k = step ÷ (frames per step) × fps</code>. Computing it inside the expression (step and frames variables) reduces mistakes.",
+  "more": "Change the step length from 160 to 120 and calculate the correct coefficient (120 ÷ 12 × 25 = 250)."
+ },
+ {
+  "t": "Shorten the cycle length from 24 to 16",
+  "time": "4 min",
+  "task": "<ol><li>Select all keyframes, hold <kbd>Alt</kbd> and drag the last one from frame 24 to frame 16 (compressing the time).</li><li>Set the work area to 0–16 and watch.</li></ol>",
+  "observe": "How does the character change? What should the travel coefficient be?",
+  "predict": {
+   "q": "What impression does a 16-frame cycle give?",
+   "o": [
+    "A calm stroll",
+    "A tired walk",
+    "A hurried, fast walk"
+   ],
+   "a": 2
+  },
+  "result": "The walk speeds up and looks hurried; to avoid sliding the coefficient must be 160 ÷ 8 × 25 = 500.",
+  "why": "Step frequency = 25 ÷ (cycle/2) — 2.08 steps/s at 24 frames, 3.1 steps/s at 16. Timing is the most powerful tool of character: the same poses at different timing give a completely different mood (Table 16.2).",
+  "more": "Try 32 frames — a calm stroll. At 12 frames the poses no longer suit a run — why?"
+ },
+ {
+  "t": "Turn off the pelvis swing",
+  "time": "2 min",
+  "task": "<ol><li>Delete the Down/Up keyframes on C_Body Position Y (Y stays constant).</li><li>Watch the walk.</li></ol>",
+  "observe": "How does the character move?",
+  "predict": {
+   "q": "What does the walk look like if the pelvis height does not change?",
+   "o": [
+    "As if gliding on ice, weightless",
+    "Even more natural",
+    "The character falls"
+   ],
+   "a": 0
+  },
+  "result": "The character glides evenly as if on wheels — no weight or step impact can be felt.",
+  "why": "In a real walk the pelvis rises and falls twice per step (Down — the weight drops onto the leg, Up — the push-off). This creates the impression of weight. The swing amplitude also expresses character: large — a cheerful, “bouncy” walk; small — careful, sneaky.",
+  "more": "Increase the swing 3 times (30–40 px) — a cartoon-style “bouncy” walk."
+ },
+ {
+  "t": "Move the arms on the same side as the legs",
+  "time": "3 min",
+  "task": "<ol><li>At frame 0, when the right leg is in front, also put the <b>right</b> arm forward (the opposite of the rule in the textbook table).</li><li>Do the same at frame 12.</li></ol>",
+  "observe": "Is the walk natural?",
+  "predict": {
+   "q": "What do you see when the arm and leg come forward on the same side?",
+   "o": [
+    "Unnatural, a “camel” or robot walk",
+    "No difference at all",
+    "A faster walk"
+   ],
+   "a": 0
+  },
+  "result": "The motion looks strange, “wooden” — the body loses its balance.",
+  "why": "When a person walks, the shoulders turn <b>opposite</b> to the hips (contrapposto) — this balances the rotational moment. So if the right leg is in front, the left arm is in front. A deliberately broken rule can be used for a comic or unusual character.",
+  "more": "Delay the arm swing by 2 frames after the legs — overlapping action makes the walk even more “alive”."
+ },
+ {
+  "t": "Change the Spring parameters drastically",
+  "time": "3 min",
+  "task": "<ol><li>Set the damping of the bag’s Duik Spring to the minimum.</li><li>Then to the maximum.</li></ol>",
+  "observe": "How long does the bag swing after a step?",
+  "predict": {
+   "q": "What happens if damping is very small?",
+   "o": [
+    "The bag doesn’t move at all",
+    "The bag sticks to the body",
+    "The bag swings non-stop and chaotically, the oscillations add up"
+   ],
+   "a": 2
+  },
+  "result": "With small damping the bag swings for a long time after each step, the oscillations accumulate and become chaotic; with large damping it stops almost at once and the motion is “stiff”.",
+  "why": "Spring is a damped harmonic oscillation model: <i>x'' = −k·x − c·x'</i>. k (elasticity) sets the frequency, c (damping) the decay rate. In a walk the oscillation is “kicked” again at every step; if the decay is slow, it builds up like resonance. In the scene demo above the bag is computed with this law.",
+  "more": "Increase the elasticity so the oscillation frequency approaches the step frequency — watch the resonance."
+ },
+ {
+  "t": "Try the Duik Walk Cycle automation",
+  "time": "5 min",
+  "task": "<ol><li>On a copy of the rigged character, select all controllers.</li><li><span class=\"menu\">Duik Bassel → Automation → Walk Cycle</span>: apply it.</li><li>Change the step length and speed sliders in Effect Controls.</li></ol>",
+  "observe": "How does it differ from a hand-made cycle: working time, character, control?",
+  "predict": {
+   "q": "How does the automatic cycle compare with a hand-made one?",
+   "o": [
+    "Created quickly and parametric, but the character is “generic” — individual poses need handwork",
+    "Always better than a hand-made one",
+    "Works only with 3D characters"
+   ],
+   "a": 0
+  },
+  "result": "Duik gives a parametric walk that works in a few seconds; but for a unique character (fatigue, pride) you will still have to edit the poses by hand.",
+  "why": "Procedural animation is creating motion with formulas; it is widely used in game engines. It is fast and flexible, but “acting” is the animator’s handwork. In studios an automatic cycle is often used as a base, with a hand-made “layer” added on top.",
+  "more": "Render the automatic and hand-made cycles side by side and write down 3 differences."
+ }
+]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+  <h2>Expected result — a live sample</h2>
+  <p>The result of Task 16.2 is the continuous walk in place (left), and the result of 16.3 is the walk across the scene with no sliding (right, the dots under the feet do not move on the ground). Compare your own render with this.</p>
+  <div class="grid c2">
+    <figure class="fig" style="margin:0"><canvas class="l16-cv" id="l16-res-a" aria-label="Walk in place sample"></canvas><figcaption><b>A.</b> Walk_Cycle: 24 frames, loopOut("cycle")</figcaption></figure>
+    <figure class="fig" style="margin:0"><canvas class="l16-cv" id="l16-res-b" aria-label="Walk in a scene sample"></canvas><figcaption><b>B.</b> Scene_Walk: value + [time * k, 0], the footprints do not move</figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn sm primary" type="button" id="l16-res-play">▶ Play</button><span style="color:var(--text-2);font-size:.9rem">Both play at the same time.</span></div>
+  <script>
+  (function(){
+    var a=document.getElementById('l16-res-a'), b=document.getElementById('l16-res-b'), btn=document.getElementById('l16-res-play'); if(!a||!b) return;
+    var LT=48,LS=46,SP=62,UA=34,FA=32, F=0, X=0, playing=false, raf=0, vis=true, last=0;
+    function ik2(hx,hy,tx,ty,L1,L2){ var dx=tx-hx,dy=ty-hy,d=Math.max(2.1,Math.min(L1+L2-.01,Math.hypot(dx,dy))); var base=Math.atan2(dy,dx), al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))); var a1=base-al; var kx=hx+Math.cos(a1)*L1, ky=hy+Math.sin(a1)*L1, a2=Math.atan2(ty-ky,tx-kx); return [[kx,ky],[kx+Math.cos(a2)*L2,ky+Math.sin(a2)*L2]]; }
+    function pose(p,S){ p=((p%1)+1)%1; var H=Math.sqrt(Math.pow((LT+LS)*0.985,2)-Math.pow(S*0.5,2)); var q=(p*2)%1, hip=[0,-H+5*Math.sin(2*Math.PI*q)];
+      function foot(ph){ ph=((ph%1)+1)%1; if(ph<0.5) return [0.5*S-ph/0.5*S,0,1]; var u=(ph-0.5)/0.5, sm=u*u*(3-2*u); return [-0.5*S+S*sm,-Math.sin(Math.PI*u)*14,0]; }
+      var fR=foot(p), fL=foot(p+0.5), sh=[hip[0]+4,hip[1]-SP];
+      function arm(ph){ var sw=-0.5*Math.cos(2*Math.PI*ph), ua=Math.PI/2-sw, e=[sh[0]+Math.cos(ua)*UA,sh[1]+Math.sin(ua)*UA], fa=ua-0.3; return [sh,e,[e[0]+Math.cos(fa)*FA,e[1]+Math.sin(fa)*FA]]; }
+      var lR=ik2(hip[0],hip[1],fR[0],fR[1],LT,LS), lL=ik2(hip[0],hip[1],fL[0],fL[1],LT,LS);
+      return {hip:hip,sh:sh,head:[sh[0]+2,sh[1]-26],lR:[hip,lR[0],lR[1],[lR[1][0]+15,lR[1][1]]],lL:[hip,lL[0],lL[1],[lL[1][0]+15,lL[1][1]]],aR:arm(p),aL:arm(p+0.5),fR:fR,fL:fL}; }
+    function pl(c,P,ox,oy,w,col){ c.strokeStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.beginPath(); c.moveTo(ox+P[0][0],oy+P[0][1]); for(var i=1;i<P.length;i++) c.lineTo(ox+P[i][0],oy+P[i][1]); c.stroke(); }
+    function fig(c,P,ox,oy,tx){ pl(c,P.aL,ox,oy,7,'#7C8BA8'); pl(c,P.lL,ox,oy,8,'#7C8BA8'); pl(c,[P.hip,P.sh],ox,oy,15,'#2F6FD6'); c.fillStyle='#F2C9A0'; c.beginPath(); c.arc(ox+P.head[0],oy+P.head[1],14,0,7); c.fill(); pl(c,P.lR,ox,oy,8,tx); pl(c,P.aR,ox,oy,7,tx); }
+    function prep(cv){ var w=cv.clientWidth||300, d=window.devicePixelRatio||1, H=220; cv.style.height=H+'px'; cv.width=Math.round(w*d); cv.height=Math.round(H*d); var c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return [c,w,H]; }
+    function draw(){ var tx=getComputedStyle(document.body).getPropertyValue('--text').trim(), ln=getComputedStyle(document.body).getPropertyValue('--line-2').trim(), acc=getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      var A=prep(a), c=A[0], gy=196; c.clearRect(0,0,A[1],A[2]); c.strokeStyle=ln; c.lineWidth=2; c.beginPath(); c.moveTo(0,gy); c.lineTo(A[1],gy); c.stroke(); fig(c,pose(F/24,90),A[1]/2,gy,tx);
+      c.fillStyle=acc; c.font='bold 13px Segoe UI,sans-serif'; c.fillText('frame '+Math.floor(F)+' / 24',10,20);
+      var B=prep(b), d=B[0]; d.clearRect(0,0,B[1],B[2]); d.strokeStyle=ln; d.lineWidth=2; d.beginPath(); d.moveTo(0,gy); d.lineTo(B[1],gy); d.stroke();
+      var span=B[1]+120, wx=(X%span)-60, P=pose(F/24,90);
+      // izlar: dunyo koordinatasidagi qadam joylari
+      var step=90, base=Math.floor(X/span)*span; d.fillStyle=acc; for(var m=Math.floor(base/step)-2;m<Math.floor(base/step)+Math.ceil(span/step)+2;m++){ var sx=m*step+45-60-base; if(sx>-20&&sx<B[1]+20){ d.globalAlpha=.55; d.beginPath(); d.arc(sx+7,gy+5,3,0,7); d.fill(); d.globalAlpha=1; } }
+      fig(d,P,wx,gy,tx); }
+    function loop(ts){ raf=0; if(!playing||!vis||document.hidden){ last=0; return; } var dt=last?Math.min(.1,(ts-last)/1000):0; last=ts; F=(F+dt*25)%24; X+=dt*25*(90/12); draw(); raf=requestAnimationFrame(loop); }
+    function go(){ if(!raf&&playing&&vis&&!document.hidden){ last=0; raf=requestAnimationFrame(loop);} }
+    btn.onclick=function(){ playing=!playing; btn.textContent=playing?'❚❚ Pause':'▶ Play'; go(); };
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis=es[0].isIntersecting; go(); }).observe(a);
+    document.addEventListener('visibilitychange',go); window.addEventListener('resize',draw);
+    if(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ /* qo'lda ijro */ }
+    draw();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>Common mistakes</h2>
+  <div class="callout bad"><span class="ct">A “jump” at the cycle boundary</span><p><b>Cause:</b> frame 24 differs from frame 0, or some properties have no keyframe at frame 24. <b>Fix:</b> copy <i>all</i> keyframes from frame 0 to frame 24; make sure <code>loopOut("cycle")</code> is on every animated property.</p></div>
+  <div class="callout bad"><span class="ct">The feet slide on the ground</span><p><b>Cause:</b> the travel coefficient does not match the step length, or the supporting foot keyframes are Easy Ease. <b>Fix:</b> k = step ÷ 12 × 25; supporting foot X — Linear; take the precomp scale into account.</p></div>
+  <div class="callout bad"><span class="ct">Poses “float”</span><p><b>Cause:</b> in the key pose only some controllers have keyframes. <b>Fix:</b> set keyframes on all controllers in key poses (textbook recommendation); check with Hold.</p></div>
+  <div class="callout bad"><span class="ct">The walk looks like a “robot”</span><p><b>Cause:</b> the pelvis height does not change, the arms are in phase with the legs, everything moves at the same time. <b>Fix:</b> Down/Up 10–15 px, arms opposite to the legs, 1–3 frames of delay (overlapping) on the head and arms.</p></div>
+  <div class="callout bad"><span class="ct">loopOut does not work (expression error)</span><p><b>Cause:</b> the property has only one keyframe, or <code>loopout</code> was typed in lowercase. <b>Fix:</b> at least 2 keyframes; the expression is case-sensitive — <code>loopOut</code>.</p></div>
+  <div class="dodont">
+    <div class="do"><h4>Correct</h4><ul><li>Blocking → Hold, then Easy Ease</li><li>After every step, check frame by frame with <kbd>Page Down</kbd></li><li>Calculate the coefficient with a formula</li><li>First in place, then in the scene</li></ul></div>
+    <div class="dont"><h4>Incorrect</h4><ul><li>Animating all the frames “straight ahead” right away</li><li>Easy Ease on Walker</li><li>Mixing the walk and the travel in one precomp</li><li>Adding secondary motion before the main motion</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual task</h2>
+  <p>Create the motion for your variant with the pose to pose method: (1) key poses in Hold, (2) Easy Ease and breakdown, (3) if it is a cycle — <code>loopOut</code> and travel across the scene with no sliding, (4) at least one secondary motion.</p>
+  <div class="w-variant" data-title="Individual task variants"><script type="application/json">
+  ["Cheerful walk (large pelvis swing, 20-frame cycle) + Spring on the hair","Tired walk (36 frames, bent body) + Spring on the bag","Run cycle (16 frames, flight phase) + secondary motion of a scarf","Sneaky walk (sneak, 32 frames, crouched) + a careful head turn","Long jump: 6 key poses + recovery after landing","Climbing stairs: 2 steps, pelvis height step by step","Angry walk (short, sharp steps, fists), 20 frames","Elderly person’s walk (with a cane, 40 frames)","Robot walk (Linear, mixed with Hold) — deliberately mechanical","A child skipping — an uneven rhythm","Walking while carrying a heavy load (body leaning back, short steps)","Dance step: 4 key poses, pingpong cycle"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+  <h2>Grading criteria</h2>
+  <ul class="checklist">
+    <li data-pts="2">Jump: 5 key poses at the right times (0:00, 0:10, 0:14, 0:22, 1:06) and the 1:14 recovery; the Hold → Easy Ease stages completed</li>
+    <li data-pts="2">Walk cycle at 25 fps, 24 frames: Contact (0, 12, 24) and Passing (6, 18) poses match the table</li>
+    <li data-pts="1">Pelvis height: Down (3, 15) low, Up (9, 21) high, 10–15 px</li>
+    <li data-pts="1"><code>loopOut("cycle")</code> on all animated properties, no break over 5 s</li>
+    <li data-pts="2">Travel in the scene: coefficient calculated, no foot sliding; parallax background</li>
+    <li data-pts="1">Secondary motion: head delay and Spring (bag/hair)</li>
+    <li data-pts="1">The “tired walk” variant rendered and compared with the normal walk</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>Saving and handing in the file</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab16_Familiya/L16_Familiya.aep</code>; compositions: <b>Jump</b>, <b>Walk_Cycle</b>, <b>Walk_Tired</b>, <b>Scene_Walk</b>.</p></div>
+    <div class="feature"><div class="ic">MP4</div><h4>Video</h4><p><code>L16_Familiya_jump.mp4</code> (2 s), <code>L16_Familiya_walk.mp4</code> and <code>_tired.mp4</code> (8–10 s each), H.264, 1920×1080, 25 fps.</p></div>
+    <div class="feature"><div class="ic">GIF</div><h4>Portfolio</h4><p>Save the walk in place as an endless GIF one cycle (24 frames) long (Media Encoder → Animated GIF, Looping) — a classic portfolio piece.</p></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Control questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. In what order is work done with the pose to pose method?</summary><p>First the <b>key poses</b> of the motion are created — keyframes on all controllers; then the <b>breakdown</b> poses between them are added (motion path, arcs); finally <b>timing and easing</b> are tuned (Easy Ease, Graph Editor). In studio language: blocking → breakdown → spline → polish.</p></details>
+    <details class="qa"><summary>2. What is the advantage of using Hold keyframes at the key pose stage?</summary><p>With Hold (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>) the animation jumps from pose to pose with no interpolation in between. So the animator judges only the <b>quality of the poses</b> (silhouette, balance, expression) and their <b>timing</b>; smooth motion does not “hide” a weak pose. After the poses are approved the keyframes are switched to Easy Ease (<kbd>F9</kbd>).</p></details>
+    <details class="qa"><summary>3. Name the four main poses of the walk cycle and their frame numbers.</summary><p>In a 24-frame cycle at 25 fps: <b>Contact</b> — 0 (and 12, 24), <b>Down</b> — 3 (and 15), <b>Passing</b> — 6 (and 18), <b>Up</b> — 9 (and 21). In frames 12–21 the same poses repeat with the opposite leg; frame 24 = frame 0. At Down the pelvis is lowest, at Up the highest.</p></details>
+    <details class="qa"><summary>4. What expression is used to repeat a cycle continuously, and what condition must be met?</summary><p><code>loopOut("cycle")</code> — written on every animated property. Condition: the last keyframe (frame 24) must be an <b>exact copy</b> of the first (frame 0), otherwise a jump is visible at every cycle boundary. The property must have at least two keyframes.</p></details>
+    <details class="qa"><summary>5. What must be done so that a walking character’s feet do not slide on the ground?</summary><p>The travel speed of the control null must match the step length: v = step ÷ frames per step. For example, 160 px / 12 frames ≈ 13.3 px/frame = 333 px/s → <code>value + [time * 333, 0]</code>. The travel must be linear (Linear or an expression), and the supporting foot motion in a walk in place must be Linear too. The result is checked frame by frame: the supporting foot must not move relative to the ground.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>Self-check</h2>
+  <div class="w-quiz" data-title="Skeletal animation — 10 questions"><script type="application/json">
+  [{"q":"What is created first in the pose to pose method?","o":["Key poses","Inbetween frames","Secondary motions","Render settings"],"a":0,"e":"Key poses are the skeleton of the motion; everything else is built on them."},
+   {"q":"The shortcut to turn a keyframe into Hold?","o":["<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>","<kbd>F9</kbd>","<kbd>Ctrl</kbd>+<kbd>H</kbd>","<kbd>Alt</kbd>+<kbd>H</kbd>"],"a":0,"e":"F9 — Easy Ease; Ctrl+Alt+H — Toggle Hold Keyframe."},
+   {"q":"At 25 fps, which frame is timecode 1:06?","o":["31","16","106","66"],"a":0,"e":"1 second = 25 frames, + 6 = 31."},
+   {"q":"In a 24-frame walk cycle, at which frames are the Down poses?","o":["3 va 15","6 va 18","9 va 21","0 va 12"],"a":0,"e":"Contact 0/12, Down 3/15, Passing 6/18, Up 9/21."},
+   {"q":"Where is the pelvis in the Up pose?","o":["At the highest point","At the lowest point","Oʻrtada","On the ground"],"a":0,"e":"The supporting foot pushes off with the toes — the body is at its highest point."},
+   {"q":"In the Contact pose, if the right leg is in front, which arm is in front?","o":["Left arm","Right arm","Both","Neither"],"a":0,"e":"The arms move opposite to the legs (contrapposto)."},
+   {"q":"Step 160 px, one step 12 frames, 25 fps. What travel speed avoids sliding?","o":["≈333 px/s","160 px/s","12 px/s","4000 px/s"],"a":0,"e":"160/12 ≈ 13.3 px/frame × 25 = 333 px/s."},
+   {"q":"When walking across a scene, which loopOut type gives a “growing” repeat for Position X?","o":["offset","cycle","pingpong","continue"],"a":0,"e":"offset adds the difference last − first on every repeat."},
+   {"q":"What is the main difference between walking and running?","o":["In running there is a flight phase in which both feet leave the ground","In running the arms do not move","In walking the pelvis does not move","The difference is only in speed"],"a":0,"e":"In walking at least one foot is always on the ground."},
+   {"q":"Which Duik Bassel automation gives a bag or hair a decaying oscillation?","o":["Spring","Wheel","Walk Cycle","IK"],"a":0,"e":"Automation → Spring — for secondary motion."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12–13-mavzular">
+  <h2>Independent study</h2>
+  <p>A group task within <b>Topic 12</b> (rigging and control system) and <b>Topic 13</b> (controlling character motion with FK/IK) of the course syllabus:</p>
+  <ol class="num-list">
+    <li><b>Walk library.</b> Each student in the group creates a walk cycle of a different character type for one character (cheerful, tired, sneaky, proud, running). All use the same rig and the same step length — only timing and poses differ.</li>
+    <li><b>Analysis table.</b> For each cycle: number of frames, step length, pelvis amplitude, body lean, arm swing angle and travel coefficient.</li>
+    <li><b>Video reference.</b> Film your own walk from the side with a phone (25 fps), find the Contact/Down/Passing/Up frames and compare them side by side with your animation.</li>
+    <li><b>Presentation.</b> A 1-minute montage: all the walks one after another, with the character name under each.</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>Summary</h2>
+  <div class="takeaways">
+    <div><b>Pose to pose</b>Key poses → breakdown → inbetween → timing. Keyframes on all controllers in key poses.</div>
+    <div><b>Hold first, then Ease</b>Hold (Ctrl+Alt+H) for judging poses, Easy Ease (F9) for smooth motion.</div>
+    <div><b>Walk = 4 poses × 2</b>Contact 0, Down 3, Passing 6, Up 9 — and with the opposite leg 12–21; 24 = 0.</div>
+    <div><b>loopOut("cycle")</b>Continuous repeat; condition — the last keyframe equals the first.</div>
+    <div><b>The no-sliding formula</b>v = step ÷ frames; 160 ÷ 12 × 25 ≈ 333 px/s → value + [time * 333, 0].</div>
+    <div><b>Character lives in timing</b>The same skeleton becomes a completely different person through cycle length, pelvis swing, lean and secondary motions.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Your result in the lesson</h2>
+  <p style="color:var(--text-2);margin:0">Results are saved in this browser. Read all the sections and do the exercises.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Print / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html"><small>← Previous lesson</small><b>Lab work 15. Rigging basics: working with the skeleton system and joints</b></a><a class="next" href="17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html"><small>Next lesson →</small><b>Lab work 17. Controlling motion with forward and inverse kinematics</b></a></nav>
+<footer class="foot">Based on B. M. Hakimov's textbook "Computer Animation" and the course program (KMA1506) · Andijan State University · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Up">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Check your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b> ':'<b>Incorrect.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'A good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic once more.':'Read the topic again and take the test once more.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of'+data.length+' )</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Retake</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'False')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Again'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put them in the right order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the correct order, then click "Check".'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Great.':'<b>'+got+' / '+data.length+'</b> items are in place. Rearrange the ones marked in red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Open all'), b=el('button','btn sm','Close all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>List of all shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>In a row: <b>'+streak+'</b></span><span>Record: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Learn by clicking the dots');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Choose a dot</b><p>Click the numbered dots on the picture — the function of each element is shown here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual task','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g. 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant — number '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'corresponds, counting the list cyclically, to variant '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' points'):(n+' / '+items.length+' completed'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Resume';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time is up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall result in the exercises</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>lab steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks in this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Do each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Open all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Close all':'Open all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — do it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is it so? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

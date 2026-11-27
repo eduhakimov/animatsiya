@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 11. Fundamentals of fluid, cloth and soft-body animation — Computer Animation</title>
+<meta name="description" content="Rivers flow, flags flutter, jelly wobbles, hair sways with every step. In this lesson the physical models of deformable media — Navier–Stokes, SPH, FLIP, mass-spring, Verlet, shape matching — come to life in live simulations, and you will see how to imitate them in After Effects.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="fx">
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "fx", "title": "Fundamentals of fluid, cloth and soft-body animation", "lead": "Rivers flow, flags flutter, jelly wobbles, hair sways with every step. In this lesson the physical models of deformable media — Navier–Stokes, SPH, FLIP, mass-spring, Verlet, shape matching — come to life in live simulations, and you will see how to imitate them in After Effects.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the three groups of deformable media and the difference between the simulation and imitation approaches", "compare the content of the Navier–Stokes equations and the Eulerian (grid), Lagrangian (SPH), FLIP/APIC and surface-wave methods", "describe the role of structural, shear and bend springs in the mass-spring model, and the concepts of pinning and self-collision", "link the principles of soft-body (shape matching, FEM) and hair (guide hairs) simulation to secondary motion", "choose tools of After Effects CC 2018 such as Wave World, Caustics, CC Mr. Mercury, CC Drizzle, Wave Warp, Displacement Map and Puppet Tool according to the goal"], "plan": ["Overview of deformable-media animation", "Fluid simulation: physical basics and computation methods", "Cloth simulation: the mass-spring model", "Soft bodies and hair animation", "Fluid, cloth and soft-body effects in After Effects"], "file": "11_Suyuqlik_mato_va_yumshoq_jismlar_animatsiyasi_asoslari.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Fx</span><span>Computer Animation</span></a>
+  <span class="crumb">/ Lecture / Lecture 11</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme color" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Progress: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lecture · Physics and VFX</span>
+  <h1>Fundamentals of fluid, cloth and soft-body animation</h1>
+  <p class="lead">Rivers flow, flags flutter, jelly wobbles, hair sways with every step. In this lesson the physical models of deformable media — Navier–Stokes, SPH, FLIP, mass-spring, Verlet, shape matching — come to life in live simulations, and you will see how to imitate them in After Effects.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Lecture 11</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">🛠 <b>Physics and VFX</b></span>
+    <span class="chip">🎓 60610300 – Computer Engineering</span>
+  </div>
+  <div class="num">11</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goal and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the three groups of deformable media and the difference between the simulation and imitation approaches</li><li>compare the content of the Navier–Stokes equations and the Eulerian (grid), Lagrangian (SPH), FLIP/APIC and surface-wave methods</li><li>describe the role of structural, shear and bend springs in the mass-spring model, and the concepts of pinning and self-collision</li><li>link the principles of soft-body (shape matching, FEM) and hair (guide hairs) simulation to secondary motion</li><li>choose tools of After Effects CC 2018 such as Wave World, Caustics, CC Mr. Mercury, CC Drizzle, Wave Warp, Displacement Map and Puppet Tool according to the goal</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Overview of deformable-media animation</li><li>Fluid simulation: physical basics and computation methods</li><li>Cloth simulation: the mass-spring model</li><li>Soft bodies and hair animation</li><li>Fluid, cloth and soft-body effects in After Effects</li></ol></div></div></section>
+<style>
+  .m11-cv{display:block;width:100%;touch-action:none;border-radius:14px;background:#07080d}
+  .m11-hud{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+  .m11-hud span{font:600 .74rem var(--f-mono);color:#E8EAF4;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);padding:3px 8px;border-radius:8px}
+  .m11-hud b{color:#FFC145}
+  .m11-chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--text-2)}
+  .m11-chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .m11-eq{font:600 1.02rem/1.7 var(--f-mono);text-align:center;padding:16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);overflow-x:auto;color:var(--text)}
+  .m11-eq .t{display:inline-block;padding:2px 8px;border-radius:8px;margin:2px;cursor:help}
+  .m11-eq .t1{background:rgba(255,193,69,.18)}.m11-eq .t2{background:rgba(82,182,255,.18)}.m11-eq .t3{background:rgba(61,220,151,.18)}.m11-eq .t4{background:rgba(255,107,122,.18)}.m11-eq .t5{background:rgba(180,140,255,.2)}
+  .m11-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px;font-size:.86rem;color:var(--text-2)}
+  .m11-legend div{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+  .m11-legend b{display:block;color:var(--text)}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Key terms</h2>
+  <p class="lead-p">Click a card — the definition is on the back. The last four are not in the textbook, but they always come up in simulation software.</p>
+  <div class="w-flip" data-title="14 key terms"><script type="application/json">
+  [
+   {"t":"Deformable body","d":"A body whose shape changes under external forces: fluid, cloth, hair, jelly, rubber."},
+   {"t":"Navier–Stokes equations","d":"A system of differential equations describing the motion of a viscous fluid (Claude-Louis Navier, George Stokes, 19th century)."},
+   {"t":"Viscosity","d":"A fluid's resistance to flow: low for water, high for honey."},
+   {"t":"SPH","d":"Smoothed Particle Hydrodynamics — a (Lagrangian) method that models a fluid as a set of particles."},
+   {"t":"FLIP","d":"A hybrid fluid simulation method that combines particles and a grid (Fluid-Implicit-Particle)."},
+   {"t":"Mass-spring model","d":"Representing a body as a net of point masses connected by springs."},
+   {"t":"Self-collision","d":"Calculation that keeps the parts of a cloth or body from passing through each other."},
+   {"t":"Kaustika","d":"The shimmering net-like pattern on the bottom, made by light refracted through the water surface."},
+   {"t":"Displacement Map","d":"An effect that shifts the pixels of one image according to the brightness of another image."},
+   {"t":"Wave World","d":"An After Effects effect that models waves on a water surface (it produces a black-and-white height map)."},
+   {"t":"Verlet integration","d":"Computing the next position from the current and previous positions, without storing velocity: x<sub>n+1</sub> = 2x<sub>n</sub> − x<sub>n−1</sub> + a·Δt². Stable and simple for cloth and rope."},
+   {"t":"Constraint","d":"A rule that “forces” a distance between points to be kept. Position Based Dynamics (PBD) satisfies constraints several times instead of using spring force."},
+   {"t":"Pinning","d":"Fixing cloth points to a body or to space: a trouser waistband to the waist, a cloak collar to the shoulders, a flag to its pole."},
+   {"t":"Shape matching","d":"A soft body deforms but tries to return to its original shape on every frame (Müller et al., 2005). For jelly and rubber balls."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Umumiy tavsif" data-sub="11.1-mavzu">
+  <h2>Overview of deformable-media animation</h2>
+  <p>In earlier lectures we mostly looked at the animation of <b>rigid bodies</b> — objects whose shape does not change. But the world around us is very often <b>deformable</b>: a river flows, a flag flutters, a curtain sways in the wind, jelly wobbles, a character's hair and clothes move with every step. Animating such objects is one of the <b>most complex and most computationally “heavy”</b> areas of computer graphics.</p>
+  <div class="callout info"><span class="ct">Did you know?</span><p>In Pixar's <b>“Monsters, Inc.” (2001)</b> the character <b>Sulley</b> had <b>about 2.3 million hairs</b>, each simulated separately. It was an unprecedented technical achievement for the time, and rendering a single frame took hours.</p></div>
+
+  <p>Deformable media can be divided into <b>three groups</b>. Each group has its own physical model and computation methods:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">≈</div><h4>Fluids</h4><p>Water, milk, lava, honey, and also <b>gases</b> — smoke and air currents. Model: Navier–Stokes; methods: grid, SPH, FLIP.</p></div>
+    <div class="feature"><div class="ic">⌇</div><h4>Thin flexible bodies</h4><p>Cloth, paper, hair, rope. Model: a mass-spring net or chain, Verlet/PBD.</p></div>
+    <div class="feature"><div class="ic">●</div><h4>Volumetric soft bodies</h4><p>Jelly, rubber, living tissue. Model: volumetric mass-spring, FEM, shape matching.</p></div>
+  </div>
+
+  <h3>Two paths: simulation and imitation</h3>
+  <div class="table-wrap"><div class="cap">Comparing the simulation and imitation approaches</div><table>
+    <thead><tr><th></th><th>The simulation path</th><th>The imitation (stylization) path</th></tr></thead>
+    <tbody>
+      <tr><td><b>Essence</b></td><td>Getting a realistic result by solving the physical equations on a computer</td><td>Imitating deformation with effects, expressions and hand-made keyframes</td></tr>
+      <tr><td><b>Resources</b></td><td>Large computing resources and special software</td><td>Faster, fewer resources</td></tr>
+      <tr><td><b>Control</b></td><td>The result can be controlled only through parameters; “unexpected” results happen</td><td>Fully controllable — every frame is under the animator's control</td></tr>
+      <tr><td><b>Use</b></td><td>Film VFX, realistic 3D (Houdini, Maya, Blender, Marvelous Designer)</td><td>Often enough for motion graphics and 2D animation</td></tr>
+      <tr><td><b>After Effects</b></td><td>Only limited (Wave World, Caustics, CC Mr. Mercury)</td><td>Mostly supports <b>this path</b></td></tr>
+    </tbody></table></div>
+
+  <div class="callout def"><span class="ct">Extra: the common cycle of all simulations</span><p>Fluid, cloth or jelly — all work with the same cycle: <b>(1)</b> add external forces (gravity, wind); <b>(2)</b> compute internal forces/constraints (pressure, viscosity, springs); <b>(3)</b> integrate over time (Euler, Verlet); <b>(4)</b> resolve collisions; <b>(5)</b> turn the result into a surface and render it. The difference is only in the “internal physics” of step (2).</p></div>
+
+  <div class="w-tf" data-title="Quick check"><script type="application/json">
+  [{"s":"Smoke and air currents also belong to the group of fluids.","a":true,"e":"In physics, gases also count as fluids — they are described by the Navier–Stokes equations too."},
+   {"s":"After Effects mostly supports the physical simulation path.","a":false,"e":"AE mostly uses the imitation (stylization) path: effects, expressions, keyframes."},
+   {"s":"In “Monsters, Inc.” about 2.3 million hairs of the character Sulley were simulated.","a":true,"e":"Pixar, 2001 — an unprecedented achievement for its time."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Suyuqlik simulyatsiyasi" data-sub="11.2-mavzu">
+  <h2>Fluid simulation: physical basics and computation methods</h2>
+  <p>The motion of fluids is described by the <b>Navier–Stokes equations</b>, formulated in the 19th century by the Frenchman <b>Claude-Louis Navier</b> and the Irishman <b>George Stokes</b>. They show how the acceleration of a fluid particle changes under <b>pressure differences</b>, <b>viscosity</b> (internal friction) and <b>external forces</b> (gravity). In the general case these equations cannot be solved analytically, so they are solved approximately with <b>numerical methods</b>.</p>
+
+  <h3>“Reading” the equation — the meaning of each term</h3>
+  <p>For an incompressible fluid (water, almost every case in film VFX) the equation is written as follows. You do not need to memorize this formula — just link each term to its <b>look in the animation</b>:</p>
+  <div class="m11-eq">
+    <span class="t t1" title="Tezlanish">∂<b>u</b>/∂t</span> + <span class="t t2" title="Adveksiya">(<b>u</b>·∇)<b>u</b></span> = <span class="t t3" title="Bosim">−∇p/ρ</span> + <span class="t t4" title="Yopishqoqlik">ν∇²<b>u</b></span> + <span class="t t5" title="Tashqi kuchlar"><b>g</b></span>, &nbsp;&nbsp; ∇·<b>u</b> = 0
+  </div>
+  <div class="m11-legend">
+    <div><b style="color:#FFC145">Acceleration</b>How the velocity field <b>u</b> changes over time — this is what we are looking for.</div>
+    <div><b style="color:#52B6FF">Advection</b>The fluid “carries along” its own velocity: eddies move with the flow.</div>
+    <div><b style="color:#3DDC97">Pressure</b>The fluid is pushed from high pressure to low — it does not compress, it splashes.</div>
+    <div><b style="color:#FF6B7A">Viscosity</b>ν is the kinematic viscosity. Large ν: honey (smooth, slow); small ν: water (swirling).</div>
+    <div><b style="color:#B48CFF">External forces</b>Gravity, wind, forces added by the animator.</div>
+    <div><b>∇·u = 0</b>The incompressibility condition: volume is conserved — the fluid flowing in equals the fluid flowing out.</div>
+  </div>
+
+  <h3>Computation methods</h3>
+  <div class="table-wrap"><div class="cap">Table 11.1. Main methods of fluid simulation</div><table>
+    <thead><tr><th>Method</th><th>Idea</th><th>Advantage</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Eulerian (grid) method</b></td><td>Space is divided into cells; velocity and pressure are computed in each cell</td><td>Stable for smoke and gas</td><td>Smoke, fire, clouds</td></tr>
+      <tr><td><b>Lagrangian (particle) method, SPH</b></td><td>The fluid is a set of interacting particles</td><td>Splashes, droplets, free surface</td><td>Games, real-time simulations</td></tr>
+      <tr><td><b>FLIP / APIC (hybrid)</b></td><td>Particle motion is computed on a grid</td><td>Accurate, loses little energy</td><td>Film-quality water (ocean, waves)</td></tr>
+      <tr><td><b>Surface-wave model</b></td><td>Only the water surface, as a height map</td><td>Very fast</td><td>Lake, pond, ocean surface</td></tr>
+    </tbody></table></div>
+
+  <figure class="fig" id="m11-fig1">
+    <svg viewBox="0 0 800 380" role="img" aria-label="Grid (Eulerian) and particle (Lagrangian) methods">
+      <text x="200" y="30" text-anchor="middle" font-size="18" font-weight="700" class="svg-text">Grid (Eulerian) method</text>
+      <text x="600" y="30" text-anchor="middle" font-size="18" font-weight="700" class="svg-text">Particle (Lagrangian, SPH) method</text>
+      <g id="m11-fig1-grid" transform="translate(50,50)"></g>
+      <line x1="400" y1="20" x2="400" y2="360" class="svg-stroke" stroke-width="1" opacity=".35"/>
+      <g id="m11-fig1-sph"></g>
+      <path d="M455 120 h56 v58 h-56 z" fill="none" class="svg-stroke" stroke-width="3"/>
+      <line x1="520" y1="330" x2="780" y2="330" class="svg-stroke" stroke-width="3"/>
+      <text x="200" y="372" text-anchor="middle" font-size="14" class="svg-muted">space is fixed; velocity and pressure in each cell</text>
+      <text x="600" y="372" text-anchor="middle" font-size="14" class="svg-muted">fluid = interacting particles</text>
+    </svg>
+    <figcaption><b>Fig. 11.1.</b> Two approaches to fluid simulation: the grid (Eulerian) and particle (Lagrangian) methods. <button class="btn sm" type="button" id="m11-fig1-btn">❚❚ Pause</button></figcaption>
+  </figure>
+
+  <div class="callout tip"><span class="ct">Analogy: an observer on the riverbank and an observer in a boat</span><p><b>Euler</b> — you stand on a bridge and measure the speed of the water passing a fixed point (a grid cell). <b>Lagrange</b> — you get into a boat, drift with the current and measure your own speed (a particle). <b>FLIP</b> combines both: particles “carry” the fluid, while pressure and incompressibility are computed accurately on the grid.</p></div>
+
+  <div class="widget" id="m11-sph">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Lagrangian method: SPH fluid (water made of particles)</span></div>
+    <p class="w-desc">Each dot is a fluid particle. They interact with their neighbors through <b>pressure</b> (pushing away from dense areas) and <b>viscosity</b> (equalizing velocities). <b>Drag</b> over the canvas to stir the fluid. “Dam break” is the classic test scene. Raise the viscosity to turn water into honey.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas><div class="m11-hud"><span>Particles: <b class="n">0</b></span><span>FPS: <b class="f">–</b></span></div></div>
+      <div class="controls">
+        <div class="seg" id="m11-sph-pre"><button class="on" type="button" data-p="dam">Dam break</button><button type="button" data-p="drop">Droplet fall</button><button type="button" data-p="pour">Pour</button></div>
+        <div class="ctrl"><label>Viscosity (ν) <output></output></label><input data-k="visc" type="range" min="0" max="1" step="0.01" value="0.08"></div>
+        <div class="ctrl"><label>Pressure stiffness (k) <output></output></label><input data-k="stiff" type="range" min="0.2" max="2" step="0.05" value="1"></div>
+        <div class="ctrl"><label>Gravity (g) <output></output></label><input data-k="grav" type="range" min="0" max="2" step="0.05" value="1"></div>
+        <div class="m11-chk"><label><input type="checkbox" id="m11-sph-col" checked> Color by speed</label><label><input type="checkbox" id="m11-sph-blob"> “Meshing” (surface view)</label></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" id="m11-grid">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Eulerian method: smoke on a grid (Stable Fluids)</span></div>
+    <p class="w-desc">Space is divided into a 64×64 grid; each cell stores velocity and “dye” (smoke density). <b>Drag</b> to add smoke and motion. On every frame: add force → viscosity (diffusion) → <b>pressure projection</b> (∇·u = 0) → advection. Try the “no projection” mode — the eddies vanish and the smoke “gets compressed”.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas></div>
+      <div class="controls">
+        <div class="m11-chk" style="display:grid;gap:6px"><label><input type="checkbox" id="m11-grid-proj" checked> Pressure projection (incompressibility)</label><label><input type="checkbox" id="m11-grid-vel"> Show velocity arrows (cells)</label><label><input type="checkbox" id="m11-grid-src" checked> Constant source from below (smoke above a fire)</label></div>
+        <div class="ctrl"><label>Viscosity (diffusion) <output></output></label><input data-k="visc" type="range" min="0" max="100" value="0"></div>
+        <div class="ctrl"><label>Smoke dissipation <output></output></label><input data-k="fade" type="range" min="0" max="100" value="20"></div>
+        <div class="ctrl"><label>Buoyancy (rising) <output></output></label><input data-k="buoy" type="range" min="0" max="100" value="40"></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Meshing, material and the ocean</h3>
+  <p>After the simulation, particle or grid data are converted into a surface (<b>mesh</b>) — this step is called <b>meshing</b>. Then the surface gets a water material (transparency, <b>refractive index ≈ 1.33</b>, reflection) and is lit. For huge surfaces such as the ocean, <b>statistical spectral models</b> are used instead of simulation (for example, <b>FFT-based waves</b> proposed by <b>Jerry Tessendorf in 2001</b>).</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">⌒</div><h4>Surface waves: the wave equation</h4><p>Only the height h(x,y) is stored: <b>∂²h/∂t² = c²∇²h − d·∂h/∂t</b>. Each point tends toward the average of its neighbors — the wave spreads. A pond, a puddle, Wave World — exactly this model.</p></div>
+    <div class="feature"><div class="ic">∿</div><h4>Tessendorf's ocean</h4><p>The ocean surface is the sum of thousands of sinusoidal waves; their amplitudes come from an oceanographic spectrum (Phillips et al.) and are quickly assembled with FFT. Used in films such as “Titanic” and “Waterworld”; today it is standard in Houdini, Blender (Ocean modifier) and game engines.</p></div>
+  </div>
+
+  <div class="widget" id="m11-wave">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Surface-wave model: drop a droplet (height map → water → caustics)</span></div>
+    <p class="w-desc"><b>Click or drag</b> on the water surface — a droplet falls. Modes: <b>Height Map</b> — the black-and-white height map that Wave World outputs; <b>Water</b> — the bottom image displaced (refraction) by that map; <b>Caustics</b> — the pattern of refracted, focused light. Damping — how fast the waves fade, Speed — propagation speed (c).</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="m11-wave-m"><button type="button" data-m="h">Height Map</button><button class="on" type="button" data-m="w">Water (refraction)</button><button type="button" data-m="c">Caustics</button></div>
+        <div class="ctrl"><label>Speed (c) <output></output></label><input data-k="c" type="range" min="0.1" max="0.5" step="0.01" value="0.35"></div>
+        <div class="ctrl"><label>Damping <output></output></label><input data-k="d" type="range" min="0" max="5" step="0.1" value="1.2"></div>
+        <div class="m11-chk"><label><input type="checkbox" id="m11-wave-rain"> Rain (random droplets — like CC Drizzle)</label></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="reset">↺ Reset</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-quiz" data-title="Quick check: fluids"><script type="application/json">
+  [{"q":"Which term of the Navier–Stokes equations decides whether a fluid behaves “like honey” or “like water”?","o":["Viscosity (ν∇²u)","Gravity (g)","Adveksiya","Time derivative"],"a":0,"e":"ν is the kinematic viscosity: a large value equalizes velocities quickly and the eddies die out."},
+   {"q":"Which method suits game water that has many splashes and droplets and must run in real time?","o":["Lagrangian (SPH) — particles","Eulerian grid","Faqat FFT okean","Displacement Map"],"a":0,"e":"SPH gives a free surface and splashes naturally, and is fast in real time."},
+   {"q":"What is the approximate refractive index of a water material?","o":["≈ 1,33","≈ 1,0","≈ 2,42","≈ 1,6"],"a":0,"e":"Air ≈ 1.0; water ≈ 1.33; glass ≈ 1.5; diamond ≈ 2.42."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mato simulyatsiyasi" data-sub="11.3-mavzu">
+  <h2>Cloth simulation: the mass-spring model</h2>
+  <p>The classic approach to modeling cloth is the <b>mass-spring model</b>. The vertices of the cloth net are treated as <b>point masses</b> and connected by <b>three kinds of springs</b>:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">━</div><h4>Structural springs</h4><p>Between neighboring points (horizontal and vertical) — resist the <b>stretching</b> of the cloth.</p></div>
+    <div class="feature"><div class="ic">╳</div><h4>Shear springs</h4><p>Along the diagonals — resist <b>skewing</b> (so a square does not become a rhombus).</p></div>
+    <div class="feature"><div class="ic">⌒</div><h4>Bend springs</h4><p>Skipping one point — resist <b>bending</b>. Weak — silk, strong — leather.</p></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="The mass-spring model: structural, shear and bend springs">
+      <g transform="translate(70,40)">
+        <g class="svg-stroke" stroke-width="1" opacity=".25">
+          <path d="M0 0 H360 M0 72 H360 M0 144 H360 M0 216 H360 M0 0 V216 M72 0 V216 M144 0 V216 M216 0 V216 M288 0 V216 M360 0 V216"/>
+        </g>
+        <g stroke-width="4" stroke-linecap="round">
+          <line x1="72" y1="72" x2="144" y2="72" stroke="#52B6FF"/><line x1="144" y1="72" x2="144" y2="144" stroke="#52B6FF"/>
+          <line x1="144" y1="72" x2="216" y2="144" stroke="#3DDC97"/><line x1="216" y1="72" x2="144" y2="144" stroke="#3DDC97"/>
+          <path d="M144 72 Q216 40 288 72" fill="none" stroke="#FFC145" stroke-dasharray="7 6"/>
+          <path d="M144 72 Q112 144 144 216" fill="none" stroke="#FFC145" stroke-dasharray="7 6"/>
+        </g>
+        <g><circle cx="0" cy="0" r="6" style="fill:var(--accent)"/><circle cx="72" cy="0" r="6" class="svg-muted" style="fill:currentColor"/><circle cx="144" cy="0" r="6" class="svg-muted" style="fill:currentColor"/><circle cx="216" cy="0" r="6" class="svg-muted" style="fill:currentColor"/><circle cx="288" cy="0" r="6" class="svg-muted" style="fill:currentColor"/><circle cx="360" cy="0" r="6" style="fill:var(--accent)"/>
+          <g class="svg-muted" style="fill:currentColor"><circle cx="0" cy="72" r="5"/><circle cx="72" cy="72" r="5"/><circle cx="216" cy="72" r="5"/><circle cx="288" cy="72" r="5"/><circle cx="360" cy="72" r="5"/><circle cx="0" cy="144" r="5"/><circle cx="72" cy="144" r="5"/><circle cx="216" cy="144" r="5"/><circle cx="288" cy="144" r="5"/><circle cx="360" cy="144" r="5"/><circle cx="0" cy="216" r="5"/><circle cx="72" cy="216" r="5"/><circle cx="144" cy="216" r="5"/><circle cx="216" cy="216" r="5"/><circle cx="288" cy="216" r="5"/><circle cx="360" cy="216" r="5"/><circle cx="144" cy="144" r="5"/></g>
+          <circle cx="144" cy="72" r="8" class="svg-text" style="fill:currentColor"/></g>
+      </g>
+      <g font-size="16">
+        <line x1="480" y1="70" x2="530" y2="70" stroke="#52B6FF" stroke-width="4"/><text x="545" y="76" class="svg-text">Structural (stretch)</text>
+        <line x1="480" y1="120" x2="530" y2="120" stroke="#3DDC97" stroke-width="4"/><text x="545" y="126" class="svg-text">Shear (skew)</text>
+        <line x1="480" y1="170" x2="530" y2="170" stroke="#FFC145" stroke-width="4" stroke-dasharray="7 6"/><text x="545" y="176" class="svg-text">Bend (fold)</text>
+        <circle cx="505" cy="220" r="7" style="fill:var(--accent)"/><text x="545" y="226" class="svg-text">Pin — a fixed point</text>
+        <text x="480" y="262" class="svg-muted" font-size="14">The white dot is connected by several springs</text>
+      </g>
+    </svg>
+    <figcaption><b>Diagram.</b> Three kinds of springs in the mass-spring model (for one selected point)</figcaption>
+  </figure>
+  <p>By changing the stiffness of the springs, the properties of different fabrics such as <b>silk, cotton, denim and leather</b> are obtained.</p>
+  <div class="table-wrap"><div class="cap">Table 11.2. Fabric types and their simulation parameters (qualitative)</div><table>
+    <thead><tr><th>Fabric</th><th>Stretch stiffness</th><th>Bend stiffness</th><th>Mass</th><th>Typical motion</th></tr></thead>
+    <tbody>
+      <tr><td><b>Silk</b></td><td>High</td><td>Very low</td><td>Light</td><td>Small folds, flowing motion</td></tr>
+      <tr><td><b>Cotton</b></td><td>High</td><td>Low</td><td>Medium</td><td>Natural folds</td></tr>
+      <tr><td><b>Denim</b></td><td>Very high</td><td>Medium</td><td>Heavy</td><td>Large, stiff folds</td></tr>
+      <tr><td><b>Leather</b></td><td>Very high</td><td>High</td><td>Heavy</td><td>Few folds, slow motion</td></tr>
+      <tr><td><b>Knitwear</b></td><td>Low (stretchy)</td><td>Low</td><td>Medium</td><td>Stretches and contracts</td></tr>
+    </tbody></table></div>
+
+  <h3>Verlet integration and constraints (extra)</h3>
+  <p>You can compute spring force with Hooke's law (F = −k·Δl) and update with simple Euler integration, but with stiff springs the system “explodes” (numerical instability). That is why games and real-time programs often use <b>Verlet integration + constraints</b> (T. Jakobsen, “Hitman: Codename 47”, 2001):</p>
+  <ol class="num-list">
+    <li><b>Verlet step:</b> x<sub>new</sub> = x + (x − x<sub>previous</sub>)·(1 − damping) + a·Δt². Velocity is not stored separately — it is “hidden” in the difference of two positions.</li>
+    <li><b>Satisfying constraints:</b> for every spring we move the two points so that their distance equals the rest length. This is repeated several times (iterations) — the more iterations, the stiffer (less stretchy) the cloth.</li>
+    <li><b>Collision:</b> if a point goes inside a body, it is pushed back out to the surface. <b>Pin</b> — the point is always returned to a fixed place.</li>
+    <li><b>Tearing:</b> if the constraint distance exceeds a limit (for example, 3× the rest length), the spring is removed.</li>
+  </ol>
+  <p>This idea later grew into <b>Position Based Dynamics</b> (Müller et al., 2007) and its successor <b>XPBD</b>; systems such as Houdini <b>Vellum</b>, NVIDIA PhysX/Flex and Unreal Chaos Cloth belong to this family.</p>
+
+  <div class="widget" id="m11-cloth">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Verlet cloth: drag, tear, add wind</span></div>
+    <p class="w-desc"><b>Drag the cloth with the mouse or a finger</b>. In “Tear” mode the springs break as you drag. Choose a fabric type (Table 11.2): silk — light, flexible; leather — heavy, stiff. Lower <b>Iterations</b> to 1 and watch the cloth turn into “rubber”. Pins: the whole top row or only two corners.</p>
+    <div style="position:relative"><canvas class="m11-cv" id="m11-cloth-cv"></canvas><div class="m11-hud"><span>Points: <b id="m11-cloth-n">0</b></span><span>Springs: <b id="m11-cloth-s">0</b></span><span>FPS: <b id="m11-cloth-f">–</b></span></div></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="reset">↺ Reset</button>
+      <span class="seg" id="m11-cloth-tool"><button class="on" type="button" data-t="drag">✋ Drag</button><button type="button" data-t="tear">✂ Tear</button></span>
+      <span class="seg" id="m11-cloth-pin"><button class="on" type="button" data-p="row">Pin: top row</button><button type="button" data-p="corners">Pin: 2 corners</button><button type="button" data-p="flag">Flag (pole)</button></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px;margin-top:12px">
+      <div class="ctrl"><label>Fabric type</label><select id="m11-cloth-mat"><option value="silk">Silk</option><option value="cotton" selected>Cotton</option><option value="denim">Denim</option><option value="leather">Leather</option><option value="knit">Knitwear</option></select></div>
+      <div class="ctrl"><label>Iterations <output></output></label><input data-k="it" type="range" min="1" max="16" value="6"></div>
+      <div class="ctrl"><label>Wind <output></output></label><input data-k="wind" type="range" min="0" max="100" value="0"></div>
+      <div class="ctrl"><label>Gravity <output></output></label><input data-k="g" type="range" min="0" max="200" value="100"></div>
+      <div class="m11-chk" style="align-self:end"><label><input type="checkbox" id="m11-cloth-ball"> Collision with a ball</label><label><input type="checkbox" id="m11-cloth-str"> Color by tension</label></div>
+    </div>
+  </div>
+
+  <h3>Collisions, pinning and software</h3>
+  <p>The <b>hardest part of cloth simulation is collisions</b>: the cloth must not “pierce” the character's body and must not <b>intersect itself (self-collision)</b>. Clothing simulation uses one more technical trick — some points of the cloth are <b>fixed to the body (pinning)</b>: for example, the waistband of trousers to the waist, the collar of a cloak to the shoulders. For professional clothing simulation, <b>Marvelous Designer, Houdini Vellum and Maya nCloth</b> are widely used.</p>
+  <div class="callout note"><span class="ct">Note</span><p>In a fluttering-flag animation the waves always travel <b>from the flagpole toward the free end</b> and <b>get stronger</b> as they approach the free end. The part next to the pole hardly moves. Breaking this rule makes the flag look artificial. (In the simulator, choose the “Flag” pin, set the wind to 60–80 and check.)</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">MD</div><h4>Marvelous Designer</h4><p>Sewing and simulating clothes from real tailoring patterns; the standard for the clothing of game and film characters.</p></div>
+    <div class="feature"><div class="ic">V</div><h4>Houdini Vellum</h4><p>A single XPBD-based solver: cloth, hair, soft bodies, rope, balloons and grains — all in one system.</p></div>
+    <div class="feature"><div class="ic">n</div><h4>Maya nCloth / Blender Cloth</h4><p>nCloth is Maya's Nucleus system; Blender Cloth is free and has Pressure (inflatable), Pinning group and Self Collision settings.</p></div>
+  </div>
+
+  <div class="w-tf" data-title="Quick check: cloth"><script type="application/json">
+  [{"s":"Bend springs connect neighboring points directly and resist stretching.","a":false,"e":"Bend springs connect skipping one point and resist bending. Stretching is resisted by structural springs."},
+   {"s":"Bend stiffness is very low in silk and high in leather.","a":true,"e":"That is why silk flows in small folds, while leather makes few, large folds."},
+   {"s":"In a flag, the waves travel from the free end toward the pole.","a":false,"e":"The opposite: from the pole toward the free end, getting stronger at the free end."},
+   {"s":"If the number of constraint iterations goes down, the cloth looks more stretchy (“rubbery”).","a":true,"e":"The constraints are not fully satisfied — distances drift away from the rest length."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yumshoq jism va soch" data-sub="11.4-mavzu">
+  <h2>Soft bodies and hair animation</h2>
+  <h3>Soft bodies</h3>
+  <p>A <b>soft body</b> is a volumetric but deformable object. It can also be modeled with a mass-spring net, and for a more accurate result with the <b>finite element method (FEM)</b> or <b>shape matching</b>. In shape matching the body deforms on every frame, but <b>always tries to return to its original shape</b> — which is handy for jelly, rubber balls and the “soft” bodies of cartoon characters.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⊞</div><h4>Mass-spring (volumetric)</h4><p>Simple and fast; but unstable with stiff springs and volume is hard to preserve (the body can “collapse”).</p></div>
+    <div class="feature"><div class="ic">△</div><h4>FEM — finite elements</h4><p>The body is split into tetrahedra, and the equations of elasticity theory are solved for each (Young's modulus, Poisson's ratio). Most accurate — medicine, engineering, film muscle simulation (Ziva).</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Shape matching</h4><p>On every frame the best-fitting “rigid” placement (rotation + translation) for the deformed points is found, and the points are pulled toward it. Very stable, runs in real time.</p></div>
+  </div>
+
+  <div class="widget" id="m11-jelly">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Soft body: jelly (shape matching + pressure)</span></div>
+    <p class="w-desc"><b>Drag and throw the jelly</b> — it hits the floor, squashes, and then returns to its original shape. “Stiffness” is the shape-matching strength (α): 0.05 — very soft jelly, 0.9 — almost a rubber ball. The “Squash &amp; stretch” principle — one of the 12 principles of animation — is done here by the physics itself.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Stiffness (α) <output></output></label><input data-k="a" type="range" min="0.02" max="0.9" step="0.01" value="0.12"></div>
+        <div class="ctrl"><label>Internal pressure (volume preservation) <output></output></label><input data-k="p" type="range" min="0" max="2" step="0.05" value="1"></div>
+        <div class="ctrl"><label>Gravity <output></output></label><input data-k="g" type="range" min="0" max="2" step="0.05" value="1"></div>
+        <div class="ctrl"><label>Bounce <output></output></label><input data-k="b" type="range" min="0" max="0.9" step="0.05" value="0.3"></div>
+        <div class="m11-chk"><label><input type="checkbox" id="m11-jelly-ghost" checked> Show the “target shape”</label></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="reset">↺ Reset</button><button class="btn sm" type="button" data-act="drop">⤓ Drop</button></div>
+      </div>
+    </div>
+  </div>
+
+  <p>In character animation the principles of soft bodies are often used as <b>secondary motion</b>: a fat character's belly <b>wobbles with a delay</b> as he walks, and the cheeks “lag behind”<b> </b>a little when the head turns sharply. In 2D animation these movements are easy to imitate with <b>Puppet Tool</b> and the <b>Duik Bassel Spring</b> tool. (Compare with the principles of overlapping action and follow-through.)</p>
+
+  <h3>Hair and fur</h3>
+  <p>Hair is thousands of thin flexible strands. Simulating each of them separately is very expensive, so in practice the <b>guide hairs</b> method is used: a few hundred main strands are simulated, and the thousands of remaining strands are <b>interpolated</b> between them. Each guide strand is computed as a <b>chain-shaped mass-spring system</b>. In 2D animation hair is usually drawn as several large locks (shapes), and each lock is animated as a <b>chain that follows with a delay</b>.</p>
+
+  <div class="widget" id="m11-hair">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Hair: guide hairs and interpolation</span></div>
+    <p class="w-desc"><b>Drag</b> the head (or use the “Shake head” button). The red lines are the simulated <b>guide</b> strands (a Verlet chain); the thin lines are strands <b>interpolated</b> between them (not simulated). Reduce the number of guides — does the hair still look whole? Stiffness is the bend constraint.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas><div class="m11-hud"><span>Simulated: <b class="g">0</b> guide</span><span>Drawn: <b class="t">0</b> strands</span></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>Number of guide strands <output></output></label><input data-k="n" type="range" min="3" max="24" value="9"></div>
+        <div class="ctrl"><label>Strands between each pair of guides <output></output></label><input data-k="m" type="range" min="0" max="30" value="12"></div>
+        <div class="ctrl"><label>Stiffness (bend) <output></output></label><input data-k="s" type="range" min="0" max="1" step="0.05" value="0.35"></div>
+        <div class="m11-chk"><label><input type="checkbox" id="m11-hair-guides" checked> Highlight the guide strands</label></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button><button class="btn sm" type="button" data-act="shake">↔ Shake head</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info"><span class="ct">Quote</span><p>“Simplicity is the ultimate sophistication.” — <b>Leonardo da Vinci</b> (traditional attribution). In fluid and cloth animation too, what matters is not repeating all the complex physics, but showing its <b>most characteristic features</b> simply and expressively.</p></div>
+
+  <div class="w-quiz" data-title="Quick check: soft body and hair"><script type="application/json">
+  [{"q":"Which method is especially convenient for jelly and rubber balls?","o":["Shape matching — tends to return to the original shape","Eulerian grid","FFT ocean model","Guide hairs"],"a":0,"e":"Shape matching is stable and always returns the body to its original shape."},
+   {"q":"What is the essence of the “guide hairs” method in hair simulation?","o":["A few hundred main strands are simulated, the rest are interpolated","Every strand is simulated separately","Hair is just drawn as a texture","Hair is computed as a fluid"],"a":0,"e":"The computation cost drops sharply, while the visual result is almost the same."},
+   {"q":"Which tool easily imitates the delayed wobble of a belly or cheeks in 2D animation?","o":["Puppet Tool and Duik Bassel Spring","CC Rainfall","Wave World","Caustics"],"a":0,"e":"This is secondary motion — a stylization of the soft-body principle."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="AE effektlari" data-sub="11.5-mavzu">
+  <h2>Fluid, cloth and soft-body effects in After Effects</h2>
+  <p>After Effects CC 2018 has <b>no full-fledged fluid or cloth simulator</b>, but it has many effects that imitate deformation. By combining them correctly you can get results believable enough for motion graphics and 2D animation.</p>
+  <div class="table-wrap"><div class="cap">Table 11.3. Effects for deformable media in After Effects CC 2018</div><table>
+    <thead><tr><th>Effect</th><th>Location</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Wave World</b></td><td>Simulation</td><td>Waves on a water surface (produces a black-and-white height map)</td></tr>
+      <tr><td><b>Caustics</b></td><td>Simulation</td><td>Caustic patterns on the water surface and bottom, based on the Wave World map</td></tr>
+      <tr><td><b>CC Mr. Mercury</b></td><td>Simulation</td><td>Mercury or liquid droplets, thick liquid flowing down</td></tr>
+      <tr><td><b>CC Drizzle</b></td><td>Simulation</td><td>Rings spreading from droplets that fall on a water surface</td></tr>
+      <tr><td><b>Wave Warp</b></td><td>Distort</td><td>Flag, ribbon, waving text</td></tr>
+      <tr><td><b>Turbulent Displace</b></td><td>Distort</td><td>Underwater shimmer, hot air, flames</td></tr>
+      <tr><td><b>Displacement Map</b></td><td>Distort</td><td>Refraction and waves based on another layer (seeing through water)</td></tr>
+      <tr><td><b>Mesh Warp, Bezier Warp</b></td><td>Distort</td><td>Bending an image with a mesh or curves (cloth, paper)</td></tr>
+      <tr><td><b>CC Bend It, CC Bender</b></td><td>Distort</td><td>Bending an object (a tree, an antenna, a soft body)</td></tr>
+      <tr><td><b>Liquify</b></td><td>Distort</td><td>Hand-made “liquid” deformation brushes</td></tr>
+      <tr><td><b>CC Page Turn</b></td><td>Distort</td><td>Page unfolding</td></tr>
+      <tr><td><b>Puppet Tool (Starch, Overlap pins)</b></td><td>Tools panel</td><td>Cloth, hair, jelly, a soft character body</td></tr>
+    </tbody></table></div>
+
+  <h3>Example of combining effects: a water surface</h3>
+  <p>The following chain is used to create a realistic water surface:</p>
+  <ol class="num-list">
+    <li>In a separate composition, a wave height map is created with the <b>Wave World</b> effect, and its <b>Output</b> is switched to <b>Height Map</b> mode (<span class="menu">Effect → Simulation → Wave World</span>; View = Height Map).</li>
+    <li>In the main composition, the <b>Caustics</b> effect is applied to the water-bottom image, and the map composition is chosen as its <b>Water Surface</b> parameter.</li>
+    <li>The light direction and water depth (<b>Water Depth</b>, <b>Refractive Index</b>, Light Direction) are adjusted.</li>
+  </ol>
+  <p>As a result the bottom image is seen <b>refracted</b> through the water, and moving <b>caustic patterns</b> appear on it. (The “Surface waves” demo above shows exactly this chain in the browser: Height Map → Water → Caustics.)</p>
+
+  <figure class="fig" id="m11-fig2">
+    <svg viewBox="0 0 800 330" role="img" aria-label="Wave World height map and the Caustics result">
+      <defs>
+        <filter id="m11-f-noise" x="0" y="0" width="100%" height="100%"><feTurbulence id="m11-f-turb" type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.8" intercept="-.4"/><feFuncG type="linear" slope="1.8" intercept="-.4"/><feFuncB type="linear" slope="1.8" intercept="-.4"/></feComponentTransfer></filter>
+        <filter id="m11-f-caus" x="0" y="0" width="100%" height="100%"><feTurbulence id="m11-f-turb2" type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .78  0 0 0 0 1  0 0 0 0 .86  -6 -6 -6 0 7.6"/></filter>
+        <clipPath id="m11-cp1"><rect x="30" y="20" width="340" height="250" rx="12"/></clipPath>
+        <clipPath id="m11-cp2"><rect x="430" y="20" width="340" height="250" rx="12"/></clipPath>
+      </defs>
+      <g clip-path="url(#m11-cp1)"><rect x="30" y="20" width="340" height="250" filter="url(#m11-f-noise)"/></g>
+      <g clip-path="url(#m11-cp2)"><rect x="430" y="20" width="340" height="250" fill="#4E8A78"/><rect x="430" y="20" width="340" height="250" filter="url(#m11-f-caus)" opacity=".9"/></g>
+      <path d="M385 145 h30" style="stroke:var(--accent)" stroke-width="3"/><path d="M413 137 l10 8 l-10 8z" style="fill:var(--accent)"/>
+      <text x="200" y="298" text-anchor="middle" font-size="16" font-weight="700" class="svg-text">Height map (Wave World)</text>
+      <text x="600" y="298" text-anchor="middle" font-size="16" font-weight="700" class="svg-text">Caustics result</text>
+      <text x="200" y="320" text-anchor="middle" font-size="13" class="svg-muted">white — wave crest, black — trough</text>
+      <text x="600" y="320" text-anchor="middle" font-size="13" class="svg-muted">Water Surface = the map composition</text>
+    </svg>
+    <figcaption><b>Fig. 11.2.</b> A water surface created with the Wave World and Caustics effects: the height map and the final result. <button class="btn sm" type="button" id="m11-fig2-btn">❚❚ Pause</button></figcaption>
+  </figure>
+
+  <div class="callout note"><span class="ct">Note</span><p>Simulation effects such as Wave World and Caustics <b>depend on the sequence of frames</b>: they compute each frame from the previous one. That is why the preview is slow the first time; watch it <b>in order from the start</b> without jumping the playhead to random places.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>In professional studios After Effects is often used for the <b>final compositing</b> of fluid and cloth renders simulated in other programs. For example, water is simulated in <b>Houdini</b>, rendered as separate layers (water, foam, spray) and combined in After Effects.</p></div>
+
+  <h3>Flag: Wave Warp or Puppet Tool</h3>
+  <div class="widget" id="m11-flag">
+    <div class="w-head"><span class="w-badge">Interactive</span><span class="w-title">Imitation: a flag with Wave Warp — the “pole to free end” rule</span></div>
+    <p class="w-desc">This is not simulation but <b>imitation</b>: an image displaced by the parameters of <b>Wave Warp</b> in AE (Wave Height, Wave Width, Direction, Wave Speed, Pinning). Turn off “Pinning: Left Edge” and “amplitude grows toward the free end” and see how artificial the flag becomes. Shading comes from the slope of the wave.</p>
+    <div class="demo">
+      <div class="stage" style="place-items:stretch;min-height:0;position:relative"><canvas class="m11-cv"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Wave Height <output></output></label><input data-k="h" type="range" min="0" max="40" value="18"></div>
+        <div class="ctrl"><label>Wave Width <output></output></label><input data-k="w" type="range" min="40" max="400" value="170"></div>
+        <div class="ctrl"><label>Wave Speed <output></output></label><input data-k="s" type="range" min="0" max="5" step="0.1" value="1.6"></div>
+        <div class="m11-chk" style="display:grid;gap:6px"><label><input type="checkbox" id="m11-flag-pin" checked> Pinning: Left Edge (pole)</label><label><input type="checkbox" id="m11-flag-grow" checked> Amplitude grows toward the free end</label><label><input type="checkbox" id="m11-flag-shade" checked> Shading (from the slope)</label><label><input type="checkbox" id="m11-flag-rev"> Reverse the wave direction (mistake)</label></div>
+        <div class="row"><button class="btn sm primary" type="button" data-act="play">❚❚ Pause</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-hotspot" data-title="Wave World — Effect Controls (AE CC 2018)">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="Layout of the Wave World effect parameters">
+      <rect width="1000" height="560" fill="#232323"/><rect width="1000" height="34" fill="#2E2E2E"/>
+      <g font-family="Segoe UI,sans-serif" font-size="15" fill="#CFCFCF">
+        <text x="16" y="23" fill="#E3E3E3">Effect Controls: Wave Map  ≡</text>
+        <rect x="8" y="46" width="560" height="28" fill="#2B2B2B"/><text x="16" y="66">▾ fx  Wave World</text>
+        <text x="36" y="100">View</text><rect x="300" y="84" width="170" height="24" rx="3" fill="#1B1B1B"/><text x="310" y="101">Height Map ▾</text>
+        <text x="36" y="130">▸ Wireframe Controls</text>
+        <text x="36" y="160">▾ Height Map Controls</text>
+        <text x="58" y="188">Brightness / Contrast</text><text x="300" y="188" fill="#4FA3FF">0.500 / 0.100</text>
+        <text x="36" y="218">▾ Simulation</text>
+        <text x="58" y="246">Grid Resolution</text><text x="300" y="246" fill="#4FA3FF">60</text>
+        <text x="58" y="274">Wave Speed</text><text x="300" y="274" fill="#4FA3FF">0.300</text>
+        <text x="58" y="302">Damping</text><text x="300" y="302" fill="#4FA3FF">0.050</text>
+        <text x="58" y="330">Reflect Edges</text><text x="300" y="330">None ▾</text>
+        <text x="58" y="358">Pre-roll (seconds)</text><text x="300" y="358" fill="#4FA3FF">0.000</text>
+        <text x="36" y="388">▸ Ground</text>
+        <text x="36" y="418">▾ Producer 1</text>
+        <text x="58" y="446">Type</text><text x="300" y="446">Ring ▾</text>
+        <text x="58" y="474">Position / Height/Length / Width</text><text x="300" y="474" fill="#4FA3FF">960,540  ·  0.10  ·  0.10</text>
+        <text x="58" y="502">Amplitude / Frequency / Phase</text><text x="300" y="502" fill="#4FA3FF">0.500  ·  1.000  ·  0x+0°</text>
+        <text x="36" y="532">▸ Producer 2</text>
+      </g>
+      <rect x="610" y="60" width="370" height="370" rx="8" fill="#000"/>
+      <g id="m11-ww-rings" fill="none" stroke="#fff" stroke-width="10"><circle cx="795" cy="245" r="30" opacity=".9"/><circle cx="795" cy="245" r="75" opacity=".6"/><circle cx="795" cy="245" r="120" opacity=".35"/><circle cx="795" cy="245" r="165" opacity=".15"/></g>
+      <text x="795" y="460" text-anchor="middle" font-size="14" fill="#9A9A9A" font-family="Segoe UI,sans-serif">Composition: Wave Map (Height Map)</text>
+    </svg>
+    <script type="application/json">
+    [{"x":32,"y":18,"t":"View","d":"Wireframe Preview — a 3D mesh (for setting up), or <b>Height Map</b> — a black-and-white map for other effects (Caustics, Displacement Map)."},
+     {"x":5,"y":33.5,"t":"Height Map Controls","d":"Brightness — the average level brightness; Contrast — how sharp the waves are."},
+     {"x":5,"y":44,"t":"Grid Resolution","d":"The density of the simulation grid — a higher value is more accurate but slower."},
+     {"x":5,"y":49,"t":"Wave Speed","d":"Wave propagation speed — the c in the wave equation."},
+     {"x":5,"y":54,"t":"Damping","d":"Fading — how quickly the waves disappear (water ≈ small, viscous fluid ≈ large)."},
+     {"x":5,"y":59,"t":"Reflect Edges","d":"Whether waves bounce back from the edge of the composition (a pond wall) or leave it."},
+     {"x":5,"y":64,"t":"Pre-roll","d":"“Warming up” the simulation before frame 0 — waves already exist from the first frame."},
+     {"x":5,"y":74.5,"t":"Producer 1 / 2","d":"Wave sources: Type (Ring — circular, Line — linear), Position, Amplitude, Frequency, Phase. Two sources create interference."},
+     {"x":79.5,"y":43.7,"t":"Natija","d":"White — wave crest, black — trough. This composition is given to the Water Surface parameter of Caustics."}]
+    </script>
+  </div>
+
+  <h3>Which tool for which situation?</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Suv yuzasi"><p><b>Wave World</b> (a separate comp, Height Map) → <b>Caustics</b> (bottom image, Water Surface = the map). A quick option: a map from Fractal Noise + <b>Displacement Map</b>. A rain puddle — <b>CC Drizzle</b>.</p></div>
+    <div class="tab" data-label="Bayroq, lenta"><p>With <b>Wave Warp</b> (Pinning = Left Edge) or <b>Puppet Tool</b> + expressions (<code>wiggle</code>, sine); for a shadow that shows off the folds, make a Displacement/Luma shadow layer from a copy of Wave Warp. A page — <b>CC Page Turn</b>.</p></div>
+    <div class="tab" data-label="Yumshoq personaj"><p><b>Puppet Tool</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>): Deform pins — motion, <b>Starch</b> pins — stiffening (rigid areas), <b>Overlap</b> — which part is on top. Secondary wobble — Duik Bassel <b>Spring</b> or the <code>inertial bounce</code> expression. Bending — <b>CC Bend It</b>.</p></div>
+    <div class="tab" data-label="Yopishqoq suyuqlik"><p><b>CC Mr. Mercury</b> — mercury/honey droplets (Radius, Velocity, Gravity, Blob Birth/Death Size, Influence Map). Hand-made “liquid” bending — <b>Liquify</b>. Hot air, underwater shimmer — <b>Turbulent Displace</b>.</p></div>
+  </div>
+
+  <div class="w-kbd" data-title="Shortcuts you need when working with deformation"><script type="application/json">
+  [{"k":"Ctrl+P","d":"Puppet Pin Tool (the Puppet tool)"},
+   {"k":"Ctrl+Shift+C","d":"Pre-compose (moving the Wave World map into a separate composition)"},
+   {"k":"Ctrl+Y","d":"New Solid (for Wave World, CC Mr. Mercury)"},
+   {"k":"Ctrl+Alt+Y","d":"Yangi Adjustment Layer"},
+   {"k":"Alt+Shift+=","d":"Add an expression to the selected parameter"},
+   {"k":"Space","d":"Preview (watching the simulation in order from the start)"},
+   {"k":"Home","d":"Return the playhead to the start of the composition"},
+   {"k":"E","d":"Reveal the layer's effects in the Timeline"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Review</h2>
+  <div class="w-match" data-title="Method and its use"><script type="application/json">
+  [["Eulerian (grid) method","Smoke, fire, clouds"],
+   ["SPH (Lagrangian)","Games, real-time splashes"],
+   ["FLIP / APIC","Film-quality ocean and waves"],
+   ["Surface-wave model","Lake and pond surface — very fast"],
+   ["Shape matching","Jelly, rubber ball"],
+   ["Guide hairs","Hair and fur"],
+   ["Wave World + Caustics","A water surface and the pattern on the bottom in AE"],
+   ["Pinning","Fixing clothes to the body"]]
+  </script></div>
+  <div class="w-order" data-title="The water-surface chain in AE"><script type="application/json">
+  ["Create a Solid in a separate composition","Apply the Wave World effect to it and set up the wave sources (Producer)","Set View = Height Map to get the black-and-white height map","In the main composition, apply Caustics to the water-bottom image","Choose the map composition as Caustics → Water Surface","Set Water Depth, Refractive Index and the light direction","Watch the preview in order from the start"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+  <h2>Final test</h2>
+  <div class="w-quiz" data-title="Final test — 12 questions"><script type="application/json">
+  [{"q":"Which three groups are deformable media divided into?","o":["Fluids, thin flexible bodies, volumetric soft bodies","Solid, liquid, gas","2D, 3D, 4D","Cloth, hair, smoke"],"a":0,"e":"Fluids (with gases), cloth/paper/hair/rope, jelly/rubber/tissues."},
+   {"q":"Which approach does After Effects mostly support?","o":["Imitation (stylization) — effects, expressions, keyframes","Full physical simulation","Only motion capture","Faqat FEM"],"a":0,"e":"AE has no full-fledged fluid/cloth simulator."},
+   {"q":"What do the Navier–Stokes equations describe?","o":["How the acceleration of a viscous fluid particle changes under pressure, viscosity and external forces","The refraction of light in water","The stiffness of cloth springs","The caustic pattern"],"a":0,"e":"They cannot be solved analytically — they are solved approximately with numerical methods."},
+   {"q":"Which method is considered stable for smoke and gas?","o":["Eulerian (grid) method","SPH","Guide hairs","Shape matching"],"a":0,"e":"11.1-jadval."},
+   {"q":"What is the main advantage of the FLIP method?","o":["Accurate and loses little energy — film-quality water","The simplest and fastest","It works only in 2D","It needs no collisions"],"a":0,"e":"A hybrid of particles and a grid: particle detail + grid accuracy."},
+   {"q":"What is the step of turning the simulation result into a surface called?","o":["Meshing","Rigging","Skinning","Baking"],"a":0,"e":"Particles/grid → mesh, then a water material."},
+   {"q":"Which model did Jerry Tessendorf propose in 2001 for huge surfaces such as the ocean?","o":["FFT-based statistical spectral waves","SPH zarrachalari","A mass-spring net","Shape matching"],"a":0,"e":"The wave spectrum is assembled quickly with FFT."},
+   {"q":"Which springs resist skewing in the mass-spring model?","o":["Shear — diagonal","Structural — neighboring","Bend — skipping one point","Pin"],"a":0,"e":"Shear springs keep a square from turning into a rhombus."},
+   {"q":"What is it called when a trouser waistband is fixed to the waist?","o":["Pinning","Self-collision","Damping","Meshing"],"a":0,"e":"Some points of the cloth are fixed to the body."},
+   {"q":"How is velocity represented in Verlet integration?","o":["Through the difference of the current and previous positions (not stored separately)","Stored in a separate array and updated with Euler","It is not taken into account at all","It is computed only during collisions"],"a":0,"e":"x_new = 2x − x_previous + a·Δt² — stable and simple, convenient for cloth."},
+   {"q":"When creating water with Wave World and Caustics, which parameter of Caustics receives the map composition?","o":["Water Surface","Bottom","Light Direction","Material"],"a":0,"e":"In the map composition, Wave World must have View = Height Map."},
+   {"q":"Why must the Wave World preview be watched in order from the start?","o":["Each frame is computed from the previous one","The effect works only on frame 0","The resolution drops automatically","The cache turns off"],"a":0,"e":"Simulation effects depend on the sequence of frames."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Review questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. What groups are deformable media divided into?</summary><p>Three groups: <b>fluids</b> (water, milk, lava, honey, and also gases — smoke and air currents), <b>thin flexible bodies</b> (cloth, paper, hair, rope) and <b>volumetric soft bodies</b> (jelly, rubber, living tissue). Each group has its own physical model and computation methods.</p></details>
+    <details class="qa"><summary>2. What is the difference between the simulation and imitation approaches, and where are they used?</summary><p><b>Simulation</b> — getting a realistic result by solving the physical equations on a computer; it needs big resources and special software (Houdini, Maya, Blender, Marvelous Designer); used for film VFX and realistic 3D. <b>Imitation (stylization)</b> — imitating deformation with effects, expressions and hand-made keyframes; fast and controllable; often enough for motion graphics and 2D animation. After Effects mostly supports the second path.</p></details>
+    <details class="qa"><summary>3. What do the Navier–Stokes equations describe?</summary><p>These equations, formulated in the 19th century by Claude-Louis Navier and George Stokes, describe the motion of a viscous fluid: they show how the acceleration of a fluid particle changes under pressure differences, viscosity (internal friction) and external forces (gravity). For an incompressible fluid there is an extra condition — conservation of volume (∇·u = 0). In general they cannot be solved analytically and are solved approximately with numerical methods.</p></details>
+    <details class="qa"><summary>4. Compare the grid and particle methods of fluid simulation.</summary><p><b>Grid (Eulerian)</b>: space is divided into fixed cells, and velocity and pressure are computed in each; stable for smoke and gas; harder to get a free surface and small droplets. <b>Particle (Lagrangian, SPH)</b>: the fluid is a set of interacting particles; gives splashes, droplets and a free surface naturally; used in games and real-time simulations, but it is hard to keep incompressibility exact. <b>FLIP/APIC</b> combines them — for film-quality water.</p></details>
+    <details class="qa"><summary>5. What kinds of springs are there in the mass-spring model and what do they control?</summary><p><b>Structural springs</b> — between neighboring points, resist stretching; <b>shear springs</b> — along the diagonals, resist skewing; <b>bend springs</b> — skipping one point, resist bending. By changing their stiffness and the mass you get the properties of silk, cotton, denim, leather and knitwear.</p></details>
+    <details class="qa"><summary>6. Explain the concepts of pinning and self-collision in cloth simulation.</summary><p><b>Pinning</b> — fixing some points of the cloth to a body or to space: a trouser waistband to the waist, a cloak collar to the shoulders, a flag to its pole. <b>Self-collision</b> — the calculation that keeps the parts of the cloth from intersecting each other (folds must not pass through one another). The hardest part of cloth simulation is exactly the collisions — both with the body and with itself.</p></details>
+    <details class="qa"><summary>7. For what kinds of bodies is the shape matching method convenient?</summary><p>The body deforms on every frame but always tries to return to its original shape. That is why it is convenient for jelly, rubber balls and the “soft” bodies of cartoon characters: stable, fast and easy to control (with the stiffness coefficient).</p></details>
+    <details class="qa"><summary>8. What is the essence of the guide hairs method in hair simulation?</summary><p>Simulating thousands of strands separately is very expensive. So a few hundred main (guide) strands are simulated, and the remaining thousands are interpolated between them. Each guide strand is computed as a chain-shaped mass-spring system. In 2D, hair is drawn as large locks, and each lock is animated like a chain that follows with a delay.</p></details>
+    <details class="qa"><summary>9. What rule must be followed in a fluttering-flag animation?</summary><p>The waves always travel from the flagpole toward the free end and get stronger as they approach the free end; the part next to the pole hardly moves. Breaking this rule makes the flag look artificial. In AE this is done in Wave Warp with Pinning = Left Edge and by pointing the wave direction away from the pole.</p></details>
+    <details class="qa"><summary>10. How is a water surface created in After Effects with the Wave World and Caustics effects?</summary><p>(1) In a separate composition, apply Wave World to a Solid, set up the wave sources (Producer) and set View/Output = Height Map — you get a black-and-white height map. (2) In the main composition, apply Caustics to the water-bottom image and choose the map composition for the Water Surface parameter. (3) Adjust the light direction, water depth and refractive index. As a result the bottom looks refracted, with moving caustic patterns on it. Watch the preview in order from the start.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Independent work</h2>
+  <p>As part of the <b>independent-study topic 15</b> of the course program (“Modeling gravity, mass, inertia, collisions and dynamic motion in physics-based animation”):</p>
+  <ol class="num-list">
+    <li><b>Flag.</b> In AE, apply Wave Warp (Pinning = Left Edge) to an image of the flag of Uzbekistan (or the university flag) and create a 5-second fluttering animation; check the “from the pole to the free end” rule.</li>
+    <li><b>Pond.</b> With the Wave World + Caustics chain, create waves and caustics over the bottom of a pond (a mosaic or pattern image).</li>
+    <li><b>Jelly character.</b> Put Puppet Tool pins on a simple character (a round body + eyes) and create squash &amp; stretch and a delayed wobble in a jump.</li>
+    <li><b>Analysis.</b> For each work: simulation or imitation? Which physical law was imitated? (½ page)</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>Summary</h2>
+  <div class="takeaways">
+    <div><b>Three groups</b>Fluids (with gases), thin flexible bodies (cloth, hair), volumetric soft bodies (jelly, rubber).</div>
+    <div><b>Two paths</b>Simulation — physical equations (film VFX); imitation — effects and keyframes (motion graphics, AE).</div>
+    <div><b>Navier–Stokes</b>Acceleration = advection + pressure + viscosity + external forces; not solvable analytically, numerical methods are needed.</div>
+    <div><b>Fluid methods</b>Eulerian (grid) — smoke; SPH (particles) — splashes, games; FLIP/APIC — film water; surface waves — a pond; Tessendorf FFT — the ocean.</div>
+    <div><b>Cloth</b>Mass-spring: structural, shear, bend springs; Verlet + constraints; the hardest part — collisions and self-collision; pinning.</div>
+    <div><b>Soft body and hair</b>Shape matching (jelly), FEM (accurate); guide hairs + interpolation; secondary motion — Puppet Tool, Duik Spring.</div>
+    <div><b>AE tools</b>Wave World → Caustics (water), CC Mr. Mercury, CC Drizzle, Wave Warp (flag), Displacement Map, Turbulent Displace, Puppet Tool.</div>
+    <div><b>Simplicity</b>The point is not to repeat the complex physics in full, but to show its most characteristic features expressively.</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function fit(cv, rW, rN, VW, onR){ var o={cv:cv,ctx:cv.getContext('2d'),W:0,H:0,VW:VW,VH:0,k:1,d:1};
+    function rs(){ var w=cv.clientWidth||cv.parentNode.clientWidth||600, r=w<520?rN:rW, h=Math.round(w*r); if(w===o.W&&h===o.H) return;
+      var d=Math.min(2,window.devicePixelRatio||1); o.W=w;o.H=h;o.d=d; cv.style.height=h+'px'; cv.width=Math.round(w*d); cv.height=Math.round(h*d); o.k=w/VW; o.VH=h/o.k; o.ctx.setTransform(d*o.k,0,0,d*o.k,0,0); if(onR&&o.ready) onR(o); }
+    o.resize=rs; rs(); o.ready=true; if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv); else window.addEventListener('resize',rs);
+    o.pt=function(e){ var b=cv.getBoundingClientRect(); return [(e.clientX-b.left)/o.k,(e.clientY-b.top)/o.k]; }; return o; }
+  function runner(root, step){ var st={playing:!RM,vis:false,raf:0,last:0}, pb=root.querySelector('[data-act=play]');
+    function lbl(){ if(pb) pb.textContent=st.playing?'❚❚ Pause':'▶ Play'; }
+    function tick(t){ st.raf=0; if(!st.playing||!st.vis||document.hidden) return; var dt=(t-st.last)/1000; st.last=t; if(!(dt>0)) dt=1/60; if(dt>.05) dt=.05; step(dt); st.raf=requestAnimationFrame(tick); }
+    function kick(){ if(!st.raf&&st.playing&&st.vis&&!document.hidden){ st.last=performance.now(); st.raf=requestAnimationFrame(tick); } }
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ st.vis=es[0].isIntersecting; kick(); },{rootMargin:'60px'}).observe(root); else st.vis=true;
+    document.addEventListener('visibilitychange',kick); if(pb) pb.addEventListener('click',function(){ st.playing=!st.playing; lbl(); kick(); });
+    lbl(); st.kick=kick; st.set=function(p){ st.playing=p; lbl(); kick(); }; return st; }
+  function outs(root,fmt){ $$('input[data-k]',root).forEach(function(i){ var o=i.parentNode.querySelector('output'); if(o) o.textContent=fmt?fmt(i):i.value; }); }
+  function vals(root){ var S={}; $$('input[data-k]',root).forEach(function(i){ S[i.dataset.k]=+i.value; }); return S; }
+
+  /* ===== 11.1-rasm: panjara strelkalari va SPH oqimi ===== */
+  (function(){
+    var fig=$('#m11-fig1'), g=$('#m11-fig1-grid'), sp=$('#m11-fig1-sph'), btn=$('#m11-fig1-btn'); if(!fig) return;
+    var ns='http://www.w3.org/2000/svg', s='', i, j, ar=[], dots=[];
+    for(j=0;j<8;j++) for(i=0;i<8;i++){ s+='<rect x="'+(i*37.5)+'" y="'+(j*37.5)+'" width="37.5" height="37.5" fill="none" class="svg-stroke" stroke-width="1" opacity=".45"/>'; s+='<g transform="translate('+(i*37.5+18.75)+','+(j*37.5+18.75)+')"><path d="M-10 0 H8 M3 -5 L9 0 L3 5" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round"/></g>'; }
+    g.innerHTML=s; ar=$$('g',g);
+    var c=''; for(i=0;i<70;i++) c+='<circle r="5.5" fill="#3B82F6" fill-opacity=".8"/>'; sp.innerHTML=c; dots=$$('circle',sp).map(function(e){ return {e:e,t:Math.random(),o:[rnd(-8,8),rnd(-8,8)]}; });
+    var playing=!RM, vis=false, raf=0, last=0, T=0;
+    function draw(){ ar.forEach(function(a,k){ var x=(k%8)/7-.5, y=Math.floor(k/8)/7-.5, ang=Math.atan2(x,-y)+Math.sin(T*.8+x*3)*.5; a.setAttribute('transform','translate('+((k%8)*37.5+18.75)+','+(Math.floor(k/8)*37.5+18.75)+') rotate('+(ang*57.3+90).toFixed(1)+')'); });
+      dots.forEach(function(d){ var t=(d.t+T*.25)%1, x=511+t*240, y=150+Math.pow(t,1.6)*175; if(y>325) y=325; d.e.setAttribute('cx',(x+d.o[0]*(.4+t)).toFixed(1)); d.e.setAttribute('cy',(y+d.o[1]*(.3+t*.6)).toFixed(1)); }); }
+    function tick(t){ raf=0; if(!playing||!vis) return; T+=(t-last)/1000; last=t; draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&playing&&vis){ last=performance.now(); raf=requestAnimationFrame(tick); } }
+    new IntersectionObserver(function(es){ vis=es[0].isIntersecting; kick(); }).observe(fig);
+    btn.textContent=playing?'❚❚ Pause':'▶ Play'; btn.onclick=function(){ playing=!playing; btn.textContent=playing?'❚❚ Pause':'▶ Play'; kick(); }; draw();
+  })();
+
+  /* ===== 11.2-rasm: feTurbulence xaritasi va kaustika (sekin siljiydi) ===== */
+  (function(){
+    var fig=$('#m11-fig2'), btn=$('#m11-fig2-btn'); if(!fig) return; var t1=$('#m11-f-turb'), t2=$('#m11-f-turb2');
+    var playing=!RM, vis=false, raf=0, last=0, T=0;
+    function draw(){ var a=(0.018+0.002*Math.sin(T*.7)).toFixed(4)+' '+(0.03+0.003*Math.cos(T*.5)).toFixed(4); t1.setAttribute('baseFrequency',a); t2.setAttribute('baseFrequency',a); }
+    function tick(t){ raf=0; if(!playing||!vis) return; var dt=(t-last)/1000; last=t; T+=dt; if(Math.floor(T*12)!==Math.floor((T-dt)*12)) draw(); raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf&&playing&&vis){ last=performance.now(); raf=requestAnimationFrame(tick); } }
+    new IntersectionObserver(function(es){ vis=es[0].isIntersecting; kick(); }).observe(fig);
+    btn.textContent=playing?'❚❚ Pause':'▶ Play'; btn.onclick=function(){ playing=!playing; btn.textContent=playing?'❚❚ Pause':'▶ Play'; kick(); };
+  })();
+
+  /* ===== SPH (Clavet double-density relaxation) ===== */
+  (function(){
+    var root=$('#m11-sph'); if(!root) return; var C=fit($('canvas',root),.8,1.0,500,function(){ reset(); });
+    var H=15, N, P=[], grid={}, S=vals(root), mode='dam', mouse=null, mprev=null, fF=0,fT=0, pourT=0, MAXN=650;
+    function add(x,y,vx,vy){ if(P.length<MAXN) P.push({x:x,y:y,px:x,py:y,vx:vx||0,vy:vy||0,rho:0,rhoN:0,p:0,pN:0}); }
+    function reset(){ P=[]; var VH=C.VH; if(mode==='dam'){ for(var y=VH-12;y>VH*.25&&P.length<560;y-=8.2) for(var x=12;x<190;x+=8.2) add(x+rnd(-.5,.5),y); }
+      else if(mode==='drop'){ for(var y2=VH-12;y2>VH-90;y2-=8.2) for(var x2=10;x2<490;x2+=8.2) add(x2+rnd(-.5,.5),y2); for(var a=0;a<90;a++){ var r=Math.sqrt(Math.random())*45, t=Math.random()*6.283; add(250+Math.cos(t)*r,110+Math.sin(t)*r); } } }
+    function cell(x,y){ return ((x/H)|0)+','+((y/H)|0); }
+    function step(dt0){ var VH=C.VH, sub=2, dt=1; for(var s=0;s<sub;s++) sim(VH); draw(); fF++; fT+=dt0; if(fT>=.5){ $('.f',root).textContent=Math.round(fF/fT); fF=0; fT=0; } $('.n',root).textContent=P.length;
+      if(mode==='pour'){ pourT+=dt0; if(pourT>.05&&P.length<MAXN){ pourT=0; for(var k=0;k<3;k++) add(60+k*7,40,2.2,0.5); } } }
+    function sim(VH){ var g=.12*S.grav, k=.3*S.stiff, kN=.8*S.stiff, rho0=4, sig=0, beta=S.visc*.6, i, j, n=P.length, p, q;
+      for(i=0;i<n;i++){ p=P[i]; p.vy+=g; }
+      if(mouse && mprev){ var mvx=(mouse[0]-mprev[0])*.5, mvy=(mouse[1]-mprev[1])*.5; for(i=0;i<n;i++){ p=P[i]; var dx=p.x-mouse[0], dy=p.y-mouse[1], d2=dx*dx+dy*dy; if(d2<1600){ var w=1-Math.sqrt(d2)/40; p.vx+=(mvx-p.vx)*w*.5; p.vy+=(mvy-p.vy)*w*.5; } } }
+      grid={}; for(i=0;i<n;i++){ p=P[i]; var key=cell(p.x,p.y); (grid[key]||(grid[key]=[])).push(i); }
+      function nb(p,f){ var cx=(p.x/H)|0, cy=(p.y/H)|0; for(var a=-1;a<=1;a++) for(var b=-1;b<=1;b++){ var L=grid[(cx+a)+','+(cy+b)]; if(L) for(var m=0;m<L.length;m++) f(L[m]); } }
+      if(beta>0){ for(i=0;i<n;i++){ p=P[i]; nb(p,function(jj){ if(jj<=i) return; var o=P[jj], dx=o.x-p.x, dy=o.y-p.y, r=Math.sqrt(dx*dx+dy*dy); if(r<1e-6||r>=H) return; var qq=r/H, ux=dx/r, uy=dy/r, u=(p.vx-o.vx)*ux+(p.vy-o.vy)*uy; if(u>0){ var I=(1-qq)*(sig*u+beta*u*u)*.5; if(I>u) I=u; p.vx-=I*ux*.5; p.vy-=I*uy*.5; o.vx+=I*ux*.5; o.vy+=I*uy*.5; } }); } }
+      for(i=0;i<n;i++){ p=P[i]; p.px=p.x; p.py=p.y; p.x+=p.vx; p.y+=p.vy; }
+      grid={}; for(i=0;i<n;i++){ p=P[i]; key=cell(p.x,p.y); (grid[key]||(grid[key]=[])).push(i); }
+      for(i=0;i<n;i++){ p=P[i]; var rho=0, rhoN=0, list=[]; nb(p,function(jj){ if(jj===i) return; var o=P[jj], dx=o.x-p.x, dy=o.y-p.y, r2=dx*dx+dy*dy; if(r2>=H*H) return; var r=Math.sqrt(r2), qq=1-r/H; rho+=qq*qq; rhoN+=qq*qq*qq; list.push([o,dx,dy,r,qq]); });
+        p.rho=rho; var pr=k*(rho-rho0), prN=kN*rhoN, ddx=0, ddy=0;
+        for(var m=0;m<list.length;m++){ var L=list[m]; if(L[3]<1e-6) continue; var D=(pr*L[4]+prN*L[4]*L[4])*.5, ux=L[1]/L[3], uy=L[2]/L[3]; L[0].x+=D*ux; L[0].y+=D*uy; ddx-=D*ux; ddy-=D*uy; }
+        p.x+=ddx; p.y+=ddy; }
+      for(i=0;i<n;i++){ p=P[i]; if(p.x<4){ p.x=4; } if(p.x>496){ p.x=496; } if(p.y>VH-4){ p.y=VH-4; } if(p.y<4) p.y=4; p.vx=p.x-p.px; p.vy=p.y-p.py; var sp=Math.hypot(p.vx,p.vy); if(sp>12){ p.vx*=12/sp; p.vy*=12/sp; } }
+      mprev=mouse?mouse.slice():null; }
+    function draw(){ var x=C.ctx, VH=C.VH, col=$('#m11-sph-col').checked, blob=$('#m11-sph-blob').checked; x.globalCompositeOperation='source-over'; x.fillStyle='#07101C'; x.fillRect(0,0,500,VH);
+      if(blob){ x.fillStyle='#2F7BF0'; for(var i=0;i<P.length;i++){ var p=P[i]; x.beginPath(); x.arc(p.x,p.y,9,0,6.283); x.fill(); } x.fillStyle='rgba(180,220,255,.35)'; for(i=0;i<P.length;i++){ p=P[i]; x.fillRect(p.x-1.5,p.y-3,3,2); } }
+      else for(var i2=0;i2<P.length;i2++){ var q=P[i2], sp=Math.hypot(q.vx,q.vy); x.fillStyle=col?'hsl('+(215-Math.min(1,sp/5)*185)+',85%,'+(50+Math.min(1,sp/5)*20)+'%)':'#3B82F6'; x.beginPath(); x.arc(q.x,q.y,4.2,0,6.283); x.fill(); }
+      if(mode==='pour'){ x.fillStyle='#8892A6'; x.fillRect(20,28,60,14); } }
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ mouse=C.pt(e); mprev=mouse.slice(); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove',function(e){ if(mouse) mouse=C.pt(e); }); function up(){ mouse=null; mprev=null; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); }); });
+    $$('#m11-sph-pre button').forEach(function(b){ b.onclick=function(){ $$('#m11-sph-pre button').forEach(function(z){ z.classList.toggle('on',z===b); }); mode=b.dataset.p; reset(); draw(); }; });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.onchange=function(){ if(!st.playing) draw(); }; });
+    $('[data-act=reset]',root).onclick=function(){ reset(); draw(); };
+    outs(root); reset(); var st=runner(root,step); for(var w=0;w<20;w++) sim(C.VH); draw();
+  })();
+
+  /* ===== Stable Fluids (Stam, 1999) — Eyler panjarasi ===== */
+  (function(){
+    var root=$('#m11-grid'); if(!root) return; var C=fit($('canvas',root),.8,1.0,500);
+    var N=64, SZ=(N+2)*(N+2), u=new Float32Array(SZ), v=new Float32Array(SZ), u0=new Float32Array(SZ), v0=new Float32Array(SZ), d=new Float32Array(SZ), d0=new Float32Array(SZ), S=vals(root), mouse=null, mprev=null, T=0;
+    var img=document.createElement('canvas'); img.width=N; img.height=N; var ix=img.getContext('2d'), id=ix.createImageData(N,N);
+    function IX(i,j){ return i+(N+2)*j; }
+    function bnd(b,x){ for(var i=1;i<=N;i++){ x[IX(0,i)]=b===1?-x[IX(1,i)]:x[IX(1,i)]; x[IX(N+1,i)]=b===1?-x[IX(N,i)]:x[IX(N,i)]; x[IX(i,0)]=b===2?-x[IX(i,1)]:x[IX(i,1)]; x[IX(i,N+1)]=b===2?-x[IX(i,N)]:x[IX(i,N)]; }
+      x[IX(0,0)]=.5*(x[IX(1,0)]+x[IX(0,1)]); x[IX(0,N+1)]=.5*(x[IX(1,N+1)]+x[IX(0,N)]); x[IX(N+1,0)]=.5*(x[IX(N,0)]+x[IX(N+1,1)]); x[IX(N+1,N+1)]=.5*(x[IX(N,N+1)]+x[IX(N+1,N)]); }
+    function lin(b,x,x0,a,c,it){ for(var k=0;k<it;k++){ for(var j=1;j<=N;j++) for(var i=1;i<=N;i++) x[IX(i,j)]=(x0[IX(i,j)]+a*(x[IX(i-1,j)]+x[IX(i+1,j)]+x[IX(i,j-1)]+x[IX(i,j+1)]))/c; bnd(b,x); } }
+    function diffuse(b,x,x0,diff,dt){ var a=dt*diff*N*N; lin(b,x,x0,a,1+4*a,8); }
+    function advect(b,dd,d0,uu,vv,dt){ var dt0=dt*N; for(var j=1;j<=N;j++) for(var i=1;i<=N;i++){ var x=i-dt0*uu[IX(i,j)], y=j-dt0*vv[IX(i,j)]; if(x<.5)x=.5; if(x>N+.5)x=N+.5; if(y<.5)y=.5; if(y>N+.5)y=N+.5; var i0=x|0,i1=i0+1,j0=y|0,j1=j0+1,s1=x-i0,s0=1-s1,t1=y-j0,t0=1-t1;
+      dd[IX(i,j)]=s0*(t0*d0[IX(i0,j0)]+t1*d0[IX(i0,j1)])+s1*(t0*d0[IX(i1,j0)]+t1*d0[IX(i1,j1)]); } bnd(b,dd); }
+    function project(uu,vv,p,div){ for(var j=1;j<=N;j++) for(var i=1;i<=N;i++){ div[IX(i,j)]=-.5*(uu[IX(i+1,j)]-uu[IX(i-1,j)]+vv[IX(i,j+1)]-vv[IX(i,j-1)])/N; p[IX(i,j)]=0; } bnd(0,div); bnd(0,p); lin(0,p,div,1,4,18);
+      for(j=1;j<=N;j++) for(i=1;i<=N;i++){ uu[IX(i,j)]-=.5*N*(p[IX(i+1,j)]-p[IX(i-1,j)]); vv[IX(i,j)]-=.5*N*(p[IX(i,j+1)]-p[IX(i,j-1)]); } bnd(1,uu); bnd(2,vv); }
+    function swap(a,b){ var t=new Float32Array(a); a.set(b); b.set(t); }
+    function step(dt0){ var dt=.016, proj=$('#m11-grid-proj').checked, visc=S.visc*.00002, fade=1-S.fade*.0008, buoy=S.buoy*.0006; T+=dt0;
+      u0.fill(0); v0.fill(0); d0.fill(0);
+      if($('#m11-grid-src').checked){ for(var i=-3;i<=3;i++){ var c=IX(N/2+i,N-3); d0[c]+=6; v0[c]-=1.1+.4*Math.sin(T*3); u0[c]+=Math.sin(T*1.7)*.6; } }
+      if(mouse&&mprev){ var gi=clamp((mouse[0]/500*N)|0,1,N), gj=clamp((mouse[1]/C.VH*N)|0,1,N); for(var a=-2;a<=2;a++) for(var b=-2;b<=2;b++){ var ii=clamp(gi+a,1,N), jj=clamp(gj+b,1,N), cc=IX(ii,jj); u0[cc]+=(mouse[0]-mprev[0])*.9; v0[cc]+=(mouse[1]-mprev[1])*.9; d0[cc]+=3; } mprev=mouse.slice(); }
+      for(i=0;i<SZ;i++){ v0[i]-=d[i]*buoy*60; u[i]+=u0[i]*dt*8; v[i]+=v0[i]*dt*8; d[i]+=d0[i]*dt*8; }
+      u0.set(u); v0.set(v); if(visc>0){ diffuse(1,u,u0,visc,dt); diffuse(2,v,v0,visc,dt); }
+      if(proj) project(u,v,u0,v0);
+      u0.set(u); v0.set(v); advect(1,u,u0,u0,v0,dt); advect(2,v,v0,u0,v0,dt); if(proj) project(u,v,u0,v0);
+      d0.set(d); advect(0,d,d0,u,v,dt); for(i=0;i<SZ;i++) d[i]*=fade;
+      draw(); }
+    function draw(){ var x=C.ctx, VH=C.VH, D=id.data; for(var j=1;j<=N;j++) for(var i=1;i<=N;i++){ var q=clamp(d[IX(i,j)]*.55,0,1.4), k=((j-1)*N+(i-1))*4; D[k]=clamp(20+q*230,0,255); D[k+1]=clamp(24+q*200,0,255); D[k+2]=clamp(36+q*190,0,255); D[k+3]=255; }
+      ix.putImageData(id,0,0); x.imageSmoothingEnabled=true; x.drawImage(img,0,0,500,VH);
+      if($('#m11-grid-vel').checked){ var cw=500/N, ch=VH/N; x.strokeStyle='rgba(255,255,255,.18)'; x.lineWidth=.5; for(var g=0;g<=N;g+=4){ x.beginPath(); x.moveTo(g*cw,0); x.lineTo(g*cw,VH); x.moveTo(0,g*ch); x.lineTo(500,g*ch); x.stroke(); }
+        x.strokeStyle='rgba(120,200,255,.9)'; x.lineWidth=1.3; for(j=2;j<=N;j+=4) for(i=2;i<=N;i+=4){ var uu=u[IX(i,j)], vv=v[IX(i,j)], m=Math.hypot(uu,vv); if(m<1e-4) continue; var L=Math.min(14,m*900), cx=(i-.5)*cw, cy=(j-.5)*ch; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+uu/m*L,cy+vv/m*L); x.stroke(); } } }
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ mouse=C.pt(e); mprev=mouse.slice(); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove',function(e){ if(mouse) mouse=C.pt(e); }); function up(){ mouse=null; mprev=null; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); }); });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.onchange=function(){ if(!st.playing) draw(); }; });
+    $('[data-act=reset]',root).onclick=function(){ u.fill(0); v.fill(0); d.fill(0); draw(); };
+    outs(root); var st=runner(root,step); for(var w=0;w<70;w++) step(1/60);
+  })();
+
+  /* ===== Sirt toʻlqinlari (toʻlqin tenglamasi) ===== */
+  (function(){
+    var root=$('#m11-wave'); if(!root) return; var GW=150, GH=110, C=fit($('canvas',root),.73,.9,500);
+    var h=new Float32Array(GW*GH), vel=new Float32Array(GW*GH), S=vals(root), mode='w', down=false, rainT=0;
+    var img=document.createElement('canvas'); img.width=GW; img.height=GH; var ix=img.getContext('2d'), id=ix.createImageData(GW,GH);
+    var tile=new Uint8ClampedArray(GW*GH*3); (function(){ for(var j=0;j<GH;j++) for(var i=0;i<GW;i++){ var k=(j*GW+i)*3, tx=i%15, ty=j%15, gr=(tx===0||ty===0), alt=((i/15|0)+(j/15|0))%2, star=Math.abs((i%30)-15)+Math.abs((j%30)-15)<6;
+      var r=alt?40:52, g=alt?150:168, b=alt?165:182; if(star){ r=230; g=200; b=90; } if(gr){ r=20; g=60; b=70; } tile[k]=r; tile[k+1]=g; tile[k+2]=b; } })();
+    function drop(x,y,a){ var gi=(x/500*GW)|0, gj=(y/C.VH*GH)|0, R=3; for(var j=-R;j<=R;j++) for(var i=-R;i<=R;i++){ var ii=gi+i, jj=gj+j; if(ii<1||jj<1||ii>=GW-1||jj>=GH-1) continue; var d=Math.sqrt(i*i+j*j); if(d<=R) h[jj*GW+ii]-=a*Math.cos(d/R*Math.PI/2); } }
+    function sim(dt){ var c2=S.c*S.c, damp=1-S.d*.01; for(var j=1;j<GH-1;j++) for(var i=1;i<GW-1;i++){ var k=j*GW+i, lap=h[k-1]+h[k+1]+h[k-GW]+h[k+GW]-4*h[k]; vel[k]=(vel[k]+c2*lap)*damp; }
+      for(var k2=0;k2<h.length;k2++){ h[k2]+=vel[k2]; } }
+    function step(dt){ if($('#m11-wave-rain').checked){ rainT+=dt; if(rainT>.12){ rainT=0; drop(rnd(10,490),rnd(10,C.VH-10),rnd(1.2,2.5)); } } sim(dt); sim(dt); draw(); }
+    function draw(){ var D=id.data; for(var j=0;j<GH;j++) for(var i=0;i<GW;i++){ var k=j*GW+i, o=k*4, hv=h[k];
+        var gx=(i>0&&i<GW-1)?(h[k+1]-h[k-1]):0, gy=(j>0&&j<GH-1)?(h[k+GW]-h[k-GW]):0;
+        if(mode==='h'){ var c=clamp(128+hv*70,0,255); D[o]=D[o+1]=D[o+2]=c; }
+        else if(mode==='w'){ var si=clamp((i+gx*14)|0,0,GW-1), sj=clamp((j+gy*14)|0,0,GH-1), t=(sj*GW+si)*3, sh=clamp(1-gx*.9-gy*.6,.55,1.6), spec=Math.max(0,-gx-gy)*60; D[o]=clamp(tile[t]*sh*.9+spec,0,255); D[o+1]=clamp(tile[t+1]*sh+spec,0,255); D[o+2]=clamp(tile[t+2]*sh+20+spec,0,255); }
+        else { var lap=(i>0&&j>0&&i<GW-1&&j<GH-1)?(h[k-1]+h[k+1]+h[k-GW]+h[k+GW]-4*hv):0, ca=clamp(-lap*260,0,200); D[o]=clamp(60+ca*.8,0,255); D[o+1]=clamp(120+ca,0,255); D[o+2]=clamp(110+ca*.85,0,255); }
+        D[o+3]=255; }
+      ix.putImageData(id,0,0); var x=C.ctx; x.imageSmoothingEnabled=true; x.drawImage(img,0,0,500,C.VH); }
+    var cv=C.cv; function at(e){ var m=C.pt(e); drop(m[0],m[1],down===1?3:1.2); down=2; if(!st.playing) { sim(); draw(); } }
+    cv.addEventListener('pointerdown',function(e){ down=1; cv.setPointerCapture(e.pointerId); at(e); });
+    cv.addEventListener('pointermove',function(e){ if(down) at(e); }); cv.addEventListener('pointerup',function(){ down=false; }); cv.addEventListener('pointercancel',function(){ down=false; });
+    $$('#m11-wave-m button').forEach(function(b){ b.onclick=function(){ $$('#m11-wave-m button').forEach(function(z){ z.classList.toggle('on',z===b); }); mode=b.dataset.m; draw(); }; });
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); }); });
+    $('[data-act=reset]',root).onclick=function(){ h.fill(0); vel.fill(0); draw(); };
+    outs(root); var st=runner(root,step); drop(250,C.VH*.45,4); drop(150,C.VH*.3,3); for(var w=0;w<30;w++) sim(); draw();
+  })();
+
+  /* ===== Verlet mato ===== */
+  (function(){
+    var root=$('#m11-cloth'); if(!root) return; var C=fit($('#m11-cloth-cv'),.56,.85,800,function(){ build(); });
+    var MAT={silk:{st:1,bend:.02,wind:1.7,damp:.004,col:'#E35D9A'},cotton:{st:1,bend:.1,wind:1,damp:.01,col:'#5B9BD5'},denim:{st:1,bend:.4,wind:.6,damp:.02,col:'#3B5B8C'},leather:{st:1,bend:.85,wind:.35,damp:.035,col:'#8A5A3A'},knit:{st:.22,bend:.05,wind:1,damp:.012,col:'#D9A441'}};
+    var CW=30, CH=20, SP=0, pts=[], cons=[], tool='drag', pin='row', mat=MAT.cotton, S=vals(root), grab=null, mouse=null, T=0, fF=0,fT=0, ball={x:400,y:0,r:60};
+    function build(){ var VH=C.VH; pts=[]; cons=[]; var flag=pin==='flag'; var w=flag?440:560; SP=w/(CW-1); var ox=flag?120:(800-w)/2, oy=flag?40:24;
+      for(var j=0;j<CH;j++) for(var i=0;i<CW;i++){ var x=ox+i*SP, y=oy+j*SP; var pinned=flag?(i===0):(pin==='row'?j===0:(j===0&&(i===0||i===CW-1))); pts.push({x:x,y:y,px:x,py:y,pin:pinned,hx:x,hy:y}); }
+      function add(a,b,type){ var A=pts[a],B=pts[b]; cons.push({a:A,b:B,L:Math.hypot(A.x-B.x,A.y-B.y),t:type,on:true}); }
+      for(j=0;j<CH;j++) for(i=0;i<CW;i++){ var k=j*CW+i; if(i<CW-1) add(k,k+1,0); if(j<CH-1) add(k,k+CW,0); if(i<CW-1&&j<CH-1){ add(k,k+CW+1,1); add(k+1,k+CW,1); } if(i<CW-2) add(k,k+2,2); if(j<CH-2) add(k,k+2*CW,2); }
+      $('#m11-cloth-n').textContent=pts.length; }
+    function step(dt){ T+=dt; var VH=C.VH, g=S.g*.0009*SP, wind=S.wind/100, it=S.it, flag=pin==='flag', bx=ball.x, by=VH*.62, useBall=$('#m11-cloth-ball').checked; ball.y=by; ball.x=400+Math.sin(T*.8)*180;
+      for(var i=0;i<pts.length;i++){ var p=pts[i]; if(p.pin) continue; var vx=(p.x-p.px)*(1-mat.damp), vy=(p.y-p.py)*(1-mat.damp); p.px=p.x; p.py=p.y;
+        var row=(i/CW)|0, col=i%CW, wx=0, wy=0; if(wind>0){ var gust=.6+.4*Math.sin(T*1.3+col*.18)+.25*Math.sin(T*3.1+row*.4); wx=wind*mat.wind*.09*gust*SP/20; wy=wind*mat.wind*.03*Math.sin(T*4+col*.5)*SP/20; if(!flag){ wx*=.6; } }
+        p.x+=vx+wx; p.y+=vy+g+wy; }
+      if(grab && mouse){ grab.x=mouse[0]; grab.y=mouse[1]; }
+      for(var k=0;k<it;k++){ for(var c=0;c<cons.length;c++){ var s=cons[c]; if(!s.on) continue; var stf=s.t===2?mat.bend:(s.t===1?mat.st*.9:mat.st); var A=s.a,B=s.b, dx=B.x-A.x, dy=B.y-A.y, d=Math.sqrt(dx*dx+dy*dy)||1e-6, df=(d-s.L)/d*.5*stf;
+          if(s.t!==2 && d>s.L*(tool==='tear'?2.2:6)){ s.on=false; continue; }
+          var ax=dx*df, ay=dy*df; if(!A.pin&&A!==grab){ A.x+=ax; A.y+=ay; } if(!B.pin&&B!==grab){ B.x-=ax; B.y-=ay; } }
+        for(i=0;i<pts.length;i++){ p=pts[i]; if(p.pin){ p.x=p.hx; p.y=p.hy; continue; } if(useBall){ var ex=p.x-ball.x, ey=p.y-by, ed=Math.sqrt(ex*ex+ey*ey); if(ed<ball.r+3){ p.x=ball.x+ex/ed*(ball.r+3); p.y=by+ey/ed*(ball.r+3); } } if(p.y>VH-4){ p.y=VH-4; p.px=p.x; } if(p.x<2) p.x=2; if(p.x>798) p.x=798; } }
+      if(tool==='tear' && mouse && !grab){ for(c=0;c<cons.length;c++){ s=cons[c]; if(!s.on) continue; var mx=(s.a.x+s.b.x)/2-mouse[0], my=(s.a.y+s.b.y)/2-mouse[1]; if(mx*mx+my*my<120) s.on=false; } }
+      draw(); fF++; fT+=dt; if(fT>=.5){ $('#m11-cloth-f').textContent=Math.round(fF/fT); fF=0; fT=0; } }
+    function hex(c){ var n=parseInt(c.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+    function draw(){ var x=C.ctx, VH=C.VH, base=hex(mat.col), str=$('#m11-cloth-str').checked, on=0; x.fillStyle='#0C0F18'; x.fillRect(0,0,800,VH); x.fillStyle='#161A26'; x.fillRect(0,VH-4,800,4);
+      if(pin==='flag'){ x.fillStyle='#B8BCC8'; x.fillRect(112,20,6,VH-24); x.beginPath(); x.arc(115,18,6,0,6.283); x.fill(); }
+      if($('#m11-cloth-ball').checked){ var gr=x.createRadialGradient(ball.x-20,ball.y-20,8,ball.x,ball.y,ball.r); gr.addColorStop(0,'#9AA3B8'); gr.addColorStop(1,'#3A4152'); x.fillStyle=gr; x.beginPath(); x.arc(ball.x,ball.y,ball.r,0,6.283); x.fill(); }
+      var stc={}; for(var c=0;c<cons.length;c++){ var s=cons[c]; if(s.on&&s.t===0) on++; }
+      for(var j=0;j<CH-1;j++) for(var i=0;i<CW-1;i++){ var k=j*CW+i, a=pts[k], b=pts[k+1], cc=pts[k+CW+1], d=pts[k+CW];
+          var e1=Math.hypot(b.x-a.x,b.y-a.y), e2=Math.hypot(d.x-a.x,d.y-a.y); if(e1>SP*2.1||e2>SP*2.1||Math.hypot(cc.x-b.x,cc.y-b.y)>SP*2.1||Math.hypot(cc.x-d.x,cc.y-d.y)>SP*2.1) continue;
+          var area=((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))/(SP*SP), sh=clamp(.55+.45*area,.35,1.25), col;
+          if(str){ var st=clamp((e1+e2)/(2*SP)-1,0,.6)/.6; col='rgb('+((60+st*195)|0)+','+((160-st*110)|0)+','+((220-st*170)|0)+')'; } else col='rgb('+((base[0]*sh)|0)+','+((base[1]*sh)|0)+','+((base[2]*sh)|0)+')';
+          x.fillStyle=col; x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.lineTo(cc.x,cc.y); x.lineTo(d.x,d.y); x.closePath(); x.fill(); }
+      x.strokeStyle='rgba(255,255,255,.10)'; x.lineWidth=.6; x.beginPath(); for(c=0;c<cons.length;c++){ s=cons[c]; if(!s.on||s.t!==0) continue; x.moveTo(s.a.x,s.a.y); x.lineTo(s.b.x,s.b.y); } x.stroke();
+      x.fillStyle='#FFC145'; for(i=0;i<pts.length;i++) if(pts[i].pin){ x.beginPath(); x.arc(pts[i].x,pts[i].y,3,0,6.283); x.fill(); }
+      $('#m11-cloth-s').textContent=on; }
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ mouse=C.pt(e); cv.setPointerCapture(e.pointerId); if(tool==='drag'){ var best=null, bd=900; pts.forEach(function(p){ var d=(p.x-mouse[0])*(p.x-mouse[0])+(p.y-mouse[1])*(p.y-mouse[1]); if(d<bd&&!p.pin){ bd=d; best=p; } }); grab=best; } });
+    cv.addEventListener('pointermove',function(e){ if(mouse) mouse=C.pt(e); }); function up(){ mouse=null; grab=null; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    $$('#m11-cloth-tool button').forEach(function(b){ b.onclick=function(){ $$('#m11-cloth-tool button').forEach(function(z){ z.classList.toggle('on',z===b); }); tool=b.dataset.t; }; });
+    $$('#m11-cloth-pin button').forEach(function(b){ b.onclick=function(){ $$('#m11-cloth-pin button').forEach(function(z){ z.classList.toggle('on',z===b); }); pin=b.dataset.p; if(pin==='flag'&&S.wind<50){ $('[data-k=wind]',root).value=70; S=vals(root); outs(root); } build(); draw(); }; });
+    $('#m11-cloth-mat').onchange=function(){ mat=MAT[this.value]; if(!st.playing) draw(); };
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); }); });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.onchange=function(){ if(!st.playing) draw(); }; });
+    $('[data-act=reset]',root).onclick=function(){ build(); draw(); };
+    outs(root); build(); var st=runner(root,step); for(var w=0;w<60;w++) step(1/60);
+  })();
+
+  /* ===== Jele: shape matching ===== */
+  (function(){
+    var root=$('#m11-jelly'); if(!root) return; var C=fit($('canvas',root),.8,1.0,500);
+    var NP=24, R=62, pts=[], rest=[], S=vals(root), grab=-1, mouse=null, area0=0;
+    function areaOf(){ var a=0; for(var i=0;i<NP;i++){ var p=pts[i], q=pts[(i+1)%NP]; a+=p.x*q.y-q.x*p.y; } return a/2; }
+    function reset(cx,cy){ pts=[]; rest=[]; for(var i=0;i<NP;i++){ var t=i/NP*6.283, rx=Math.cos(t)*R*1.15, ry=Math.sin(t)*R*.95; rest.push([rx,ry]); pts.push({x:(cx||250)+rx,y:(cy||C.VH*.4)+ry,vx:0,vy:0}); } area0=areaOf(); }
+    function step(dt0){ var VH=C.VH, dt=1/60, g=900*S.g, a=S.a, i, p;
+      for(var sub=0;sub<2;sub++){ var h=dt/2;
+        var cx=0, cy=0; for(i=0;i<NP;i++){ cx+=pts[i].x; cy+=pts[i].y; } cx/=NP; cy/=NP;
+        var A00=0,A01=0,A10=0,A11=0; for(i=0;i<NP;i++){ var px=pts[i].x-cx, py=pts[i].y-cy, qx=rest[i][0], qy=rest[i][1]; A00+=px*qx; A01+=px*qy; A10+=py*qx; A11+=py*qy; }
+        var ang=Math.atan2(A10-A01,A00+A11), co=Math.cos(ang), si=Math.sin(ang);
+        var ar=areaOf(), pf=S.p*(area0-ar)/area0*900;
+        for(i=0;i<NP;i++){ p=pts[i]; var gx=cx+co*rest[i][0]-si*rest[i][1], gy=cy+si*rest[i][0]+co*rest[i][1];
+          p.vx+=(gx-p.x)*a/h*.5; p.vy+=(gy-p.y)*a/h*.5;
+          var pr=pts[(i+NP-1)%NP], nx=pts[(i+1)%NP], ex=nx.x-pr.x, ey=nx.y-pr.y, el=Math.hypot(ex,ey)||1; p.vx+=ey/el*pf*h; p.vy-=ex/el*pf*h;
+          p.vy+=g*h; p.vx*=.995; p.vy*=.995; }
+        if(grab>=0&&mouse){ p=pts[grab]; p.vx=(mouse[0]-p.x)/h*.25; p.vy=(mouse[1]-p.y)/h*.25; }
+        for(i=0;i<NP;i++){ p=pts[i]; p.x+=p.vx*h; p.y+=p.vy*h;
+          if(p.y>VH-6){ p.y=VH-6; if(p.vy>0) p.vy=-p.vy*S.b; p.vx*=.9; } if(p.y<4){ p.y=4; p.vy=Math.abs(p.vy)*S.b; } if(p.x<4){ p.x=4; p.vx=Math.abs(p.vx)*S.b; } if(p.x>496){ p.x=496; p.vx=-Math.abs(p.vx)*S.b; } } }
+      draw(cx,cy,ang); }
+    function draw(cx,cy,ang){ var x=C.ctx, VH=C.VH; if(cx===undefined){ cx=0;cy=0; for(var k=0;k<NP;k++){ cx+=pts[k].x; cy+=pts[k].y; } cx/=NP; cy/=NP; ang=0; }
+      x.fillStyle='#0D1220'; x.fillRect(0,0,500,VH); x.fillStyle='#1C2335'; x.fillRect(0,VH-6,500,6);
+      if($('#m11-jelly-ghost').checked){ x.strokeStyle='rgba(255,255,255,.35)'; x.setLineDash([5,5]); x.beginPath(); for(var i=0;i<=NP;i++){ var q=rest[i%NP], gx=cx+Math.cos(ang)*q[0]-Math.sin(ang)*q[1], gy=cy+Math.sin(ang)*q[0]+Math.cos(ang)*q[1]; if(i) x.lineTo(gx,gy); else x.moveTo(gx,gy); } x.stroke(); x.setLineDash([]); }
+      var gr=x.createRadialGradient(cx-25,cy-30,10,cx,cy,R*1.4); gr.addColorStop(0,'rgba(140,255,170,.95)'); gr.addColorStop(1,'rgba(30,170,90,.85)'); x.fillStyle=gr; x.beginPath();
+      for(i=0;i<NP;i++){ var a=pts[i], b=pts[(i+1)%NP], mx=(a.x+b.x)/2, my=(a.y+b.y)/2; if(i===0){ var z=pts[NP-1]; x.moveTo((z.x+a.x)/2,(z.y+a.y)/2); } x.quadraticCurveTo(a.x,a.y,mx,my); } x.closePath(); x.fill(); x.strokeStyle='rgba(200,255,215,.7)'; x.lineWidth=2; x.stroke();
+      x.fillStyle='rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(cx-22,cy-28,16,8,-.5,0,6.283); x.fill();
+      x.save(); x.translate(cx,cy); x.rotate(ang); x.fillStyle='#0B2A18'; x.beginPath(); x.arc(-18,-4,6,0,6.283); x.arc(18,-4,6,0,6.283); x.fill(); x.strokeStyle='#0B2A18'; x.lineWidth=3; x.beginPath(); x.arc(0,8,10,.2,Math.PI-.2); x.stroke(); x.restore(); }
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ mouse=C.pt(e); var bd=1e9; pts.forEach(function(p,i){ var d=(p.x-mouse[0])*(p.x-mouse[0])+(p.y-mouse[1])*(p.y-mouse[1]); if(d<bd){ bd=d; grab=i; } }); if(bd>90*90) grab=-1; else cv.setPointerCapture(e.pointerId); if(!st.playing) st.set(true); });
+    cv.addEventListener('pointermove',function(e){ if(grab>=0) mouse=C.pt(e); }); function up(){ grab=-1; mouse=null; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); }); });
+    $('#m11-jelly-ghost').onchange=function(){ if(!st.playing) draw(); };
+    $('[data-act=reset]',root).onclick=function(){ reset(); draw(); };
+    $('[data-act=drop]',root).onclick=function(){ reset(250,R+10); pts.forEach(function(p){ p.vx=rnd(-40,40); }); if(!st.playing) st.set(true); };
+    outs(root); reset(); var st=runner(root,step); draw();
+  })();
+
+  /* ===== Soch: guide hairs ===== */
+  (function(){
+    var root=$('#m11-hair'); if(!root) return; var C=fit($('canvas',root),.8,1.0,500);
+    var S=vals(root), head={x:250,y:150,r:58}, guides=[], SEG=11, L=14, drag=false, mouse=null, shakeT=-1, T=0;
+    function build(){ guides=[]; var n=S.n; for(var g=0;g<n;g++){ var a=Math.PI*(1.05+ .9*g/(n-1)), ch=[]; for(var s=0;s<SEG;s++){ var r=head.r+s*L*.4; var x=head.x+Math.cos(a)*head.r+Math.cos(a)*s*L*.25, y=head.y+Math.sin(a)*head.r+s*L; ch.push({x:x,y:y,px:x,py:y}); } guides.push({a:a,ch:ch}); } }
+    function step(dt){ T+=dt; var VH=C.VH;
+      if(shakeT>=0){ shakeT+=dt; head.x=250+Math.sin(shakeT*14)*70*Math.max(0,1-shakeT/1.2); if(shakeT>1.3) shakeT=-1; }
+      if(drag&&mouse){ head.x=clamp(mouse[0],70,430); head.y=clamp(mouse[1],70,VH-150); }
+      var stiff=S.s;
+      guides.forEach(function(g){ var c=g.ch, rx=Math.cos(g.a), ry=Math.sin(g.a); c[0].x=head.x+rx*head.r; c[0].y=head.y+ry*head.r;
+        for(var s=1;s<c.length;s++){ var p=c[s], vx=(p.x-p.px)*.97, vy=(p.y-p.py)*.97; p.px=p.x; p.py=p.y; p.x+=vx; p.y+=vy+.6; }
+        for(var it=0;it<6;it++){ for(s=1;s<c.length;s++){ var A=c[s-1], B=c[s];
+            var dirx, diry; if(s===1){ dirx=rx*.45; diry=.9; var dn=Math.hypot(dirx,diry); dirx/=dn; diry/=dn; } else { dirx=A.x-c[s-2].x; diry=A.y-c[s-2].y; var dl=Math.hypot(dirx,diry)||1; dirx/=dl; diry/=dl; }
+            var tx=A.x+dirx*L, ty=A.y+diry*L; B.x+=(tx-B.x)*stiff*.25; B.y+=(ty-B.y)*stiff*.25;
+            var dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy)||1, df=(d-L)/d; if(s===1){ B.x-=dx*df; B.y-=dy*df; } else { A.x+=dx*df*.5; A.y+=dy*df*.5; B.x-=dx*df*.5; B.y-=dy*df*.5; }
+            var hx=B.x-head.x, hy=B.y-head.y, hd=Math.hypot(hx,hy); if(hd<head.r+2){ B.x=head.x+hx/hd*(head.r+2); B.y=head.y+hy/hd*(head.r+2); } } }
+      });
+      draw(); }
+    function strand(x,pts,col,w){ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); x.moveTo(pts[0].x,pts[0].y); for(var i=1;i<pts.length-1;i++){ x.quadraticCurveTo(pts[i].x,pts[i].y,(pts[i].x+pts[i+1].x)/2,(pts[i].y+pts[i+1].y)/2); } x.lineTo(pts[pts.length-1].x,pts[pts.length-1].y); x.stroke(); }
+    function draw(){ var x=C.ctx, VH=C.VH, m=S.m, showG=$('#m11-hair-guides').checked, tot=0; x.fillStyle='#10131C'; x.fillRect(0,0,500,VH);
+      x.fillStyle='#E9B98F'; x.beginPath(); x.ellipse(head.x,head.y+10,head.r*.92,head.r*1.05,0,0,6.283); x.fill();
+      x.fillStyle='#E9B98F'; x.fillRect(head.x-18,head.y+head.r,36,40); x.fillStyle='#3A4A6A'; x.beginPath(); x.ellipse(head.x,head.y+head.r+70,90,40,0,Math.PI,0); x.fill();
+      x.fillStyle='#2B1A10'; x.beginPath(); x.arc(head.x-18,head.y+12,4,0,6.283); x.arc(head.x+18,head.y+12,4,0,6.283); x.fill();
+      x.lineCap='round';
+      for(var g=0;g<guides.length-1;g++){ var A=guides[g].ch, B=guides[g+1].ch; for(var t=1;t<=m;t++){ var f=t/(m+1), pts=[]; for(var s=0;s<SEG;s++) pts.push({x:A[s].x+(B[s].x-A[s].x)*f+Math.sin(t*7.1+g)*1.2*(s/SEG),y:A[s].y+(B[s].y-A[s].y)*f}); strand(x,pts,'rgba(88,52,30,.9)',1.4); tot++; } }
+      x.fillStyle='#58341E'; x.beginPath(); x.arc(head.x,head.y,head.r+2,Math.PI*1.02,Math.PI*1.98); x.fill();
+      guides.forEach(function(gd){ strand(x,gd.ch,showG?'#FF4D6D':'rgba(88,52,30,.95)',showG?2.4:1.6); tot++; if(showG){ x.fillStyle='#FF4D6D'; gd.ch.forEach(function(p){ x.beginPath(); x.arc(p.x,p.y,1.8,0,6.283); x.fill(); }); } });
+      $('.g',root).textContent=guides.length; $('.t',root).textContent=tot; }
+    var cv=C.cv; cv.addEventListener('pointerdown',function(e){ mouse=C.pt(e); if(Math.hypot(mouse[0]-head.x,mouse[1]-head.y)<head.r+30){ drag=true; cv.setPointerCapture(e.pointerId); if(!st.playing) st.set(true); } });
+    cv.addEventListener('pointermove',function(e){ if(drag) mouse=C.pt(e); }); function up(){ drag=false; } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); if(i.dataset.k==='n') build(); if(!st.playing) draw(); }); });
+    $('#m11-hair-guides').onchange=function(){ if(!st.playing) draw(); };
+    $('[data-act=shake]',root).onclick=function(){ shakeT=0; if(!st.playing) st.set(true); };
+    outs(root); build(); var st=runner(root,step); for(var w=0;w<120;w++) step(1/60);
+  })();
+
+  /* ===== Bayroq: Wave Warp imitatsiyasi ===== */
+  (function(){
+    var root=$('#m11-flag'); if(!root) return; var C=fit($('canvas',root),.75,.9,500);
+    var FW=330, FH=180, src=document.createElement('canvas'); src.width=FW; src.height=FH; var sx=src.getContext('2d'), S=vals(root), T=0;
+    (function(){ var b=FH/3; sx.fillStyle='#0099B5'; sx.fillRect(0,0,FW,b); sx.fillStyle='#FFFFFF'; sx.fillRect(0,b,FW,b); sx.fillStyle='#1EB53A'; sx.fillRect(0,2*b,FW,b); sx.fillStyle='#CE1126'; sx.fillRect(0,b-3,FW,4); sx.fillRect(0,2*b-1,FW,4);
+      sx.fillStyle='#fff'; sx.beginPath(); sx.arc(44,30,20,0,6.283); sx.fill(); sx.fillStyle='#0099B5'; sx.beginPath(); sx.arc(51,30,18,0,6.283); sx.fill();
+      sx.fillStyle='#fff'; var rows=[[3,0],[4,1],[5,2]]; rows.forEach(function(r,ri){ for(var k=0;k<r[0];k++){ var x=150-k*16, y=14+ri*15; star(x,y,4.2); } });
+      function star(x,y,r){ sx.beginPath(); for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.42:r; sx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } sx.closePath(); sx.fill(); } })();
+    function step(dt){ T+=dt; draw(); }
+    function draw(){ var x=C.ctx, VH=C.VH, ox=95, oy=(VH-FH)/2-20, pin=$('#m11-flag-pin').checked, grow=$('#m11-flag-grow').checked, shade=$('#m11-flag-shade').checked, rev=$('#m11-flag-rev').checked, A=S.h, Wl=S.w, sp=S.s*(rev?-1:1);
+      x.fillStyle='#0E1422'; x.fillRect(0,0,500,VH); var g=x.createLinearGradient(0,0,0,VH); g.addColorStop(0,'rgba(80,140,220,.25)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,500,VH);
+      x.fillStyle='#C9CED8'; x.fillRect(ox-9,oy-14,6,VH-oy+14); x.beginPath(); x.arc(ox-6,oy-16,6,0,6.283); x.fill();
+      for(var i=0;i<FW;i+=2){ var f=i/FW, amp=A*(grow?(pin?f:.35+.65*f):1)*(pin?1:1), ph=2*Math.PI*(i/Wl - sp*T*.5), dy=amp*Math.sin(ph)+(pin?0:A*.6*Math.sin(-sp*T*Math.PI)), slope=amp*Math.cos(ph)*2*Math.PI/Wl, sxp=pin?0:A*.25*Math.sin(-sp*T*Math.PI);
+        x.drawImage(src,i,0,2,FH,ox+i+sxp,oy+dy,2.6,FH);
+        if(shade){ var s=clamp(slope*.9,-1,1); x.fillStyle=s>0?'rgba(0,0,0,'+(s*.4)+')':'rgba(255,255,255,'+(-s*.28)+')'; x.fillRect(ox+i+sxp,oy+dy,2.6,FH); } }
+      x.font='15px Segoe UI, sans-serif'; x.fillStyle='rgba(255,255,255,.75)'; x.fillText(rev?'✗ wave from the free end to the pole — artificial':'→ wave from the pole to the free end',ox,VH-18); }
+    $$('input[data-k]',root).forEach(function(i){ i.addEventListener('input',function(){ S=vals(root); outs(root); if(!st.playing) draw(); }); });
+    $$('input[type=checkbox]',root).forEach(function(c){ c.onchange=function(){ if(!st.playing) draw(); }; });
+    outs(root); var st=runner(root,step); draw();
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Your result in this lesson</h2>
+  <p style="color:var(--text-2);margin:0">Results are saved in this browser. Read all the sections and complete the exercises.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Print / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="10_Particle_systems_tutun_olov_yomgir_chang_va_portlash_effektl.html"><small>← Previous lesson</small><b>Lecture 10. Particle systems: creating smoke, fire, rain, dust and explosion effects</b></a><a class="next" href="12_Kamera_animatsiyasi_sahna_kompozitsiyasi_va_vizual_tasvirlas.html"><small>Next lesson →</small><b>Lecture 12. Camera animation, scene composition and visualization technologies</b></a></nav>
+<footer class="foot">Based on the textbook "Computer Animation" and the course program (KMA1506) by Hakimov B.M. · Andijan State University · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Check your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b>':'<b>Incorrect.</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'Good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic once more.':'Read the topic again and retake the test.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of'+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Retake</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result:'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'False')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Restart'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put in the correct order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the correct order, then click "Check".'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Excellent.':'<b>'+got+' / '+data.length+'</b> items are in place. Move the ones marked red again.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Open all'), b=el('button','btn sm','Close all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Full list of keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>Streak: <b>'+streak+'</b></span><span>Best: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Keyboard shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Learn by clicking the dots');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Choose a dot</b><p>Click the numbered dots on the picture — the purpose of each element appears here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual task','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g. 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant: number'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+', counting the list over again, is variant'+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' done'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Continue';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time is up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall result in exercises</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>lab steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks in this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Do each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Open all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Close all':'Open all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — do it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is it so? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Predicting first makes learning more effective. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

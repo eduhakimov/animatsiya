@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验课21. 期末实验项目：制作、渲染并展示一个短动画场景 — 计算机动画</title>
+<meta name="description" content="你将把整个课程学到的所有内容整合到一个20–40秒的短片中：从创意和logline到storyboard和animatic，从Master合成和precomp结构到渲染、Collect Files以及5分钟答辩。">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L21", "kind": "lab", "num": 21, "prog": "ae", "title": "期末实验项目：制作、渲染并展示一个短动画场景", "lead": "你将把整个课程学到的所有内容整合到一个20–40秒的短片中：从创意和logline到storyboard和animatic，从Master合成和precomp结构到渲染、Collect Files以及5分钟答辩。", "duration": "2个学时（80分钟）+ 自主学习", "goals": ["按前期制作、制作和后期制作三个阶段规划项目（logline、剧本、storyboard、animatic、甘特图计划）", "在After Effects中搭建模块化结构：文件夹、00_MASTER，以及场景、角色、背景和特效的precomp", "按关键姿势 → breakdown → easing的顺序制作动画，并添加摄像机绑定、物理/粒子特效和motion blur", "根据waveform（LL）同步声音，并用Adjustment Layer + Lumetri Color为整个短片统一色彩风格", "在Adobe Media Encoder中渲染H.264，并准备PNG帧和Collect Files压缩包", "按100分评分标准给自己的项目打分，并准备5分钟的专业展示和作品集页面"], "plan": ["规划项目：创意、剧本、storyboard和animatic", "制作：场景、角色、摄像机、灯光和特效", "收尾：声音、调色、渲染和展示"], "equipment": "电脑（Windows 10，至少8 GB内存，建议配独立显卡）；Adobe After Effects CC 2018 (15.1)；录音用麦克风（可选）；音乐和音效（来自许可允许使用的免费来源）；Adobe Media Encoder CC 2018；工作文件夹：「Yakuniy_Loyiha_Familiya」。", "file": "21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>计算机动画</span></a>
+  <span class="crumb">/ 实验课 / 实验课21</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="更换主题颜色" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">已掌握：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验课 · Adobe After Effects</span>
+  <h1>期末实验项目：制作、渲染并展示一个短动画场景</h1>
+  <p class="lead">你将把整个课程学到的所有内容整合到一个20–40秒的短片中：从创意和logline到storyboard和animatic，从Master合成和precomp结构到渲染、Collect Files以及5分钟答辩。</p>
+  <div class="meta">
+    <span class="chip">📘 <b>实验课21</b></span>
+    <span class="chip">⏱ <b>2个学时（80分钟）+ 自主学习</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – 计算机工程</span>
+  </div>
+  <div class="num">21</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>课程目标和计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够……</h4><ul class="clean"><li>按前期制作、制作和后期制作三个阶段规划项目（logline、剧本、storyboard、animatic、甘特图计划）</li><li>在After Effects中搭建模块化结构：文件夹、00_MASTER，以及场景、角色、背景和特效的precomp</li><li>按关键姿势 → breakdown → easing的顺序制作动画，并添加摄像机绑定、物理/粒子特效和motion blur</li><li>根据waveform（LL）同步声音，并用Adjustment Layer + Lumetri Color为整个短片统一色彩风格</li><li>在Adobe Media Encoder中渲染H.264，并准备PNG帧和Collect Files压缩包</li><li>按100分评分标准给自己的项目打分，并准备5分钟的专业展示和作品集页面</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>规划项目：创意、剧本、storyboard和animatic</li><li>制作：场景、角色、摄像机、灯光和特效</li><li>收尾：声音、调色、渲染和展示</li></ol></div></div><div class="callout note"><span class="ct">所需设备和软件</span><p>电脑（Windows 10，至少8 GB内存，建议配独立显卡）；Adobe After Effects CC 2018 (15.1)；录音用麦克风（可选）；音乐和音效（来自许可允许使用的免费来源）；Adobe Media Encoder CC 2018；工作文件夹：「Yakuniy_Loyiha_Familiya」。</p></div></section>
+<style>
+.l21-cv{display:block;width:100%;touch-action:none;border-radius:14px}
+.l21-stage{display:block!important;place-items:stretch!important;padding:0;min-height:0!important}
+.l21-read{font:600 .84rem/1.6 var(--f-mono);color:var(--text-2)}
+.l21-read b{color:var(--accent)}
+.widget[id^="l21-"] select,.widget[id^="l21-"] .inp{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.widget[id^="l21-"] .controls{min-width:0}
+.l21-code{position:relative;margin:18px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg-2);overflow:hidden}
+.l21-code pre{margin:0;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--f-mono);color:var(--text)}
+.l21-code pre code{background:none;padding:0;font:inherit}
+.l21-code .cp{position:absolute;top:6px;right:8px}
+.l21-code .lbl{display:block;padding:8px 18px;font:700 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface-2)}
+.l21-cm{color:var(--muted)}
+.l21-focus:focus{outline:2px solid var(--accent);outline-offset:3px}
+#l21-sb-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+#l21-sb-frames .fr{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:6px;cursor:pointer;font-size:.78rem;color:var(--text-2);min-width:0}
+#l21-sb-frames .fr.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.35)}
+#l21-sb-frames .fr.play{border-color:var(--ok)}
+#l21-sb-frames .fr svg{display:block;width:100%;height:auto;border-radius:6px;background:#0F172A}
+#l21-sb-frames .fr b{display:block;color:var(--text);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#l21-tree-box ul{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line-2)}
+#l21-tree-box>ul{padding-left:0;border:0}
+#l21-tree-box li{margin:3px 0}
+#l21-tree-box .nd{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:600 .86rem var(--f-body);color:var(--text)}
+#l21-tree-box .nd.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+#l21-tree-box .nd .ty{font:700 .7rem var(--f-mono);padding:1px 6px;border-radius:5px;background:var(--surface-2);color:var(--muted)}
+#l21-tree-box .nd.bad{border-color:var(--bad)}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>核心术语</h2>
+  <p class="lead-p">在期末项目中你会用到专业工作室术语。点击卡片，背面是定义。</p>
+  <div class="w-flip" data-title="12个项目术语"><script type="application/json">
+  [
+   {"t":"Pre-production","d":"制作之前的阶段：创意、logline、剧本、storyboard、animatic、风格帧（style frames）和计划。"},
+   {"t":"Logline","d":"用一句话概括短片内容：<i>谁</i> + <i>做什么</i> + <i>遇到什么阻碍/变化</i>。"},
+   {"t":"Storyboard","d":"短片逐帧绘制的计划：每一帧都标明构图、运动箭头、摄像机和时长。"},
+   {"t":"Animatik","d":"由storyboard画面按时间顺序组装成的初步视频（配有音乐/声音）——用于在正式开工前检查节奏和时长。"},
+   {"t":"Production pipeline","d":"从创意到成片的一系列阶段，以及每个阶段的成果（deliverable）。"},
+   {"t":"00_MASTER kompozitsiya","d":"按时间汇集所有场景的主合成；渲染就是从它输出的。"},
+   {"t":"Precomp（嵌套合成）","d":"在另一个合成中作为图层使用的合成：<span class=\"menu\">Layer → Pre-compose</span>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>）。"},
+   {"t":"Breakdown姿势","d":"位于两个关键姿势之间的中间姿势，决定运动的路径和特点。"},
+   {"t":"Waveform","d":"音频图层的波形；在Timeline中按<kbd>L</kbd> <kbd>L</kbd>打开——可以直观地看到节拍。"},
+   {"t":"Adjustment Layer","d":"一个空图层，它把效果应用到其下方的所有图层（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>）。"},
+   {"t":"H.264 / MP4","d":"最常见的视频压缩编码和容器；用于YouTube、社交媒体和答辩的主要格式。"},
+   {"t":"Collect Files","d":"<span class=\"menu\">File → Dependencies → Collect Files</span>：把项目及其所有源文件复制到同一个文件夹。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>理论简介</h2>
+  <p><strong>实验目的。</strong> 整合课程中获得的知识和技能，独立完成一个<b>20–40秒</b>的期末动画场景——从创意到成片，以正确的格式渲染并完成答辩。</p>
+  <p>期末项目<b>以小规模重现专业动画的制作流程</b>。在工作室（Pixar、Disney等）里也有同样的三个阶段——只不过每个阶段都有数百人参与。而你作为一个人或一个小团队，要承担每个“部门”的工作。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="动画制作pipeline：三个阶段">
+      <defs><marker id="l21-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="15">
+        <rect x="16" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="16" y="30" width="240" height="46" rx="18" fill="#60A5FA"/><text x="136" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">1 · 前期制作 PRE-PRODUCTION</text>
+        <g class="svg-text"><text x="36" y="108">• 创意、logline</text><text x="36" y="136">• 剧本（半页）</text><text x="36" y="164">• 8–12帧storyboard</text><text x="36" y="192">• Animatic + 音乐</text><text x="36" y="220">• 风格、计划（甘特图）</text></g>
+        <text x="136" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 25 % 的时间</text>
+        <rect x="280" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="280" y="30" width="240" height="46" rx="18" style="fill:var(--accent)"/><text x="400" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">2 · 制作 PRODUCTION</text>
+        <g class="svg-text"><text x="300" y="108">• 项目结构</text><text x="300" y="136">• 场景precomp</text><text x="300" y="164">• 绑定、摄像机、灯光</text><text x="300" y="192">• 动画（姿势 → ease）</text><text x="300" y="220">• 物理 / 粒子</text></g>
+        <text x="400" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 55 % 的时间</text>
+        <rect x="544" y="30" width="240" height="240" rx="18" class="svg-surface svg-stroke" stroke-width="1.5"/>
+        <rect x="544" y="30" width="240" height="46" rx="18" fill="#F59E0B"/><text x="664" y="60" text-anchor="middle" font-weight="800" fill="#0B0D14">3 · 后期制作 POST-PRODUCTION</text>
+        <g class="svg-text"><text x="564" y="108">• 声音与同步</text><text x="564" y="136">• 调色（Lumetri）</text><text x="564" y="164">• 渲染（AME，H.264）</text><text x="564" y="192">• Collect Files、PNG</text><text x="564" y="220">• 展示、作品集</text></g>
+        <text x="664" y="256" text-anchor="middle" class="svg-muted" font-size="13">≈ 20 % 的时间</text>
+      </g>
+      <path d="M258 150 H276" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#l21-ar)"/><path d="M522 150 H540" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#l21-ar)"/>
+    </svg>
+    <figcaption><b>示意图。</b> 动画制作pipeline以及期末项目中时间的大致分配（建议）</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">表21.1. 期末项目的必备要求</div><table>
+    <thead><tr><th>№</th><th>要求</th><th>对应的实验课</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>时长20–40秒，1920×1080，25 fps</td><td>1–4</td></tr>
+      <tr><td>2</td><td>关键帧动画和easing（在Graph Editor中调整）</td><td>5–6</td></tr>
+      <tr><td>3</td><td>至少一个已绑定（rig）的角色或物体</td><td>14–17</td></tr>
+      <tr><td>4</td><td>3D场景：摄像机运动、灯光和阴影</td><td>2, 8–13</td></tr>
+      <tr><td>5</td><td>至少一个物理运动或粒子特效</td><td>19–20</td></tr>
+      <tr><td>6</td><td>文字或片头字幕动画（名称、作者）</td><td>7</td></tr>
+      <tr><td>7</td><td>声音：音乐和/或音效</td><td>21</td></tr>
+      <tr><td>8</td><td>MP4（H.264）格式的成片和项目文件夹（Collect Files）</td><td>21</td></tr>
+    </tbody></table></div>
+  <div class="callout tip"><span class="ct">实用建议</span><p>在25 fps下，20秒 = <b>500帧</b>，40秒 = <b>1000帧</b>。所以要选择“小而完整”的创意：2–3个场景、1个角色、1个明确的事件。连专业动画师也强调，课程作业中最常见的错误就是<i>创意过大</i>。</p></div>
+
+  <h3>Logline、剧本和storyboard</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Logline</h4><p>一句话：「<i>瞌睡的大学生</i>（谁）<i>为了不迟到考试</i>（目标）<i>飞越整座城市</i>（行动），<i>但是……</i>（转折）」。如果一句话说不清楚，说明创意还没准备好。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>剧本（半页）</h4><p>场景编号、地点/时间、动作（用现在时）、旁白文字。例如：「场景2。街道。早晨。大学生骑着自行车匆匆赶路，看了看表——08:59。」</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Storyboard</h4><p>8–12帧；每帧标明镜头类型（远景/中景/特写）、运动箭头、摄像机运动和时间（秒）。火柴人也可以——关键是表达清楚。</p></div>
+  </div>
+  <div class="callout def"><span class="ct">Animatic——为什么需要它？</span><p><strong>Animatic</strong>是由storyboard画面按时间顺序组装成的初步视频。它能让你在开工之前检查短片的<b>节奏和时长</b>。在Pixar和Disney，animatic会被重新组装很多次——在animatic里删掉一个场景只需一分钟，而从做好的动画里删掉它就意味着白白浪费几周的工作。</p></div>
+</section>
+
+<section class="sec" data-tocuz="21.1 Pre-production" data-sub="Namunaviy topshiriq">
+  <h2>实验任务21.1. 前期制作</h2>
+  <div class="timer" data-min="25" data-label="21.1 — gʻoya, ssenariy, storyboard va animatik uchun"></div>
+  <p>请按顺序完成下面的步骤。每完成一步，就勾选左侧的数字。</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">创意与logline</div>
+      <p>选择一个主题（例如：<b>「大学生的一天」</b>、<b>「电脑是如何工作的」</b>、<b>「安集延——古老的城市」</b>、<b>公益广告</b>）。把它的内容写成一句话的<b>logline</b>。</p>
+      <p>检查问题：谁（或什么）是主角？他想要什么？有什么变化或高潮？能放进20–40秒吗？课程的8项要求（表21.1）你会在这个创意的哪里完成？</p>
+      <p>创建工作文件夹：<code>Yakuniy_Loyiha_Familiya</code>，里面放<code>01_Pre</code>、<code>02_AE</code>、<code>03_Manbalar</code>、<code>04_Audio</code>、<code>05_Render</code>。</p></div></li>
+    <li><div class="st-card"><div class="st-title">剧本</div>
+      <p>把场景、动作和（如果有的话）旁白文字写在<b>半页纸上</b>。每个场景写明：编号、地点、动作、大致时长。如果有旁白，按每秒约2–2.5个词来核对（30秒 ≈ 60–75个词）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Storyboard</div>
+      <p>绘制<b>8–12帧的storyboard</b>，并在每帧下面标注<b>时间</b>。可以画在纸上（16:9的画框），也可以用下面的浏览器编辑器。交替使用不同的镜头类型（远景 → 中景 → 特写），并用箭头表示摄像机运动。</p></div></li>
+    <li><div class="st-card"><div class="st-title">Animatic</div>
+      <p>把storyboard画面扫描或拍照，在After Effects中按时间摆放，并配上音乐一起观看。调整节奏。</p>
+      <p>快速方法：用<span class="menu">File → Import → File…</span>（<kbd>Ctrl</kbd>+<kbd>I</kbd>）导入画面图片，文件名带<b>顺序编号</b>，全选后拖到新建合成按钮上 → 在<b>New Composition from Selection</b>窗口中勾选<i>Sequence Layers</i>（关闭Overlap）。把每个图层的长度调整为storyboard上的时间（<kbd>Alt</kbd>+<kbd>]</kbd>——把图层结尾裁到当前时间）。加入音乐，按<kbd>Space</kbd>观看。</p></div></li>
+  </ol>
+
+  <div class="widget" id="l21-sb">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">Storyboard与animatic编辑器</span></div>
+    <p class="w-desc">选择画面，修改其类型、摄像机运动、文字和时长，并用 ← → 调整顺序。「▶ Animatic」——画面按时间配合音乐节拍（BPM）播放。下方的指示器显示总时长是否在20–40秒之内，以及有多少个剪辑点（cut）落在节拍上。</p>
+    <div class="demo">
+      <div class="stage l21-stage" style="display:grid!important;gap:0"><canvas class="l21-cv" id="l21-sb-cv" aria-label="Animatic预览窗口"></canvas><canvas class="l21-cv" id="l21-sb-tl" aria-label="Animatic时间线" style="border-top:1px solid var(--line);border-radius:0 0 14px 14px"></canvas></div>
+      <div class="controls">
+        <div id="l21-sb-frames"></div>
+        <div class="row"><button class="btn sm" type="button" id="l21-sb-l">←</button><button class="btn sm" type="button" id="l21-sb-r">→</button><button class="btn sm" type="button" id="l21-sb-add">＋ 画面</button><button class="btn sm" type="button" id="l21-sb-del">✕ 删除</button></div>
+        <div class="ctrl"><label>镜头类型</label><select id="l21-sb-type"><option value="ws">远景</option><option value="ms">中景</option><option value="cu">特写</option><option value="ti">字幕 / 文字</option><option value="fx">特效（粒子）</option></select></div>
+        <div class="ctrl"><label>摄像机</label><select id="l21-sb-cam"><option value="st">静止</option><option value="zi">Zoom-in（dolly in，推镜头）</option><option value="zo">Zoom-out（拉镜头）</option><option value="pr">向右pan</option><option value="pl">向左pan</option></select></div>
+        <div class="ctrl"><label>说明</label><input class="inp" id="l21-sb-tx" maxlength="40"></div>
+        <div class="ctrl"><label>时长 <output id="l21-sb-do">3.0 秒</output></label><input id="l21-sb-d" type="range" min="0.5" max="8" step="0.1" value="3"></div>
+        <div class="ctrl"><label>音乐速度 <output id="l21-sb-bo">120 BPM</output></label><input id="l21-sb-b" type="range" min="60" max="160" value="120"></div>
+        <div class="l21-read" id="l21-sb-i"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-sb-p">▶ 动态分镜</button><button class="btn sm" type="button" id="l21-sb-snap">让剪辑点对齐节拍</button><button class="btn sm" type="button" id="l21-sb-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var DEF=[['ws','st','安集延的清晨，城市远景',3.3],['ti','zi','「大学生的一天」',2.6],['ms','pr','大学生醒来',3.2],['cu','zi','时间：08:59！',1.4],['ms','pl','他跑了出去',2.8],['fx','st','路上的尘土，粒子',2.7],['ws','zo','大学教学楼',3.4],['ti','st','作者：姓氏',3]];
+    var F,sel=0,bpm=120,play=false,t=0,raf=0,last=0,vis=false;
+    var cv=document.getElementById('l21-sb-cv'),tl=document.getElementById('l21-sb-tl'),c=cv.getContext('2d'),tc=tl.getContext('2d'),W=300,H=170,TH=64,box=document.getElementById('l21-sb-frames');
+    var Ty=document.getElementById('l21-sb-type'),Cm=document.getElementById('l21-sb-cam'),Tx=document.getElementById('l21-sb-tx'),D=document.getElementById('l21-sb-d'),I=document.getElementById('l21-sb-i'),pB=document.getElementById('l21-sb-p');
+    function reset(){F=DEF.map(function(a){return {ty:a[0],cam:a[1],tx:a[2],d:a[3]};});sel=0;t=0;}
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function tot(){return F.reduce(function(s,f){return s+f.d;},0);}
+    function thumb(f){var s='<svg viewBox="0 0 160 90">';
+      if(f.ty==='ws')s+='<rect y="58" width="160" height="32" fill="#2F5D3A"/><rect x="18" y="34" width="22" height="24" fill="#64748B"/><rect x="48" y="24" width="26" height="34" fill="#475569"/><rect x="84" y="38" width="20" height="20" fill="#64748B"/><rect x="112" y="20" width="28" height="38" fill="#334155"/><circle cx="130" cy="14" r="7" fill="#FDE68A"/><circle cx="66" cy="62" r="3" fill="#34D399"/>';
+      else if(f.ty==='ms')s+='<rect y="70" width="160" height="20" fill="#2F5D3A"/><circle cx="80" cy="30" r="10" fill="#34D399"/><path d="M80 40v22M80 62l-10 16M80 62l10 16M80 46l-12 10M80 46l12 10" stroke="#34D399" stroke-width="5" stroke-linecap="round"/>';
+      else if(f.ty==='cu')s+='<circle cx="80" cy="50" r="30" fill="#34D399"/><circle cx="70" cy="44" r="5" fill="#fff"/><circle cx="92" cy="44" r="5" fill="#fff"/><path d="M68 62q12 8 24 0" stroke="#0B0D14" stroke-width="3" fill="none"/>';
+      else if(f.ty==='ti')s+='<rect x="20" y="36" width="120" height="18" rx="4" fill="#34D399"/><rect x="40" y="60" width="80" height="6" rx="3" fill="#94A3B8"/>';
+      else s+='<g fill="#FBBF24">'+[[30,60],[50,40],[70,55],[95,30],[115,52],[130,38],[60,72],[100,70]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>';}).join('')+'</g><path d="M20 80 Q80 20 140 80" stroke="#F59E0B" stroke-width="2" fill="none" stroke-dasharray="4 4"/>';
+      if(f.cam==='zi')s+='<path d="M10 10l14 10M150 10l-14 10M10 80l14-10M150 80l-14-10" stroke="#fff" stroke-width="2"/>';
+      if(f.cam==='zo')s+='<path d="M24 20l-14-10M136 20l14-10M24 70l-14 10M136 70l14 10" stroke="#fff" stroke-width="2"/>';
+      if(f.cam==='pr')s+='<path d="M110 82h36m-8-5 8 5-8 5" stroke="#fff" stroke-width="2" fill="none"/>';
+      if(f.cam==='pl')s+='<path d="M50 82h-36m8-5-8 5 8 5" stroke="#fff" stroke-width="2" fill="none"/>';
+      return s+'</svg>';}
+    function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    function list(){box.innerHTML='';F.forEach(function(f,i){var d=document.createElement('div');d.className='fr'+(i===sel?' sel':'');d.innerHTML=thumb(f)+'<b>'+(i+1)+'. '+esc(f.tx)+'</b>'+f.d.toFixed(1).replace('.',',')+' s';d.onclick=function(){sel=i;t=start(i);sync();list();drawAll();};box.appendChild(d);});}
+    function start(i){var s=0;for(var k=0;k<i;k++)s+=F[k].d;return s;}
+    function sync(){var f=F[sel];if(!f)return;Ty.value=f.ty;Cm.value=f.cam;Tx.value=f.tx;D.value=f.d;document.getElementById('l21-sb-do').textContent=f.d.toFixed(1).replace('.',',')+' s';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),dp=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*9/16);cv.width=W*dp;cv.height=H*dp;cv.style.height=H+'px';c.setTransform(dp,0,0,dp,0,0);tl.width=W*dp;tl.height=TH*dp;tl.style.height=TH+'px';tc.setTransform(dp,0,0,dp,0,0);drawAll();}
+    function cur(){var s=0;for(var i=0;i<F.length;i++){if(t<s+F[i].d)return [i,(t-s)/F[i].d];s+=F[i].d;}return [F.length-1,1];}
+    function drawAll(){var q=cur(),f=F[q[0]],k=q[1];if(!f)return;
+      c.save();c.fillStyle='#0F172A';c.fillRect(0,0,W,H);var z=1,px=0;if(f.cam==='zi')z=1+.25*k;if(f.cam==='zo')z=1.25-.25*k;if(f.cam==='pr')px=-W*.08*k+W*.04;if(f.cam==='pl')px=W*.08*k-W*.04;
+      c.translate(W/2+px,H/2);c.scale(z,z);c.translate(-W/2,-H/2);
+      var img=new Image();var key=f.ty+f.cam;
+      if(!cache[key]){var im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(thumb(f).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));cache[key]=im;im.onload=function(){drawAll();};}
+      if(cache[key].complete)c.drawImage(cache[key],0,0,W,H);
+      if(f.ty==='fx'){c.fillStyle='#FBBF24';for(var p=0;p<30;p++){var a=(p*47+t*60)%W,b=H-((p*31+t*90)%H);c.globalAlpha=.6;c.beginPath();c.arc(a,b,2.5,0,7);c.fill();}c.globalAlpha=1;}
+      c.restore();
+      c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-30,W,30);c.fillStyle='#fff';c.font='700 13px system-ui,Segoe UI,sans-serif';c.fillText((q[0]+1)+'. '+f.tx,10,H-10);
+      c.fillStyle='#fff';c.textAlign='right';c.fillText(tc2(t)+' / '+tc2(tot()),W-10,20);c.textAlign='left';
+      // flash on beat
+      var bt=60/bpm,ph=(t%bt)/bt;if(play&&ph<.12){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,W,H);}
+      // timeline
+      tc.clearRect(0,0,W,TH);var T=Math.max(tot(),1),sc=(W-20)/Math.max(T,40);tc.fillStyle='rgba(52,211,153,.12)';tc.fillRect(10+20*sc,0,20*sc,TH);
+      tc.strokeStyle=col('--line-2');for(var b2=0;b2*bt<Math.max(T,40);b2++){var x=10+b2*bt*sc;tc.globalAlpha=b2%4===0?.9:.35;tc.beginPath();tc.moveTo(x,TH-14);tc.lineTo(x,TH-(b2%4===0?2:8));tc.stroke();}tc.globalAlpha=1;
+      var s0=0,on=0;F.forEach(function(g,i){var x=10+s0*sc,w=g.d*sc;tc.fillStyle=i===q[0]?col('--accent'):i%2?'#64748B':'#475569';tc.fillRect(x+1,10,Math.max(1,w-2),26);tc.fillStyle=i===q[0]?'#0B0D14':'#fff';tc.font='700 10px system-ui,sans-serif';if(w>16)tc.fillText(i+1,x+5,27);s0+=g.d;if(i<F.length-1){var r=(s0%bt)/bt;if(r<.08||r>.92)on++;}});
+      var hx=10+t*sc;tc.strokeStyle='#F87171';tc.lineWidth=2;tc.beginPath();tc.moveTo(hx,4);tc.lineTo(hx,TH-2);tc.stroke();tc.lineWidth=1;
+      tc.fillStyle=col('--muted');tc.font='600 10px system-ui,sans-serif';tc.fillText('20 s',10+20*sc+2,TH-18);tc.fillText('40 s',10+40*sc-24,TH-18);
+      var TT=tot();I.innerHTML='总计：<b style="color:'+(TT>=20&&TT<=40?'var(--ok)':'var(--bad)')+'">'+TT.toFixed(1)+' 秒</b>（'+Math.round(TT*25)+' 帧 @25 fps） '+(TT<20?'——太短':TT>40?'——太长':'——合适')+'<br>画面：<b>'+F.length+'</b> '+(F.length<8||F.length>12?'（建议8–12个）':'✓')+' · 落在节拍上的剪辑点：<b>'+on+' / '+(F.length-1)+'</b>';}
+    var cache={};
+    function tc2(s){var m=Math.floor(s/60),ss=(s%60);return m+':'+(ss<10?'0':'')+ss.toFixed(1);}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>=tot()){t=0;}var q=cur();if(q[0]!==sel){sel=q[0];list();sync();}drawAll();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    pB.onclick=function(){play=!play;pB.textContent=play?'⏸ 暂停':'▶ 动态分镜';last=0;kick();};
+    Ty.onchange=function(){F[sel].ty=Ty.value;list();drawAll();};Cm.onchange=function(){F[sel].cam=Cm.value;list();drawAll();};
+    Tx.oninput=function(){F[sel].tx=Tx.value;list();drawAll();};
+    D.oninput=function(){F[sel].d=+D.value;document.getElementById('l21-sb-do').textContent=(+D.value).toFixed(1).replace('.',',')+' s';list();drawAll();};
+    document.getElementById('l21-sb-b').oninput=function(){bpm=+this.value;document.getElementById('l21-sb-bo').textContent=bpm+' BPM';drawAll();};
+    document.getElementById('l21-sb-l').onclick=function(){if(sel>0){F.splice(sel-1,0,F.splice(sel,1)[0]);sel--;list();drawAll();}};
+    document.getElementById('l21-sb-r').onclick=function(){if(sel<F.length-1){F.splice(sel+1,0,F.splice(sel,1)[0]);sel++;list();drawAll();}};
+    document.getElementById('l21-sb-add').onclick=function(){if(F.length>=14)return;F.splice(sel+1,0,{ty:'ms',cam:'st',tx:'新画面',d:2});sel++;list();sync();drawAll();};
+    document.getElementById('l21-sb-del').onclick=function(){if(F.length<=2)return;F.splice(sel,1);sel=Math.min(sel,F.length-1);t=Math.min(t,tot()-.01);list();sync();drawAll();};
+    document.getElementById('l21-sb-snap').onclick=function(){var bt=60/bpm,s=0;F.forEach(function(f){var e=s+f.d,r=Math.max(1,Math.round(e/bt))*bt;f.d=Math.max(bt,r-s);s+=f.d;});list();sync();drawAll();};
+    document.getElementById('l21-sb-z').onclick=function(){reset();play=false;pB.textContent='▶ 动态分镜';list();sync();drawAll();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    reset();list();sync();size();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">观察</span><p>「让剪辑点对齐节拍」按钮会把每个画面的结尾移到最近的音乐节拍上——就像你在AE里对着waveform把图层结尾拉到节拍上一样。在120 BPM下，一拍 = 0.5秒 = 12.5帧（25 fps）。所以选速度时，有些对25 fps来说很“方便”：100 BPM → 0.6秒 = 15帧，150 BPM → 0.4秒 = 10帧。</p></div>
+
+  <h3>项目日程（甘特图计划）</h3>
+  <p>专业工作室会为每个阶段设定期限，并用<b>甘特图</b>进行跟踪。在下面的演示中，为你自己的项目规划天数：各任务前后依赖（storyboard没做完，animatic就不能开始）。如果超出期限（答辩日），红线会提醒你。</p>
+  <div class="widget" id="l21-gt">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">项目甘特图计划和“今天”线</span></div>
+    <p class="w-desc">修改每个任务的时长（天）。标有“并行”的任务（例如选择声音）与前一个任务同时开始。用“今天”滑块查看你处于计划的哪个位置；留意还剩多少缓冲时间（buffer）。</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-gt-cv" aria-label="甘特图"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>距离答辩的时间 <output id="l21-gt-mo">16天</output></label><input id="l21-gt-m" type="range" min="7" max="28" value="16"></div>
+        <div class="ctrl"><label>今天 <output id="l21-gt-to">第0天</output></label><input id="l21-gt-t" type="range" min="0" max="16" step="0.5" value="0"></div>
+        <div id="l21-gt-list" style="display:grid;gap:6px"></div>
+        <div class="l21-read" id="l21-gt-i"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-gt-p">▶ 推进天数</button><button class="btn sm" type="button" id="l21-gt-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var DEF=[['创意 + logline',1,0,'#60A5FA'],['Ssenariy',1,0,'#60A5FA'],['Storyboard',2,0,'#60A5FA'],['Animatik',1,0,'#60A5FA'],['选择声音',1,1,'#A78BFA'],['结构 + 场景',2,0,'acc'],['Animatsiya',4,0,'acc'],['效果',1,0,'acc'],['声音 + 调色',1,0,'#F59E0B'],['渲染 + 压缩包',1,0,'#F59E0B'],['展示',1,0,'#F59E0B']];
+    var T,ded=16,today=0,play=false,raf=0,last=0,vis=false,acc=0;
+    var cv=document.getElementById('l21-gt-cv'),c=cv.getContext('2d'),W=300,H=330,L=document.getElementById('l21-gt-list'),I=document.getElementById('l21-gt-i');
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function reset(){T=DEF.map(function(a){return {n:a[0],d:a[1],par:a[2],c:a[3]};});}
+    function sched(){var end=0,prevS=0;T.forEach(function(x){x.s=x.par?prevS:end;x.e=x.s+x.d;if(!x.par){prevS=x.s;}end=Math.max(end,x.e);});return end;}
+    function build(){L.innerHTML='';T.forEach(function(x,i){var r=document.createElement('div');r.className='ctrl';r.innerHTML='<label>'+x.n+(x.par?' <span style="color:var(--muted)">（并行）</span>':'')+' <output>'+x.d+' 天</output></label><input type="range" min="0.5" max="6" step="0.5" value="'+x.d+'">';var s=r.querySelector('input');s.oninput=function(){x.d=+s.value;r.querySelector('output').textContent=x.d+' 天';draw();};L.appendChild(r);});}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),dp=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*dp;cv.height=H*dp;cv.style.height=H+'px';c.setTransform(dp,0,0,dp,0,0);draw();}
+    function draw(){var end=sched(),pad=10,lw=Math.min(130,W*.36),span=Math.max(end,ded)+1,sc=(W-lw-pad*2)/span,rh=(H-46)/T.length,acn=col('--accent');c.clearRect(0,0,W,H);
+      c.font='600 11px system-ui,Segoe UI,sans-serif';
+      for(var d=0;d<=span;d++){var x=lw+pad+d*sc;c.strokeStyle=col('--line');c.beginPath();c.moveTo(x,20);c.lineTo(x,H-24);c.stroke();if(d%2===0){c.fillStyle=col('--muted');c.fillText(d,x-3,14);}}
+      T.forEach(function(t,i){var y=24+i*rh;c.fillStyle=col('--text-2');c.fillText(t.n.length>18?t.n.slice(0,17)+'…':t.n,pad,y+rh*.62);var x=lw+pad+t.s*sc,w=t.d*sc;var done=Math.max(0,Math.min(1,(today-t.s)/t.d));c.fillStyle=t.c==='acc'?acn:t.c;c.globalAlpha=.35;c.fillRect(x,y+rh*.18,w,rh*.64);c.globalAlpha=1;c.fillRect(x,y+rh*.18,w*done,rh*.64);});
+      var dx=lw+pad+ded*sc;c.strokeStyle=end>ded?'#F87171':'#34D399';c.lineWidth=2.5;c.beginPath();c.moveTo(dx,18);c.lineTo(dx,H-20);c.stroke();c.fillStyle=c.strokeStyle;c.fillText('答辩',Math.min(dx-18,W-48),H-6);
+      var tx=lw+pad+today*sc;c.strokeStyle=col('--text');c.setLineDash([4,3]);c.beginPath();c.moveTo(tx,18);c.lineTo(tx,H-20);c.stroke();c.setLineDash([]);c.lineWidth=1;c.fillStyle=col('--text');c.fillText('今天',Math.max(lw,tx-14),H-6);
+      var cur=T.filter(function(t){return today>=t.s&&today<t.e;}).map(function(t){return t.n;});
+      I.innerHTML='计划：<b>'+end.toFixed(1)+' 天</b> · 期限 <b>'+ded+' 天</b> · 缓冲 <b style="'+(ded-end>=1?'var(--ok)':ded-end>=0?'var(--warn)':'var(--bad)')+'">'+(ded-end).toFixed(1)+' 天</b><br>今天要完成：<b>'+(cur.join(', ')||'—')+'</b>';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;today+=dt*1.5;if(today>ded){today=ded;play=false;pB.textContent='▶ 推进天数';}document.getElementById('l21-gt-t').value=today;document.getElementById('l21-gt-to').textContent=today.toFixed(1)+' 天';draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    var pB=document.getElementById('l21-gt-p');pB.onclick=function(){play=!play;if(play&&today>=ded)today=0;pB.textContent=play?'⏸ 暂停':'▶ 推进天数';last=0;kick();};
+    document.getElementById('l21-gt-m').oninput=function(){ded=+this.value;document.getElementById('l21-gt-mo').textContent=ded+' 天';document.getElementById('l21-gt-t').max=ded;draw();};
+    document.getElementById('l21-gt-t').oninput=function(){today=+this.value;document.getElementById('l21-gt-to').textContent=today+' 天';draw();};
+    document.getElementById('l21-gt-z').onclick=function(){reset();ded=16;today=0;play=false;pB.textContent='▶ 推进天数';document.getElementById('l21-gt-m').value=16;document.getElementById('l21-gt-mo').textContent='16天';document.getElementById('l21-gt-t').value=0;document.getElementById('l21-gt-to').textContent='第0天';build();draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    reset();build();size();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">实用建议</span><p>计划中一定要留出<b>10–20 %的缓冲</b>：渲染、编码器问题、电脑重启或“再改一点点”，总是比预想的更花时间。做动画时不要“一个场景做完再做下一个”，而是先对<b>所有场景做blocking</b>（关键姿势），再对全部做polish——这样即使时间不够，短片也是完整的。</p></div>
+</section>
+
+<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="Namunaviy topshiriq">
+  <h2>实验任务21.2. 制作场景</h2>
+  <p>在制作阶段，项目要按<strong>模块化</strong>方式组织：每个场景是单独的合成，角色是单独的带绑定的合成，背景和特效是单独的部分。在主（<strong>“Master”</strong>）合成中，它们按时间组装在一起。这种做法让修改更容易，也减少出错。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 420" role="img" aria-label="期末项目结构：Project面板和00_MASTER Timeline">
+      <rect x="10" y="10" width="360" height="400" rx="12" fill="#2B2D31"/>
+      <text x="28" y="40" font-family="Segoe UI,sans-serif" font-size="14" fill="#9AA0A6" font-weight="700">Project</text>
+      <g font-family="Segoe UI,sans-serif" font-size="16" fill="#ECEEF2">
+        <text x="30" y="80">▸ 📁 01_Manbalar</text><text x="30" y="114">▾ 📁 02_Kompozitsiyalar</text>
+        <text x="62" y="148" fill="#F5D76E" font-weight="700">◆ 00_MASTER</text>
+        <text x="94" y="182">◆ Sahna_01</text><text x="126" y="214" fill="#C9CDD4">◆ Personaj_RIG</text><text x="126" y="246" fill="#C9CDD4">◆ Fon_Parallaks</text>
+        <text x="94" y="280">◆ Sahna_02</text><text x="126" y="312" fill="#C9CDD4">◆ FX_Zarrachalar</text>
+        <text x="94" y="346">◆ Sahna_03</text><text x="126" y="378" fill="#C9CDD4">◆ Titrlar</text>
+        <text x="30" y="402">▸ 📁 03_Audio</text>
+      </g>
+      <rect x="390" y="10" width="400" height="400" rx="12" fill="#2B2D31"/>
+      <text x="408" y="42" font-family="Segoe UI,sans-serif" font-size="16" fill="#fff" font-weight="700">00_MASTER — Timeline</text>
+      <g id="l21-fig-tl">
+        <rect x="408" y="78" width="130" height="32" rx="8" fill="#6C8CC4"/><text x="473" y="99" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_01</text>
+        <rect x="528" y="122" width="120" height="32" rx="8" fill="#B8846A"/><text x="588" y="143" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_02</text>
+        <rect x="640" y="166" width="132" height="32" rx="8" fill="#7FA27A"/><text x="706" y="187" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Sahna_03</text>
+        <rect x="408" y="236" width="364" height="32" rx="8" fill="#8A6CC0"/><text x="590" y="257" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Adjustment Layer: Lumetri Color</text>
+        <rect x="408" y="282" width="364" height="32" rx="8" fill="#3D8C8A"/><text x="590" y="303" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#fff">Musiqa.wav ∿∿∿∿∿∿∿∿∿∿</text>
+        <line x1="533" y1="66" x2="533" y2="330" stroke="#5B9BF0" stroke-dasharray="3 4"/><line x1="644" y1="66" x2="644" y2="330" stroke="#5B9BF0" stroke-dasharray="3 4"/>
+        <text x="533" y="350" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#9AA0A6">转场</text><text x="644" y="350" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#9AA0A6">转场</text>
+        <rect id="l21-fig-cti" x="407" y="62" width="2" height="270" fill="#F87171"/>
+      </g>
+      <text x="408" y="392" font-family="Segoe UI,sans-serif" font-size="12.5" fill="#9AA0A6">Adjustment和音乐——在最上层/最下层，贯穿整个短片</text>
+    </svg>
+    <figcaption><b>图21.1。</b> 期末项目结构：Master合成及其中的场景、角色、背景和特效合成</figcaption>
+  </figure>
+  <script>(function(){var r=document.getElementById('l21-fig-cti');if(!r||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var vis=false;new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)requestAnimationFrame(f);}).observe(r.ownerSVGElement);function f(t){if(!vis||document.hidden)return;r.setAttribute('x',407+((t/22)%364));requestAnimationFrame(f);}})();</script>
+
+  <div class="timer" data-min="40" data-label="21.2 — tuzilma va sahnalar (darsda boshlanadi, uyda davom etadi)"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">结构</div>
+      <p>在<b>Project</b>面板中按图示建立文件夹和合成的结构。新建文件夹：<span class="menu">File → New → New Folder</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>）。新建合成：<span class="menu">Composition → New Composition</span>（<kbd>Ctrl</kbd>+<kbd>N</kbd>）——<b>1920×1080，Square Pixels，25 fps</b>，时长按场景而定；<code>00_MASTER</code>用整个短片的长度（例如0:00:30:00）。</p>
+      <p>命名规则：数字前缀（<code>00_</code>、<code>01_</code>）能保持顺序；不要空格和西里尔字母（<code>Sahna_01</code>、<code>Personaj_RIG</code>）——这样在别的电脑和渲染农场上就不会出问题。</p></div></li>
+    <li><div class="st-card"><div class="st-title">场景</div>
+      <p>按照storyboard把每个场景做在<b>单独的合成</b>里：背景、角色、摄像机、灯光。把animatic图层在场景合成中设为<i>Guide Layer</i>（<span class="menu">Layer → Guide Layer</span>）很有用——它能看到，但不会被渲染。</p>
+      <p>在3D场景中：打开图层的3D开关，<span class="menu">Layer → New → Camera</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>），<span class="menu">Layer → New → Light</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>）——Casts Shadows: On，并在接收阴影的图层上设置Material Options → Accepts Shadows: On。</p></div></li>
+    <li><div class="st-card"><div class="st-title">动画</div>
+      <p>先做<b>关键姿势（Hold）</b>，再做<b>breakdown</b>和<b>easing</b>。摄像机运动通过<b>绑定（rig）</b>来完成。</p>
+      <ul class="clean">
+        <li><b>Blocking：</b>设置关键帧，并把它们切换为Hold——<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>（<span class="menu">Animation → Toggle Hold Keyframe</span>）。这样运动看起来是“一跳一跳”的，你只需评估<i>姿势和timing</i>。</li>
+        <li><b>Breakdown：</b>位于关键帧之间、决定运动路径的中间姿势。</li>
+        <li><b>Spline和easing：</b>把关键帧改回Bezier（<kbd>Ctrl</kbd>+点击），Easy Ease <kbd>F9</kbd>，然后在<b>Graph Editor</b>（<kbd>Shift</kbd>+<kbd>F3</kbd>）中调整Speed/Value曲线。</li>
+        <li><b>摄像机绑定：</b><span class="menu">Layer → New → Null Object</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>），把它设为3D，并让摄像机以它为<i>Parent</i>——移动/旋转Null，就能得到平滑的dolly、orbit和pan。</li>
+      </ul></div></li>
+    <li><div class="st-card"><div class="st-title">效果</div>
+      <p>添加物理运动和/或粒子特效（例如<b>CC Particle World</b>、<b>CC Particle Systems II</b>，或用于弹跳的表达式），并打开<b>motion blur</b>：图层上的Motion Blur开关 + Timeline顶部的“Enable Motion Blur”按钮。在合成设置中，Shutter Angle设为180°，得到接近电影标准的模糊效果。</p></div></li>
+    <li><div class="st-card"><div class="st-title">打包</div>
+      <p>把场景依次放进<code>00_MASTER</code>合成中，并添加转场（<b>硬切</b>、<b>渐黑</b>、<b>运动转场</b>）。快速方法：在Project面板中按顺序选中各场景并拖到Timeline，然后执行<span class="menu">Animation → Keyframe Assistant → Sequence Layers</span>——图层会依次排列（勾选Overlap可实现叠化过渡）。</p></div></li>
+  </ol>
+
+  <div class="widget" id="l21-tree">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">Precomp树：结构检查器</span></div>
+    <p class="w-desc">左边是你项目的合成树。选择一个节点：右边会显示它的说明、尺寸以及<b>它被哪些合成使用</b>。“编辑Personaj_RIG”按钮会展示对一个precomp的修改如何传播到所有使用它的场景。“错误结构”展示的是所有内容都放在同一个合成里的情况。</p>
+    <div class="demo">
+      <div class="stage" style="display:block;padding:14px;place-items:stretch;min-height:300px"><div id="l21-tree-box"></div></div>
+      <div class="controls">
+        <div class="seg" id="l21-tree-m"><button type="button" class="on" data-m="ok">模块化结构</button><button type="button" data-m="bad">错误结构</button></div>
+        <div class="card" id="l21-tree-i" style="padding:14px 16px"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-tree-e">编辑Personaj_RIG</button><button class="btn sm" type="button" id="l21-tree-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OK={n:'00_MASTER',t:'comp',d:'主合成：1920×1080，25 fps，0:00:30:00。只包含场景、转场、Adjustment Layer和音频。渲染只从它输出。',c:[
+      {n:'Sahna_01',t:'comp',d:'场景1：清晨的城市。0–10秒。',c:[{n:'Personaj_RIG',t:'rig',d:'已绑定的角色（Duik / Puppet / Parent）。只在一个地方编辑——所有场景都会同步更新。'},{n:'Fon_Parallaks',t:'comp',d:'3D背景图层，摄像机 + Null绑定。'}]},
+      {n:'Sahna_02',t:'comp',d:'场景2：奔跑和尘土。10–20秒。',c:[{n:'Personaj_RIG',t:'rig',d:'同一个绑定——是引用，不是副本。'},{n:'FX_Zarrachalar',t:'fx',d:'CC Particle World：尘土/火花，已开启Motion Blur。'}]},
+      {n:'Sahna_03',t:'comp',d:'场景3：大学和字幕。20–30秒。',c:[{n:'Titrlar',t:'text',d:'名称和作者，文字动画（Text Animator）。'}]},
+      {n:'Adjustment（Lumetri）',t:'adj',d:'位于最上层：为整个短片统一色彩风格。'},
+      {n:'Musiqa.wav',t:'audio',d:'来自许可允许使用的来源；来源在字幕中注明。'}]};
+    var BAD={n:'Comp 1',t:'comp',d:'所有内容都在一个合成里：214个图层，没有命名。要修改角色的手，得在3个地方（每个场景中的副本）分别修改。调换场景顺序意味着要移动数百个关键帧。想找出错误非常困难。',c:[{n:'Shape Layer 1 … 57',t:'bad',d:'未命名的图层。'},{n:'角色（副本1）',t:'bad',d:'场景1的副本。'},{n:'角色（副本2）',t:'bad',d:'用于场景2——和副本1略有不同！'},{n:'角色（副本3）',t:'bad',d:'场景3——旧版本。'},{n:'Particle World（共3个）',t:'bad',d:'每一个都是单独设置的。'},{n:'audio_final_final2.wav',t:'bad',d:'来源名称不明确。'}]};
+    var mode='ok',sel='00_MASTER',edited=false,root=document.getElementById('l21-tree-box'),info=document.getElementById('l21-tree-i');
+    var TY={comp:'COMP',rig:'RIG',fx:'FX',text:'TXT',adj:'ADJ',audio:'WAV',bad:'⚠'};
+    function render(){var T=mode==='ok'?OK:BAD;root.innerHTML='';root.appendChild(node(T));show(find(T,sel)||T);}
+    function find(n,name){if(n.n===name)return n;for(var i=0;n.c&&i<n.c.length;i++){var r=find(n.c[i],name);if(r)return r;}return null;}
+    function uses(T,name,path,out){(T.c||[]).forEach(function(ch){if(ch.n===name)out.push(T.n);uses(ch,name,path,out);});return out;}
+    function node(n){var ul=document.createElement('ul'),li=document.createElement('li'),b=document.createElement('span');b.className='nd'+(n.n===sel?' sel':'')+(n.t==='bad'?' bad':'');b.innerHTML='<span class="ty">'+TY[n.t]+'</span>'+n.n+(edited&&n.n==='Personaj_RIG'?' <span style="color:var(--ok)">● 已更新</span>':'');b.tabIndex=0;b.onclick=function(){sel=n.n;render();};b.onkeydown=function(e){if(e.key==='Enter'){sel=n.n;render();}};li.appendChild(b);if(n.c)n.c.forEach(function(ch){li.appendChild(node(ch));});ul.appendChild(li);return ul;}
+    function show(n){var T=mode==='ok'?OK:BAD,u=uses(T,n.n,[],[]);info.innerHTML='<h4 style="margin:0 0 6px">'+n.n+'</h4><p style="margin:0 0 6px;color:var(--text-2);font-size:.92rem">'+n.d+'</p><div class="l21-read">被使用于：<b>'+(u.length?u.join(', '):'——（顶层）')+'</b></div>';}
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-tree-m button'),function(b){b.onclick=function(){mode=b.dataset.m;sel=mode==='ok'?'00_MASTER':'Comp 1';edited=false;Array.prototype.forEach.call(b.parentNode.children,function(c){c.classList.toggle('on',c===b);});render();};});
+    document.getElementById('l21-tree-e').onclick=function(){if(mode!=='ok'){info.insertAdjacentHTML('beforeend','<p style="color:var(--bad);margin:8px 0 0">在这种结构里，角色是3个独立的副本——每一个都得手动修改。</p>');return;}edited=true;sel='Personaj_RIG';render();info.insertAdjacentHTML('beforeend','<p style="color:var(--ok);margin:8px 0 0">改一次 → Sahna_01和Sahna_02自动更新。</p>');};
+    document.getElementById('l21-tree-z').onclick=function(){mode='ok';sel='00_MASTER';edited=false;Array.prototype.forEach.call(document.querySelectorAll('#l21-tree-m button'),function(c,i){c.classList.toggle('on',i===0);});render();};
+    render();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">补充：使用precomp</span><p>选中图层，执行<span class="menu">Layer → Pre-compose</span>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>）：“Move all attributes into the new composition”——特效和关键帧也会移到里面。要打开precomp，双击该图层；用Timeline中的<b>Composition Navigator</b>（顶部的“面包屑”行）进出各层。要让precomp内部的3D图层看到主摄像机，请在precomp图层上打开<b>Collapse Transformations</b>开关。要从外部控制嵌套的属性，使用Essential Graphics中的<b>Master Properties</b>（CC 2018，15.1）。</p></div>
+
+  <h3>从关键姿势到easing：实时示例</h3>
+  <div class="widget" id="l21-ps">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">Blocking → breakdown → spline：一次跳跃的三个阶段</span></div>
+    <p class="w-desc">一个球的一次跳跃（2秒，25 fps）。<b>Hold</b>——只有关键姿势（blocking），<b>Linear</b>——没有breakdown的线性中间帧，<b>Spline</b>——breakdown + easing（在地面——ease-out/ease-in，在空中——减速）。打开motion blur和“onion skin”（前面几帧的残影）进行对比。再拿你自己在AE里的作品和这个结果比较。</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-ps-cv" aria-label="跳跃的阶段"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l21-ps-m"><button type="button" data-m="hold">1 · Hold（blocking）</button><button type="button" data-m="lin">2 · Linear</button><button type="button" class="on" data-m="spl">3 · Spline + ease</button></div>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-mb" checked> Motion Blur（shutter 180°）</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-on"> Onion skin（前5帧）</label>
+        <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="l21-ps-sq" checked> Squash &amp; stretch</label>
+        <div class="l21-read" id="l21-ps-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-ps-p">⏸ 暂停</button><button class="btn sm" type="button" id="l21-ps-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l21-ps-cv'),c=cv.getContext('2d'),W=300,H=240,mode='spl',fr=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0,acc=0;
+    var MB=document.getElementById('l21-ps-mb'),ON=document.getElementById('l21-ps-on'),SQ=document.getElementById('l21-ps-sq'),R=document.getElementById('l21-ps-r');
+    var K=[[0,0,0],[12,1,.5],[25,0,1],[37,.55,1.5],[50,0,2]]; // kadr, balandlik(0-1), x(0-2)
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';c.setTransform(d,0,0,d,0,0);draw();}
+    function at(f){f=Math.max(0,Math.min(50,f));for(var i=0;i<K.length-1;i++){if(f<=K[i+1][0]){var a=K[i],b=K[i+1],u=(f-a[0])/(b[0]-a[0]);
+      if(mode==='hold')return {y:a[1],x:a[2],sq:1};
+      var x=a[2]+(b[2]-a[2])*u,y;
+      if(mode==='lin')y=a[1]+(b[1]-a[1])*u;else{var up=b[1]>a[1];y=up?a[1]+(b[1]-a[1])*(1-(1-u)*(1-u)):a[1]+(b[1]-a[1])*u*u;}
+      var sq=1;if(mode==='spl'&&SQ.checked){var near=Math.min(Math.abs(f-0),Math.abs(f-25),Math.abs(f-50));if(near<1.2)sq=.7;else{var v=Math.abs(up?2*(1-u):2*u)*(b[1]-a[1]);sq=1+Math.min(.25,Math.abs(v)*.25);}}
+      return {y:y,x:x,sq:sq};}}return {y:0,x:2,sq:1};}
+    function ball(p,alpha){var gy=H-30,r=16,X=30+p.x/2*(W-60),Y=gy-r-p.y*(H-90);c.save();c.globalAlpha=alpha;c.translate(X,Y+r*(1-1/Math.sqrt(p.sq))*(p.sq<1?1:0));c.scale(1/Math.sqrt(p.sq),p.sq);c.fillStyle=col('--accent');c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore();}
+    function draw(){c.clearRect(0,0,W,H);var gy=H-30;c.strokeStyle=col('--line-2');c.beginPath();c.moveTo(10,gy);c.lineTo(W-10,gy);c.stroke();
+      c.fillStyle=col('--muted');c.font='600 11px system-ui,sans-serif';K.forEach(function(k){var x=30+k[2]/2*(W-60);c.fillRect(x-1,gy+4,2,8);c.fillText(k[0],x-6,gy+24);});
+      if(ON.checked){for(var o=5;o>=1;o--)ball(at(Math.floor(fr)-o*2),.08+.05*(5-o));}
+      if(MB.checked&&mode!=='hold'){for(var s=0;s<6;s++)ball(at(fr-s*.1),.12);}
+      ball(at(mode==='hold'?Math.floor(fr):fr),1);
+      c.fillStyle=col('--text');c.font='700 12px system-ui,sans-serif';c.fillText('帧 '+Math.floor(fr)+' / 50  ·  '+(fr/25).toFixed(2)+' s',10,18);
+      R.innerHTML={hold:'<b>Blocking</b>：只有关键姿势。timing和姿势清楚吗？目前还没有运动——这是正常的。',lin:'<b>Linear</b>：速度恒定——球看起来像“机器人”；落地和最高点都感觉不出来。',spl:'<b>Spline + ease</b>：在最高点减速（ease），在地面加速——于是有了重量感。'}[mode];}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;fr=(fr+dt*25)%51;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-ps-m button'),function(b){b.onclick=function(){mode=b.dataset.m;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    MB.onchange=ON.onchange=SQ.onchange=draw;
+    var pB=document.getElementById('l21-ps-p');pB.textContent=play?'⏸ 暂停':'▶ 播放';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ 暂停':'▶ 播放';last=0;kick();};
+    document.getElementById('l21-ps-z').onclick=function(){fr=0;draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>实用的表达式（expressions）</h3>
+  <p>给属性添加表达式：<kbd>Alt</kbd> + 点击秒表图标。下面这些在期末项目中最常用。</p>
+  <div class="l21-code"><span class="lbl">Position——关键帧之后的弹跳（bounce）</span><button class="btn sm cp" type="button">复制</button><pre><code>// 最后一个关键帧之后，物体会“弹跳”并停下来
+amp = 0.06;  freq = 3.0;  decay = 5.0;   // 振幅、频率、衰减
+n = 0;
+if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }
+if (n == 0) { value; } else {
+  t = time - key(n).time;
+  v = velocityAtTime(key(n).time - thisComp.frameDuration/10);
+  value + v*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);
+}</code></pre></div>
+  <div class="l21-code"><span class="lbl">Rotation——摆动 / 摄像机抖动</span><button class="btn sm cp" type="button">复制</button><pre><code>wiggle(2, 1.5)          // 每秒2次，±1.5° —— 轻微的“手持摄像机”效果
+// 用于Position：wiggle(1, 8)  —— 缓慢漂移，±8 px</code></pre></div>
+  <div class="l21-code"><span class="lbl">Rotation——车轮 / 螺旋桨的持续旋转</span><button class="btn sm cp" type="button">复制</button><pre><code>time * 360   // 每秒转1圈；更快：time * 720
+// 重复循环（用于用关键帧做出的循环）：
+// loopOut("cycle")</code></pre></div>
+
+  <div class="w-kbd" data-title="期末项目的快捷键"><script type="application/json">
+  [{"k":"Ctrl+N","d":"新建合成"},{"k":"Ctrl+Shift+C","d":"Pre-compose（嵌套合成）"},{"k":"Ctrl+Alt+Y","d":"新建Adjustment Layer"},{"k":"Ctrl+Alt+Shift+Y","d":"新建Null Object"},{"k":"Ctrl+Alt+H","d":"把关键帧切换为Hold"},{"k":"F9","d":"Easy Ease"},{"k":"Shift+F3","d":"打开/关闭Graph Editor"},{"k":"L L","d":"显示音频waveform"},{"k":"Ctrl+M","d":"添加到 Render Queue"},{"k":"Ctrl+Alt+M","d":"添加到Adobe Media Encoder队列"},{"k":"Alt+]","d":"把图层结尾裁到当前时间"},{"k":"Ctrl+Alt+S","d":"保存画面（Save Frame As → File）"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="Namunaviy topshiriq">
+  <h2>实验任务21.3. 收尾、渲染与展示</h2>
+  <p>在收尾阶段要加入声音，并让动画与之同步。在Timeline中选中音频图层并按<kbd>L</kbd><kbd>L</kbd>，就会出现<b>波形（waveform）</b>——这便于让动作对上音乐的节拍。要给整个短片统一色彩风格，把一个<b>Adjustment Layer</b>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>）放在最上层，并对它应用<b>Lumetri Color</b>或<b>Curves</b>效果。然后渲染短片，并为答辩做准备。</p>
+  <div class="timer" data-min="20" data-label="21.3 — tovush, rang, render va arxiv"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">声音</div>
+      <p>导入音乐和音效（<kbd>Ctrl</kbd>+<kbd>I</kbd>，放入<code>03_Audio</code>文件夹），把它们放进<code>00_MASTER</code>，用<kbd>L</kbd><kbd>L</kbd>打开波形，让主要动作对上节拍。用<b>Audio Levels</b>（按一次<kbd>L</kbd>）平衡音量：音乐通常在−12…−18 dB左右，旁白/主要音效比它更响；结尾处在1–2秒内把音乐淡出到−∞。</p>
+      <p>在节拍上打标记：播放时（<kbd>0</kbd>——RAM preview，AE CC 2018）按<kbd>*</kbd>（小键盘上的星号），音频图层上就会出现一个标记——然后你把关键帧“吸附”到标记上（按住<kbd>Shift</kbd>拖动）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">色彩</div>
+      <p>在<code>00_MASTER</code>合成的最上层添加一个Adjustment Layer（<span class="menu">Layer → New → Adjustment Layer</span>），然后用<span class="menu">Effect → Color Correction → Lumetri Color</span>设定整体色彩风格：Basic Correction（Temperature、Exposure、Contrast）、Creative（Vibrance、Faded Film）、Vignette。用调整图层的Opacity来减弱效果强度。</p></div></li>
+    <li><div class="st-card"><div class="st-title">渲染</div>
+      <p><span class="menu">Composition → Add to Adobe Media Encoder Queue</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>），预设：<b>H.264 – Match Source – High bitrate</b>。把输出文件保存到<code>05_Render</code>，文件名：<code>Familiya_Yakuniy_1080p25.mp4</code>。点击绿色的 ▶ 按钮开始队列。</p>
+      <p>同时把场景中<b>最好的3帧保存为PNG</b>：把CTI放到某一帧上，执行<span class="menu">Composition → Save Frame As → File…</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>），在Output Module中把Format设为<b>PNG Sequence</b>（单帧）。</p></div></li>
+    <li><div class="st-card"><div class="st-title">打包存档</div>
+      <p>用<span class="menu">File → Dependencies → Collect Files</span>（俄语界面里叫“Собрать файлы”）把项目连同所有源文件收集到同一个文件夹。Collect Source Files：<b>All</b>。AE会新建一个文件夹：项目副本（.aep）、<code>(Footage)</code>文件夹和报告（Report .txt）。在此之前，可以用<span class="menu">File → Dependencies → Reduce Project</span>清理没用到的合成。</p></div></li>
+    <li><div class="st-card"><div class="st-title">展示</div>
+      <p>准备一个<b>5分钟</b>的答辩：创意、storyboard、所用技术、遇到的问题及其解决办法、成片放映。请参考下面“答辩计划”部分的结构。</p></div></li>
+  </ol>
+
+  <div class="callout note"><span class="ct">提示</span><p>音乐和音效只能取自<b>许可允许使用的</b>来源（例如<b>YouTube Audio Library</b>或采用<b>Creative Commons</b>许可的合集），并在字幕中注明来源。</p></div>
+
+  <div class="widget" id="l21-au">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">按waveform同步 + Lumetri风格</span></div>
+    <p class="w-desc">下方是音乐波形（LL）和节拍。球“撞击”的关键帧（黄色菱形）必须与节拍对上：<b>拖动</b>菱形，或点击“吸附到节拍”。“播放”时每个节拍都会在屏幕上闪一下——如果同步，撞击和闪光就会同时发生。右边的滑块模拟Adjustment Layer上的Lumetri Color（经过简化）。</p>
+    <div class="demo">
+      <div class="stage l21-stage" style="display:grid!important;gap:0"><canvas class="l21-cv" id="l21-au-v" aria-label="短片画面"></canvas><canvas class="l21-cv" id="l21-au-w" aria-label="音频waveform和关键帧" style="border-top:1px solid var(--line);border-radius:0 0 14px 14px"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>Temperature <output id="l21-au-to">0</output></label><input id="l21-au-t" type="range" min="-50" max="50" value="0"></div>
+        <div class="ctrl"><label>Exposure <output id="l21-au-eo">0</output></label><input id="l21-au-e" type="range" min="-1" max="1" step="0.05" value="0"></div>
+        <div class="ctrl"><label>Contrast <output id="l21-au-co">0</output></label><input id="l21-au-c" type="range" min="-50" max="80" value="0"></div>
+        <div class="ctrl"><label>Vibrance (Saturation) <output id="l21-au-so">0</output></label><input id="l21-au-s" type="range" min="-100" max="80" value="0"></div>
+        <div class="ctrl"><label>Vignette <output id="l21-au-vo">0</output></label><input id="l21-au-vg" type="range" min="0" max="1" step="0.05" value="0"></div>
+        <div class="l21-read" id="l21-au-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-au-p">▶ 播放</button><button class="btn sm" type="button" id="l21-au-sn">吸附到节拍</button><button class="btn sm" type="button" id="l21-au-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var V=document.getElementById('l21-au-v'),Wf=document.getElementById('l21-au-w'),v=V.getContext('2d'),w=Wf.getContext('2d'),W=300,VH=170,WH=90,DUR=6,BPM=100,bt=60/BPM,t=0,play=false,vis=false,raf=0,last=0,drag=-1;
+    var BEATS=[];for(var b=0;b*bt<=DUR;b++)BEATS.push(b*bt);
+    var DEFK=[0.45,1.05,1.95,2.62,3.5,4.1,5.0];var KEYS=DEFK.slice();
+    var S={t:0,e:0,c:0,s:0,vg:0};
+    function col(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';}
+    function size(){var r=V.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);VH=Math.round(W*.5);V.width=W*d;V.height=VH*d;V.style.height=VH+'px';v.setTransform(d,0,0,d,0,0);Wf.width=W*d;Wf.height=WH*d;Wf.style.height=WH+'px';w.setTransform(d,0,0,d,0,0);draw();}
+    function amp(x){var a=.15+.1*Math.sin(x*37)*Math.sin(x*7.1);BEATS.forEach(function(bb,i){var d=x-bb;if(d>=0&&d<.25)a+=(i%4===0?.85:.55)*Math.exp(-d*14);});return Math.min(1,Math.abs(a));}
+    function ballY(tt){var ks=KEYS.slice().sort(function(a,b){return a-b;});var prev=0,next=null;for(var i=0;i<ks.length;i++){if(ks[i]<=tt)prev=ks[i];else{next=ks[i];break;}}if(next===null)next=prev+.6;if(tt<ks[0]){next=ks[0];prev=0;}var u=(tt-prev)/(next-prev);return 4*u*(1-u);}
+    function px(tt){return 10+tt/DUR*(W-20);}
+    function filt(){var f='brightness('+(1+S.e*.6)+') contrast('+(1+S.c/100)+') saturate('+(1+S.s/100)+')';if(S.t)f+=' sepia('+(Math.abs(S.t)/200)+') hue-rotate('+(S.t<0?180:0)+'deg)';return f;}
+    function draw(){
+      v.save();v.filter=filt();var g=v.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#3B82F6');g.addColorStop(1,'#A7F3D0');v.fillStyle=g;v.fillRect(0,0,W,VH);v.fillStyle='#2F5D3A';v.fillRect(0,VH*.78,W,VH*.22);
+      var by=ballY(t),r=VH*.08,X=W*.2+((t/DUR)*W*.6),Y=VH*.78-r-by*VH*.55;var near=KEYS.some(function(k){return Math.abs(k-t)<.04;});v.fillStyle='#F97316';v.beginPath();v.ellipse(X,Y+(near?r*.25:0),r*(near?1.25:1),r*(near?.75:1),0,0,7);v.fill();
+      var nb=BEATS.some(function(bb){return t-bb>=0&&t-bb<.08;});if(play&&nb){v.fillStyle='rgba(255,255,255,.35)';v.fillRect(0,0,W,VH);}
+      v.restore();if(S.vg>0){var vg=v.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.3,W/2,VH/2,Math.max(W,VH)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+S.vg+')');v.fillStyle=vg;v.fillRect(0,0,W,VH);}
+      v.fillStyle='#fff';v.font='700 12px system-ui,sans-serif';v.fillText((t).toFixed(2)+' 秒 · '+'第'+Math.floor(t*25)+'帧',10,18);
+      // waveform
+      w.clearRect(0,0,W,WH);w.fillStyle=col('--surface-2');w.fillRect(0,0,W,WH);var mid=WH*.62;w.fillStyle='#3D8C8A';for(var x=10;x<W-10;x+=2){var a=amp((x-10)/(W-20)*DUR)*WH*.34;w.fillRect(x,mid-a,1.5,a*2);}
+      w.strokeStyle=col('--line-2');BEATS.forEach(function(bb){w.beginPath();w.moveTo(px(bb),mid-WH*.36);w.lineTo(px(bb),WH-2);w.stroke();});
+      var hit=0;KEYS.forEach(function(k,i){var on=BEATS.some(function(bb){return Math.abs(bb-k)<1/25+1e-6;});if(on)hit++;var x2=px(k);w.fillStyle=on?'#34D399':'#FBBF24';w.beginPath();w.moveTo(x2,6);w.lineTo(x2+7,14);w.lineTo(x2,22);w.lineTo(x2-7,14);w.closePath();w.fill();});
+      w.strokeStyle='#F87171';w.lineWidth=2;w.beginPath();w.moveTo(px(t),0);w.lineTo(px(t),WH);w.stroke();w.lineWidth=1;
+      document.getElementById('l21-au-r').innerHTML='速度：<b>'+BPM+' BPM</b> → 每<b>一拍'+bt.toFixed(2)+' 秒</b> = <b>'+(bt*25).toFixed(0)+' 帧</b><br>落在节拍上的撞击（±1帧）：<b style="'+(hit===KEYS.length?'var(--ok)':'var(--warn)')+'">'+hit+' / '+KEYS.length+'</b>';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;if(t>DUR)t=0;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    function tx(e){var r=Wf.getBoundingClientRect();return Math.max(0,Math.min(DUR,(e.clientX-r.left-10)/(W-20)*DUR));}
+    Wf.addEventListener('pointerdown',function(e){var tt=tx(e),best=-1,bd=1e9;KEYS.forEach(function(k,i){var d=Math.abs(px(k)-px(tt));if(d<bd){bd=d;best=i;}});if(bd<14){drag=best;Wf.setPointerCapture(e.pointerId);}else{t=tt;draw();}});
+    Wf.addEventListener('pointermove',function(e){if(drag<0)return;KEYS[drag]=Math.round(tx(e)*25)/25;draw();});
+    Wf.addEventListener('pointerup',function(){drag=-1;});
+    var pB=document.getElementById('l21-au-p');pB.onclick=function(){play=!play;pB.textContent=play?'⏸ 暂停':'▶ 播放';last=0;kick();};
+    document.getElementById('l21-au-sn').onclick=function(){KEYS=KEYS.map(function(k){return Math.round(k/bt)*bt;});draw();};
+    [['t','l21-au-t','l21-au-to'],['e','l21-au-e','l21-au-eo'],['c','l21-au-c','l21-au-co'],['s','l21-au-s','l21-au-so'],['vg','l21-au-vg','l21-au-vo']].forEach(function(q){var el=document.getElementById(q[1]);el.oninput=function(){S[q[0]]=+el.value;document.getElementById(q[2]).textContent=el.value;draw();};});
+    document.getElementById('l21-au-z').onclick=function(){KEYS=DEFK.slice();t=0;S={t:0,e:0,c:0,s:0,vg:0};['l21-au-t','l21-au-e','l21-au-c','l21-au-s','l21-au-vg'].forEach(function(id){document.getElementById(id).value=0;document.getElementById(id.replace(/-(t|e|c|s|vg)$/,function(m){return m==='-vg'?'-vo':m+'o';})).textContent='0';});draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(V);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(V.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+
+  <h3>渲染与导出：该选什么？</h3>
+  <div class="table-wrap"><div class="cap">补充表格。期末项目的导出格式</div><table>
+    <thead><tr><th>用途</th><th>格式 / 编解码器</th><th>从哪里导出</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><b>答辩、YouTube、作品集</b></td><td>MP4，H.264，1920×1080，25 fps，High bitrate</td><td>Media Encoder（预设“Match Source – High bitrate”）</td><td>必须的格式（表21.1，第8项要求）</td></tr>
+      <tr><td><b>存档 / 后续剪辑</b></td><td>QuickTime (.mov)，中间质量的编码器（例如Apple ProRes或Animation）</td><td>Render Queue（<kbd>Ctrl</kbd>+<kbd>M</kbd>）→ Output Module</td><td>文件很大，但不损失画质</td></tr>
+      <tr><td><b>带透明背景的元素</b></td><td>QuickTime，带alpha通道的编码器（Animation / ProRes 4444），Channels：RGB + Alpha</td><td>Render Queue</td><td>用于把字幕或logo叠加到另一个视频上</td></tr>
+      <tr><td><b>画面（作品集、展示）</b></td><td>PNG</td><td>Composition → Save Frame As → File</td><td>最好的3帧</td></tr>
+      <tr><td><b>短循环（社交媒体）</b></td><td>MP4（或GIF——画质低、体积大）</td><td>Media Encoder</td><td>条件允许时优先选MP4</td></tr>
+    </tbody></table></div>
+
+  <div class="widget" id="l21-rn">
+    <div class="w-head"><span class="w-badge">交互演示</span><span class="w-title">渲染计算器：体积、码率和帧数</span></div>
+    <p class="w-desc">选择时长、fps、尺寸和码率——会计算出最终文件的体积、帧数，以及未压缩时的体积（每一帧完整保存）。公式：<code>体积（MB）≈ 码率（Mbit/s）× 时长（秒）/ 8</code>（再加上音频）。下方的画质窗口显示：码率低时，快速运动的场景里会出现“方块”（压缩伪影）。</p>
+    <div class="demo">
+      <div class="stage l21-stage"><canvas class="l21-cv" id="l21-rn-cv" aria-label="压缩画质演示"></canvas></div>
+      <div class="controls">
+        <div class="ctrl"><label>时长 <output id="l21-rn-do">30秒</output></label><input id="l21-rn-d" type="range" min="5" max="60" value="30"></div>
+        <div class="seg" id="l21-rn-f"><button type="button" data-f="24">24 fps</button><button type="button" class="on" data-f="25">25</button><button type="button" data-f="30">30</button><button type="button" data-f="60">60</button></div>
+        <div class="seg" id="l21-rn-s"><button type="button" data-w="1280" data-h="720">720p</button><button type="button" class="on" data-w="1920" data-h="1080">1080p</button><button type="button" data-w="3840" data-h="2160">4K</button></div>
+        <div class="ctrl"><label>视频码率（VBR，target） <output id="l21-rn-bo">10 Mbit/s</output></label><input id="l21-rn-b" type="range" min="1" max="40" value="10"></div>
+        <div class="l21-read" id="l21-rn-r"></div>
+        <div class="row"><button class="btn sm primary" type="button" id="l21-rn-p">⏸ 暂停</button><button class="btn sm" type="button" id="l21-rn-z">↺ 重置</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cv=document.getElementById('l21-rn-cv'),c=cv.getContext('2d'),W=300,H=200,dur=30,fps=25,rw=1920,rh=1080,br=10,t=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false,raf=0,last=0;
+    var off=document.createElement('canvas'),o=off.getContext('2d');
+    function size(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(260,r.width);H=Math.round(W*9/16);cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';c.setTransform(d,0,0,d,0,0);draw();}
+    function need(){return 8*(rw*rh)/(1920*1080)*(fps/25);} // shartli «yetarli» bitreyt
+    function draw(){var q=Math.min(1,br/need()),bs=Math.max(1,Math.round((1-q)*14)+1);var sw=Math.max(8,Math.round(W/bs)),sh=Math.max(5,Math.round(H/bs));off.width=sw;off.height=sh;
+      var g=o.createLinearGradient(0,0,sw,sh);g.addColorStop(0,'#7C3AED');g.addColorStop(1,'#0EA5E9');o.fillStyle=g;o.fillRect(0,0,sw,sh);
+      for(var i=0;i<14;i++){o.fillStyle='hsl('+(i*26+t*40)%360+',80%,60%)';o.beginPath();o.arc((sw*(.5+.42*Math.sin(t*1.3+i))),(sh*(.5+.4*Math.cos(t*1.7+i*1.3))),sw*.05,0,7);o.fill();}
+      o.fillStyle='#fff';o.font='bold '+Math.round(sh*.14)+'px sans-serif';o.textAlign='center';o.fillText('FINAL',sw/2,sh*.58);
+      c.imageSmoothingEnabled=false;c.drawImage(off,0,0,W,H);c.imageSmoothingEnabled=true;
+      c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-26,W,26);c.fillStyle='#fff';c.font='700 12px system-ui,sans-serif';c.fillText('画质（大致）：'+(q>.95?'yaxshi':q>.6?'中等——有伪影':'较低——能看到方块'),10,H-9);
+      var frames=dur*fps,mb=(br*dur)/8+(0.32*dur)/8,raw=rw*rh*3*frames/1048576;
+      document.getElementById('l21-rn-r').innerHTML='帧数：<b>'+frames+'</b><br>MP4体积 ≈ <b>'+mb.toFixed(1)+' MB</b>（视频 '+br+' + 音频320 kbit/s）<br>未压缩RGB：≈ <b>'+(raw/1024).toFixed(1)+' GB</b>——H.264大约小<b>'+Math.round(raw/mb)+'×</b>倍';}
+    function loop(ts){raf=0;if(!play||!vis||document.hidden){last=0;return;}var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop);}
+    function kick(){if(!raf&&play&&vis)raf=requestAnimationFrame(loop);}
+    document.getElementById('l21-rn-d').oninput=function(){dur=+this.value;document.getElementById('l21-rn-do').textContent=dur+' s';draw();};
+    document.getElementById('l21-rn-b').oninput=function(){br=+this.value;document.getElementById('l21-rn-bo').textContent=br+' Mbit/s';draw();};
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-f button'),function(b){b.onclick=function(){fps=+b.dataset.f;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-s button'),function(b){b.onclick=function(){rw=+b.dataset.w;rh=+b.dataset.h;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});draw();};});
+    var pB=document.getElementById('l21-rn-p');pB.textContent=play?'⏸ 暂停':'▶ 播放';pB.onclick=function(){play=!play;pB.textContent=play?'⏸ 暂停':'▶ 播放';last=0;kick();};
+    document.getElementById('l21-rn-z').onclick=function(){dur=30;fps=25;rw=1920;rh=1080;br=10;document.getElementById('l21-rn-d').value=30;document.getElementById('l21-rn-do').textContent='30 s';document.getElementById('l21-rn-b').value=10;document.getElementById('l21-rn-bo').textContent='10 Mbit/s';Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-f button'),function(x){x.classList.toggle('on',x.dataset.f==='25');});Array.prototype.forEach.call(document.querySelectorAll('#l21-rn-s button'),function(x){x.classList.toggle('on',x.dataset.w==='1920');});draw();};
+    new IntersectionObserver(function(e){vis=e[0].isIntersecting;last=0;kick();}).observe(cv);
+    document.addEventListener('visibilitychange',function(){last=0;kick();});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(cv.parentNode);else window.addEventListener('resize',size);
+    size();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">实用建议</span><p>计算器中的码率数值（画质是否足够）只是<b>大致估计</b>——真实需求取决于场景的复杂程度：纯色平面的motion graphics即使码率低也很干净，而粒子、噪点和渐变则需要更高的码率。所以从AME中的“High bitrate”预设开始，并在全屏下检查结果。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>小实验</h2>
+  <p class="lead-p">请在你自己的项目（或其副本）上完成下面的10个实验。每个实验都要先<b>预测</b>结果，再在软件中观察，并与讲解对照。其中有几个是“故意犯错试试看”的实验。</p>
+  <div class="w-trials" data-title="期末项目的10个实验"><script type="application/json">
+[
+ {
+  "t": "把animatic中的一个画面缩短到1秒",
+  "time": "4 分钟",
+  "task": "<ol><li>在animatic合成中选中最长的storyboard画面。</li><li>把CTI放到其起点之后1秒处，并用<kbd>Alt</kbd>+<kbd>]</kbd>裁掉结尾。</li><li>把后面的图层向左移动（或使用<span class=\"menu\">Animation → Keyframe Assistant → Sequence Layers</span>）。</li><li>按<kbd>Space</kbd>配合音乐观看。</li></ol>",
+  "observe": "短片的整体节奏，以及这个场景是否“看得懂”——观众来得及明白发生了什么吗？",
+  "predict": {
+   "q": "缩短后的画面给人什么感觉？",
+   "o": [
+    "节奏加快了，但如果画面太短，事件就“看不明白”",
+    "什么都不变",
+    "音乐会自动加快"
+   ],
+   "a": 0
+  },
+  "result": "短片变得更有活力，但在短于1秒的画面里，观众来不及抓住含义；音乐不会改变，只可能与画面出现不匹配。",
+  "why": "animatic正是为此而存在：在绘制/制作动画<b>之前</b>检查时长。一般规则是——画面要足够长，让观众能把主要动作看一遍并看懂；对于带文字的画面，时间要够把文字大声读两遍。",
+  "more": "现在把剪辑点移到最近的音乐节拍上，感受一下区别。"
+ },
+ {
+  "t": "在一个地方修改precomp里的角色",
+  "time": "3 分钟",
+  "task": "<ol><li><code>打开Personaj_RIG</code>合成（在Project面板中双击）。</li><li>修改角色衣服的颜色（Fill或Effect → Generate → Fill）。</li><li><code>依次打开Sahna_01</code>和<code>Sahna_02</code>。</li></ol>",
+  "observe": "两个场景里角色是什么颜色？",
+  "predict": {
+   "q": "Sahna_02里的角色会怎样？",
+   "o": [
+    "只有Sahna_01会变",
+    "两个场景都会自动更新",
+    "AE报错"
+   ],
+   "a": 1
+  },
+  "result": "角色的颜色会在所有用到该角色的场景中立刻更新。",
+  "why": "Precomp不是副本，而是<b>引用</b>（instance）。同一个源合成可在多个地方使用；修改它，所有地方都会同步。这正是模块化结构的主要优点：“改一处，处处改好”。如果某个场景需要不同的角色，就在Project面板中用<kbd>Ctrl</kbd>+<kbd>D</kbd>为precomp单独创建一个副本。",
+  "more": "在场景中，对比角色图层在3D摄像机前开启和关闭<i>Collapse Transformations</i>时的效果。"
+ },
+ {
+  "t": "用Hold关键帧检查blocking",
+  "time": "4 分钟",
+  "task": "<ol><li>选中场景中主要运动的所有关键帧。</li><li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>——Toggle Hold Keyframe。</li><li>播放；然后再按<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>切换回来。</li></ol>",
+  "observe": "运动看起来怎样？哪些东西变得更容易判断？",
+  "predict": {
+   "q": "在Hold模式下能看到什么？",
+   "o": [
+    "物体平滑移动",
+    "物体完全看不见",
+    "物体在关键帧之间“跳跃”，没有中间运动"
+   ],
+   "a": 2
+  },
+  "result": "物体在每个关键帧处保持静止，直到下一个关键帧，然后瞬间“跳”过去。",
+  "why": "Hold插值不计算中间值。这是专业的<b>pose-to-pose</b>方法中的blocking阶段：先只评判<i>姿势</i>和<i>timing</i>是否正确，运动的平滑不会干扰你。姿势没问题，再进入breakdown和spline。",
+  "more": "在blocking中，试着把关键帧之间的帧数减半——运动的特点会怎么变化？"
+ },
+ {
+  "t": "在Graph Editor中加强Easy Ease",
+  "time": "4 分钟",
+  "task": "<ol><li>选中球或角色的Position关键帧，按<kbd>F9</kbd>（Easy Ease）。</li><li><kbd>Shift</kbd>+<kbd>F3</kbd>——Graph Editor，Speed Graph模式。</li><li>选中一个关键帧并拖动手柄，或在<span class=\"menu\">Animation → Keyframe Velocity</span>中设置Influence = <b>80 %</b>。</li></ol>",
+  "observe": "Speed曲线上的“山丘”形状，以及运动的起步和停止。",
+  "predict": {
+   "q": "Influence从33 %提高到80 %会怎样？",
+   "o": [
+    "运动变成线性",
+    "起步和停止更柔和，中间的速度峰值更尖锐",
+    "动画的时长变长"
+   ],
+   "a": 1
+  },
+  "result": "物体起步更慢、停止也更慢，而在中间通过得更快；时长不变。",
+  "why": "Influence决定速度在关键帧附近有多长时间接近0。由于关键帧之间的距离和时间不变，两端变慢，中间就必然更快（Speed曲线下的面积 = 走过的距离）。这是一种很强的ease-in-out，就像CSS里的<code>cubic-bezier(.8,0,.2,1)</code>。",
+  "more": "只把一侧（Outgoing）设为80 %，另一侧保持0 %——看看ease-out的效果。"
+ },
+ {
+  "t": "分别在关闭和开启Motion Blur的情况下渲染",
+  "time": "5 分钟",
+  "task": "<ol><li>选一个快速运动的场景（跳跃、粒子）。</li><li>关闭Timeline顶部的<b>Enable Motion Blur</b>，用<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>把一帧保存为PNG。</li><li>开启后再保存同一帧。把两张并排放在一起。</li></ol>",
+  "observe": "快速运动物体的边缘，以及“频闪”的感觉。",
+  "predict": {
+   "q": "开启Motion Blur后，单帧看起来怎样？",
+   "o": [
+    "物体更锐利",
+    "画面变暗",
+    "物体沿运动方向被拉长并模糊"
+   ],
+   "a": 2
+  },
+  "result": "开启模糊的画面中，物体沿运动方向模糊；播放时运动更流畅，没有“跳跃感”。",
+  "why": "真实摄像机的快门在一帧时间内保持打开（180°快门 = 一帧时间的一半），所以快速运动的物体会在胶片上留下拖影。AE通过在一帧内混合多个采样（Samples Per Frame）来模拟这一点。没有模糊的快速运动在25 fps下看起来像“频闪”。缺点是渲染时间会变长。",
+  "more": "在合成设置（Advanced）中，对比Shutter Angle为90°和360°的效果。"
+ },
+ {
+  "t": "故意把音乐错开3帧",
+  "time": "3 分钟",
+  "task": "在<ol><li><code>00_MASTER</code>中选中音频图层，用<kbd>L</kbd><kbd>L</kbd>打开波形。</li><li>用<kbd>Alt</kbd>+<kbd>PgDn</kbd>把图层向右移动3帧（每按一次 = 1帧）。</li><li>播放观察撞击/剪辑点，然后用<kbd>Alt</kbd>+<kbd>PgUp</kbd>移回来。</li></ol>",
+  "observe": "画面中的撞击与音乐中的节拍之间的差别。",
+  "predict": {
+   "q": "错开3帧（0.12秒）能察觉到吗？",
+   "o": [
+    "能，撞击看起来比节拍“晚”或“早”",
+    "不能，人永远察觉不到",
+    "AE 会自动修正"
+   ],
+   "a": 0
+  },
+  "result": "大多数观众会觉得动作与音乐“脱节”，尤其是在强烈的节拍上。",
+  "why": "人在仅仅几帧的范围内就能察觉到音画不同步（口型同步也是一样）。所以动画师常常把重要动作放在节拍<b>之前1–2帧</b>——眼睛处理画面需要一点时间，这样撞击感觉上就与节拍“同时”发生。",
+  "more": "现在故意提前1帧，比较哪一个感觉“更对”。"
+ },
+ {
+  "t": "把Adjustment Layer放到图层中间",
+  "time": "3 分钟",
+  "task": "<ol><li>把应用了Lumetri Color的Adjustment Layer从<code>00_MASTER</code>的最上层移到<b>字幕图层下面</b>。</li><li>播放，并比较字幕和各场景的颜色。</li></ol>",
+  "observe": "调色影响哪些图层？",
+  "predict": {
+   "q": "如果Adjustment Layer在字幕下面，字幕的颜色会变吗？",
+   "o": [
+    "会，它影响所有图层",
+    "只影响字幕",
+    "不会，它只影响它下面的图层"
+   ],
+   "a": 2
+  },
+  "result": "字幕保持原色，而它下面的场景会被调色。",
+  "why": "Adjustment Layer的效果只作用于<b>位于它下方的图层</b>所合成的画面。所以为了统一整体色彩风格，要把它放在最上层；而品牌色必须保持准确的字幕/logo，可以特意放在它上面。把调整图层在时间上缩短，还可以只对某一个场景调色。",
+  "more": "在调整图层上绘制一个mask——这样调色就只作用于画面的一部分。"
+ },
+ {
+  "t": "在Media Encoder中用两种不同的码率渲染",
+  "time": "8分钟",
+  "task": "<ol><li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>——把短片两次加入AME队列。</li><li>第1个：<b>H.264 – Match Source – High bitrate</b>。第2个：相同，但在Video → Bitrate Settings中把Target Bitrate设为<b>2 Mbps</b>。</li><li>两个都渲染，并比较文件体积和运动最快的那个场景的画质。</li></ol>",
+  "observe": "文件体积的比例，以及渐变和粒子中的“方块”（伪影）。",
+  "predict": {
+   "q": "2 Mbps的文件中哪个缺陷更明显？",
+   "o": [
+    "声音消失",
+    "快速运动、粒子和渐变中出现方块和“模糊”的区域",
+    "帧率降到12 fps"
+   ],
+   "a": 1
+  },
+  "result": "2 Mbps的文件小好几倍，但在快速运动和渐变中压缩伪影清晰可见；fps和声音不变。",
+  "why": "H.264利用帧与帧之间的相似性，只编码差异。在快速变化的画面中差异很多——码率不够时，编码器就用方块把细节“粗糙化”。体积 ≈ 码率 × 时间 / 8。答辩和作品集用高码率；上传到网络则按平台的建议来。",
+  "more": "在纯色平面（motion graphics）的场景上做同样的实验——差别会小一些。为什么？"
+ },
+ {
+  "t": "故意移动一个源文件，再用Collect Files修复",
+  "time": "5 分钟",
+  "task": "<ol><li>保存并关闭项目。把<code>03_Manbalar</code>里的一张图片移到别的文件夹。</li><li>打开项目——你看到了什么？在Project面板中找到该文件，用<span class=\"menu\">File → Replace Footage → File…</span>重新连接。</li><li>现在执行<span class=\"menu\">File → Dependencies → Collect Files</span>（Collect Source Files: All），把生成的文件夹移到别处再打开。</li></ol>",
+  "observe": "丢失的素材如何标记，以及Collect Files文件夹的内容。",
+  "predict": {
+   "q": "源文件被移动后再打开项目，会发生什么？",
+   "o": [
+    "AE自动找到该文件",
+    "项目打不开",
+    "素材被标记为“丢失”（Missing），原位置显示彩色测试图"
+   ],
+   "a": 2
+  },
+  "result": "AE会发出警告，该文件在Project面板中名称显示为斜体，合成中会出现彩色的“缺失”画面。而Collect Files文件夹在任何电脑上都能顺利打开。",
+  "why": "<code>.aep</code>文件并不包含源文件——它只保存指向它们的<b>路径（引用）</b>。Collect Files会把项目副本和所有用到的源文件收集到一个<code>(Footage)</code>文件夹中，并把路径改为相对路径。所以提交前这一步是必须的（表21.1，第8项要求）。",
+  "more": "打开报告（.txt）文件：里面还会列出用了哪些特效和字体。"
+ },
+ {
+  "t": "你和搭档一起按100分标准给项目打分",
+  "time": "10 分钟",
+  "task": "<ol><li>带声音、全屏观看最终的MP4。</li><li>在下面的“评分标准”列表里给自己打分。</li><li>你的搭档也单独评分（Peer Review）。对分数相差超过10分的标准展开讨论。</li></ol>",
+  "observe": "哪些标准的评分差别最大？",
+  "predict": {
+   "q": "学生通常在哪个标准上最容易给自己的作品“高估”？",
+   "o": [
+    "动画质量（timing、easing）——因为作者已经习惯了自己的动作",
+    "技术要求（fps、尺寸）——它们可以被精确测量",
+    "声音——因为没人检查它"
+   ],
+   "a": 0
+  },
+  "result": "评分通常在主观标准（动画质量、构图）上差别很大，而在技术标准（1920×1080、25 fps、MP4）上几乎没有差别。",
+  "why": "因为作者已经把自己的动画看了几百遍，就察觉不到timing上的缺点了。外部的眼光（Peer Review / Animation Review）和<i>“新鲜的眼睛”</i>方法——把短片水平翻转成镜像来看，或休息一天后再看——能发现问题。技术标准是可以精确测量的，所以先把它们全部做到位，就是轻松拿分。",
+  "more": "请搭档不开声音看短片，并用一句话说出内容——和你的logline吻合吗？"
+ }
+]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>常见错误</h2>
+  <div class="callout bad"><span class="ct">问题：渲染出的视频太短，或结尾是黑帧</span><p><b>原因：</b>合成时长或Work Area比短片长/短。<b>解决：</b>在<code>00_MASTER</code>中用<kbd>B</kbd> / <kbd>N</kbd>标出Work Area的起点/终点，或使用<span class="menu">Composition → Trim Comp to Work Area</span>；在AME中检查Work Area的设置：“Entire Composition”还是“Work Area”。</p></div>
+  <div class="callout bad"><span class="ct">问题：换一台电脑出现“Missing footage”，字体被替换</span><p><b>原因：</b>源文件在项目文件夹之外，或者没有做Collect Files；那台电脑上没装该字体。<b>解决：</b>执行Collect Files（All）；检查报告中的字体列表；必要时用<span class="menu">Layer → Create → Create Shapes from Text</span>把重要的字幕转成形状。</p></div>
+  <div class="callout bad"><span class="ct">问题：短片是29.97 fps、1080×1080，或者画面“被拉伸”</span><p><b>原因：</b>各场景合成的设置不一致，并且在AME中选的不是Match Source，而是别的预设。<b>解决：</b>在<span class="menu">Composition → Composition Settings</span>（<kbd>Ctrl</kbd>+<kbd>K</kbd>）中把所有合成都设为1920×1080、Square Pixels、25 fps；在AME中用“Match Source”。</p></div>
+  <div class="dodont">
+    <div class="do"><h4>正确</h4><ul><li>先对所有场景做blocking，再做polish。</li><li>每天都使用<span class="menu">File → Increment and Save</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>）——生成<code>_v01、_v02……</code>版本。</li><li>摄像机运动通过Null绑定完成，并使用Easy Ease。</li><li>音乐的许可和来源写在字幕里。</li></ul></div>
+    <div class="dont"><h4>错误</h4><ul><li>所有内容都在一个“Comp 1”里，图层没有命名。</li><li>摄像机关键帧是Linear——生硬的“机器人”式运动。</li><li>从网上找来的音乐，没有获得许可。</li><li>到最后一晚才渲染——没有时间改错误。</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>个人任务方案</h2>
+  <p>选择一个方案（或由老师指定）。每个方案都必须满足表21.1的全部8项要求。</p>
+  <div class="w-variant" data-title="期末项目选题"><script type="application/json">
+  ["「大学生的一天」——从清晨到教室（角色绑定、摄像机dolly、尘土粒子）","「电脑是如何工作的」——处理器内部之旅（3D场景、摄像机飞行、信号粒子）","「安集延——古老的城市」——带民族纹样的字幕、视差背景、3D摄像机","公益广告：「节约用水」——水滴角色、液体/粒子特效","公益广告：「交通规则」——已绑定的行人、红绿灯、摄像机","「棉花之路」——从棉桃到布料，motion graphics和信息图","「我的职业——计算机工程师」——explainer，与旁白声音同步","「四季更替」——一棵树、4个季节、树叶/雪花粒子","「机器人与花」——已绑定的机器人、灯光和阴影、感人的故事","「太空之旅」——火箭、星星粒子、摄像机抖动（wiggle）","「茶馆的清晨」——民族风情的环境、蒸汽特效、摄像机pan","你自己的创意（需与老师商定）"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 ball">
+  <h2>评分标准</h2>
+  <p>教材中的表21.2（100分）。勾选列表中的每一项来给自己的作品打分——分数会自动累加。</p>
+  <div class="table-wrap"><div class="cap">表21.2. 期末项目评分标准（100分）</div><table>
+    <thead><tr><th>标准</th><th>分数</th></tr></thead>
+    <tbody><tr><td>创意、剧本和storyboard的质量</td><td>15</td></tr><tr><td>动画质量（timing、easing、12条原则）</td><td>25</td></tr><tr><td>角色绑定与动作</td><td>15</td></tr><tr><td>摄像机、构图和灯光</td><td>15</td></tr><tr><td>特效（物理、粒子）</td><td>10</td></tr><tr><td>声音与同步</td><td>10</td></tr><tr><td>技术要求与展示（答辩）</td><td>10</td></tr></tbody></table></div>
+  <h4>自评清单（详细）</h4>
+  <ul class="checklist">
+    <li data-pts="5">logline一句话就很清楚；主题适合20–40秒</li>
+    <li data-pts="5">半页剧本（场景、动作、旁白文字）</li>
+    <li data-pts="5">带时间的8–12帧storyboard，以及animatic</li>
+    <li data-pts="10">timing和spacing：动作里能感受到重量和节奏</li>
+    <li data-pts="10">easing已在Graph Editor中调好；没有Linear的“机器人”式运动</li>
+    <li data-pts="5">12条原则中至少明确运用了4条（anticipation、squash &amp; stretch、follow through、arcs……）</li>
+    <li data-pts="10">已绑定的角色或物体（Parent / Puppet / Duik）</li>
+    <li data-pts="5">角色的动作富有表现力且自然</li>
+    <li data-pts="5">3D摄像机运动通过Null绑定实现，平滑</li>
+    <li data-pts="5">构图：有视觉中心、三分法，镜头类型有交替</li>
+    <li data-pts="5">已使用灯光和阴影（Casts/Accepts Shadows）</li>
+    <li data-pts="10">有物理运动或粒子特效，已开启motion blur</li>
+    <li data-pts="5">音乐/音效与节拍同步（waveform LL）</li>
+    <li data-pts="5">音频响度均衡；许可来源在字幕中注明</li>
+    <li data-pts="5">MP4（H.264），1920×1080，25 fps；3张PNG画面；Collect Files压缩包</li>
+    <li data-pts="5">5分钟答辩：创意、storyboard、技术、问题与解决办法、视频</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="Fayllar, himoya, portfolio">
+  <h2>文件的保存、提交与展示</h2>
+  <div class="grid c2">
+    <div class="card">
+      <h4 style="margin-top:0">提交的文件夹结构</h4>
+      <pre style="margin:0;padding:12px 14px;overflow-x:auto;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);font:13px/1.6 var(--f-mono)"><code style="background:none;padding:0">Yakuniy_Loyiha_Familiya/
+├─ 01_Pre/        logline.txt, ssenariy.pdf,
+│                 storyboard.pdf, animatik.mp4
+├─ 02_AE/         Familiya_Yakuniy_v07.aep
+├─ 03_Manbalar/   rasmlar, vektor, shriftlar
+├─ 04_Audio/      musiqa.wav, sfx/, LITSENZIYA.txt
+├─ 05_Render/     Familiya_Yakuniy_1080p25.mp4
+│                 kadr_01.png … kadr_03.png
+└─ Familiya_Yakuniy folder/   ← Collect Files的结果
+   ├─ Familiya_Yakuniy.aep
+   ├─ (Footage)/
+   └─ Familiya_Yakuniy Report.txt</code></pre>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">命名规则</h4>
+      <ul class="clean">
+        <li>使用拉丁字母，用<code>_</code>代替空格；不要西里尔字母和特殊字符。</li>
+        <li>版本号：<code>_v01</code>、<code>_v02</code>（AE：<span class="menu">File → Increment and Save</span>）。</li>
+        <li>渲染文件名中包含参数：<code>_1080p25</code>。</li>
+        <li>不要用“final_final2”，要用版本号。</li>
+      </ul>
+      <h4>带去答辩的内容</h4>
+      <ul class="clean"><li>MP4（U盘 + 云端备份）、PNG画面、storyboard。</li><li>演示文稿（5–7页），或者直接放storyboard + 视频。</li></ul>
+    </div>
+  </div>
+
+  <h3>5分钟答辩计划</h3>
+  <div class="timeline">
+    <div class="tl"><span class="yr">0:00–0:30</span><h4>创意</h4><p>logline以及为什么选这个主题。目标观众。</p></div>
+    <div class="tl"><span class="yr">0:30–1:30</span><h4>Storyboard和animatic</h4><p>3–4个关键画面；animatic之后改了什么。</p></div>
+    <div class="tl"><span class="yr">1:30–2:30</span><h4>技术</h4><p>precomp树、绑定、摄像机Null、粒子、表达式——表21.1的8项要求分别在哪里完成。</p></div>
+    <div class="tl"><span class="yr">2:30–3:30</span><h4>问题与解决办法</h4><p>2–3个真实遇到的问题（例如渲染时间、同步）以及如何解决——这是评分最看重的部分。</p></div>
+    <div class="tl"><span class="yr">3:30–5:00</span><h4>最终视频</h4><p>全屏、带声音播放；回答提问。</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">作品集</span><p>答辩之后，把作品放进作品集（Behance、ArtStation或个人网站）：标题、一句话介绍、你的角色、使用的工具（After Effects CC 2018、Media Encoder）、3张PNG画面、storyboard图片和视频。“Breakdown”——展示图层和绑定如何工作的短视频——对技术动画师岗位尤其有价值。</p></div>
+
+  <div class="w-hotspot" data-title="Adobe Media Encoder CC 2018：队列和预设">
+    <svg viewBox="0 0 1000 520" role="img" aria-label="Adobe Media Encoder窗口布局">
+      <rect width="1000" height="520" fill="#1E1E1E"/><rect width="1000" height="28" fill="#2B2B2B"/>
+      <text x="14" y="19" font-family="Segoe UI,sans-serif" font-size="13" fill="#CFCFCF">File   Edit   Preset   Window   Help</text>
+      <rect x="6" y="36" width="290" height="476" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="16" y="56" fill="#E6E6E6">Preset Browser</text>
+        <text x="20" y="86" fill="#9A9A9A">▾ System Presets</text><text x="36" y="110" fill="#CFCFCF">▾ Video</text><text x="52" y="134" fill="#CFCFCF">▾ H.264</text>
+        <rect x="52" y="144" width="236" height="24" rx="3" fill="#3B6FD8"/><text x="60" y="161" fill="#fff">Match Source – High bitrate</text>
+        <text x="60" y="190" fill="#CFCFCF">Match Source – Medium bitrate</text><text x="60" y="214" fill="#CFCFCF">YouTube 1080p Full HD</text><text x="36" y="246" fill="#CFCFCF">▸ QuickTime</text><text x="36" y="270" fill="#CFCFCF">▸ Image Sequence (PNG)</text></g>
+      <rect x="304" y="36" width="690" height="250" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="314" y="56" fill="#E6E6E6">Queue</text>
+        <rect x="930" y="42" width="54" height="26" rx="4" fill="#2E9E68"/><text x="950" y="60" fill="#fff">▶</text>
+        <rect x="314" y="80" width="670" height="70" rx="4" fill="#2C2C2C"/>
+        <text x="328" y="104" fill="#E6E6E6">▾ Familiya_Yakuniy.aep — 00_MASTER</text>
+        <text x="350" y="132" fill="#4AA3FF">H.264</text><text x="430" y="132" fill="#4AA3FF">Match Source – High bitrate</text><text x="660" y="132" fill="#4AA3FF">…/05_Render/Familiya_Yakuniy_1080p25.mp4</text>
+        <text x="314" y="180" fill="#9A9A9A">Renderer: Mercury Playback Engine GPU Acceleration</text>
+        <rect x="314" y="200" width="670" height="12" rx="6" fill="#333"/><rect x="314" y="200" width="420" height="12" rx="6" fill="#4AA3FF"/>
+        <text x="314" y="236" fill="#9A9A9A">Encoding: 00:00:18 / 00:00:30   ·   Elapsed 00:01:12</text></g>
+      <rect x="304" y="294" width="690" height="218" rx="4" fill="#232323" stroke="#3A3A3A"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13"><text x="314" y="314" fill="#E6E6E6">Export Settings（点击预设时）</text>
+        <text x="324" y="344" fill="#CFCFCF">Format: H.264        Preset: Match Source – High bitrate</text>
+        <text x="324" y="370" fill="#CFCFCF">Video: 1920×1080 · 25 fps · Progressive · Square Pixels (1.0)</text>
+        <text x="324" y="396" fill="#CFCFCF">Bitrate Encoding: VBR, 1 pass · Target 10 Mbps · Maximum 12 Mbps</text>
+        <text x="324" y="422" fill="#CFCFCF">Audio: AAC · 48 kHz · Stereo · 320 kbps</text>
+        <text x="324" y="448" fill="#CFCFCF">☐ Use Maximum Render Quality      ☐ Render at Maximum Depth</text>
+        <text x="324" y="482" fill="#9A9A9A">Estimated File Size: ~ 39 MB</text></g>
+    </svg>
+    <script type="application/json">
+    [{"x":17,"y":31,"t":"H.264 Match Source – High bitrate","d":"教材中的预设：原样保留合成的尺寸和fps（1920×1080，25），并使用高码率。可以把预设拖到Queue里的项目上。"},
+     {"x":17,"y":51,"t":"其他格式","d":"QuickTime——中间/存档文件或带alpha通道的文件；Image Sequence (PNG)——帧序列。"},
+     {"x":40,"y":20,"t":"队列项目","d":"从AE用<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>添加进来的合成（Dynamic Link——不会在AE里做中间渲染）。"},
+     {"x":72,"y":25,"t":"Output File","d":"输出路径和文件名——点击蓝色文字即可修改。保存到<code>05_Render</code>文件夹。"},
+     {"x":96,"y":11,"t":"Start Queue","d":"绿色的 ▶——开始渲染队列（<kbd>Enter</kbd>）。"},
+     {"x":50,"y":76,"t":"Bitrate Settings","d":"VBR——可变码率；Target——平均值，Maximum——最高值。体积 ≈ 码率 × 时长 / 8。"},
+     {"x":40,"y":93,"t":"Estimated File Size","d":"估算体积与渲染计算器中的公式一致。"}]
+    </script>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>思考题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>什么是animatic？前期制作阶段为什么需要它？</summary><p>Animatic是由storyboard画面按时间顺序组装成的初步视频（通常配有音乐或旁白声音）。它能让你在开工之前检查短片的节奏和时长：哪个画面太长或太短，剪辑点是否对上音乐，故事是否清楚。在animatic里改一个场景只要几分钟，而在做好的动画里改就意味着白白浪费许多小时的工作。在AE中，导入画面图片，用Sequence Layers把它们依次排开，再配上音乐观看。</p></details>
+    <details class="qa"><summary>把项目模块化（用单独的合成）组织有什么好处？</summary><p>每个场景、角色（绑定）、背景和特效都放在单独的合成里，再按时间在00_MASTER中组装。好处：修改容易——precomp是引用，改一处就会传播到各处；错误更少且能很快找到；调换场景顺序只需移动一个图层；可以在团队里分工；Timeline干净易读；需要时还可以单独渲染或重复使用某个场景。</p></details>
+    <details class="qa"><summary>如何让动画与音乐节拍对上？</summary><p>在Timeline中选中音频图层并按<kbd>L</kbd><kbd>L</kbd>——波形会打开，节拍表现为峰值。播放时可以用<kbd>*</kbd>（小键盘）在节拍上打标记。然后把主要动作（撞击、剪辑点、字幕出现）的关键帧移到节拍上（或节拍前1–2帧）；按住<kbd>Shift</kbd>拖动，关键帧会吸附到标记和CTI上。用Audio Levels平衡音量。如果知道速度，节拍间隔 = 60/BPM秒（100 BPM时0.6秒 = 15帧 @25 fps）。</p></details>
+    <details class="qa"><summary>如何用Adjustment Layer为整个短片统一色彩风格？</summary><p>在00_MASTER合成的最上层放一个<span class="menu">Layer → New → Adjustment Layer</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>），并把它拉到整个短片的长度。对它应用Lumetri Color或Curves效果：色温、曝光、对比度、饱和度、暗角。Adjustment Layer的效果只影响它下方的图层——所以它放在最上面（或特意放在字幕下面）。可以用Opacity减弱强度；若只想作用于一个场景，就把该图层缩短。</p></details>
+    <details class="qa"><summary>Collect Files命令有什么用？</summary><p>项目文件.aep并不包含源文件（图片、视频、音频），只保存它们在磁盘上的路径。<span class="menu">File → Dependencies → Collect Files</span>会把项目副本和所有用到的源文件收集到一个文件夹（含<code>(Footage)</code>），并生成报告文件（用到的特效、字体）。这样项目在另一台电脑上打开时就不会出现“Missing footage”错误——对于提交、存档和团队协作都是必须的。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>自测</h2>
+  <div class="w-quiz" data-title="自测 — 10 道题"><script type="application/json">
+  [
+   {"q":"期末项目必须满足的技术参数是哪些？","o":["20–40秒，1920×1080，25 fps","10秒，1280×720，30 fps","60秒，4K，60 fps","任意时长，1080×1080"],"a":0,"e":"表21.1，第1项要求。"},
+   {"q":"什么是logline？","o":["用一句话概括短片内容","Timeline中的一条线","渲染队列","音频波形"],"a":0,"e":"谁 + 做什么 + 遇到什么阻碍/变化——一句话。"},
+   {"q":"建议storyboard有多少个画面？","o":["8–12","2–3","30–40","1"],"a":0,"e":"任务21.1，第3步：8–12个画面，每个都标明时间。"},
+   {"q":"动画制作的正确工作顺序是什么？","o":["关键姿势（Hold）→ breakdown → easing","easing → 关键姿势 → breakdown","只用Linear关键帧","先渲染，再做动画"],"a":0,"e":"Pose-to-pose：blocking、breakdown、spline/polish。"},
+   {"q":"哪个按键能打开音频波形？","o":["<kbd>L</kbd> <kbd>L</kbd>","<kbd>U</kbd> <kbd>U</kbd>","<kbd>E</kbd> <kbd>E</kbd>","<kbd>T</kbd>"],"a":0,"e":"L——Audio Levels，LL——Waveform。"},
+   {"q":"Adjustment Layer影响哪些图层？","o":["只影响它下方的图层","只影响它上方的图层","只影响选中的一个图层","其他合成也受影响"],"a":0,"e":"所以为了统一整体色彩，要把它放在最上层。"},
+   {"q":"教材推荐的渲染路径和预设是什么？","o":["Composition → Add to Adobe Media Encoder Queue，H.264 – Match Source – High bitrate","File → Export → GIF","Render Queue → AVI Uncompressed","File → Save As → MOV"],"a":0,"e":"任务21.3，第3步。"},
+   {"q":"如果你修改了某个precomp，用到它的其他场景会怎样？","o":["在所有场景中自动更新","什么都不变","只在00_MASTER中更新","AE会创建一个副本"],"a":0,"e":"Precomp是引用（instance），不是副本。"},
+   {"q":"在评分标准中，哪一项的分值最高？","o":["动画质量（timing、easing、12条原则）——25分","特效——10分","声音——10分","创意——15分"],"a":0,"e":"表21.2：动画质量——25分，创意/绑定/摄像机——各15分，特效/声音/技术——各10分。"},
+   {"q":"音乐应该用哪种来源？","o":["许可允许使用的来源（YouTube Audio Library、Creative Commons），并在字幕中注明来源","任何流行歌曲","从别的视频里剪下来的音频","不必注明来源"],"a":0,"e":"教材中的提示：只能用许可允许的，来源写在字幕里。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="18-mavzu">
+  <h2>自主学习</h2>
+  <p>课程大纲中的<b>第18个自主学习主题</b>：<i>「制作一个简短的期末动画项目，将已完成的作品整理成作品集，并准备专业的展示」</i>（6学时，小组完成）。另外还有第17个主题：<i>「渲染动画场景，优化渲染参数，并以合适的格式导出成片」</i>。</p>
+  <ol class="num-list">
+    <li><b>分配角色</b>（2–4人）：导演/剧本、角色和绑定、摄像机/灯光/特效、声音和渲染。每位成员的贡献要在报告中写清楚（课程大纲：会考核个人贡献）。</li>
+    <li><b>作品集页面：</b>课程中你最好的4–6件作品（来自各实验课）+ 期末项目——每件都有标题、一句话介绍、所用工具和1–3张画面。</li>
+    <li><b>Breakdown视频（15–30秒）：</b>期末短片的“内部”——precomp树、绑定、Graph Editor、粒子设置。</li>
+    <li><b>导出包：</b>MP4 1080p25（用于答辩）、9:16的短版本（用于社交媒体，可选）、3张PNG、Collect Files压缩包。</li>
+    <li><b>Peer Review：</b>按表21.2给另一组的短片打分，并写出3条具体的改进建议。</li>
+  </ol>
+  <div class="callout warn"><span class="ct">学术诚信</span><p>如果你使用了别人的作品（模板、角色、音乐），要注明来源和许可。如果你用了生成式AI工具（例如用于背景或创意），要在答辩时坦率说明，并且主要动画要自己完成。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Kurs xulosasi" data-sub="Darslik yakuni">
+  <h2>小结</h2>
+  <p>本教材把计算机动画的理论基础和实践技术作为一个完整的体系加以阐述：从运动错觉的心理生理基础和动画史，到时间、空间和运动的规律，2D和3D技术，建模，材质与灯光，角色动画，绑定与运动学，物理模拟，粒子系统，摄像机与构图，再到渲染以及交互式和实时系统。</p>
+  <p>实验课在Adobe After Effects CC 2018环境中循序渐进地安排，学生从简单几何图形的运动出发，独立走完一条路径，直到包含已绑定角色、摄像机运动、物理特效和粒子系统的期末动画项目。每次实验中，软件工具都与动画原理紧密结合：学生学到的不只是“按哪个按钮”，还有“为什么必须这样做”。</p>
+  <p>计算机动画是一个快速发展的领域：实时引擎、人工智能工具、虚拟现实和增强现实技术每年都在带来新的可能。尽管如此，运动的自然规律、timing和spacing、构图以及讲故事的艺术仍然是不变的基础。通过本教材获得的知识和技能，使学生能够在这一基础上自主掌握新技术，并在职业工作中有效运用。</p>
+  <div class="takeaways">
+    <div><b>小而完整</b>20–40秒，2–3个场景，一个明确的事件——并满足全部8项必备要求。</div>
+    <div><b>Animatic是保险</b>开工之前检查节奏和时长；剪辑点对上节拍。</div>
+    <div><b>模块化结构</b>00_MASTER + 场景/绑定/背景/FX的precomp：改一处，处处改好。</div>
+    <div><b>姿势 → breakdown → ease</b>用Hold做blocking，然后做spline和Graph Editor。</div>
+    <div><b>声音与调色</b>LL waveform、Audio Levels；最上层放Adjustment Layer + Lumetri Color。</div>
+    <div><b>渲染与存档</b>AME：H.264 – Match Source – High bitrate；3张PNG；Collect Files。</div>
+    <div><b>答辩与作品集</b>5分钟：创意、storyboard、技术、问题与解决办法、视频；坦率说明许可和各自的贡献。</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.l21-code .cp'),function(b){
+    b.addEventListener('click',function(){var c=b.parentNode.querySelector('code');var t=c?c.innerText:'';
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){b.textContent='✓ 已复制';setTimeout(function(){b.textContent='复制';},1500);}).catch(function(){}); } }catch(e){} });
+  });
+})();
+</script>
+<section class="final" id="natija">
+  <h2>你在本课的成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在这个浏览器中。请阅读所有部分并完成练习。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的个人笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 打印 / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="20_Particle_systems_yordamida_tutun_yomgir_olov_yoki_chang_effe.html"><small>← 上一课</small><b>实验课20. 用粒子系统制作烟、雨、火或尘土效果</b></a><span class="ph"></span></nav>
+<footer class="foot">依据 Hakimov B.M.《计算机动画》教材和课程大纲（KMA1506）· 安集延国立大学 · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'部分'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个部分'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b>':'<b>错误。</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一个'); var nextBtn=el('button','btn sm primary','下一个 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'下一个 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'太棒了！你很好地掌握了这个主题。':p>=71?'结果不错。请回头看看答错的题。':p>=56?'及格。请把这个主题再读一遍。':'请重新阅读本主题，再做一遍测验。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 题答对（共'+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'对 / 错','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">对</button><button class="btn sm" type="button" data-v="0">错</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'对':'错')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'对/错'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 重来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'配对','找出一对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','点击左栏的一项，再点击右栏与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','按正确顺序排列');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或用 ↑ ↓ 按钮把它们排成正确的顺序，然后点击「检查」。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b>太好了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'核心术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','翻转','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击——查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>所有快捷键列表</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连续：<b>'+streak+'</b></span><span>纪录：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面地图','点击圆点来学习');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带数字的圆点——每个元素的功能会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学会'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','找到你的方案');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的方案——序号'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 按列表循环重复，对应方案'+(k+1)+'。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('方案',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('方案',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读部分</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成实验步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">小实验</span><span class="w-title">'+esc(w.dataset.title||'试一试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在软件中完成每个小实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>，写下你自己的结论。所有标记都保存在这个浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'小实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手做</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

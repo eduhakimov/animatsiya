@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 1. Getting to Know Computer Animation Software Environments and Setting Up the Workspace — Computer Animation</title>
+<meta name="description" content="An animator's first job is to set up the workshop. In this lab you will safely configure After Effects CC 2018, create your own &quot;Animation&quot; workspace and organize a project in a professional folder structure.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L01", "kind": "lab", "num": 1, "prog": "ae", "title": "Getting to Know Computer Animation Software Environments and Setting Up the Workspace", "lead": "An animator's first job is to set up the workshop. In this lab you will safely configure After Effects CC 2018, create your own \"Animation\" workspace and organize a project in a professional folder structure.", "duration": "2 academic hours (80 minutes)", "goals": ["set up the system requirements and the main Preferences of After Effects CC 2018 (Auto-Save, Memory, Disk Cache, Levels of Undo)", "rearrange the workspace panels, and save and restore your own Workspace", "use the most common keyboard shortcuts", "create a project in the 01_Manbalar / 02_Loyiha / 03_Render structure, import files and organize them in the Project panel", ".aep fayl faqat havolalarni saqlashini tushuntirib, yoʻqolgan fayllarni topa olasiz", "create a composition from a video that matches its parameters"], "plan": ["Installation requirements and initial settings of After Effects CC 2018", "Setting up workspace panels and workspaces", "Creating a project, importing files and organizing the project"], "equipment": "A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); 3–5 images (JPG/PNG) and one short video file (MP4) for practice; working folder: \"Lab01_Familiya\".", "file": "01_Kompyuter_animatsiyasi_dasturiy_muhitlari_bilan_tanishish_va.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>Computer Animation</span></a>
+  <span class="crumb">/ Lab work / Lab 1</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme color" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Progress: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lab work · Adobe After Effects</span>
+  <h1>Getting to Know Computer Animation Software Environments and Setting Up the Workspace</h1>
+  <p class="lead">An animator's first job is to set up the workshop. In this lab you will safely configure After Effects CC 2018, create your own "Animation" workspace and organize a project in a professional folder structure.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Lab 1</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – Computer Engineering</span>
+  </div>
+  <div class="num">01</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goal and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>set up the system requirements and the main Preferences of After Effects CC 2018 (Auto-Save, Memory, Disk Cache, Levels of Undo)</li><li>rearrange the workspace panels, and save and restore your own Workspace</li><li>use the most common keyboard shortcuts</li><li>create a project in the 01_Manbalar / 02_Loyiha / 03_Render structure, import files and organize them in the Project panel</li><li>explain that an .aep file stores only links, and find missing files</li><li>create a composition from a video that matches its parameters</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Installation requirements and initial settings of After Effects CC 2018</li><li>Setting up workspace panels and workspaces</li><li>Creating a project, importing files and organizing the project</li></ol></div></div><div class="callout note"><span class="ct">Equipment and software needed</span><p>A computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); 3–5 images (JPG/PNG) and one short video file (MP4) for practice; working folder: "Lab01_Familiya".</p></div></section>
+<style>
+  .l01-cv{display:block;width:100%}
+  #l01-ws .stage,#l01-pref .stage,#l01-proj .stage{place-items:stretch;min-height:0;background:var(--bg-2);padding:10px}
+  .l01-read{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.92rem;color:var(--text-2)}
+  .l01-read b{color:var(--text)}
+  .l01-pill{display:inline-block;padding:2px 9px;border-radius:99px;font:700 .78rem var(--f-mono);background:rgba(var(--accent-rgb),.15);color:var(--accent)}
+  /* Workspace simulyatori */
+  #l01-ws-app{position:relative;width:100%;aspect-ratio:16/10;background:#1E1E1E;border-radius:10px;overflow:hidden;font:12px "Segoe UI",sans-serif;color:#CFCFCF;user-select:none}
+  #l01-ws-app .mb{position:absolute;left:0;right:0;top:0;height:6%;background:#2B2B2B;display:flex;align-items:center;gap:2.2%;padding:0 2%;font-size:clamp(8px,1.4vw,12px);white-space:nowrap;overflow:hidden}
+  #l01-ws-app .mb .wsn{margin-left:auto;color:#9999FF;font-weight:700}
+  #l01-ws-app .pn{position:absolute;background:#232323;border:1px solid #3A3A3A;border-radius:3px;overflow:hidden;transition:left .45s,top .45s,width .45s,height .45s,opacity .3s}
+  #l01-ws-app .pn .hd{height:18px;background:#2B2B2B;padding:0 6px;display:flex;align-items:center;gap:6px;font-size:clamp(8px,1.2vw,11px);white-space:nowrap;cursor:pointer}
+  #l01-ws-app .pn .hd .x{margin-left:auto;opacity:.7}
+  #l01-ws-app .pn .bd{position:absolute;inset:18px 0 0 0;display:grid;place-items:center;font-size:clamp(8px,1.3vw,12px);color:#8A8A8A;text-align:center;padding:4px}
+  #l01-ws-app .pn.comp .bd{background:#161616}
+  #l01-ws-app .pn.comp .bd i{display:block;width:62%;aspect-ratio:16/9;background:linear-gradient(135deg,#4A6EA5,#7B5CFF);border-radius:2px}
+  #l01-ws-app .pn.tl .bd{place-items:stretch;padding:6px}
+  #l01-ws-app .pn.tl .bd .rw{height:14%;margin:2px 0;border-radius:2px;background:#2A2A2A;position:relative}
+  #l01-ws-app .pn.tl .bd .rw b{position:absolute;left:38%;right:2%;top:20%;bottom:20%;border-radius:2px;opacity:.7}
+  #l01-ws-app .pn.hid{opacity:0;pointer-events:none}
+  #l01-ws-app .pn.max{left:.5%!important;top:6.5%!important;width:99%!important;height:93%!important;z-index:5}
+  #l01-ws-app .pn.sel{outline:2px solid #FFC145;outline-offset:-2px}
+  #l01-ws-app .split{position:absolute;height:8px;cursor:ns-resize;z-index:4;touch-action:none}
+  #l01-ws-app .split::after{content:"";position:absolute;left:40%;right:40%;top:3px;height:2px;border-radius:2px;background:#9999FF;opacity:.8}
+  /* Project paneli */
+  #l01-proj-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  @media (max-width:560px){#l01-proj-box{grid-template-columns:1fr}}
+  #l01-proj-box .col{background:#232323;border:1px solid #3A3A3A;border-radius:8px;padding:8px;color:#D0D0D0;font:12.5px "Segoe UI",sans-serif;min-width:0}
+  #l01-proj-box .col h5{margin:0 0 6px;font:600 12px "Segoe UI",sans-serif;color:#E6E6E6;background:#2B2B2B;padding:4px 6px;border-radius:4px}
+  #l01-proj-box .it{padding:5px 7px;margin:3px 0;border-radius:5px;background:#2D2D2D;cursor:pointer;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #l01-proj-box .it.on{outline:2px solid #9999FF}
+  #l01-proj-box .it.miss{color:#FF8A8A}
+  #l01-proj-box .bin{border:1px dashed #555;border-radius:6px;padding:4px 6px;margin:6px 0;min-height:34px;cursor:pointer}
+  #l01-proj-box .bin.hl{border-color:#9999FF;background:rgba(153,153,255,.08)}
+  #l01-proj-box .bin>span{font-weight:600;color:#E6E6E6}
+  #l01-name-out li{margin:.25em 0}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Key terms</h2>
+  <p class="lead-p">Goal of the work: to get to know the working environment, main panels and settings of After Effects CC 2018, to create your own workspace and to build the skill of organizing a project correctly.</p>
+  <div class="w-flip" data-title="12 key terms"><script type="application/json">
+  [
+   {"t":"Workspace («Рабочая среда»)","d":"A ready-made arrangement of panels. <span class=\"menu\">Window → Workspace</span>: Default, Standard, Animation, Effects, Motion Tracking, Paint, Text and others."},
+   {"t":"Panel","d":"A separate window of the interface (Project, Composition, Timeline…). You can drag it by its title to another place, group it or close it."},
+   {"t":"Preferences («Установки»)","d":"The program's global settings: <span class=\"menu\">Edit → Preferences</span>. Auto-save, memory, cache and interface brightness are set here."},
+   {"t":"Auto-Save («Автосохранение»)","d":"Automatic copying of the project at set intervals. Recommended: every 10 minutes, 5 versions."},
+   {"t":"Disk Cache","d":"A folder on disk where frames calculated for preview are stored. 20 GB or more on a fast disk (SSD)."},
+   {"t":"Levels of Undo","d":"How many steps you can go back with Ctrl+Z (1–99 in CC 2018, recommended 32–99)."},
+   {"t":"Project (.aep)","d":"An After Effects project file. It does <b>not contain</b> the imported media files — it only stores a link to their location on disk."},
+   {"t":"Import","d":"Bringing an external file into the project: <span class=\"menu\">File → Import → File</span> (<kbd>Ctrl</kbd>+<kbd>I</kbd>)."},
+   {"t":"Footage","d":"Any imported media item (image, video, audio) — a source in the Project panel."},
+   {"t":"Composition","d":"A workspace where layers are placed, with its own size, duration and frame rate (<kbd>Ctrl</kbd>+<kbd>N</kbd>)."},
+   {"t":"Missing Footage","d":"Media whose original file was moved or deleted. It appears in the project as color bars. <i>Extra term.</i>"},
+   {"t":"Collect Files","d":"<span class=\"menu\">File → Dependencies → Collect Files</span> — gathering the project and all used files into one folder (for handing in). <i>Extra term.</i>"}
+  ]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+  <h2>Brief theory</h2>
+  <p class="lead-p">Animation software is a "digital workshop". Where the tools are, how tidy your desk is and how reliable your safety net (auto-save) is will decide your speed throughout the whole course.</p>
+
+  <h3>Computer animation software environments</h3>
+  <p>According to the course program, in this lab we get to know "the interface of a software environment made for creating animation, its main menus, panels, viewport, timeline and tools for controlling objects". Every animation program — 2D or 3D — has the same "skeleton":</p>
+  <div class="table-wrap"><div class="cap">Extra table. Interface elements with the same function in different programs</div>
+  <table><thead><tr><th>Function</th><th>After Effects</th><th>Blender</th><th>Maya</th><th>Adobe Animate / Toon Boom</th></tr></thead><tbody>
+   <tr><td>Frame viewing area (viewport)</td><td>Composition</td><td>3D Viewport</td><td>Viewport (Persp/Top/Front/Side)</td><td>Stage / Camera View</td></tr>
+   <tr><td>Time line</td><td>Timeline</td><td>Timeline, Dope Sheet</td><td>Time Slider</td><td>Timeline / Xsheet</td></tr>
+   <tr><td>List of sources</td><td>Project</td><td>Outliner, File Browser</td><td>Outliner</td><td>Library</td></tr>
+   <tr><td>Properties of the selected object</td><td>Timeline properties, Effect Controls</td><td>Properties</td><td>Attribute Editor, Channel Box</td><td>Properties / Tool Properties</td></tr>
+   <tr><td>Motion curves</td><td>Graph Editor</td><td>Graph Editor</td><td>Graph Editor</td><td>Motion Editor / Function Editor</td></tr>
+   <tr><td>Ready-made layouts</td><td>Workspace</td><td>Workspaces (Layout, Animation…)</td><td>Workspaces</td><td>Workspace</td></tr>
+  </tbody></table></div>
+  <p>So if you deeply master the interface logic of one program, switching to another will be easy. The main program in our course is <strong>Adobe After Effects CC 2018</strong>.</p>
+
+  <h3>Plan 1. Installation requirements and initial settings of After Effects CC 2018</h3>
+  <p>After Effects is a <b>resource-hungry program</b>. Memory, processor and free disk space are important for stable work. The CC 2018 version works on <b>64-bit Windows 7 SP1 or Windows 10</b> and <b>macOS</b>. When the program is first launched, changing a few settings makes later work much more comfortable.</p>
+  <div class="grid c4">
+    <div class="feature"><div class="ic">RAM</div><h4>Memory</h4><p>At least 8 GB, 16 GB for comfortable work. Preview frames are stored in RAM — the more memory, the longer the preview.</p></div>
+    <div class="feature"><div class="ic">CPU</div><h4>Processor</h4><p>A multi-core 64-bit processor. Rendering and effect calculations are mostly done by the CPU.</p></div>
+    <div class="feature"><div class="ic">GPU</div><h4>Graphics card</h4><p>A discrete graphics card is recommended: some effects and the Cinema 4D renderer use GPU acceleration.</p></div>
+    <div class="feature"><div class="ic">SSD</div><h4>Disk</h4><p>At least 20 GB of free space on a fast SSD for the disk cache.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">Table 1.1. Recommended initial settings for After Effects CC 2018</div>
+  <table><thead><tr><th>Setting</th><th>Menu path</th><th>Recommended value</th><th>Why? <i>(note)</i></th></tr></thead><tbody>
+   <tr><td><b>Auto-save</b></td><td><span class="menu">Edit → Preferences → Auto-Save</span></td><td>Every 10 minutes, 5 copies</td><td>If the program "crashes", at most 10 minutes of work are lost; 5 versions let you go back to the state before a saved mistake.</td></tr>
+   <tr><td><b>Memory</b></td><td><span class="menu">Edit → Preferences → Memory</span></td><td>Leave 3–4 GB for other programs</td><td>The rest of the RAM is shared among Adobe programs (AE, Premiere, Media Encoder).</td></tr>
+   <tr><td><b>Disk cache</b></td><td><span class="menu">Edit → Preferences → Media &amp; Disk Cache</span></td><td>20 GB or more on a fast disk (SSD)</td><td>Frames calculated once are saved on disk and not calculated again.</td></tr>
+   <tr><td><b>Interface brightness</b></td><td><span class="menu">Edit → Preferences → Appearance</span></td><td>At a level comfortable for the eyes</td><td>A dark interface does not get in the way of judging colors correctly and tires the eyes less.</td></tr>
+   <tr><td><b>Number of undos</b></td><td><span class="menu">Edit → Preferences → General → Levels of Undo</span></td><td>32–99</td><td>More steps — more memory; in animation, not less than 32 is advisable.</td></tr>
+   <tr><td><b>Time display</b></td><td><span class="menu">File → Project Settings → Time Display Style</span></td><td>Timecode or Frames</td><td>In animation the Frames view is often more convenient (Lecture 2).</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Note</span><p>Menu names in the Russian interface: <b>Edit</b> – «Редактирование», <b>Preferences</b> – «Установки», <b>File</b> – «Файл», <b>Project Settings</b> – «Настройки проекта». In the textbook the names are in English, with the Russian in brackets.</p></div>
+
+  <div class="widget" id="l01-pref">
+    <div class="w-head"><span class="w-badge">Simulator</span><span class="w-title">Preferences: memory and auto-save calculator</span></div>
+    <p class="w-desc">Choose your computer's memory and move the "RAM reserved for other applications" value — you will see how much memory is left for After Effects and about how many frames of a 1920×1080 composition fit in the RAM preview. Below is the risk of the auto-save setting.</p>
+    <div class="demo">
+      <div class="stage"><canvas class="l01-cv" id="l01-pref-cv" aria-label="Memory allocation diagram"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="l01-pref-ram"><button type="button" data-r="8" class="on">8 GB</button><button type="button" data-r="16">16 GB</button><button type="button" data-r="32">32 GB</button></div>
+        <div class="ctrl"><label>RAM reserved for other applications <output id="l01-pref-res-o">3 GB</output></label><input id="l01-pref-res" type="range" min="1" max="7" step="0.5" value="3"></div>
+        <div class="ctrl"><label>Color depth (Project Settings) <output id="l01-pref-bpc-o">8 bpc</output></label><input id="l01-pref-bpc" type="range" min="0" max="2" step="1" value="0"></div>
+        <div class="ctrl"><label>Auto-Save: Save Every <output id="l01-pref-as-o">10 min</output></label><input id="l01-pref-as" type="range" min="1" max="60" step="1" value="10"></div>
+        <div class="row"><button class="btn sm" type="button" data-act="reset">↺ Recommended values</button></div>
+        <div class="l01-read" id="l01-pref-read">—</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-pref'), cv=document.getElementById('l01-pref-cv'), ctx=cv.getContext('2d');
+    var res=document.getElementById('l01-pref-res'), bpc=document.getElementById('l01-pref-bpc'), as=document.getElementById('l01-pref-as'), read=document.getElementById('l01-pref-read');
+    var RAM=8, W=0, H=0, OS=2.2;
+    function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+    function rs(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.parentNode.clientWidth-20||600;H=200;cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+    function draw(){ if(!W) return; var r=+res.value; res.max=Math.max(2,RAM-2); if(r>+res.max){r=+res.max;res.value=r;}
+      var ae=Math.max(0,RAM-r), bits=[8,16,32][+bpc.value], bpf=1920*1080*4*bits/8, frames=Math.floor(ae*1024*1024*1024*.85/bpf);
+      document.getElementById('l01-pref-res-o').textContent=String(r).replace('.',',')+' GB'; document.getElementById('l01-pref-bpc-o').textContent=bits+' bpc'; document.getElementById('l01-pref-as-o').textContent=as.value+' min';
+      var tx=css('--text'), mu=css('--muted'), ac=css('--accent')||'#9999FF';
+      ctx.clearRect(0,0,W,H); var x0=10, bw=W-20, y=46, h=46;
+      ctx.fillStyle=mu; ctx.font='13px Segoe UI, sans-serif'; ctx.textAlign='left'; ctx.fillText('Total RAM:'+RAM+' GB',x0,26);
+      var wO=bw*r/RAM, wA=bw-wO;
+      ctx.fillStyle='#6B7085'; ctx.fillRect(x0,y,wO,h); ctx.fillStyle=ac; ctx.fillRect(x0+wO,y,wA,h);
+      ctx.fillStyle='#fff'; ctx.font='700 13px Segoe UI, sans-serif'; ctx.textAlign='center';
+      function lab(t1,t2,cx,w){ var t=t1+': '+t2; ctx.font='700 13px Segoe UI, sans-serif'; if(ctx.measureText(t).width>w-8) t=t2; if(ctx.measureText(t).width<w-4) ctx.fillText(t,cx,y+28); }
+      lab('Other programs + OS',String(r).replace('.',',')+' GB',x0+wO/2,wO); lab('Adobe (AE)',String(ae).replace('.',',')+' GB',x0+wO+wA/2,wA);
+      // preview length bar
+      var fps=25, sec=frames/fps; ctx.textAlign='left'; ctx.fillStyle=tx; ctx.font='700 14px Segoe UI, sans-serif';
+      ctx.fillText('RAM preview ≈'+frames+' frames ≈'+sec.toFixed(1).replace('.',',')+' s',x0,y+h+34); ctx.font='12px Segoe UI, sans-serif'; ctx.fillStyle=mu; ctx.textAlign='right'; ctx.fillText('1920×1080 · 25 fps · '+bits+' bpc',x0+bw,y+h+34); ctx.textAlign='left';
+      var maxS=40, wl=Math.min(1,sec/maxS)*bw; ctx.fillStyle='rgba(127,127,127,.2)'; ctx.fillRect(x0,y+h+46,bw,14); ctx.fillStyle=sec<5?'#FF6B7A':(sec<12?'#FFC145':'#3DDC97'); ctx.fillRect(x0,y+h+46,wl,14);
+      ctx.fillStyle=mu; ctx.font='12px Segoe UI, sans-serif'; ctx.fillText('0 s',x0,y+h+76); ctx.textAlign='right'; ctx.fillText(maxS+' s',x0+bw,y+h+76);
+      var warn='';
+      if(r<2.5) warn='<b style="color:var(--bad)">Warning:</b> very little is left for other programs — Windows and the browser will slow down and the system may "freeze".';
+      else if(RAM-r<4) warn='<b style="color:var(--warn)">Caution:</b> less than 4 GB is left for AE — the preview will be very short; lower the quality to Half/Quarter.';
+      else warn='<b style="color:var(--ok)">Good balance.</b>';
+      var a=+as.value; read.innerHTML=warn+'One frame (1920×1080,'+bits+' bpc) ≈ <span class="l01-pill">'+(bpf/1048576).toFixed(1).replace('.',',')+' MB</span>. 16/32 bpc increase the size of each frame 2/4 times.<br>Auto-Save every <b>'+a+' minutes</b>: in an unexpected shutdown at most ~'+a+' minutes of work are lost'+(a>15?' — <b>that is too much</b>, the recommendation is 10 minutes.':(a<3?' — saving too often keeps freezing your work again and again.':'.'));
+    }
+    root.querySelectorAll('#l01-pref-ram button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#l01-pref-ram button').forEach(function(x){x.classList.toggle('on',x===b);}); RAM=+b.dataset.r; res.max=Math.max(2,RAM-2); res.value=Math.min(+res.value,RAM<=8?3:4); draw(); }; });
+    [res,bpc,as].forEach(function(e){e.oninput=draw;});
+    root.querySelector('[data-act=reset]').onclick=function(){ res.value=RAM<=8?3:4; bpc.value=0; as.value=10; draw(); };
+    if('ResizeObserver' in window) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    rs();
+  })();
+  </script>
+
+  <h3>Plan 2. Workspace panels and workspaces</h3>
+  <p>The After Effects interface is made up of <strong>panels</strong>. You can drag, group, enlarge and close panels to create a working environment that suits you. A ready-made arrangement of panels is called a <strong>Workspace («Рабочая среда»)</strong> and is chosen from the <span class="menu">Window → Workspace</span> menu: <b>Default, Standard, Animation, Effects, Motion Tracking, Paint, Text</b> and others.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⇄</div><h4>Moving a panel</h4><p>Drag it by its title (tab). Over another panel, the <b>center</b> zone — adds it to the group (as a tab), the <b>edge</b> zones — place it beside (dock).</p></div>
+    <div class="feature"><div class="ic">↕</div><h4>Resizing</h4><p>Drag the border between two panels — one gets bigger, the other smaller.</p></div>
+    <div class="feature"><div class="ic">`</div><h4>Full screen</h4><p>Expand the panel under the cursor to the whole window with <kbd>`</kbd> (the tilde key); press again to return.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">Practical tip</span><p>If you hold <kbd>Ctrl</kbd> while dragging a panel, it separates into a <b>separate floating window</b> — handy for moving it to a second monitor. To bring back a closed panel: choose its name from the <span class="menu">Window</span> menu.</p></div>
+
+  <div class="widget" id="l01-ws">
+    <div class="w-head"><span class="w-badge">Simulator</span><span class="w-title">Workspace lab</span></div>
+    <p class="w-desc">Switch between the ready-made workspaces and watch how panels move. Then "practice" <b>task 1.2</b> here: close Info and Audio (the ✕ in the panel title), move Effects &amp; Presets to the right — under Preview, drag the Timeline border (the purple line) up, then try "Save as New Workspace" and "Reset to Saved Layout". Click a panel title and enlarge it with the <kbd>`</kbd> key (or ⛶).</p>
+    <div class="demo">
+      <div class="stage"><div id="l01-ws-app" role="application" aria-label="After Effects workspace simulator"></div></div>
+      <div class="controls">
+        <div class="seg" id="l01-ws-pre"><button type="button" data-w="Default">Default</button><button type="button" data-w="Standard" class="on">Standard</button><button type="button" data-w="Animation">Animation</button><button type="button" data-w="Effects">Effects</button></div>
+        <div class="row">
+          <button class="btn sm" type="button" data-act="ep">Effects &amp; Presets → under Preview</button>
+          <button class="btn sm" type="button" data-act="max">⛶ Selected panel (`)</button>
+          <button class="btn sm primary" type="button" data-act="save">💾 Save as New Workspace</button>
+          <button class="btn sm" type="button" data-act="mess">🌀 Shuffle</button>
+          <button class="btn sm" type="button" data-act="restore">↺ Reset to Saved Layout</button>
+        </div>
+        <div class="l01-read" id="l01-ws-read">Standard workspace selected.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-ws'), app=document.getElementById('l01-ws-app'), read=document.getElementById('l01-ws-read');
+    var NAMES={tools:'Tools',proj:'Project',comp:'Composition: Comp 1',prev:'Preview',info:'Info',audio:'Audio',fx:'Effects & Presets',ec:'Effect Controls',tl:'Timeline: Comp 1',chr:'Character',algn:'Align'};
+    // layouts: [left%,top%,w%,h%] ; null = hidden
+    var L={
+      Default:{tools:[.5,6.5,99,5],proj:[.5,12,24,48],comp:[25,12,50,48],info:[75.5,12,24,10],audio:[75.5,22.5,24,9],prev:[75.5,32,24,12],fx:[75.5,44.5,24,15.5],tl:[.5,60.5,99,39],ec:null,chr:null,algn:null},
+      Standard:{tools:[.5,6.5,99,5],proj:[.5,12,22,52],comp:[23,12,54,52],info:[77.5,12,22,9],audio:[77.5,21.5,22,8],prev:[77.5,30,22,12],fx:[77.5,42.5,22,21.5],tl:[.5,64.5,99,35],ec:null,chr:null,algn:null},
+      Animation:{tools:[.5,6.5,99,5],proj:[.5,12,18,40],ec:[.5,52.5,18,47],comp:[19,12,58,48],prev:[77.5,12,22,14],fx:[77.5,26.5,22,24],info:[77.5,51,22,9],algn:[77.5,60.5,22,8],audio:null,chr:null,tl:[19,60.5,58,39]},
+      Effects:{tools:[.5,6.5,99,5],proj:[.5,12,18,24],ec:[.5,36.5,18,30],comp:[19,12,58,55],fx:[77.5,12,22,42],prev:[77.5,54.5,22,12.5],info:null,audio:null,chr:null,algn:null,tl:[.5,67.5,99,32]}
+    };
+    var cur=null, wsName='Standard', saved=null, savedName=null, sel='comp', panes={};
+    app.innerHTML='<div class="mb"><span>File</span><span>Edit</span><span>Composition</span><span>Layer</span><span>Effect</span><span>Animation</span><span>View</span><span>Window</span><span>Help</span><span class="wsn" id="l01-ws-name">Standard</span></div>';
+    Object.keys(NAMES).forEach(function(k){ var d=document.createElement('div'); d.className='pn '+k; d.innerHTML='<div class="hd"><span>'+NAMES[k]+' ≡</span><span class="x" title="Yopish">✕</span></div><div class="bd"></div>'; app.appendChild(d); panes[k]=d;
+      var bd=d.querySelector('.bd');
+      if(k==='comp') bd.innerHTML='<i></i>'; else if(k==='tl') bd.innerHTML='<div class="rw"><b style="background:#6E6EB8"></b></div><div class="rw"><b style="background:#B8806E"></b></div><div class="rw"><b style="background:#6E9E80"></b></div>';
+      else if(k==='tools') bd.innerHTML='➤ ✋ 🔍 ⟲ ▣ ◻ ✒ T'; else bd.textContent=NAMES[k];
+      d.querySelector('.hd').onclick=function(e){ if(e.target.classList.contains('x')){ cur[k]=null; render(); say('<b>'+NAMES[k]+'</b> closed. Restore: <span class="menu">Window →'+NAMES[k].split(':')[0]+'</span>.'); return; } sel=k; render(); };
+    });
+    var sp=document.createElement('div'); sp.className='split'; sp.title='Drag the Timeline border'; app.appendChild(sp);
+    function clone(o){return JSON.parse(JSON.stringify(o));}
+    function say(h){read.innerHTML=h;}
+    function render(){ Object.keys(panes).forEach(function(k){ var r=cur[k], d=panes[k]; d.classList.toggle('hid',!r); d.classList.toggle('sel',k===sel); if(r){d.style.left=r[0]+'%';d.style.top=r[1]+'%';d.style.width=r[2]+'%';d.style.height=r[3]+'%';} });
+      var t=cur.tl; if(t){ sp.style.display='block'; sp.style.left=t[0]+'%'; sp.style.width=t[2]+'%'; sp.style.top='calc('+t[1]+'% - 6px)'; } else sp.style.display='none';
+      document.getElementById('l01-ws-name').textContent=wsName; }
+    function load(n){ cur=clone(L[n]); wsName=n; Object.keys(panes).forEach(function(k){panes[k].classList.remove('max');}); render(); }
+    root.querySelectorAll('#l01-ws-pre button').forEach(function(b){ b.onclick=function(){ root.querySelectorAll('#l01-ws-pre button').forEach(function(x){x.classList.toggle('on',x===b);}); load(b.dataset.w); say('<span class="menu">Window → Workspace → '+b.dataset.w+'</span> — the panel layout changed.'+(b.dataset.w==='Animation'?'In the Animation workspace, <b>Effect Controls</b> is on the left and <b>Timeline</b> is under Composition — convenient for working with keyframes.':'')); }; });
+    // splitter drag
+    var dragY=null;
+    sp.addEventListener('pointerdown',function(e){ dragY=e.clientY; sp.setPointerCapture(e.pointerId); });
+    sp.addEventListener('pointermove',function(e){ if(dragY===null) return; var R=app.getBoundingClientRect(), y=(e.clientY-R.top)/R.height*100; y=Math.max(30,Math.min(85,y)); var old=cur.tl[1], dy=y-old;
+      Object.keys(cur).forEach(function(k){ var r=cur[k]; if(!r||k==='tl'||k==='tools') return; if(Math.abs(r[1]+r[3]-(old-.5))<1.2 && r[1]<old){ r[3]=Math.max(4,r[3]+dy); } });
+      cur.tl[3]=cur.tl[3]-dy; cur.tl[1]=y; render(); });
+    sp.addEventListener('pointerup',function(){ if(dragY!==null){ say('Timeline height <span class="l01-pill">'+Math.round(cur.tl[3])+'%</span>. With many layers in an animation, it is handy to make the Timeline taller.'); } dragY=null; });
+    root.querySelector('[data-act=ep]').onclick=function(){ if(!cur.prev){ say('The Preview panel must be visible first: <span class="menu">Window → Preview</span>.'); cur.prev=[77.5,12,22,14]; }
+      var p=cur.prev; cur.fx=[p[0],p[1]+p[3]+.5,p[2],Math.max(10,(cur.tl?cur.tl[1]:100)-(p[1]+p[3]+1))];
+      Object.keys(cur).forEach(function(k){ if(k!=='fx'&&k!=='prev'&&cur[k]&&Math.abs(cur[k][0]-p[0])<1&&cur[k][1]>p[1]+p[3]-1&&cur[k][1]<cur.fx[1]+cur.fx[3]) cur[k]=null; });
+      render(); say('Effects &amp; Presets was grabbed by its title and dropped (docked) on the <b>bottom</b> edge zone of the Preview panel. Other panels in that column were closed to free up space.'); };
+    root.querySelector('[data-act=max]').onclick=function(){ var d=panes[sel]; if(!cur[sel]) return; var m=d.classList.toggle('max'); say(m?'<kbd>`</kbd> — <b>'+NAMES[sel]+'</b> butun oynaga kengaytirildi. Yana <kbd>`</kbd> — qaytadi.':'The panel went back to its previous size.'); };
+    root.querySelector('[data-act=save]').onclick=function(){ saved=clone(cur); savedName='Animatsiya_Familiya'; wsName=savedName; render(); say('<span class="menu">Window → Workspace → Save as New Workspace</span> → "Animatsiya_Familiya" saved. Now it is in the Workspace list.'); };
+    root.querySelector('[data-act=mess]').onclick=function(){ Object.keys(cur).forEach(function(k){ if(cur[k]&&k!=='tools'){ cur[k]=[Math.random()*55,8+Math.random()*50,20+Math.random()*30,15+Math.random()*25]; } }); render(); say('The panels got mixed up! Now restore them with "Reset to Saved Layout".'); };
+    root.querySelector('[data-act=restore]').onclick=function(){ if(!saved){ load(wsName in L?wsName:'Standard'); say('No personal workspace has been saved yet — the current ready-made workspace (<b>'+wsName+'</b>) was restored to its original state.'); return; } cur=clone(saved); wsName=savedName; Object.keys(panes).forEach(function(k){panes[k].classList.remove('max');}); render(); say('<span class="menu">Window → Workspace → Reset "Animatsiya_Familiya" to Saved Layout</span> — the panels returned to the saved state ✓'); };
+    document.addEventListener('keydown',function(e){ if(e.key==='`' && root.contains(document.activeElement)){ root.querySelector('[data-act=max]').click(); } });
+    load('Standard');
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">Table 1.2. The most-used keyboard shortcuts at work</div>
+  <table><thead><tr><th>Shortcut</th><th>Function</th></tr></thead><tbody>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New composition</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Import a file</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Composition settings</td></tr>
+   <tr><td><kbd>Space</kbd> (probel)</td><td>Preview (play)</td></tr>
+   <tr><td><kbd>`</kbd> (tilde key)</td><td>Expand the panel under the cursor to full screen</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Save / Save As</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo an action</td></tr>
+   <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Go to the start / end of the composition</td></tr>
+   <tr><td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td><td>One frame back / forward</td></tr>
+  </tbody></table></div>
+
+  <div class="w-hotspot" data-title="Fig. 1.1. The After Effects CC 2018 working environment: the Animation workspace and rearranged panels" data-desc="Bu maket — topshiriq 1.2 bajarilgandan keyingi kutilgan natija. Raqamli nuqtalarni bosing.">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Animation workspace mockup">
+      <rect width="1000" height="600" fill="#1E1E1E"/>
+      <rect width="1000" height="28" fill="#2B2B2B"/>
+      <g fill="#C8C8C8" font-size="13" font-family="Segoe UI,sans-serif"><text x="14" y="19">File</text><text x="52" y="19">Edit</text><text x="92" y="19">Composition</text><text x="182" y="19">Layer</text><text x="230" y="19">Effect</text><text x="282" y="19">Animation</text><text x="358" y="19">View</text><text x="402" y="19">Window</text><text x="462" y="19">Help</text></g>
+      <rect x="0" y="28" width="1000" height="32" fill="#262626"/>
+      <g fill="#BDBDBD" font-size="15" font-family="Segoe UI,sans-serif"><text x="14" y="50">➤  ✋  🔍  ⟲  ▣  ◻  ✒  T  ✎  ⌂  ✱</text></g>
+      <rect x="770" y="34" width="222" height="22" rx="4" fill="#9999FF"/><text x="780" y="50" fill="#0B0D14" font-size="12" font-weight="700" font-family="Segoe UI,sans-serif">Workspace: Animatsiya_Familiya ▾</text>
+      <rect x="4" y="64" width="190" height="170" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="64" width="190" height="20" fill="#2B2B2B"/><text x="10" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Project ≡</text>
+      <g fill="#BDBDBD" font-size="11" font-family="Segoe UI,sans-serif"><text x="12" y="104">▸ 📁 Images</text><text x="12" y="122">▸ 📁 Video</text><text x="12" y="140">▸ 📁 Compositions</text></g>
+      <rect x="4" y="238" width="190" height="130" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="238" width="190" height="20" fill="#2B2B2B"/><text x="10" y="253" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Effect Controls ≡</text>
+      <rect x="198" y="64" width="560" height="304" fill="#1A1A1A" stroke="#3A3A3A"/><rect x="198" y="64" width="560" height="20" fill="#2B2B2B"/><text x="204" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Composition: Comp 1 ≡</text>
+      <rect x="290" y="104" width="376" height="212" fill="#4A6EA5"/><text x="478" y="216" text-anchor="middle" fill="#fff" font-size="16" font-family="Segoe UI,sans-serif">frame</text>
+      <rect x="762" y="64" width="234" height="110" fill="#232323" stroke="#3A3A3A"/><rect x="762" y="64" width="234" height="20" fill="#2B2B2B"/><text x="768" y="79" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Preview ≡</text>
+      <g fill="#BDBDBD" font-size="18" font-family="Segoe UI,sans-serif"><text x="800" y="124">⏮  ◀  ▶  ▶|  ⏭</text></g>
+      <rect x="762" y="178" width="234" height="190" fill="#232323" stroke="#9999FF" stroke-width="2"/><rect x="762" y="178" width="234" height="20" fill="#2B2B2B"/><text x="768" y="193" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Effects &amp; Presets ≡</text>
+      <g fill="#BDBDBD" font-size="11" font-family="Segoe UI,sans-serif"><text x="770" y="222">▸ * Animation Presets</text><text x="770" y="240">▸ Blur &amp; Sharpen</text><text x="770" y="258">▸ Distort</text><text x="770" y="276">▸ Generate</text></g>
+      <rect x="4" y="372" width="992" height="224" fill="#232323" stroke="#3A3A3A"/><rect x="4" y="372" width="992" height="20" fill="#2B2B2B"/><text x="10" y="387" fill="#E6E6E6" font-size="11" font-family="Segoe UI,sans-serif">Comp 1 ≡ (Timeline)</text>
+      <rect x="400" y="368" width="200" height="6" rx="3" fill="#9999FF"/>
+      <g font-size="11" font-family="Segoe UI,sans-serif" fill="#DDD"><rect x="10" y="410" width="330" height="26" fill="#2A2A2A"/><text x="18" y="427">👁 1  T  Text</text><rect x="10" y="440" width="330" height="26" fill="#2A2A2A"/><text x="18" y="457">👁 2  ★  Shape</text><rect x="10" y="470" width="330" height="26" fill="#2A2A2A"/><text x="18" y="487">👁 3  ▭  Background</text></g>
+      <rect x="350" y="412" width="640" height="22" fill="#5D72A0"/><rect x="350" y="442" width="640" height="22" fill="#8E6E5E"/><rect x="350" y="472" width="640" height="22" fill="#6A8A6C"/>
+      <g fill="#F2E26B"><path d="M400 415l8 8-8 8-8-8z"/><path d="M620 415l8 8-8 8-8-8z"/><path d="M480 445l8 8-8 8-8-8z"/><path d="M860 475l8 8-8 8-8-8z"/></g>
+      <line x1="560" y1="400" x2="560" y2="590" stroke="#52B6FF" stroke-width="2"/>
+    </svg>
+    <script type="application/json">
+    [{"x":88,"y":7.5,"t":"Workspace name","d":"The current workspace. You can choose a ready-made or saved workspace from the list. <span class=\"menu\">Window → Workspace → Save as New Workspace</span>."},
+     {"x":12,"y":7.5,"t":"Tools panel","d":"The toolbar; in CC 2018 the workspace buttons are also on its right."},
+     {"x":10,"y":22,"t":"Project panel","d":"Organized with the Images, Video and Compositions folders (task 1.3)."},
+     {"x":10,"y":50,"t":"Effect Controls","d":"In the Animation workspace, at the bottom left — the parameters of the selected layer's effects."},
+     {"x":48,"y":30,"t":"Composition panel","d":"Asosiy koʻrish maydoni (viewport). <kbd>`</kbd> bilan toʻliq ekranga kengayadi."},
+     {"x":88,"y":20,"t":"Preview panel","d":"Playback settings; after Info and Audio were closed, it was left alone."},
+     {"x":88,"y":45,"t":"Effects &amp; Presets — a new place","d":"Task 1.2: dragged by its title and placed under Preview."},
+     {"x":50,"y":61.5,"t":"Enlarged Timeline border","d":"The border between Composition and Timeline has been moved up — more layers are visible."},
+     {"x":20,"y":76,"t":"Timeline — layers","d":"The list of layers and their keyframes. The center of all further work."}]
+    </script>
+  </div>
+
+  <h3>Plan 3. Creating a project, importing files and organizing the project</h3>
+  <div class="callout warn"><span class="ct">Important</span><p>The project (<b>.aep</b> file) <b>stores only links</b>: image, video and sound files are not copied into the project; they are read from their original place on disk. That is why it is very important to organize the project folder properly from the start.</p></div>
+  <p>In professional practice the following structure is recommended: <b>01_Manbalar</b> (images, video, audio), <b>02_Loyiha</b> (.aep files), <b>03_Render</b> (results). The numeric prefix (01_, 02_) always shows the folders in the same order.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Project folder structure and links">
+      <defs><marker id="l01-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+      <g font-size="15" font-family="Cascadia Code,Consolas,monospace">
+        <rect x="30" y="20" width="320" height="260" rx="14" class="svg-surface svg-stroke"/>
+        <text x="50" y="52" class="svg-text" font-weight="700">📁 Lab01_Familiya</text>
+        <text x="74" y="88" class="svg-text">📁 01_Manbalar</text><text x="104" y="114" class="svg-muted">🖼 fon.jpg</text><text x="104" y="138" class="svg-muted">🖼 logo.png</text><text x="104" y="162" class="svg-muted">🎞 kadr.mp4</text>
+        <text x="74" y="198" class="svg-text">📁 02_Loyiha</text><text x="104" y="222" class="svg-text" style="fill:var(--accent)">◆ Lab01_Familiya.aep</text>
+        <text x="74" y="258" class="svg-text">📁 03_Render</text>
+      </g>
+      <rect x="470" y="60" width="300" height="180" rx="14" fill="#232323" stroke="#3A3A3A"/>
+      <rect x="470" y="60" width="300" height="26" rx="6" fill="#2B2B2B"/><text x="482" y="78" fill="#E6E6E6" font-size="14" font-family="Segoe UI,sans-serif">Project (inside .aep)</text>
+      <g fill="#C8C8C8" font-size="14" font-family="Segoe UI,sans-serif"><text x="490" y="114">fon.jpg  → link</text><text x="490" y="140">logo.png → link</text><text x="490" y="166">kadr.mp4 → link</text><text x="490" y="200" fill="#9999FF">Comp 1 (composition)</text></g>
+      <path d="M480 110 C 380 110, 330 110, 252 110" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <path d="M480 136 C 380 136, 330 136, 252 134" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <path d="M480 162 C 380 162, 330 162, 252 158" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#l01-ar)"/>
+      <text x="620" y="270" text-anchor="middle" font-size="14" class="svg-muted">There is no file inside .aep — only a path</text>
+    </svg>
+    <figcaption><b>Diagram.</b> The recommended folder structure: the .aep project is connected to the media files by links</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Note</span><p>Do not use Uzbek special characters (<b>oʻ, gʻ</b>), <b>spaces</b> or <b>Cyrillic letters</b> in file and folder names. Some codecs and plugins read such paths incorrectly. For example, instead of "Lab 01 Oʻquv" name it "Lab01_Oquv".</p></div>
+
+  <div class="widget" id="l01-name">
+    <div class="w-head"><span class="w-badge">Checker</span><span class="w-title">Is the file name "safe"?</span></div>
+    <p class="w-desc">Type a file or folder name — the checker will show problem characters and suggest a safe version.</p>
+    <div class="row"><input class="inp" id="l01-name-in" style="flex:1;min-width:0" value="Lab 01 Oʻquv – Ахмедов (yakuniy).aep" aria-label="File name"><button class="btn sm primary" type="button" id="l01-name-go">Check</button></div>
+    <div class="l01-read" style="margin-top:12px"><ul class="clean" id="l01-name-out" style="margin:0"></ul></div>
+  </div>
+  <script>
+  (function(){
+    var inp=document.getElementById('l01-name-in'), out=document.getElementById('l01-name-out');
+    var CYR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya','ў':'o','қ':'q','ғ':'g','ҳ':'h'};
+    function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function go(){ var v=inp.value, p=[];
+      if(/\s/.test(v)) p.push('<b>Spaces</b> found — the command line and some plugins read the path as two parts.');
+      if(/[ʻʼ‘’'`]/.test(v)) p.push('<b>Apostrophe characters oʻ, gʻ</b> (ʻ ’ \') found — codecs and scripts may read them incorrectly.');
+      if(/[Ѐ-ӿ]/.test(v)) p.push('<b>Cyrillic letters</b> found — old codecs/plugins may not be able to read Unicode paths.');
+      if(/[–—()«»,;!#%&@+=\[\]{}]/.test(v)) p.push('<b>Special characters</b> (dash "–", brackets, comma…) found — replace them with an underscore.');
+      if(v.length>60) p.push('The name is too <b>long</b> ('+v.length+' characters) — the total path length in Windows is limited (the traditional limit is 260 characters).');
+      var safe=v.toLowerCase().split('').map(function(c){return CYR[c]!==undefined?CYR[c]:c;}).join('');
+      safe=v.split('').map(function(c){var l=c.toLowerCase(); if(CYR[l]!==undefined){var r=CYR[l]; return c!==l&&r?r[0].toUpperCase()+r.slice(1):r;} return c;}).join('');
+      safe=safe.replace(/[ʻʼ‘’'`]/g,'').replace(/[–—()«»,;!#%&@+=\[\]{}]/g,'_').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/_\./g,'.').replace(/^_|_$/g,'');
+      out.innerHTML=(p.length?p.map(function(x){return '<li>✕ '+x+'</li>';}).join(''):'<li style="color:var(--ok)">✓ The name is safe.</li>')+'<li>Suggestion: <code>'+esc(safe)+'</code></li>'; }
+    document.getElementById('l01-name-go').onclick=go; inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();}); go();
+  })();
+  </script>
+
+  <div class="widget" id="l01-proj">
+    <div class="w-head"><span class="w-badge">Simulator</span><span class="w-title">Organizing the Project panel and "Missing Footage"</span></div>
+    <p class="w-desc">Click an imported file on the left, then click the matching folder on the right — the file is "dragged" into the folder. When everything is placed, try "Create a new Composition" on the video. Then, with the <b>"Move the file on disk"</b> button, see what happens when the .aep link breaks, and fix it with <b>Replace Footage</b>.</p>
+    <div class="demo">
+      <div class="stage"><div id="l01-proj-box"></div></div>
+      <div class="controls">
+        <div class="row"><button class="btn sm" type="button" data-act="comp">▣ Create a new Composition (from video)</button><button class="btn sm" type="button" data-act="move">⚠ Move the file on disk</button><button class="btn sm" type="button" data-act="fix">⇆ Replace Footage (Ctrl+H)</button><button class="btn sm" type="button" data-act="reset">↺ Again</button></div>
+        <div class="l01-read" id="l01-proj-read">Choose a file.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l01-proj'), box=document.getElementById('l01-proj-box'), read=document.getElementById('l01-proj-read');
+    var files, bins, sel, comp, missing;
+    var KIND={'jpg':'Rasmlar','png':'Rasmlar','mp4':'Video'};
+    function init(){ files=[{n:'fon.jpg',ic:'🖼'},{n:'logo.png',ic:'🖼'},{n:'gul.jpg',ic:'🖼'},{n:'kadr.mp4',ic:'🎞'}]; bins={'Rasmlar':[],'Video':[],'Kompozitsiyalar':[]}; sel=null; comp=false; missing=false; render(); read.innerHTML='Choose a file, then click a folder.'; }
+    function it(f,where){ return '<div class="it'+(sel===f.n?' on':'')+(missing&&f.n==='kadr.mp4'?' miss':'')+'" data-f="'+f.n+'" data-w="'+where+'">'+(missing&&f.n==='kadr.mp4'?'▦':f.ic)+' '+f.n+(missing&&f.n==='kadr.mp4'?' (Missing)':'')+'</div>'; }
+    function render(){ var h='<div class="col"><h5>Project — not placed</h5>'+files.map(function(f){return it(f,'root');}).join('')+(comp&&!bins['Kompozitsiyalar'].length?'<div class="it" data-f="kadr" data-w="root">▣ kadr (comp)</div>':'')+'</div><div class="col"><h5>Folders</h5>';
+      Object.keys(bins).forEach(function(b){ h+='<div class="bin" data-b="'+b+'"><span>📁 '+b+'</span>'+bins[b].map(function(f){return it(f,b);}).join('')+'</div>'; });
+      h+='</div>'; box.innerHTML=h;
+      box.querySelectorAll('.it').forEach(function(e){ e.onclick=function(ev){ ev.stopPropagation(); sel=e.dataset.f; render(); read.innerHTML='Selected: <b>'+sel+'</b>. Now click a folder.'; }; });
+      box.querySelectorAll('.bin').forEach(function(e){ e.onclick=function(){ if(!sel){read.innerHTML='Choose a file first.';return;} var b=e.dataset.b, f=null;
+        files=files.filter(function(x){ if(x.n===sel){f=x;return false;} return true;}); Object.keys(bins).forEach(function(k){ bins[k]=bins[k].filter(function(x){ if(x.n===sel){f=x;return false;} return true;}); });
+        if(sel==='kadr'){ f={n:'kadr',ic:'▣'}; }
+        if(!f){return;} bins[b].push(f); var ext=f.n.split('.').pop(), ok=(f.n==='kadr'&&b==='Kompozitsiyalar')||KIND[ext]===b; sel=null; render();
+        read.innerHTML=ok?'✓ <b>'+f.n+'</b> → 📁 '+b+'. '+(files.length===0?'<b>All files organized!</b>':''):'✕ <b>'+f.n+'</b> «'+b+'» does not fit this folder — choose again and move it to the right folder.'; }; });
+    }
+    root.querySelector('[data-act=comp]').onclick=function(){ if(comp){read.innerHTML='The composition has already been created.';return;} comp=true; render(); read.innerHTML='The video was dropped onto the <b>Create a new Composition</b> icon in the Project panel → a composition named <b>"kadr"</b> was created: the size, frame rate and duration are taken from the video (for example 1920×1080, 25 fps, 0:00:12:00). Put it into 📁 Compositions.'; };
+    root.querySelector('[data-act=move]').onclick=function(){ missing=true; render(); read.innerHTML='<b style="color:var(--bad)">Missing Footage!</b> kadr.mp4 was moved to another folder in Explorer. The .aep knows only the old path — the file is italic/red, and <b>color bars</b> appear in the composition. When opening, AE gives a "1 file is missing" warning.'; };
+    root.querySelector('[data-act=fix]').onclick=function(){ if(!missing){read.innerHTML='There is no missing file now.';return;} missing=false; render(); read.innerHTML='✓ You selected the file, used <span class="menu">File → Replace Footage → File</span> (<kbd>Ctrl</kbd>+<kbd>H</kbd>) or double-clicked in Project and pointed to the file in its new place — the link is restored. AE also finds other missing files in the same folder automatically.'; };
+    root.querySelector('[data-act=reset]').onclick=init;
+    init();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Did you know?</span><p>If you right-click a file in the Project panel and choose <b>Reveal in Explorer</b>, its location on disk opens. This is very handy for finding missing files.</p></div>
+  <div class="callout tip"><span class="ct">In the industry</span><p>In studios the project structure is a strict standard: for example <code>PRJ_Client_Clip/01_Manbalar/…</code>, versions are named <code>_v001, _v002</code> and names like "final_final2.aep" are never used. Before handing a project to another computer, all used files are gathered into one folder with <span class="menu">File → Dependencies → Collect Files</span>.</p></div>
+
+  <div class="w-tf" data-title="Quick check"><script type="application/json">
+  [{"s":".aep fayl import qilingan rasm va videolarni oʻz ichiga koʻchirib saqlaydi.","a":false,"e":"Only links (paths) are saved; the media is read from its original place."},
+   {"s":"Panelni toʻliq ekranga kengaytirish uchun kursorni uning ustiga olib borib <kbd>`</kbd> tugmasi bosiladi.","a":true,"e":"The tilde key; press again — it returns to the previous state."},
+   {"s":"The Auto-Save setting is located in the <span class=\"menu\">File → Project Settings</span> window.","a":false,"e":"The correct path: Edit → Preferences → Auto-Save. Project Settings has the Time Display Style."}]
+  </script></div>
+</section>
+
+
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Bosqichma-bosqich">
+  <h2>Sample task</h2>
+  <p class="lead-p">Do the three lab tasks one after another. After finishing each step, click the number on the left to mark it — your progress is saved.</p>
+  <div class="timer" data-min="25" data-label="Namunaviy topshiriq uchun"></div>
+
+  <h3>Lab task 1.1. Setting up the program's initial settings</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Launching the program</div><p>Open After Effects CC 2018. Close the start window (<b>Start Screen</b>) or click the <b>New Project</b> button. An empty project appears on screen — the Project, Composition and Timeline panels.</p><p style="color:var(--text-2);font-size:.92rem">If the Start Screen bothers you every time: <span class="menu">Edit → Preferences → General</span> → uncheck "Show Start Screen".</p></div></li>
+    <li><div class="st-card"><div class="st-title">Turning on auto-save</div><p>In the <span class="menu">Edit → Preferences → Auto-Save</span> («Редактирование → Установки → Автосохранение») window, check <b>"Automatically Save Projects"</b>, set <b>Save Every = 10 Minutes</b> and <b>Maximum Project Versions = 5</b>. Auto-saved copies are written to the <code>Adobe After Effects Auto-Save</code> folder next to the project.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Setting up memory</div><p>In the <span class="menu">Edit → Preferences → Memory</span> («Память») section, set the <b>"RAM reserved for other applications"</b> value to match your computer's memory: about 3 GB on an 8 GB computer, 3–4 GB on 16 GB. Watch how the "RAM available for: After Effects, Premiere Pro…" value at the bottom of the window changes (compare it with the calculator above).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Setting up the disk cache</div><p>In the <span class="menu">Edit → Preferences → Media &amp; Disk Cache</span> section, for <b>Disk Cache</b> choose a folder on the fastest disk (SSD) with the <b>Choose Folder…</b> button (for example <code>D:\AE_Cache</code>) and set <b>Maximum Disk Cache Size</b> to at least <b>20 GB</b>. Optional: <span class="menu">General → Levels of Undo</span> = 32–99, <span class="menu">Appearance</span> — the brightness slider.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Recording the result</div><p>Write the settings you made in your notebook <b>as a table</b>: "Setting — menu path — value" (as in the sample of Table 1.1). You will need this table in later lessons when you work on another computer.</p></div></li>
+  </ol>
+
+  <h3>Lab task 1.2. Creating a personal workspace</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Choosing a ready-made environment</div><p>Choose <span class="menu">Window → Workspace → Animation</span> («Окно → Рабочая среда → Анимация») and watch how the panel layout changes: Effect Controls goes to the left; Preview and Effects &amp; Presets go to the right.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Rearranging panels</div><p>Grab the <b>Effects &amp; Presets</b> panel by its <b>title</b> and drag it to the right, <b>under the Preview panel</b>: when the mouse reaches the bottom edge of Preview, a purple "trapezoid" zone lights up — release then. Close the <b>Info</b> and <b>Audio</b> panels (the ≡ menu in the title → <b>Close Panel</b>).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Enlarging the Timeline</div><p>Drag the border between the Timeline and Composition panels (the cursor turns into ↕) upward to <b>increase the Timeline height</b>. An animation has many layers and keyframes, so it is convenient when the Timeline takes at least 35–40% of the screen.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Saving the environment</div><p>Save it with <span class="menu">Window → Workspace → Save as New Workspace</span> under the name <b>"Animatsiya_Familiya"</b> (use your own surname instead of Familiya, in Latin letters, without spaces).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Testing the restore</div><p>Deliberately mix up the panels (close a few, move others), then restore them with <span class="menu">Window → Workspace → Reset "Animatsiya_Familiya" to Saved Layout</span>. The panels should return to the saved state.</p></div></li>
+  </ol>
+
+  <h3>Lab task 1.3. Creating a project and importing files</h3>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">Creating the folder structure</div><p>On your work disk create the folder <b>"Lab01_Familiya"</b> and inside it the folders <b>01_Manbalar</b>, <b>02_Loyiha</b> and <b>03_Render</b>. Copy the images and videos into <b>01_Manbalar</b> (make the file names safe too — use the checker above).</p></div></li>
+    <li><div class="st-card"><div class="st-title">Importing</div><p>Import all the files with <span class="menu">File → Import → File</span> («Файл → Импорт → Файл», <kbd>Ctrl</kbd>+<kbd>I</kbd>). You can select several files with <kbd>Ctrl</kbd>. Alternatives: <b>double-click</b> in an empty area of the Project panel, or drag the files in from Explorer.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Organizing in the Project panel</div><p>With the <b>folder icon</b> (Create a new Folder) at the bottom of the Project panel, create the <b>"Rasmlar"</b>, <b>"Video"</b> and <b>"Kompozitsiyalar"</b> folders and drag the files into them. To rename a folder, select it and press <kbd>Enter</kbd>.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Creating a composition</div><p>Drag the video onto the <b>"Create a new Composition"</b> icon at the bottom of the Project panel — a composition matching the video's parameters (size, frame rate, duration) is created automatically. Check the parameters with <kbd>Ctrl</kbd>+<kbd>K</kbd> and move the composition into the "Kompozitsiyalar" folder.</p></div></li>
+    <li><div class="st-card"><div class="st-title">Saving</div><p>With <span class="menu">File → Save As</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) save the project in the <b>02_Loyiha</b> folder under the name <b>"Lab01_Familiya.aep"</b>. Check: in Explorer the .aep file is small (a few hundred KB) — because the media is not inside it.</p></div></li>
+  </ol>
+
+  <div class="w-kbd" data-title="Table 1.2 shortcut trainer"><script type="application/json">
+  [{"k":"Ctrl+N","d":"New composition"},{"k":"Ctrl+I","d":"Import a file"},{"k":"Ctrl+K","d":"Composition settings"},{"k":"Space","d":"Preview (play)"},{"k":"`","d":"Expand the panel under the cursor to full screen"},{"k":"Ctrl+S","d":"Saqlash"},{"k":"Ctrl+Shift+S","d":"Save As"},{"k":"Ctrl+Z","d":"Undo an action"},{"k":"Home / End","d":"Go to the start / end of the composition"},{"k":"Page Up / Page Down","d":"One frame back / forward"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>Experiments</h2>
+  <p class="lead-p">Do the following 10 experiments in After Effects one after another. In each, first guess the result, then check it and compare with the explanation. These experiments are for feeling why the settings and the interface work the way they do.</p>
+  <div class="w-trials" data-title="10 experiments with the workspace and the project"><script type="application/json">
+  [
+   {"t":"Panelni <kbd>`</kbd> bilan toʻliq ekranga chiqaring","time":"2 min",
+    "task":"<ol><li>Sichqonchani Composition paneli ustiga olib boring (bosmasdan).</li><li><kbd>`</kbd> (tilda) tugmasini bosing.</li><li>Endi kursorni Timeline ustiga oʻtkazib, yana <kbd>`</kbd> ni bosing.</li></ol>",
+    "observe":"Which panel expanded — the selected (active) one or the one under the cursor?",
+    "predict":{"q":"What happens on the second press?","o":["Composition shrinks and Timeline expands","Even if Timeline is under the cursor, only Composition shrinks","Nothing changes"],"a":1},
+    "result":"Birinchi <kbd>`</kbd> Composition’ni kengaytiradi. Kengaygan panel butun oynani egallagani uchun kursor yana Composition ustida qoladi — ikkinchi <kbd>`</kbd> uni avvalgi oʻlchamga qaytaradi. Timeline’ni kengaytirish uchun undan keyin kursorni Timeline’ga olib borib uchinchi marta bosish kerak.",
+    "why":"<kbd>`</kbd> buyrugʻi <b>kursor ostidagi</b> panelga ta’sir qiladi (sichqoncha bosilgan panelga emas). Toʻliq ekran — vaqtinchalik holat; panellar joylashuvi (workspace) oʻzgarmaydi. Kichik monitorda keyframe’larni tahrirlashda juda qulay.",
+    "more":"<kbd>Shift</kbd>+<kbd>`</kbd> ni ham sinang: AE CC 2018 da u panelni sarlavhasiz, butun ekranga chiqaradi."},
+   {"t":"Switch workspaces and check that the changes are kept","time":"3 min",
+    "task":"Choose <ol><li><span class=\"menu\">Window → Workspace → Standard</span>.</li><li>Close the Info panel.</li><li><span class=\"menu\">Go to Window → Workspace → Animation</span>, then go back to Standard.</li></ol>",
+    "observe":"Is the Info panel there when you return to Standard?",
+    "predict":{"q":"When you return to Standard, the Info panel…","o":["Comes back — the workspace loads in its original state","Stays closed — AE remembers the last change","The program gives an error"],"a":1},
+    "result":"Info stays closed: AE automatically remembers the changes in each workspace.",
+    "why":"After Effects \"remembers\" the changes made to a workspace together with it. There is a special command to restore the original state: <span class=\"menu\">Window → Workspace → Reset \"Standard\" to Saved Layout</span>. That is why saving your own workspace with <b>Save as New Workspace</b> means creating a safe \"checkpoint\".",
+    "more":"Run the Reset command and check that Info has come back."},
+   {"t":"The difference between putting a panel in a group and at an edge","time":"3 min",
+    "task":"Grab the <ol><li>Effects &amp; Presets panel by its title, take it to the <b>center</b> of the Project panel and release.</li><li><kbd>If </kbd>Ctrl<kbd>+</kbd>Z<b> does not work, drag it again and this time drop it on the </b>bottom edge</li></ol> zone of Project.",
+    "observe":"How did the panel end up placed in the two cases?",
+    "predict":{"q":"What happens when you drop it in the center?","o":["The panel is added to the same group as Project, as a tab","It completely replaces the Project panel","It becomes a separate floating window"],"a":0},
+    "result":"The center zone — the panel sits as a tab in the same frame as Project (only one is visible at a time). The edge zone — the panel takes its own place and is \"docked\" under Project.",
+    "why":"While dragging, a purple mark appears: <b>a rectangle (center)</b> — grouping, <b>a trapezoid (edge)</b> — placing beside. Panel changes cannot be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>, because they are the state of the interface, not the project.",
+    "more":"Hold <kbd>Ctrl</kbd> while dragging — the panel separates into a floating window."},
+   {"t":"Test Auto-Save","time":"5 min",
+    "task":"In <ol><li><span class=\"menu\">Edit → Preferences → Auto-Save</span> set Save Every = <b>1 Minute</b> (for the test only).</li><li>Save the project, add one layer and wait 1–2 minutes.</li><li>Open the project folder in Explorer.</li></ol>",
+    "observe":"What new folders and files appeared?",
+    "predict":{"q":"Where will the auto-saved copy be?","o":["It overwrites the original .aep file","A separate copy appears next to the project, in the \"Adobe After Effects Auto-Save\" folder","Only in Windows' Temp folder"],"a":1},
+    "result":"Next to the project the <code>Adobe After Effects Auto-Save</code> folder appears, and in it copies like <code>Lab01_Familiya auto-save 1.aep</code>.",
+    "why":"Auto-save does not touch the original file — it creates separate numbered copies and, when the \"Maximum Project Versions\" count is reached, replaces the oldest. This lets you go back to the previous state even if you saved a mistake. After the test, set the value back to <b>10 minutes</b>.",
+    "more":"Auto-save works only when the project has an <b>unsaved change</b> — wait without changing anything and see."},
+   {"t":"The effect of the memory setting","time":"4 min",
+    "task":"<ol><li>Open a composition with a video and preview it with <kbd>Space</kbd> — note how long the green line on the Timeline reaches.</li><li><span class=\"menu\">In </span>Edit → Preferences → Memory<span class=\"menu\"> set \"RAM reserved for other applications\" to the maximum and repeat the preview (after &amp;Edit → Purge → All Memory </span> Disk Cache</li></ol>).",
+    "observe":"How did the length of the green line (frames cached in RAM) change?",
+    "predict":{"q":"If we leave more RAM for other programs, the preview…","o":["Will be shorter — fewer frames fit for AE","Will be longer","Oʻzgarmaydi"],"a":0},
+    "result":"The number of cached frames decreases: the preview becomes shorter, or in a long composition it does not reach the end.",
+    "why":"RAM preview frames are stored in memory. A 1920×1080, 8 bpc frame ≈ 8 MB; 4 GB ≈ 450–500 frames. The less RAM is left for AE, the fewer frames fit. That is why the balance: 3–4 GB for other programs, the rest for AE.",
+    "more":"Set the Resolution in the Composition panel to <b>Half</b> — the frame size drops 4 times and the preview becomes almost 4 times longer."},
+   {"t":"Feel the Levels of Undo limit","time":"3 min",
+    "task":"Set <ol><li><span class=\"menu\">Edit → Preferences → General → Levels of Undo</span> to <b>5</b>.</li><li>Move a layer to 8 different places.</li><li><kbd>Press </kbd>Ctrl<kbd>+</kbd>Z</li></ol> 8 times.",
+    "observe":"Did the layer return to its starting place?",
+    "predict":{"q":"After pressing Ctrl+Z 8 times, the layer…","o":["Returns to its starting place","Goes back only 5 steps and stops","Disappears from the composition"],"a":1},
+    "result":"Only the last 5 actions are undone; you cannot go back to earlier ones (the Edit menu says \"Can't Undo\").",
+    "why":"Each Undo level keeps the previous state in memory. A small value saves memory but limits your ability to fix mistakes. In animation many small actions with keyframes are made — that is why 32–99 is recommended. After the test, set the value back to 32+.",
+    "more":"<span class=\"menu\">File → Revert</span> — another way to go back to the last saved state."},
+   {"t":"Time Display Style: Timecode ↔ Frames","time":"3 min",
+    "task":"<ol><li>In a 25 fps composition, put the time indicator at 2 seconds, frame 10.</li><li>Click the current time at the top left of the Timeline while holding <kbd>Ctrl</kbd>.</li><li>Then change the Time Display Style in <span class=\"menu\">File → Project Settings</span> («Настройки проекта»).</li></ol>",
+    "observe":"What did the display change to, and which number is it?",
+    "predict":{"q":"0:00:02:10 (25 fps) — how much is it in the frames view?","o":["210","60","50"],"a":1},
+    "result":"<b>00060</b> — because 2 s × 25 + 10 = frame 60 (counting from 0).",
+    "why":"Timecode is hours:minutes:seconds:frames; Frames is the whole frame number from the start of the composition. The formula: <code>frame = seconds × fps + remaining_frames</code>. Animators often work in Frames mode, because timing is thought of in frames (Lecture 2).",
+    "more":"How much is the same time in a 24 fps composition? (2×24+10 = 58)"},
+   {"t":"Deliberately create \"Missing Footage\"","time":"4 min",
+    "task":"<ol><li>Save the project and close After Effects.</li><li>In Explorer rename one image in 01_Manbalar to another name.</li><li>Reopen the project.</li></ol>",
+    "observe":"What message appears on opening, and how does the image look in Project and Composition?",
+    "predict":{"q":"In the project, the renamed image…","o":["Is found automatically under the new name","Shows as \"Missing\" with color bars","Disappears from the project completely"],"a":1},
+    "result":"A \"…file is missing\" warning appears; in Project the file name is in italics, and in the composition colored test bars are visible. The layer, its animation and effects are kept.",
+    "why":".aep faqat yoʻlni saqlaydi — yoʻl oʻzgardi, havola uzildi. Tuzatish: fayl ustida <span class=\"menu\">File → Replace Footage → File</span> (<kbd>Ctrl</kbd>+<kbd>H</kbd>) yoki ikki marta bosib, yangi faylni koʻrsatish. Barcha yoʻqolganlarni topish: Project qidiruv maydonida «Missing Footage» ni tanlash.",
+    "more":"Return the file to its original name and try <span class=\"menu\">File → Reload Footage</span>."},
+   {"t":"Composition from video — compare the parameters","time":"3 min",
+    "task":"<ol><li>Select the video file and write down its size, fps and duration from the info area of the Project panel.</li><li>Drag the video onto the <b>Create a new Composition</b> icon.</li><li><kbd>Open the new composition's settings with </kbd>Ctrl<kbd>+</kbd>K</li></ol>.",
+    "observe":"Do Width/Height, Frame Rate and Duration in Composition Settings match the video's data?",
+    "predict":{"q":"The composition's parameters…","o":["Will be the default 1920×1080, 30 fps","Will equal the video's own size, frame rate and duration","Are taken from the last used composition"],"a":1},
+    "result":"The composition has the same size, fps and duration as the video; its name is also the same as the video's name.",
+    "why":"The drag method takes the source parameters automatically — when you create manually with <kbd>Ctrl</kbd>+<kbd>N</kbd>, the last used values are suggested and may not match the video (for example, a 25 fps video in a 30 fps composition — frames are repeated or dropped).",
+    "more":"Drag an image onto the same icon too: the composition will be the image's size, and its duration will equal the still footage value in Preferences."},
+   {"t":".aep fayl hajmini tekshiring — media ichidami?","time":"2 min",
+    "task":"<ol><li>In Explorer look at the total size of the 01_Manbalar folder.</li><li>Look at the size of Lab01_Familiya.aep in 02_Loyiha.</li></ol>",
+    "observe":"Compare the two.",
+    "predict":{"q":".aep hajmi qanday boʻladi?","o":["Equal to or larger than the media folder","Around a few hundred KB — very small","Exactly 0 bytes"],"a":1},
+    "result":".aep bir necha oʻn-yuz KB; media esa oʻnlab-yuzlab MB.",
+    "why":"The project file is a \"recipe\": which file is where, which layer is animated how. The media, the \"ingredients\", sit separately on disk. That is why, when handing in a project, you must give not only the .aep but the whole <b>Lab01_Familiya</b> folder (or the result of <span class=\"menu\">File → Dependencies → Collect Files</span>).",
+    "more":"Try Collect Files and study the structure of the resulting folder."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Xatolar" data-sub="Koʻp uchraydigan xatolar">
+  <h2>Common mistakes</h2>
+  <div class="callout bad"><span class="ct">Mistake → cause → fix</span><p><b>When the project is opened on another computer, all images are "color bars".</b> Cause: only the .aep was brought, and the media stayed on the old computer. Fix: copy the whole project folder or use <span class="menu">File → Dependencies → Collect Files</span>.</p></div>
+  <div class="callout bad"><span class="ct">Mistake → cause → fix</span><p><b>A panel has "disappeared" (for example, Timeline).</b> Cause: it was closed by accident or ended up in another group. Fix: <span class="menu">Window → Timeline</span> or <span class="menu">Window → Workspace → Reset … to Saved Layout</span>.</p></div>
+  <div class="callout bad"><span class="ct">Mistake → cause → fix</span><p><b>The program froze, and an hour of work was lost.</b> Cause: Auto-Save was turned off or set to 60 minutes. Fix: Auto-Save — 10 minutes; after every important stage <kbd>Ctrl</kbd>+<kbd>S</kbd> and versioned saving (<span class="menu">File → Increment and Save</span>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p></div>
+  <div class="callout bad"><span class="ct">Mistake → cause → fix</span><p><b>Render or a plugin says "file not found", even though the file is in place.</b> Cause: Cyrillic, "oʻ/gʻ" or spaces in the path. Fix: rename the folders and files in Latin with underscores and do Replace Footage.</p></div>
+  <div class="dodont">
+    <div class="do"><h4>Correct</h4><ul><li>01_Manbalar / 02_Loyiha / 03_Render structure</li><li>Lab01_Familiya.aep, _v01, _v02 versions</li><li>Disk cache on an SSD, 20+ GB</li><li>Folders in the Project panel: Images, Video, Compositions</li></ul></div>
+    <div class="dont"><h4>Incorrect</h4><ul><li>All files mixed on the "Desktop"</li><li>"new project (2) final.aep"</li><li>Disk cache on a full C: drive</li><li>40 files in an unorganized list in the Project panel</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>Individual task</h2>
+  <p>Enter your number in the class register and, according to your variant, prepare a <b>personal workspace</b> and a <b>project structure</b>. In every variant: (1) create your own workspace based on the ready-made workspace given and save it under the name "Variant№_Familiya"; (2) create a project in the 01/02/03 structure with 5 images and 1 video matching the topic; (3) there must be at least 3 folders in the Project panel.</p>
+  <div class="w-variant" data-title="Individual task variants"><script type="application/json">
+  ["Based on the Animation workspace; topic — \"Gardens of Andijan\" (pictures of flowers and trees)","Standard workspace; Timeline takes up 50% of the screen; topic — \"National patterns\"","Effects workspace; Effects &amp; Presets on the right at full height; topic — \"Space\"","Animation workspace; Info/Audio closed, Align open; topic — \"Sports\"","Default workspace; Project and Effect Controls in one group; topic — \"Uzbek cuisine\"","Standard workspace; Composition in a second floating window; topic — \"City transport\"","Animation workspace; Character and Paragraph panels added; topic — \"Reading books\"","Based on the Motion Tracking workspace; topic — \"Cars\"","Based on the Paint workspace; topic — \"Seasons of nature\"","Based on the Text workspace; topic — \"University life\"","Standard workspace; Preview panel under Composition; topic — \"Animal world\"","Animation workspace; Timeline at full width, Composition in the center; topic — \"Science and technology\""]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash" data-sub="Mezonlar">
+  <h2>Grading criteria</h2>
+  <p>Check your work against the following criteria (10 points in total):</p>
+  <ul class="checklist">
+    <li data-pts="2">Auto-Save (10 minutes, 5 versions), Memory, Disk Cache (SSD, 20+ GB) and Levels of Undo are set; the settings table is in the notebook</li>
+    <li data-pts="2">The personal workspace "Animatsiya_Familiya" (or per variant) is saved; Effects &amp; Presets is under Preview, Info/Audio are closed, Timeline is enlarged</li>
+    <li data-pts="1">Restoring with Reset … to Saved Layout was shown to the teacher</li>
+    <li data-pts="2">On disk there is a Lab01_Familiya / 01_Manbalar / 02_Loyiha / 03_Render structure; no spaces, Cyrillic or oʻ/gʻ in names</li>
+    <li data-pts="1">In the Project panel there are the Rasmlar, Video and Kompozitsiyalar folders; files are placed correctly</li>
+    <li data-pts="1">A composition with matching parameters was created from the video (checked with Ctrl+K)</li>
+    <li data-pts="1">The project is saved in the 02_Loyiha folder as Lab01_Familiya.aep; the control questions are answered orally</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Formatlar">
+  <h2>Saving and handing in the file</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">.aep</div><h4>Loyiha</h4><p><code>02_Loyiha/Lab01_Familiya.aep</code>. Versions: <code>Lab01_Familiya_v01.aep</code>, <code>_v02</code>… (<span class="menu">File → Increment and Save</span>).</p></div>
+    <div class="feature"><div class="ic">📁</div><h4>The whole folder</h4><p>To hand in, ZIP the <b>Lab01_Familiya</b> folder or submit the result of <span class="menu">File → Dependencies → Collect Files</span> — otherwise the media will be lost.</p></div>
+    <div class="feature"><div class="ic">.png</div><h4>Screenshot</h4><p>A screenshot of the personal workspace (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) — <code>03_Render/Lab01_workspace.png</code>. The settings table (notebook or .docx).</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Note</span><p>Workspace settings are saved not in the project file but in the <b>user profile on the computer</b>. If you work on another computer, you will need to create it again — so remember the sequence of steps.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Control questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. How is auto-save turned on in After Effects CC 2018?</summary><p>In the <span class="menu">Edit → Preferences → Auto-Save</span> («Редактирование → Установки → Автосохранение») window, check "Automatically Save Projects" and set Save Every = 10 Minutes and Maximum Project Versions = 5. The copies are written as separate files to the "Adobe After Effects Auto-Save" folder next to the project.</p></details>
+    <details class="qa"><summary>2. What is a workspace and how is a personal workspace saved?</summary><p>A Workspace («Рабочая среда») is a ready-made arrangement of panels (Default, Standard, Animation, Effects, Motion Tracking, Paint, Text…), chosen from <span class="menu">Window → Workspace</span>. After you drag, close and resize panels into a comfortable state, you save it with a name using <span class="menu">Window → Workspace → Save as New Workspace</span>; if it gets messed up, restore it with <span class="menu">Reset "name" to Saved Layout</span>.</p></details>
+    <details class="qa"><summary>3. Does the project file (.aep) store the imported files inside itself? Explain your answer.</summary><p>No. The .aep stores only links (the files' paths on disk), compositions, layers, keyframes and effect settings. Images, video and sound are read from their original place. That is why, if a file is moved or renamed, "Missing Footage" (color bars) appears, and the project must be moved to another computer with the whole folder (or via Collect Files).</p></details>
+    <details class="qa"><summary>4. What structure is recommended for organizing project folders?</summary><p>Inside the main folder (for example "Lab01_Familiya"): <b>01_Manbalar</b> (images, video, audio), <b>02_Loyiha</b> (.aep files), <b>03_Render</b> (results). Do not use oʻ/gʻ, spaces or Cyrillic letters in names. Inside the Project panel too, the "Rasmlar", "Video" and "Kompozitsiyalar" folders are created.</p></details>
+    <details class="qa"><summary>5. How do you create a composition from a video that matches its parameters?</summary><p>Drag the video file onto the "Create a new Composition" icon at the bottom of the Project panel (or right-click the file → New Comp from Selection). The composition is created automatically with the same size, frame rate and duration as the video; check it with <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>Self-check</h2>
+  <div class="w-quiz" data-title="Lab 1: self-check (10 questions)"><script type="application/json">
+  [{"q":"Where is auto-save turned on?","o":["<span class=\"menu\">Edit → Preferences → Auto-Save</span>","<span class=\"menu\">File → Project Settings</span>","<span class=\"menu\">Window → Workspace</span>","<span class=\"menu\">Composition → Composition Settings</span>"],"a":0,"e":"Recommended: every 10 minutes, 5 versions."},
+   {"q":"The recommended place and size for the disk cache?","o":["20 GB or more on a fast disk (SSD)","Fleshkada 2 GB","1 GB on a network drive","No cache is needed"],"a":0,"e":"Edit → Preferences → Media &amp; Disk Cache."},
+   {"q":"The recommended value for Levels of Undo?","o":["32–99","1–5","More than 200","0"],"a":0,"e":"Edit → Preferences → General → Levels of Undo."},
+   {"q":"The key to expand the panel under the cursor to full screen?","o":["<kbd>`</kbd> (tilda)","<kbd>Ctrl</kbd>+<kbd>K</kbd>","<kbd>F11</kbd>","<kbd>Tab</kbd>"],"a":0,"e":"Press again and the panel returns to its previous size."},
+   {"q":"How is a personal workspace saved?","o":["<span class=\"menu\">Window → Workspace → Save as New Workspace</span>","<span class=\"menu\">File → Save As</span>","<span class=\"menu\">Edit → Preferences → Appearance</span>","Automatically, you do not have to do anything"],"a":0,"e":"It is restored later with Reset … to Saved Layout."},
+   {"q":"What does <kbd>Ctrl</kbd>+<kbd>K</kbd> open?","o":["Composition settings","The import window","A new composition","Render Queue"],"a":0,"e":"Ctrl+N — new composition, Ctrl+I — import."},
+   {"q":".aep loyiha fayli media haqida nimani saqlaydi?","o":["Only a link — its path on disk","A full copy of the file","A compressed copy of the file","Nothing"],"a":0,"e":"That is why, if the file is moved, Missing Footage appears."},
+   {"q":"The recommended folder structure?","o":["01_Manbalar, 02_Loyiha, 03_Render","Desktop, Downloads","Pictures, Documents","One folder — everything mixed"],"a":0,"e":"Number prefixes keep the order."},
+   {"q":"Which name is safe?","o":["Lab01_Oquv","Lab 01 Oʻquv","Лаб01_Оқув","Lab–01 (Oʻquv)"],"a":0,"e":"No spaces, oʻ/gʻ, Cyrillic or special characters."},
+   {"q":"The keys to go one frame forward / back?","o":["<kbd>Page Down</kbd> / <kbd>Page Up</kbd>","<kbd>Home</kbd> / <kbd>End</kbd>","<kbd>Space</kbd>","<kbd>Ctrl</kbd>+<kbd>Z</kbd>"],"a":0,"e":"Home/End — to the start/end of the composition."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+  <h2>Independent study</h2>
+  <p>The assignment linked to the course program's <b>independent study topic 1</b> ("The formation, stages of development and modern areas of use of computer animation") and the "software environments" topic:</p>
+  <ol class="num-list">
+    <li><b>Compare the interfaces of two programs.</b> Install the free Blender (or OpenToonz/Krita); compare it with After Effects and make a table of the "viewport, timeline, properties panel, source list, workspace" elements with screenshots (as in the sample of the extra table above).</li>
+    <li><b>Your own "cheat sheet".</b> Make a one-page poster (A4, PDF) from the shortcuts in Table 1.2 and 10 more AE shortcuts you find yourself.</li>
+    <li><b>Computer audit.</b> Find out the specifications (RAM, CPU, GPU, disk type) of a computer at home or in the classroom and, based on Table 1.1, write down with reasons the optimal Preferences values for this computer.</li>
+  </ol>
+</section>
+<section class="final" id="natija">
+  <h2>Your result in the lesson</h2>
+  <p style="color:var(--text-2);margin:0">Results are saved in this browser. Read all the sections and do the exercises.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Print / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><span class="ph"></span><a class="next" href="02_Animatsion_loyiha_yaratish_sahna_obyekt_kamera_va_yoruglik_e.html"><small>Next lesson →</small><b>Lab 2. Creating an animation project: placing the scene, object, camera and light elements</b></a></nav>
+<footer class="foot">Based on B. M. Hakimov's textbook "Computer Animation" and the course program (KMA1506) · Andijan State University · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Up">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Check your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b>':'<b>Incorrect.</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'A good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic once more.':'Read the topic again and take the test once more.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of'+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Retake</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result:'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'False')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Again'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put them in the right order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the correct order, then click "Check".'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Great.':'<b>'+got+' / '+data.length+'</b> items are in place. Rearrange the ones marked in red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Open all'), b=el('button','btn sm','Close all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>List of all shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>In a row: <b>'+streak+'</b></span><span>Record: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Learn by clicking the dots');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Choose a dot</b><p>Click the numbered dots on the picture — the function of each element is shown here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual task','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g. 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant — number'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' corresponds, counting the list cyclically, to variant'+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' points'):(n+' / '+items.length+' completed'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Resume';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time is up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall result in the exercises</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>lab steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks in this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Do each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Open all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Close all':'Open all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — do it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is it so? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

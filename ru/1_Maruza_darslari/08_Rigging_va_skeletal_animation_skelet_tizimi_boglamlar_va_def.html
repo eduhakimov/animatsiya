@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лекция 8. Риггинг и скелетная анимация: система скелета, связи и деформация — Компьютерная анимация</title>
+<meta name="description" content="Чтобы двигать персонажа, его сначала нужно сделать управляемым. На этом занятии вы узнаете, как строится цифровая «марионетка» — риг: иерархия суставов и костей, скиннинг и weight painting, проблема «обёртки от конфеты», констрейнты и контроллеры, а также parenting, выражения, Create Nulls From Paths и Duik Bassel в After Effects — всё на живых демонстрациях.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ch">
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "ch", "title": "Риггинг и скелетная анимация: система скелета, связи и деформация", "lead": "Чтобы двигать персонажа, его сначала нужно сделать управляемым. На этом занятии вы узнаете, как строится цифровая «марионетка» — риг: иерархия суставов и костей, скиннинг и weight painting, проблема «обёртки от конфеты», констрейнты и контроллеры, а также parenting, выражения, Create Nulls From Paths и Duik Bassel в After Effects — всё на живых демонстрациях.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить понятия риггинг, риг и риггер, а также четыре слоя рига", "вы сможете описать иерархию скелета (root, родитель–потомок, FK) и типы суставов (степени свободы, ограничения вращения)", "вы сможете объяснить, как работают скиннинг, веса и weight painting, и чем отличаются LBS, DQS и blend shape", "вы сможете на примерах различать основные типы констрейнтов и контроллеры", "вы сможете собрать простой риг в After Effects с помощью Null, Expression Controls, Create Nulls From Paths и Duik Bassel"], "plan": ["Понятие риггинга и составные части рига", "Система скелета: суставы, кости и иерархия", "Скиннинг и методы деформации", "Констрейнты и элементы управления (контроллеры)", "Риггинг в After Effects: parenting, выражения, Create Nulls From Paths и Duik Bassel"], "file": "08_Rigging_va_skeletal_animation_skelet_tizimi_boglamlar_va_def.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ch</span><span>Компьютерная анимация</span></a>
+  <span class="crumb">/ Лекция / Лекция 8</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цвет темы" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Содержание">
+  <div class="toc-title">Содержание</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Освоено: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Лекция · Персонаж и риггинг</span>
+  <h1>Риггинг и скелетная анимация: система скелета, связи и деформация</h1>
+  <p class="lead">Чтобы двигать персонажа, его сначала нужно сделать управляемым. На этом занятии вы узнаете, как строится цифровая «марионетка» — риг: иерархия суставов и костей, скиннинг и weight painting, проблема «обёртки от конфеты», констрейнты и контроллеры, а также parenting, выражения, Create Nulls From Paths и Duik Bassel в After Effects — всё на живых демонстрациях.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>Лекция 8</b></span>
+    <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
+    <span class="chip">🛠 <b>Персонаж и риггинг</b></span>
+    <span class="chip">🎓 60610300 – Компьютерный инжиниринг</span>
+  </div>
+  <div class="num">08</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Цель и план занятия</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу занятия вы сможете…</h4><ul class="clean"><li>вы сможете объяснить понятия риггинг, риг и риггер, а также четыре слоя рига</li><li>вы сможете описать иерархию скелета (root, родитель–потомок, FK) и типы суставов (степени свободы, ограничения вращения)</li><li>вы сможете объяснить, как работают скиннинг, веса и weight painting, и чем отличаются LBS, DQS и blend shape</li><li>вы сможете на примерах различать основные типы констрейнтов и контроллеры</li><li>вы сможете собрать простой риг в After Effects с помощью Null, Expression Controls, Create Nulls From Paths и Duik Bassel</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План</h4><ol class="plan"><li>Понятие риггинга и составные части рига</li><li>Система скелета: суставы, кости и иерархия</li><li>Скиннинг и методы деформации</li><li>Констрейнты и элементы управления (контроллеры)</li><li>Риггинг в After Effects: parenting, выражения, Create Nulls From Paths и Duik Bassel</li></ol></div></div></section>
+<style>
+.m08-cv{display:block;width:100%;touch-action:none;border-radius:14px}
+.m08-stage{place-items:stretch!important;padding:0}
+.m08-note{font-size:.86rem;color:var(--text-2);margin:0}
+.m08-code{position:relative;margin:14px 0}
+.m08-code pre{margin:0;padding:16px 18px;border-radius:14px;background:#14161E;border:1px solid var(--line);overflow:auto;font:.84rem/1.55 var(--f-mono);color:#E6E8F0}
+.m08-code pre .c{color:#7D8399}
+.m08-code button{position:absolute;top:8px;right:8px}
+.m08-layers{display:grid;gap:8px}
+.m08-layers div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+@media (max-width:560px){.m08-layers div{grid-template-columns:1fr}}
+.m08-layers b{font-family:var(--f-display)}
+.m08-layers div:nth-child(1){border-left:4px solid #3D8BFF}.m08-layers div:nth-child(2){border-left:4px solid #2EA86E}.m08-layers div:nth-child(3){border-left:4px solid var(--accent)}.m08-layers div:nth-child(4){border-left:4px solid #E05A9B}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Ключевые термины</h2>
+  <div class="w-flip" data-title="14 основных терминов"><script type="application/json">
+  [
+   {"t":"Rigging","d":"Процесс установки в модель скелета, деформаторов и элементов управления для подготовки её к анимации."},
+   {"t":"Rig","d":"Готовая система «цифровой марионетки», которой управляет аниматор."},
+   {"t":"Сустав (joint)","d":"Точка вращения скелета; место, где соединяются две кости."},
+   {"t":"Кость (bone)","d":"Элемент, соединяющий два сустава и связанный в иерархии."},
+   {"t":"Skinning","d":"Привязка сетки модели к скелету и задание того, насколько сильно каждая кость влияет на каждую вершину (binding)."},
+   {"t":"Вес (weight)","d":"Доля влияния определённой кости на движение вершины (0–1 или 0–100%). Сумма весов одной вершины = 1."},
+   {"t":"Blend shape","d":"Деформация путём смешивания заранее сохранённых форм сетки модели (morph target)."},
+   {"t":"Constraint (связь)","d":"Правило, связывающее свойство одного объекта со свойством другого."},
+   {"t":"Controller","d":"Видимый вспомогательный элемент, с помощью которого аниматор управляет ригом."},
+   {"t":"Null Object","d":"Пустой слой в After Effects, который не рендерится и используется как элемент управления и как родитель."},
+   {"t":"Корневой (root) сустав","d":"Начало иерархии скелета; обычно в тазу. Если root смещается — смещается весь скелет."},
+   {"t":"Bind pose (T/A-поза)","d":"Исходная поза, в которой выполняется скиннинг: руки разведены в стороны (T) или опущены на 45° вниз (A). Все трансформации считаются относительно этой позы."},
+   {"t":"FK / IK","d":"Forward Kinematics — задание углов суставов последовательно от родителя к потомку. Inverse Kinematics — автоматический расчёт углов по положению конца цепочки."},
+   {"t":"Эффект candy-wrapper («обёртка от конфеты»)","d":"В Linear Blend Skinning при сильном скручивании сетка сжимается, как обёртка конфеты, и теряет объём."}
+  ]
+  </script></div>
+  <p>В прошлой лекции речь шла о движении и характере персонажа. Но чтобы двигать персонажа, его сначала нужно сделать <strong>управляемым</strong>. Вручную сдвигать тысячи вершин сетки персонажа в каждом кадре невозможно. Поэтому в модель устанавливают <strong>внутренний скелет</strong>, как в настоящем организме, а скелет снабжают удобными элементами управления. Этот процесс называется <strong>риггингом</strong>, а специалист, который его выполняет, — <strong>риггером</strong> (технический аниматор).</p>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Слово «rig» взято из морской терминологии: на корабле «rigging» — это система мачт, канатов и парусов, с помощью которой судном управляют. Так же и риг в анимации приводит персонажа в движение через «канаты» — связи и элементы управления.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Rig va uning qatlamlari" data-sub="8.1-mavzu">
+  <h2>Понятие риггинга и составные части рига</h2>
+  <p>Хороший риг позволяет аниматору управлять персонажем <b>быстро, интуитивно и точно</b> и при этом освобождает его от технических деталей. Риг обычно состоит из четырёх слоёв.</p>
+  <div class="table-wrap"><div class="cap">Таблица 8.1. Составные части рига</div>
+  <table><thead><tr><th>Слой</th><th>Состав</th><th>Назначение</th></tr></thead><tbody>
+   <tr><td>Слой деформации</td><td>Скелет (суставы), веса скиннинга</td><td>Изгиб и перемещение сетки модели</td></tr>
+   <tr><td>Слой механики</td><td>IK-цепочки, констрейнты, вспомогательные кости</td><td>Автоматизация закономерностей движения</td></tr>
+   <tr><td>Слой управления</td><td>Контроллеры, слайдеры, атрибуты</td><td>Интерфейс для общения с аниматором</td></tr>
+   <tr><td>Дополнительные деформаторы</td><td>Blend shape, корректирующие формы, мышечные системы</td><td>Мимика, естественный изгиб, напряжение мышц</td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Слои рига: аниматор двигает контроллер, механика считает, скелет изгибает сетку">
+      <defs><marker id="m08-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8a93a8"/></marker></defs>
+      <g font-size="15" font-weight="700" text-anchor="middle">
+        <rect x="20" y="110" width="130" height="80" rx="14" class="svg-surface svg-stroke"/><text x="85" y="145" class="svg-text">🧑‍🎨 Аниматор</text><text x="85" y="168" font-size="12" font-weight="400" class="svg-muted">мышь, ключевой кадр</text>
+        <rect x="190" y="110" width="130" height="80" rx="14" style="fill:var(--accent)" opacity=".9"/><text x="255" y="145" fill="#14161E">Управление</text><text x="255" y="168" font-size="12" font-weight="400" fill="#14161E">контроллеры, слайдер</text>
+        <rect x="360" y="110" width="130" height="80" rx="14" fill="#2EA86E"/><text x="425" y="145" fill="#fff">Механика</text><text x="425" y="168" font-size="12" font-weight="400" fill="#fff">IK, constraint</text>
+        <rect x="530" y="110" width="130" height="80" rx="14" fill="#3D8BFF"/><text x="595" y="145" fill="#fff">Деформация</text><text x="595" y="168" font-size="12" font-weight="400" fill="#fff">скелет + веса</text>
+        <rect x="690" y="110" width="90" height="80" rx="14" class="svg-surface svg-stroke"/><text x="735" y="145" class="svg-text">Mesh</text><text x="735" y="168" font-size="12" font-weight="400" class="svg-muted">сетка</text>
+        <rect x="530" y="222" width="130" height="56" rx="14" fill="#E05A9B"/><text x="595" y="246" fill="#fff" font-size="13">Дополнительно</text><text x="595" y="265" font-size="11" font-weight="400" fill="#fff">blend shape, мышцы</text>
+      </g>
+      <g stroke="#8a93a8" stroke-width="2.5" marker-end="url(#m08-ar)"><path d="M150 150 H186"/><path d="M320 150 H356"/><path d="M490 150 H526"/><path d="M660 150 H686"/><path d="M660 250 C 700 250 720 220 730 194"/></g>
+      <text x="400" y="50" text-anchor="middle" font-size="16" class="svg-text" font-weight="700">Поток данных: аниматор → риг → сетка</text>
+      <text x="400" y="76" text-anchor="middle" font-size="13" class="svg-muted">Аниматор трогает только элементы слева; остальное риг делает автоматически</text>
+    </svg>
+    <figcaption><b>Рис. 8.1a.</b> Слои рига и поток данных (дополнительная схема)</figcaption>
+  </figure>
+
+  <h3>Требования к хорошему ригу</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🧭</div><h4>Интуитивность</h4><p>Контроллеры расположены логично, а их цвет и форма подсказывают назначение (например, левая сторона — синяя, правая — красная).</p></div>
+    <div class="feature"><div class="ic">🛡</div><h4>Устойчивость</h4><p>Даже в экстремальных позах сетка не рвётся и не «ломается».</p></div>
+    <div class="feature"><div class="ic">⚡</div><h4>Быстродействие</h4><p>Достаточно лёгкий, чтобы просматривать в реальном времени.</p></div>
+    <div class="feature"><div class="ic">🔀</div><h4>Гибкость</h4><p>Такие возможности, как переключение FK/IK и смена родителя (space switching).</p></div>
+    <div class="feature"><div class="ic">🔒</div><h4>Защищённость</h4><p>Элементы, которые аниматор не должен случайно изменить, заблокированы и скрыты.</p></div>
+    <div class="feature"><div class="ic">🏷</div><h4>Стандарт именования</h4><p>(Дополнительно) Префиксы <code>L_/R_</code> или <code>_L/_R</code> и суффиксы вроде <code>_jnt</code>, <code>_ctrl</code> — на них опираются скрипты и функции зеркалирования (mirror).</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">В индустрии</span><p>В крупных студиях (Pixar, DreamWorks, Disney) риггинг — отдельный отдел: <b>character TD</b> (технические директора) и риггеры получают персонажа после моделинга, передают аниматорам риг и совершенствуют его по их отзывам. Пайплайн: <i>Design → Modeling → Rigging → Animation → (Simulation: волосы, одежда) → Lighting → Render</i>. Хороший риг — лучший помощник аниматора, а плохой замедляет весь проект.</p></div>
+</section>
+
+<section class="sec" data-tocuz="Skelet va ierarxiya" data-sub="8.2-mavzu">
+  <h2>Система скелета: суставы, кости и иерархия</h2>
+  <p>Скелет — это иерархическое дерево из <strong>суставов (joint)</strong> и соединяющих их <strong>костей (bone)</strong>. Корень (<b>root</b>) иерархии обычно находится в <b>тазу</b> персонажа: от него вверх идут ветви к позвоночнику, шее и голове, в стороны — к суставам ключицы, плеча, локтя и запястья, вниз — к бедру, колену, лодыжке и стопе. <b>Когда вращается родительский сустав, все его потомки движутся вместе с ним.</b></p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 800 440" role="img" aria-label="Иерархическая структура скелета человека и схема-дерево">
+      <!-- body -->
+      <g transform="translate(40,10)">
+        <circle cx="130" cy="70" r="36" fill="#F2C9A0" opacity=".25" stroke="#8a93a8" stroke-width="2"/>
+        <rect x="100" y="110" width="60" height="150" rx="30" fill="#3D8BFF" opacity=".18"/>
+        <g stroke-linecap="round" stroke-width="7">
+          <path d="M130 250 L130 130" stroke="#F5C342"/><path d="M130 130 L130 110 L130 96" stroke="#F5C342"/>
+          <path d="M130 130 L96 176 L80 236" stroke="#E04848"/><path d="M130 130 L164 176 L190 228" stroke="#3177E0"/>
+          <path d="M130 250 L114 326 L112 400" stroke="#2EA86E"/><path d="M130 250 L146 326 L150 400" stroke="#2EA86E"/>
+        </g>
+        <g fill="#1d2233" stroke="#fff" stroke-width="2"><circle cx="130" cy="96" r="7"/><circle cx="130" cy="112" r="7"/><circle cx="130" cy="130" r="7"/><circle cx="96" cy="176" r="7"/><circle cx="80" cy="236" r="7"/><circle cx="164" cy="176" r="7"/><circle cx="190" cy="228" r="7"/><circle cx="114" cy="326" r="7"/><circle cx="112" cy="400" r="7"/><circle cx="146" cy="326" r="7"/><circle cx="150" cy="400" r="7"/></g>
+        <circle cx="130" cy="250" r="14" fill="#E04848" stroke="#fff" stroke-width="2"/>
+        <text x="152" y="256" font-size="18" font-weight="700" fill="#E04848">Root</text>
+      </g>
+      <!-- tree -->
+      <g font-size="13" font-weight="700" text-anchor="middle">
+        <g stroke="#8a93a8" stroke-width="2" fill="none">
+          <path d="M560 52 L410 108 M560 52 L560 108 M560 52 L700 108"/>
+          <path d="M410 136 L340 192 M410 136 L430 192 M410 136 L520 192"/>
+          <path d="M340 220 V276 M430 220 V276 M520 220 V276 M430 304 V360 M520 304 V360"/>
+          <path d="M600 136 V0" stroke="none"/>
+          <path d="M560 136 V192 M560 220 V276"/><path d="M700 136 V192 M700 220 V276"/>
+        </g>
+        <rect x="500" y="24" width="120" height="30" rx="8" fill="#E04848"/><text x="560" y="44" fill="#fff">Root (таз)</text>
+        <rect x="360" y="108" width="100" height="28" rx="8" fill="#F5C342"/><text x="410" y="127" fill="#1d2233">Позвоночник</text>
+        <rect x="510" y="108" width="100" height="28" rx="8" fill="#2EA86E"/><text x="560" y="127" fill="#fff">Бедро_L</text>
+        <rect x="650" y="108" width="100" height="28" rx="8" fill="#2EA86E"/><text x="700" y="127" fill="#fff">Бедро_R</text>
+        <rect x="294" y="192" width="92" height="28" rx="8" fill="#F5C342"/><text x="340" y="211" fill="#1d2233">Шея</text>
+        <rect x="384" y="192" width="92" height="28" rx="8" fill="#3177E0"/><text x="430" y="211" fill="#fff">Плечо_L</text>
+        <rect x="474" y="192" width="92" height="28" rx="8" fill="#E04848"/><text x="520" y="211" fill="#fff">Плечо_R</text>
+        <rect x="294" y="276" width="92" height="28" rx="8" fill="#F5C342"/><text x="340" y="295" fill="#1d2233">Голова</text>
+        <rect x="384" y="276" width="92" height="28" rx="8" fill="#3177E0"/><text x="430" y="295" fill="#fff">Локоть_L</text>
+        <rect x="474" y="276" width="92" height="28" rx="8" fill="#E04848"/><text x="520" y="295" fill="#fff">Локоть_R</text>
+        <rect x="384" y="360" width="92" height="28" rx="8" fill="#3177E0"/><text x="430" y="379" fill="#fff">Запястье_L</text>
+        <rect x="474" y="360" width="92" height="28" rx="8" fill="#E04848"/><text x="520" y="379" fill="#fff">Запястье_R</text>
+        <rect x="514" y="192" width="92" height="28" rx="8" fill="#2EA86E" transform="translate(0,0)"/>
+        <text x="560" y="211" fill="#fff">Колено_L</text>
+        <rect x="654" y="192" width="92" height="28" rx="8" fill="#2EA86E"/><text x="700" y="211" fill="#fff">Колено_R</text>
+        <rect x="514" y="276" width="92" height="28" rx="8" fill="#2EA86E"/><text x="560" y="295" fill="#fff">Лодыжка_L</text>
+        <rect x="654" y="276" width="92" height="28" rx="8" fill="#2EA86E"/><text x="700" y="295" fill="#fff">Лодыжка_R</text>
+      </g>
+    </svg>
+    <figcaption><b>Рис. 8.1.</b> Иерархическая структура скелета человекоподобного персонажа: цепочки, ответвляющиеся от корневого сустава</figcaption>
+  </figure>
+
+  <div class="callout def"><span class="ct">Математическая основа (дополнительно)</span><p>У каждого сустава есть своя <b>локальная трансформация</b> (смещение + поворот относительно родителя). Его положение в мире — произведение матриц родителей: <code>World<sub>i</sub> = World<sub>родитель</sub> · Local<sub>i</sub></code>. Поэтому, когда вращается плечо, <i>локальные</i> значения локтя и запястья не меняются, но их положение в <i>мире</i> меняется. Это <b>Forward Kinematics (FK)</b>: углы задаются от корня к концу.</p></div>
+
+  <div class="widget" id="m08-sk">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Иерархический скелет: поверните сустав — потомки следуют за ним</span></div>
+    <p class="w-desc">Нажмите на любой сустав (кружок) и тяните по окружности — FK: все его потомки следуют за ним (подсвечиваются жёлтым). Если потянуть Root (красный), сместится весь скелет. Когда включены «Ограничения вращения», колени и локти не выходят за анатомические пределы.</p>
+    <div class="demo"><div class="stage m08-stage"><canvas class="m08-cv" id="m08-sk-cv"></canvas></div>
+    <div class="controls">
+      <div><b id="m08-sk-sel">Плечо_L</b> <span class="m08-note" id="m08-sk-info"></span></div>
+      <div class="ctrl"><label>Локальный поворот <output id="m08-sk-ro">0°</output></label><input id="m08-sk-r" type="range" min="-180" max="180" value="0"></div>
+      <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m08-sk-lim" checked> Ограничения вращения (rotation limits)</label>
+      <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m08-sk-mesh" checked> Показать «кожу» тела</label>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-sk-p">▶ Ходьба (FK)</button><button class="btn sm" type="button" id="m08-sk-x">↺ Bind pose</button></div>
+      <p class="m08-note" id="m08-sk-txt"></p>
+    </div></div>
+  </div>
+
+  <h3>Типы суставов и ограничения вращения</h3>
+  <p>В настоящем организме суставы имеют разные <strong>степени свободы</strong>. Плечевой и тазобедренный суставы (<b>шаровидные</b>) вращаются вокруг трёх осей, а локоть и колено (<b>шарнирные</b>) сгибаются в основном вокруг одной оси. В риге это свойство выражается через <strong>ограничения вращения (rotation limits)</strong>: например, угол поворота колена ограничивают, чтобы оно не сгибалось вперёд. Это оберегает аниматора от анатомически неверных поз.</p>
+  <div class="table-wrap"><div class="cap">Таблица 8.2. Основные суставы человеческого тела и их свобода движения</div>
+  <table><thead><tr><th>Сустав</th><th>Тип</th><th>Степени свободы</th><th>Типичные движения</th></tr></thead><tbody>
+   <tr><td>Плечо</td><td>Шаровидный</td><td>3</td><td>Подъём, движение вперёд–назад, вращение вокруг своей оси</td></tr>
+   <tr><td>Локоть</td><td>Шарнирный</td><td>1 (+ вращение предплечья)</td><td>Сгибание и разгибание</td></tr>
+   <tr><td>Запястье</td><td>Эллипсовидный</td><td>2</td><td>Сгибание, отклонение в сторону</td></tr>
+   <tr><td>Бедро (тазобедренный сустав)</td><td>Шаровидный</td><td>3</td><td>Подъём ноги, отведение в сторону, вращение</td></tr>
+   <tr><td>Колено</td><td>Шарнирный</td><td>1</td><td>Сгибание и разгибание</td></tr>
+   <tr><td>Шея</td><td>Сложный (цепочка позвонков)</td><td>3</td><td>Наклон, поворот, отклонение</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Дополнительно: углы Эйлера и gimbal lock</span><p>Поворот сустава с 3 степенями свободы часто хранится в виде трёх <b>углов Эйлера</b> (X, Y, Z), применяемых в определённом <b>порядке</b> (например, XYZ). Если две оси совпадают, одна степень свободы «пропадает» — это <b>gimbal lock</b>. Поэтому риггеры выбирают для каждого сустава подходящий порядок вращения (rotate order), а во внутренних расчётах часто используют <b>кватернионы</b>. В 2D-режиме AE этой проблемы нет (один Rotation), но она возникает на 3D-слоях (X/Y/Z Rotation, Orientation).</p></div>
+
+  <div class="w-tf" data-title="Быстрая проверка"><script type="application/json">
+  [{"s":"Корневой сустав иерархии скелета обычно находится в голове персонажа.","a":false,"e":"Root обычно находится в тазу: от него ответвляются позвоночник, руки и ноги."},
+   {"s":"Когда вращается родительский сустав, все его потомки движутся вместе с ним.","a":true,"e":"Это основное правило иерархии FK."},
+   {"s":"Колено — шаровидный сустав с 3 степенями свободы.","a":false,"e":"Колено — шарнирный сустав с 1 степенью свободы (сгибание и разгибание)."},
+   {"s":"Rotation limits оберегают аниматора от анатомически неверных поз.","a":true,"e":"Например, угол ограничивают, чтобы колено не сгибалось вперёд."}]
+  </script></div>
+</section>
+<section class="sec" data-tocuz="Skinning va deformatsiya" data-sub="8.3-mavzu">
+  <h2>Скиннинг и методы деформации</h2>
+  <p>Когда скелет готов, на него «надевают» сетку модели. Этот процесс называется <strong>скиннингом</strong> (или <b>binding</b>). Каждая вершина привязывается к одной или нескольким костям, и каждая привязка выражается <strong>весом</strong>. Например, если вершина в области локтя привязана на 50% к кости плеча и на 50% к кости предплечья, то при сгибании руки она плавно движется между двумя костями. Веса «рисуются» специальной кистью (<strong>weight painting</strong>): <b>белый цвет — полное влияние, чёрный — влияния нет</b>.</p>
+  <div class="callout def"><span class="ct">Формула (дополнительно): Linear Blend Skinning</span><p>Новое положение вершины — <b>взвешенное среднее</b>того, куда её увела бы каждая кость: <code>v′ = Σ w<sub>i</sub> · M<sub>i</sub> · B<sub>i</sub><sup>−1</sup> · v</code>, где <code>Σ w<sub>i</sub> = 1</code>, <code>M<sub>i</sub></code> — текущая матрица кости, а <code>B<sub>i</sub><sup>−1</sup></code> — обратная матрица в bind pose. В движках реального времени (Unity, Unreal) на одну вершину обычно влияют <b>не более 4</b> костей.</p></div>
+
+  <div class="widget" id="m08-skin">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Скиннинг: деформация локтя — LBS и DQS</span></div>
+    <p class="w-desc">Кнопкой «Сгибание» сгибайте локоть, «Скручивание» вращает предплечье вокруг своей оси. «Ширина перехода весов» расширяет зону 50/50 в локте или уменьшает её до 0 (жёсткий, rigid skinning). Переключайте метод LBS ↔ DQS, чтобы сравнить эффект «обёртки от конфеты». «Карта весов» — отображение weight painting (белый = влияние кости предплечья).</p>
+    <div class="demo"><div class="stage m08-stage"><canvas class="m08-cv" id="m08-skin-cv"></canvas></div>
+    <div class="controls">
+      <div class="seg" id="m08-skin-m"><button type="button" class="on" data-m="lbs">Linear Blend (LBS)</button><button type="button" data-m="dqs">Dual Quaternion (DQS)</button></div>
+      <div class="ctrl"><label>Сгибание (локоть) <output id="m08-skin-bo">60°</output></label><input id="m08-skin-b" type="range" min="0" max="150" value="60"></div>
+      <div class="ctrl"><label>Скручивание (twist) <output id="m08-skin-to">0°</output></label><input id="m08-skin-t" type="range" min="0" max="180" value="0"></div>
+      <div class="ctrl"><label>Ширина перехода весов <output id="m08-skin-wo">40 px</output></label><input id="m08-skin-w" type="range" min="0" max="120" value="40"></div>
+      <div class="seg" id="m08-skin-v"><button type="button" class="on" data-v="skin">Кожа</button><button type="button" data-v="w">Карта весов</button><button type="button" data-v="wire">Сетка</button></div>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-skin-p">▶ Пуск</button><button class="btn sm" type="button" id="m08-skin-x">↺ Сброс</button></div>
+      <p class="m08-note" id="m08-skin-txt"></p>
+    </div></div>
+  </div>
+
+  <h3>Основные методы деформации</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">≈</div><h4>Linear Blend Skinning (LBS)</h4><p>Самый распространённый метод; быстрый, но при сильном скручивании появляется эффект <b>«обёртки от конфеты»</b> (сетка сжимается). При сгибании также наблюдается потеря объёма внутри локтя.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Dual Quaternion Skinning (DQS)</h4><p>Лучше сохраняет объём при скручивании, удобен для предплечья и плеча. (Дополнительно: при сильном сгибании даёт небольшое «раздувание» (bulging) снаружи сустава; поэтому в Maya и Blender можно смешивать LBS и DQS.)</p></div>
+    <div class="feature"><div class="ic">☺</div><h4>Blend shapes (morph targets)</h4><p>Смешивание заранее смоделированных форм; основной метод для мимики.</p></div>
+    <div class="feature"><div class="ic">▦</div><h4>Деформаторы lattice и cage</h4><p>Поместите объект внутрь решётки и изгибайте его, смещая точки решётки.</p></div>
+    <div class="feature"><div class="ic">💪</div><h4>Мышечные системы</h4><p>Симуляция сокращения мышц и смещения тканей (для персонажей кинематографического уровня).</p></div>
+    <div class="feature"><div class="ic">✚</div><h4>Корректирующие формы (дополнительно)</h4><p>Pose-space deformation: blend shape, который включается автоматически, когда сустав достигает определённого угла, — он «латает» недостаток LBS в локте/колене.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Заметка</span><p>Чтобы проверить качество скиннинга, попробуйте привести риг в <b>экстремальные позы</b>: поднимите руку над головой, согните колено до предела, скрутите корпус. Проблемы обычно проявляются именно в таких позах.</p></div>
+
+  <div class="widget" id="m08-bs">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Blend shapes: смешивание форм лица</span></div>
+    <p class="w-desc">Каждый слайдер — вес одной заранее смоделированной формы (target). Результат: <code>Форма = Основа + Σ wᵢ·(Targetᵢ − Основа)</code>. Попробуйте смешать несколько форм; значение больше 1 — «экстраполяция» (преувеличение в мультипликационном стиле).</p>
+    <div class="demo"><div class="stage" style="padding:10px"><svg viewBox="0 0 300 260" id="m08-bs-svg" style="width:100%;max-width:340px;height:auto;display:block;margin:auto" role="img" aria-label="Лицо blend shape">
+      <ellipse cx="150" cy="130" rx="110" ry="118" fill="#F6CFA5" stroke="#1d2233" stroke-width="3"/>
+      <path id="m08-bs-b1" stroke="#3a2618" stroke-width="7" stroke-linecap="round" fill="none"/><path id="m08-bs-b2" stroke="#3a2618" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path id="m08-bs-e1" fill="#fff" stroke="#1d2233" stroke-width="2.5"/><path id="m08-bs-e2" fill="#fff" stroke="#1d2233" stroke-width="2.5"/>
+      <circle id="m08-bs-p1" r="8" fill="#1d2233"/><circle id="m08-bs-p2" r="8" fill="#1d2233"/>
+      <path id="m08-bs-m" fill="#7a1f2b" stroke="#1d2233" stroke-width="3" stroke-linejoin="round"/>
+      <g id="m08-bs-pts" fill="#FFC145"></g>
+    </svg></div>
+    <div class="controls">
+      <div class="ctrl"><label>Улыбка (Smile) <output id="m08-bs-o0">0.00</output></label><input type="range" min="0" max="1.3" step="0.01" value="0" data-i="0"></div>
+      <div class="ctrl"><label>Открыть рот (Jaw Open) <output id="m08-bs-o1">0.00</output></label><input type="range" min="0" max="1.3" step="0.01" value="0" data-i="1"></div>
+      <div class="ctrl"><label>Поднять брови (Brow Up) <output id="m08-bs-o2">0.00</output></label><input type="range" min="0" max="1.3" step="0.01" value="0" data-i="2"></div>
+      <div class="ctrl"><label>Моргание (Blink) <output id="m08-bs-o3">0.00</output></label><input type="range" min="0" max="1" step="0.01" value="0" data-i="3"></div>
+      <div class="ctrl"><label>Губы «У» (Pucker) <output id="m08-bs-o4">0.00</output></label><input type="range" min="0" max="1.3" step="0.01" value="0" data-i="4"></div>
+      <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m08-bs-v"> Показать вершины</label>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-bs-p">▶ Пуск</button><button class="btn sm" type="button" id="m08-bs-x">↺ Сброс</button></div>
+    </div></div>
+  </div>
+
+  <div class="w-quiz" data-title="Быстрая проверка: скиннинг"><script type="application/json">
+  [{"q":"Вершина в области локтя привязана на 50% к кости плеча и на 50% к кости предплечья. Когда рука сгибается, она…","o":["Плавно движется между двумя костями","Остаётся только с плечом","Следует только за предплечьем","Застывает на месте"],"a":0,"e":"Смесь весов — вершина идёт к среднему значению трансформаций обеих костей."},
+   {"q":"Что означает белый цвет в weight painting?","o":["Полное влияние (1,0)","Нет влияния (0)","Влияние 50%","Заблокированная вершина"],"a":0,"e":"Белый — полное влияние, чёрный — нет влияния; серый — промежуточное."},
+   {"q":"Какой метод уменьшает эффект «обёртки от конфеты» при сильном скручивании предплечья?","o":["Dual Quaternion Skinning","Linear Blend Skinning","Lattice","Rigid skinning"],"a":0,"e":"DQS смешивает повороты именно как повороты и сохраняет объём."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Constraints va kontrollerlar" data-sub="8.4-mavzu">
+  <h2>Констрейнты и элементы управления (контроллеры)</h2>
+  <p><strong>Constraint</strong> (связь) — правило, автоматически связывающее свойство одного объекта с другим объектом. Констрейнты составляют <b>«механику»</b> рига и заметно облегчают работу аниматора.</p>
+  <div class="table-wrap"><div class="cap">Таблица 8.3. Основные типы связей (constraint)</div>
+  <table><thead><tr><th>Констрейнт</th><th>Назначение</th><th>Пример</th></tr></thead><tbody>
+   <tr><td>Point / Position</td><td>Привязывает положение объекта к другому объекту</td><td>Карандаш в руке следует за ладонью</td></tr>
+   <tr><td>Orient / Rotation</td><td>Связывает только вращение</td><td>Два колеса вращаются одинаково</td></tr>
+   <tr><td>Parent</td><td>Временно устанавливает связь родитель–потомок</td><td>Персонаж берёт со стола миску и уносит её</td></tr>
+   <tr><td>Aim / Look At</td><td>Направляет объект на цель</td><td>Глаза следят за целью, камера смотрит на объект</td></tr>
+   <tr><td>Path</td><td>Перемещает объект вдоль кривой</td><td>Поезд едет по рельсам</td></tr>
+   <tr><td>IK (Inverse Kinematics)</td><td>Вычисляет углы суставов по положению конца цепочки</td><td>Стопа твёрдо стоит на земле</td></tr>
+   <tr><td>Pole vector</td><td>Задаёт направление изгиба IK-цепочки</td><td>Колено сгибается вперёд</td></tr>
+  </tbody></table></div>
+
+  <div class="widget" id="m08-cn">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Лаборатория констрейнтов: Aim, IK + Pole vector, Path, Parent</span></div>
+    <p class="w-desc">Выберите режим и перетаскивайте жёлтые контроллеры. <b>Aim</b> — глаза следят за целью. <b>IK</b> — двигайте стопу (цель), углы бедра и колена вычисляются автоматически по теореме косинусов; синий контроллер Pole задаёт направление колена. <b>Path</b> — поезд едет по кривой. <b>Parent</b> — рука берёт миску и уносит её (временный родитель).</p>
+    <div class="demo"><div class="stage m08-stage"><canvas class="m08-cv" id="m08-cn-cv"></canvas></div>
+    <div class="controls">
+      <div class="seg" id="m08-cn-m"><button type="button" class="on" data-m="ik">IK + Pole</button><button type="button" data-m="aim">Aim / Look At</button><button type="button" data-m="path">Path</button><button type="button" data-m="par">Parent</button></div>
+      <div class="ctrl" id="m08-cn-wrap"><label>Влияние констрейнта (weight) <output id="m08-cn-wo">100%</output></label><input id="m08-cn-w" type="range" min="0" max="100" value="100"></div>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-cn-p">▶ Пуск</button><button class="btn sm" type="button" id="m08-cn-x">↺ Сброс</button></div>
+      <p class="m08-note" id="m08-cn-txt"></p>
+    </div></div>
+  </div>
+  <div class="callout def"><span class="ct">Формула IK (дополнительно): цепочка из двух костей</span><p>Если длина бедра <i>a</i>, голени <i>b</i>, а расстояние от бедра до стопы <i>d</i>, то внутренний угол в колене находится по <b>теореме косинусов</b>: <code>cos θ<sub>колено</sub> = (a² + b² − d²) / (2ab)</code>, а угол в бедре — <code>θ<sub>бедро</sub> = atan2(цель) ∓ arccos((a² + d² − b²) / (2ad))</code>. Знак (∓) — в какую сторону сгибается колено — выбирается с помощью <b>pole vector</b>. Если <i>d &gt; a + b</i>, цепочка полностью вытягивается (до цели не достаёт). Эта тема отрабатывается на практике в лабораторной работе 17.</p></div>
+
+  <h3>Контроллеры</h3>
+  <p><strong>Контроллеры</strong> — элементы, которые аниматор берёт напрямую, чтобы двигать и вращать. В 3D-программах они обычно имеют форму <b>нерендерящихся кривых</b> (окружность, квадрат, стрелка). Кроме того, во многих ригах есть <b>специальные атрибуты (слайдеры)</b>: такие действия, как «сжать пальцы в кулак», «закрыть глаза» или «улыбнуться», управляются значением одного слайдера.</p>
+
+  <div class="widget" id="m08-fist">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">Один слайдер — пять пальцев: атрибут «Кулак»</span></div>
+    <p class="w-desc">Слайдер «Кулак» управляет вращением 15 суставов (по 3 на каждый палец). «Раскрытие» разводит пальцы. Это всё равно что в AE связать Rotation всех суставов пальцев выражением с одним <b>Slider Control</b>. Ниже — выражение для одного сустава.</p>
+    <div class="demo"><div class="stage m08-stage"><canvas class="m08-cv" id="m08-fist-cv"></canvas></div>
+    <div class="controls">
+      <div class="ctrl"><label>Кулак (Fist) <output id="m08-fist-fo">0</output></label><input id="m08-fist-f" type="range" min="0" max="100" value="0"></div>
+      <div class="ctrl"><label>Раскрытие (Spread) <output id="m08-fist-so">0</output></label><input id="m08-fist-s" type="range" min="-20" max="40" value="0"></div>
+      <div class="ctrl"><label>Большой палец отдельно <output id="m08-fist-to">0</output></label><input id="m08-fist-t" type="range" min="0" max="100" value="0"></div>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-fist-p">▶ Пуск</button><button class="btn sm" type="button" id="m08-fist-x">↺ Сброс</button></div>
+      <code style="display:block;white-space:pre-wrap;font-size:.78rem;padding:8px;border-radius:10px" id="m08-fist-code"></code>
+    </div></div>
+  </div>
+
+  <div class="dodont"><div class="do"><h4>Хороший контроллер</h4><ul><li>Форма подсказывает назначение: окружность — вращение, квадрат/крест — перемещение, стрелка — направление.</li><li>Цветовой код: левая сторона — синий, правая — красный, центр — жёлтый.</li><li>Открыты только нужные каналы (например, на контроллере локтя — только одна ось).</li><li>В bind pose все значения равны 0 (или 100%) — «zero out».</li></ul></div><div class="dont"><h4>Плохой контроллер</h4><ul><li>Анимация напрямую кости или сетки.</li><li>Открыты все каналы — аниматор случайно ломает Scale.</li><li>Контроллеры налезают друг на друга, их трудно выбрать.</li><li>Без названий: «Null 1, Null 2…».</li></ul></div></div>
+</section>
+<section class="sec" data-tocuz="AE’da rigging" data-sub="8.5-mavzu">
+  <h2>Риггинг в After Effects: parenting, выражения, Create Nulls From Paths и Duik Bassel</h2>
+  <h3>Parenting и Null</h3>
+  <p>Самый простой скелет в After Effects — иерархия <strong>Parent &amp; Link</strong>. Части персонажа разделяют на слои, Anchor Point каждого переносят в сустав, а дочерние слои привязывают к родителям: кисть → предплечье → плечо → тело. Такая иерархия работает по принципу <b>прямой кинематики (FK)</b>. В качестве контроллеров используются <b>Null Object</b>. (Практика — лабораторная работа 14.)</p>
+  <div class="table-wrap"><div class="cap">Таблица 8.4a. Аналоги терминов 3D-рига в After Effects (дополнительно)</div>
+  <table><thead><tr><th>3D (Maya / Blender)</th><th>After Effects</th></tr></thead><tbody>
+   <tr><td>Joint / Bone</td><td>Anchor Point слоя + связь Parent (или слой «Structure» в Duik)</td></tr>
+   <tr><td>Skin / Vertex weights</td><td>Жёсткие слои (cut-out) — вес = 1; мягкий изгиб — Puppet mesh или «Bone» в Duik</td></tr>
+   <tr><td>Controller (curve)</td><td>Null Object (или слой Shape, Guide Layer)</td></tr>
+   <tr><td>Custom attribute</td><td>Expression Controls: Slider, Angle, Checkbox, Point, Color, Layer Control</td></tr>
+   <tr><td>Constraint</td><td>Выражение (expression) или «Links &amp; Constraints» в Duik</td></tr>
+   <tr><td>Blend shape</td><td>Ключевые кадры Path, рисунки, переключаемые через Time Remapping</td></tr>
+  </tbody></table></div>
+
+  <h3>Выражения (Expressions) и управляющие эффекты</h3>
+  <p>В After Effects констрейнты создаются с помощью <strong>выражений (expressions)</strong>. Удерживая клавишу <kbd>Alt</kbd>, нажмите на секундомер рядом с названием свойства — откроется поле выражения, а с помощью <b>pick whip</b> (значок-спираль) записывается связь с другим свойством. Удобный интерфейс управления для рига создаётся эффектами из группы <span class="menu">Effect → Expression Controls</span>:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⟷</div><h4>Slider Control</h4><p>Число (например, «Кулак» 0–100).</p></div>
+    <div class="feature"><div class="ic">∠</div><h4>Angle Control</h4><p>Угол (поворот головы).</p></div>
+    <div class="feature"><div class="ic">☑</div><h4>Checkbox Control</h4><p>Да/нет (переключение FK/IK, закрытие глаз).</p></div>
+    <div class="feature"><div class="ic">✛</div><h4>Point Control</h4><p>Точка (цель взгляда).</p></div>
+    <div class="feature"><div class="ic">🎨</div><h4>Color Control</h4><p>Цвет (палитра персонажа).</p></div>
+    <div class="feature"><div class="ic">≡</div><h4>Layer Control</h4><p>Выбор слоя (какой объект держит рука).</p></div>
+  </div>
+  <p>Например, если связать вращение всех суставов пальцев с одним значением Slider, получится управление «сжать в кулак» (демонстрация выше). Адаптируйте приведённые ниже выражения под свой риг (названия слоёв и эффектов должны совпадать точно):</p>
+  <div class="m08-code"><button class="btn sm" type="button" data-copy="m08-e1">⧉ Копировать</button><pre id="m08-e1"><span class="c">// 1) Сустав пальца → Transform → Rotation</span>
+<span class="c">//    Допустим, у null «Qol_Kontrol» есть Slider Control (с именем Musht)</span>
+var f = thisComp.layer("Qol_Kontrol").effect("Musht")("Slider");
+value + linear(f, 0, 100, 0, 80);      <span class="c">// 0 → 0°, 100 → сгиб 80°</span>
+
+<span class="c">// 2) Aim / Look At (2D): слой смотрит на цель → Rotation</span>
+var t = thisComp.layer("Nishon").toComp([0, 0]);
+var p = toComp(anchorPoint);
+var v = t - p;
+radiansToDegrees(Math.atan2(v[1], v[0]));
+
+<span class="c">// 3) Зрачок следит за целью, но не выходит за пределы глаза → Position</span>
+<span class="c">//    (допустим, зрачок привязан через Parent к слою глаза, а глаз не повёрнут)</span>
+var t = thisComp.layer("Nishon").toComp([0, 0]);
+var c = parent.toComp(parent.anchorPoint);
+var d = t - c, r = 6, L = length(d);
+value + (L > r ? d / L * r : d);
+
+<span class="c">// 4) Переключение флажком (например, закрытие глаз) → Opacity</span>
+thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;</pre></div>
+  <script>(function(){ Array.prototype.forEach.call(document.querySelectorAll('.m08-code button[data-copy]'),function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.dataset.copy).textContent; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Скопировано'; setTimeout(function(){ b.textContent='⧉ Копировать'; },1500); }).catch(function(){}); }catch(e){} }); }); })();</script>
+
+  <div class="w-hotspot" data-title="Expression Controls и поле выражения (AE CC 2018)">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="After Effects: панель Effect Controls и выражение на Timeline">
+      <rect width="1000" height="560" fill="#1E1E1E"/>
+      <rect width="1000" height="26" fill="#2B2B2B"/><text x="12" y="18" fill="#BDBDBD" font-size="13" font-family="Segoe UI,sans-serif">File  Edit  Composition  Layer  Effect  Animation  View  Window  Help</text>
+      <rect x="8" y="34" width="330" height="290" fill="#232323"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#d6d6d6">
+        <text x="18" y="54">Effect Controls: Qol_Kontrol ≡</text>
+        <rect x="16" y="64" width="314" height="1" fill="#3a3a3a"/>
+        <text x="22" y="88">▾ fx  Musht</text><text x="250" y="88" fill="#9a9a9a">Reset</text>
+        <text x="44" y="112">⏱ Slider</text><text x="230" y="112" fill="#5aa7ff">65,00</text>
+        <rect x="44" y="122" width="270" height="6" rx="3" fill="#3a3a3a"/><rect x="44" y="122" width="175" height="6" rx="3" fill="#5aa7ff"/>
+        <text x="22" y="156">▾ fx  Bosh_burilish</text>
+        <text x="44" y="180">⏱ Angle</text><text x="230" y="180" fill="#5aa7ff">0x +12,0°</text>
+        <circle cx="90" cy="214" r="24" fill="none" stroke="#5f5f5f" stroke-width="2"/><path d="M90 214 L112 205" stroke="#5aa7ff" stroke-width="2"/>
+        <text x="22" y="262">▾ fx  Koz_yumish</text>
+        <text x="44" y="286">⏱ Checkbox</text><rect x="230" y="274" width="14" height="14" fill="#2a2a2a" stroke="#888"/>
+      </g>
+      <rect x="346" y="34" width="646" height="290" fill="#191919"/>
+      <rect x="440" y="52" width="460" height="256" fill="#5C6B7F"/>
+      <g stroke-linecap="round" fill="none"><path d="M600 150 L660 200 L700 190" stroke="#F2C9A0" stroke-width="16"/><path d="M700 190 l14 -10 M700 190 l16 -2 M700 190 l14 8" stroke="#F2C9A0" stroke-width="7"/></g>
+      <rect x="690" y="226" width="22" height="22" fill="none" stroke="#E04848" stroke-width="2"/>
+      <rect y="332" width="1000" height="228" fill="#232323"/>
+      <g font-family="Segoe UI,sans-serif" font-size="13" fill="#d8d8d8">
+        <text x="16" y="356">▾ 4   Barmoq_1_A</text>
+        <text x="40" y="380">▾ Transform</text>
+        <text x="60" y="404" fill="#E8C34A">⏱ Rotation</text><text x="210" y="404" fill="#E04848">0x +52,0°</text>
+        <text x="80" y="428">Expression: Rotation</text><text x="250" y="428" fill="#9a9a9a">=  ⦚  ◎  ⓘ</text>
+      </g>
+      <rect x="380" y="438" width="600" height="96" fill="#151515" stroke="#3a3a3a"/>
+      <g font-family="Consolas,monospace" font-size="13" fill="#9fd29f"><text x="392" y="462">var f = thisComp.layer("Qol_Kontrol").effect("Musht")("Slider");</text><text x="392" y="486">value + linear(f, 0, 100, 0, 80);</text></g>
+    </svg>
+    <script type="application/json">
+    [{"x":12,"y":15.5,"t":"Slider Control «Musht»","d":"Effect → Expression Controls → Slider Control. Переименуйте эффект клавишей Enter — выражение ссылается на это имя."},
+     {"x":12,"y":32,"t":"Angle Control","d":"Круговой регулятор для ввода угла. Поворот головы, вращение колеса."},
+     {"x":12,"y":50,"t":"Checkbox Control","d":"0 или 1 — переключатель: закрытие глаз, FK/IK, варианты позы руки."},
+     {"x":71,"y":42,"t":"Null-контроллер","d":"«Qol_Kontrol» — нерендерящийся управляющий слой; эффекты добавляют на этот слой."},
+     {"x":7,"y":72,"t":"Rotation с выражением","d":"Значение красное — им управляет выражение. Чтобы увидеть выражение: выберите слой и нажмите EE (E дважды)."},
+     {"x":26,"y":76.4,"t":"Кнопки выражений","d":"= — включить/выключить выражение; график; ◎ — pick whip (спираль): перетащите его на Slider, и ссылка запишется автоматически; ⓘ — меню языка выражений."},
+     {"x":68,"y":86,"t":"Поле выражения","d":"Открывается при Alt + клике по секундомеру. Здесь пишется выражение на основе JavaScript."}]
+    </script>
+  </div>
+
+  <h3>Puppet и Create Nulls From Paths</h3>
+  <p>Панель <strong>Create Nulls From Paths</strong> (<span class="menu">Window → Create Nulls From Paths.jsx</span>), добавленная в CC 2018 (15.0), связывает точки маски или контура фигуры с объектами Null. Есть три режима:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">●→</div><h4>Points Follow Nulls</h4><p>При перемещении Null точки контура следуют за ними.</p></div>
+    <div class="feature"><div class="ic">→●</div><h4>Nulls Follow Points</h4><p>Null следуют за движущимися точками контура.</p></div>
+    <div class="feature"><div class="ic">〰</div><h4>Trace Path</h4><p>Null движется вдоль контура.</p></div>
+  </div>
+  <p>С помощью первого режима можно сделать простой риг, например, для гибких <b>«резиновых» рук</b>, нарисованных на слое-фигуре. Булавки Puppet тоже можно привязать к Null через выражения — тогда деформацией сетки управляют контроллеры.</p>
+
+  <div class="widget" id="m08-rh">
+    <div class="w-head"><span class="w-badge">Интерактив</span><span class="w-title">«Points Follow Nulls»: резиновая рука (rubber hose)</span></div>
+    <p class="w-desc">Рука на слое-фигуре — контур Безье из трёх точек. К каждой точке привязан один Null (красные квадраты). Перетаскивайте Null — контур следует за ними. Когда включён «Авто-локоть», средний Null изгибается посередине между плечом и кистью (как простое выражение) — стиль мультфильмов 1930-х годов.</p>
+    <div class="demo"><div class="stage m08-stage"><canvas class="m08-cv" id="m08-rh-cv"></canvas></div>
+    <div class="controls">
+      <div class="ctrl"><label>Гибкость (длина касательной) <output id="m08-rh-to">0.55</output></label><input id="m08-rh-t" type="range" min="0" max="1" step="0.05" value="0.55"></div>
+      <div class="ctrl"><label>Толщина руки (Stroke Width) <output id="m08-rh-wo">22</output></label><input id="m08-rh-w" type="range" min="6" max="40" value="22"></div>
+      <label class="row" style="gap:8px;font-size:.9rem"><input type="checkbox" id="m08-rh-a" checked> Авто-локоть (выражение)</label>
+      <div class="row"><button class="btn sm primary" type="button" id="m08-rh-p">▶ Помахать рукой</button><button class="btn sm" type="button" id="m08-rh-x">↺ Сброс</button></div>
+    </div></div>
+  </div>
+
+  <h3>Duik Bassel</h3>
+  <p><strong>Duik</strong> — <b>бесплатный скрипт с открытым исходным кодом</b>, разработанный французским аниматором Николя Дюфренном (Nicolas Dufresne, псевдоним <i>Duduf</i>) и командой <b>Rainbox Laboratory</b>; он добавляет в After Effects профессиональные инструменты для риггинга и анимации. Его 16-я версия называется <b>Duik Bassel</b> (в память о сирийском разработчике открытого ПО Басселе Хартабиле) и работает в After Effects CC 2018. Для установки скопируйте файл <code>Duik Bassel.jsx</code> в папку <code>Scripts/ScriptUI Panels</code>, перезапустите программу и откройте панель в меню <span class="menu">Window</span>.</p>
+  <div class="callout tip"><span class="ct">Практический совет по установке</span><p>Чтобы скрипты могли записывать файлы, включите параметр <span class="menu">Edit → Preferences → General → Allow Scripts to Write Files and Access Network</span> (в AE 2020+: <span class="menu">Preferences → Scripting &amp; Expressions</span>). В Windows папка обычно <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code>.</p></div>
+  <div class="table-wrap"><div class="cap">Таблица 8.4. Основные возможности Duik Bassel</div>
+  <table><thead><tr><th>Раздел</th><th>Возможности</th></tr></thead><tbody>
+   <tr><td>Structures (структуры)</td><td>Готовые части скелета: рука, нога, позвоночник, шея, хвост, крыло, рыбий плавник и другие</td></tr>
+   <tr><td>Auto-Rig</td><td>Автоматически создаёт IK, контроллеры и связи на основе размещённых структур</td></tr>
+   <tr><td>Links &amp; Constraints</td><td>IK (1, 2, 3 слоя), Bone, Parent constraint, Path constraint, Connector, Bezier IK</td></tr>
+   <tr><td>Controllers</td><td>Создание контроллеров разных форм и привязка их к ригу</td></tr>
+   <tr><td>Automation</td><td>Wiggle, Swing (колебание), Spring (пружина, инерция), Wheel (колесо), Walk Cycle (автоматическая ходьба), Effector</td></tr>
+   <tr><td>Animation tools</td><td>Инструменты очистки ключевых кадров и интерполяции (Kleaner), копирование поз</td></tr>
+  </tbody></table></div>
+  <div class="w-order" data-title="Общая последовательность создания рига персонажа с Duik Bassel"><script type="application/json">
+  ["Подготовьте слои персонажа: назовите их, поместите Anchor Point в суставы (лаб. 14)","Structures: создайте структуры руки, ноги и позвоночника и разместите их на суставах","Привяжите (Parent) слои изображений к соответствующим структурам","Выделите все структуры и запустите Auto-Rig — создаются IK и контроллеры","Проверьте контроллеры: экстремальные позы, IK/FK","Automation: добавьте автоматическое движение с помощью Walk Cycle или Spring/Wiggle"]
+  </script></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Проект Duik развивается с 2008 года и стал самым популярным инструментом риггинга для After Effects среди аниматоров всего мира. Его следующее поколение — <b>Duik Angela</b> — предназначено для новых версий After Effects.</p></div>
+  <div class="callout note"><span class="ct">Заметка</span><p>Перед началом работы над ригом сохраните копию проекта и чётко назовите все слои. Duik и выражения опираются на названия слоёв: переименование слоя после того, как риг готов, может сломать связи.</p></div>
+
+  <div class="w-kbd" data-title="Тренажёр горячих клавиш для риггинга"><script type="application/json">
+  [{"k":"Shift+F4","d":"Показать/скрыть столбец Parent & Link"},{"k":"Ctrl+Alt+Shift+Y","d":"Yangi Null Object"},{"k":"Y","d":"Pan Behind (Anchor Point) Tool"},{"k":"E E","d":"Показать свойства с выражениями (E дважды)"},{"k":"F3","d":"Открыть панель Effect Controls"},{"k":"Ctrl+P","d":"Puppet Pin Tool"},{"k":"U","d":"Показать свойства с ключевыми кадрами"},{"k":"A","d":"Открыть свойство Anchor Point"}]
+  </script></div>
+
+  <div class="callout tip"><span class="ct">Современные инструменты</span><p><b>AE CC 2019 (16.0)+</b>: более быстрый движок JavaScript для выражений (в CC 2018 — старый движок ExtendScript). <b>Blender</b>: Armature, режим Weight Paint, Rigify (автоматический риг), Bone Constraints (IK, Copy Rotation, Damped Track). <b>Maya</b>: HumanIK, Skin Cluster (Classic Linear / Dual Quaternion / Weight Blended). <b>Unity / Unreal</b>: Humanoid Avatar и Control Rig — «ретаргетинг» анимаций на разных персонажей в играх (лаб. 18). <b>Spine</b>, <b>Moho</b>, <b>Rive</b> — кости + веса сетки в 2D (2D-скиннинг).</p></div>
+</section>
+
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Закрепление</h2>
+  <div class="w-match" data-title="Термин и определение"><script type="application/json">
+  [["Rig","«Цифровая марионетка», которой управляет аниматор"],["Root","Корень иерархии, обычно в тазу"],["Skinning","Привязка сетки к скелету и задание весов"],["Blend shape","Смешивание сохранённых форм"],["Pole vector","Направление изгиба IK-цепочки"],["Aim constraint","Направление объекта на цель"],["Slider Control","Управляющий эффект в AE для ввода числа"],["Duik Bassel","Бесплатный скрипт риггинга с открытым исходным кодом для AE"]]
+  </script></div>
+  <div class="w-order" data-title="Последовательность создания рига (общий пайплайн)"><script type="application/json">
+  ["Подготовка и именование модели или слоёв","Скелет: расстановка суставов и построение иерархии","Скиннинг: привязка сетки и покраска весов","Механика: IK, констрейнты, ограничения вращения","Контроллеры и атрибуты (слайдеры)","Проверка и исправление в экстремальных позах, блокировка"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+  <h2>Итоговый тест</h2>
+  <div class="w-quiz" data-title="Итоговый тест — 12 вопросов"><script type="application/json">
+  [{"q":"Что такое риггинг?","o":["Установка в модель скелета, деформаторов и элементов управления для подготовки к анимации","Наложение текстур на модель","Освещение сцены","Рендеринг кадров"],"a":0,"e":"Риггинг — это превращение модели в управляемую; его выполняет риггер (технический аниматор)."},
+   {"q":"Какой слой рига общается с аниматором?","o":["Слой управления","Слой деформации","Слой механики","Мышечная система"],"a":0,"e":"Слой управления — контроллеры, слайдеры, атрибуты."},
+   {"q":"Где обычно находится корневой (root) сустав?","o":["Tosda","Boshda","В стопе","Koʻkrakda"],"a":0,"e":"От таза ответвляются цепочки позвоночника, рук и ног."},
+   {"q":"К какому типу суставов относится локоть?","o":["Шарнирный (1 степень свободы)","Шаровидный (3)","Эллипсовидный (2)","Сложная цепочка"],"a":0,"e":"Таблица 8.2: локоть — шарнирный, 1 (+ вращение предплечья)."},
+   {"q":"Что означает чёрный цвет в weight painting?","o":["У кости нет влияния","Полное влияние","Влияние 50%","Choʻqqi oʻchirilgan"],"a":0,"e":"Белый — 1,0; чёрный — 0."},
+   {"q":"Главный недостаток LBS?","o":["«Обёртка от конфеты» при сильном скручивании — сетка сжимается","Работает очень медленно","Работает только для лица","Не поддерживает веса"],"a":0,"e":"LBS смешивает матрицы линейно — при скручивании теряется объём."},
+   {"q":"Основной метод деформации для мимики?","o":["Blend shapes (morph targets)","Lattice","Path constraint","Rigid skinning"],"a":0,"e":"Смешивание заранее смоделированных выражений лица."},
+   {"q":"«Глаза следят за целью» — какой это констрейнт?","o":["Aim / Look At","Orient","Path","Pole vector"],"a":0,"e":"Aim направляет объект на цель."},
+   {"q":"Что определяет, в какую сторону сгибается колено в IK-цепочке?","o":["Pole vector","Root","Orient constraint","Blend shape"],"a":0,"e":"Pole vector — направление изгиба."},
+   {"q":"Как открыть поле выражения в AE?","o":["Удерживая Alt, нажать на секундомер свойства","Ctrl+E","Удерживая Shift, дважды нажать на слой","Effect → Expression"],"a":0,"e":"Alt + секундомер — поле Expression; ссылка записывается с помощью pick whip."},
+   {"q":"В каком режиме Create Nulls From Paths контур следует за Null при их перемещении?","o":["Points Follow Nulls","Nulls Follow Points","Trace Path","Auto-Rig"],"a":0,"e":"Points Follow Nulls — для рига резиновых рук."},
+   {"q":"В каком разделе Duik Bassel есть Walk Cycle, Spring и Wheel?","o":["Automation","Structures","Controllers","Animation tools"],"a":0,"e":"Таблица 8.4: Automation — Wiggle, Swing, Spring, Wheel, Walk Cycle, Effector."}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Контрольные вопросы</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Что такое риггинг и чем занимается риггер?</summary><p>Риггинг — процесс установки в модель скелета, деформаторов и элементов управления для подготовки её к анимации. Вручную сдвигать тысячи вершин в каждом кадре невозможно, поэтому в модель устанавливают внутренний скелет и добавляют удобные элементы управления. Риггер (технический аниматор) строит эту систему — риг: скелет, скиннинг, IK и констрейнты, контроллеры; она позволяет аниматору быстро, интуитивно и точно управлять персонажем и освобождает его от технических деталей.</p></details>
+    <details class="qa"><summary>Перечислите слои, из которых состоит риг, и объясните их назначение.</summary><p>(1) <b>Слой деформации</b> — скелет и веса скиннинга; изгибает и перемещает сетку. (2) <b>Слой механики</b> — IK-цепочки, констрейнты, вспомогательные кости; автоматизирует закономерности движения. (3) <b>Слой управления</b> — контроллеры, слайдеры, атрибуты; интерфейс для общения с аниматором. (4) <b>Дополнительные деформаторы</b> — blend shape, корректирующие формы, мышечные системы; мимика, естественный изгиб и напряжение мышц.</p></details>
+    <details class="qa"><summary>Где в иерархии скелета находится root-сустав и почему?</summary><p>Root обычно находится в тазу персонажа. Таз — точка, близкая к центру масс тела: от него вверх идут ветви к позвоночнику, шее и голове, в стороны — цепочки ключица–плечо–локоть–запястье, вниз — бедро–колено–лодыжка–стопа. Если root смещается или вращается, весь скелет следует за ним, поэтому перемещение персонажа по сцене и изгибание тела естественно исходят из этой точки.</p></details>
+    <details class="qa"><summary>Чем отличаются шаровидные и шарнирные суставы? Как это учитывается в риге?</summary><p>Шаровидный сустав (плечо, бедро) вращается вокруг трёх осей — 3 степени свободы. Шарнирный сустав (локоть, колено) сгибается в основном вокруг одной оси — 1 степень свободы. В риге это выражается ограничениями вращения (rotation limits): например, угол колена ограничивают, чтобы оно не сгибалось вперёд; ненужные оси блокируют. Это оберегает аниматора от анатомически неверных поз.</p></details>
+    <details class="qa"><summary>Объясните понятия скиннинга и weight painting.</summary><p>Скиннинг (binding) — «надевание» сетки модели на скелет: каждая вершина привязывается к одной или нескольким костям, и каждая привязка выражается весом (0–1). Например, если вершина в локте привязана на 50% к кости плеча и на 50% к кости предплечья, при сгибании она движется плавно. Weight painting — «рисование» весов специальной кистью: белый — полное влияние, чёрный — нет влияния, серый — промежуточное.</p></details>
+    <details class="qa"><summary>В чём недостаток метода Linear Blend Skinning?</summary><p>LBS — самый распространённый и быстрый метод, но, поскольку положение вершины вычисляется как линейное среднее трансформаций костей, при сильном скручивании сетка сжимается и теряет объём — это эффект «обёртки от конфеты» (candy-wrapper); при сильном сгибании внутренняя часть локтя тоже «проваливается». Этот недостаток уменьшают Dual Quaternion Skinning, корректирующие blend shape или дополнительные twist-кости.</p></details>
+    <details class="qa"><summary>Где и зачем применяются blend shape?</summary><p>Blend shape (morph target) — смешивание заранее смоделированных форм сетки модели. Применяется в основном для мимики (улыбка, поднятие бровей, закрытие глаз, фонемы), потому что тонкие изменения формы лица трудно передать костями. Также используется как корректирующие формы — для исправления недостатков LBS при сгибании локтя/колена.</p></details>
+    <details class="qa"><summary>Перечислите основные типы констрейнтов и приведите пример для каждого.</summary><p>Point/Position — связывает положение (карандаш следует за ладонью); Orient/Rotation — только вращение (два колеса вращаются одинаково); Parent — временная связь родитель–потомок (персонаж уносит миску); Aim/Look At — направляет на цель (глаза следят за целью, камера смотрит на объект); Path — вдоль кривой (поезд по рельсам); IK — вычисляет углы по положению конца цепочки (стопа твёрдо стоит на земле); Pole vector — направление изгиба IK (колено сгибается вперёд).</p></details>
+    <details class="qa"><summary>Как эффекты Expression Controls используются при создании рига в After Effects?</summary><p>Они создают интерфейс управления для рига: Slider Control (число), Angle Control (угол), Checkbox Control (да/нет), Point Control (точка), Color Control (цвет), Layer Control (выбор слоя). Эффекты обычно добавляют на Null-контроллер, а свойства других слоёв связывают с этими значениями выражениями (Alt + секундомер, pick whip). Например, Rotation всех суставов пальцев связывают с одним Slider «Кулак», и одно значение управляет сжатием кулака.</p></details>
+    <details class="qa"><summary>Объясните основные разделы и возможности скрипта Duik Bassel.</summary><p>Duik — бесплатный скрипт с открытым исходным кодом, созданный Н. Дюфренном и Rainbox Laboratory; его 16-я версия Duik Bassel работает в AE CC 2018 (Duik Bassel.jsx → Scripts/ScriptUI Panels, открывается из меню Window). Разделы: Structures — готовые части скелета (рука, нога, позвоночник, шея, хвост, крыло, плавник); Auto-Rig — автоматически создаёт IK, контроллеры и связи из структур; Links &amp; Constraints — IK (1, 2, 3 слоя), Bone, Parent/Path constraint, Connector, Bezier IK; Controllers — создание контроллеров; Automation — Wiggle, Swing, Spring, Wheel, Walk Cycle, Effector; Animation tools — Kleaner, копирование поз.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Самостоятельная работа</h2>
+  <p><b>Тема 12</b> учебной программы: «Создание системы управления персонажем на основе риггинга, системы скелета, элементов joint и bone» (6 часов).</p>
+  <ol class="num-list">
+    <li><b>Панель контроллеров.</b> Для персонажа из лабораторной работы 14 создайте на Null «Personaj_Boshqaruv» Slider (Musht), Angle (Bosh_burilish) и Checkbox (Koz_yumish) и свяжите их выражениями.</li>
+    <li><b>Резиновая рука.</b> Нарисуйте руку одним Path на слое Shape, сделайте риг с помощью <span class="menu">Window → Create Nulls From Paths.jsx → Points Follow Nulls</span> и создайте двухсекундную анимацию махания рукой.</li>
+    <li><b>Исследование скиннинга.</b> В Blender создайте цилиндр + Armature из 2 костей, измените веса в области локтя в режиме Weight Paint и сравните LBS с Preserve Volume (DQS); сделайте вывод с 3 скриншотами.</li>
+  </ol>
+</section>
+
+<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+  <h2>Итоги</h2>
+  <div class="takeaways">
+    <div><b>Риг — цифровая марионетка</b>Состоит из слоёв деформации, механики, управления и дополнительных деформаторов.</div>
+    <div><b>Скелет — дерево</b>Root (таз) → цепочки; если родитель вращается, потомки следуют за ним (FK).</div>
+    <div><b>Тип сустава = ограничения</b>Шаровидный — 3, шарнирный — 1 степень свободы; rotation limits запрещают неверную позу.</div>
+    <div><b>Скиннинг = веса</b>Σw = 1; белый — полное влияние, чёрный — нет; LBS быстрый, но даёт «обёртку от конфеты»; DQS сохраняет объём.</div>
+    <div><b>Мимика — blend shapes</b>Смесь форм; корректирующие формы исправляют LBS.</div>
+    <div><b>Constraint — механика</b>Point, Orient, Parent, Aim, Path, IK + Pole vector.</div>
+    <div><b>AE: Null + выражение</b>Parenting (FK), Expression Controls, Create Nulls From Paths, Puppet.</div>
+    <div><b>Duik Bassel</b>Structures → Auto-Rig → Controllers → Automation; названия не меняйте.</div>
+  </div>
+  <div class="callout info"><span class="ct">Цитата</span><p>«Анимируйте не рисунки, а чувства». — Олли Джонстон. Хороший риг освобождает аниматора от технических проблем и позволяет направить всё внимание на чувства персонажа.</p></div>
+</section>
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function css(n){ return getComputedStyle(document.body).getPropertyValue(n).trim() || '#FFC145'; }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+  function P(x,y){ return {x:x,y:y}; }
+  var D2R=Math.PI/180, R2D=180/Math.PI;
+  function Cv(cv, VW, VH, draw){
+    var o={cv:cv,ctx:cv.getContext('2d'),VW:VW,VH:VH,w:0,ready:false};
+    function rs(){ var w=Math.round(cv.parentNode.getBoundingClientRect().width)||VW; if(w===o.w) return; o.w=w; var h=Math.round(w*VH/VW), d=window.devicePixelRatio||1; cv.width=w*d; cv.height=h*d; cv.style.height=h+'px'; var s=w/VW; o.ctx.setTransform(d*s,0,0,d*s,0,0); if(o.ready) draw(); }
+    o.pt=function(e){ var r=cv.getBoundingClientRect(); return P((e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH); };
+    o.clear=function(){ o.ctx.clearRect(0,0,VW,VH); };
+    if(window.ResizeObserver) new ResizeObserver(rs).observe(cv.parentNode); else window.addEventListener('resize',rs);
+    rs(); setTimeout(function(){ o.ready=true; draw(); },0); return o;
+  }
+  function Loop(el, step){
+    var st={playing:false,raf:0,vis:true,last:0};
+    function f(t){ st.raf=0; if(!st.playing||!st.vis||document.hidden) return; var dt=st.last?Math.min(.05,(t-st.last)/1000):0; st.last=t; step(dt); if(st.playing) st.raf=requestAnimationFrame(f); }
+    function kick(){ if(!st.raf&&st.playing&&st.vis&&!document.hidden){ st.last=0; st.raf=requestAnimationFrame(f);} }
+    st.start=function(){ st.playing=true; kick(); }; st.stop=function(){ st.playing=false; };
+    if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ st.vis=es[0].isIntersecting; kick(); }).observe(el); }
+    document.addEventListener('visibilitychange',kick); return st;
+  }
+  function segBtns(id, cb){ var bs=$(id).querySelectorAll('button'); Array.prototype.forEach.call(bs,function(b){ b.addEventListener('click',function(){ Array.prototype.forEach.call(bs,function(x){x.classList.toggle('on',x===b);}); cb(b); }); }); }
+  function line(c,a,b,w,col){ c.strokeStyle=col; c.lineWidth=w; c.lineCap='round'; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); }
+  function dot(c,p,r,fill,stroke){ c.fillStyle=fill; c.beginPath(); c.arc(p.x,p.y,r,0,7); c.fill(); if(stroke){ c.strokeStyle=stroke; c.lineWidth=2; c.stroke(); } }
+  function playBtn(btn, lp, label){ btn.addEventListener('click',function(){ if(lp.playing){ lp.stop(); btn.textContent=label; } else { lp.start(); btn.textContent='⏸ Пауза'; } }); return function(){ lp.stop(); btn.textContent=label; }; }
+
+  /* ===== 1. Hierarchical skeleton (FK) ===== */
+  (function(){
+    var root=$('m08-sk'), rr=$('m08-sk-r'), lim=$('m08-sk-lim'), skin=$('m08-sk-mesh'), txt=$('m08-sk-txt'), info=$('m08-sk-info'), pb=$('m08-sk-p');
+    // name, parent, offset(x,y), limits [min,max] or null, type text, side (0 near,1 far)
+    var J=[
+      ['Root (таз)',-1,P(0,0),null,'Корень: перемещает и вращает весь скелет'],
+      ['Umurtqa',0,P(0,-52),[-40,40],'Сложная цепочка, наклон ±40°'],
+      ['Koʻkrak',1,P(0,-44),[-25,25],'Продолжение позвоночника'],
+      ['Boʻyin',2,P(4,-20),[-40,40],'Сложный, 3 степени свободы (в 2D — 1)'],
+      ['Bosh_uchi',3,P(4,-30),null,''],
+      ['Yelka_L',2,P(-4,6),[-200,70],'Шаровидный, 3 степени свободы'],
+      ['Tirsak_L',5,P(0,48),[-150,0],'Шарнирный, 1 степень свободы: только вперёд 0…150°'],
+      ['Bilak_L',6,P(0,44),[-60,70],'Эллипсовидный, 2 степени свободы'],
+      ['Panja_L',7,P(0,16),null,''],
+      ['Yelka_R',2,P(4,6),[-200,70],'Шаровидный, 3 степени свободы'],
+      ['Tirsak_R',9,P(0,48),[-150,0],'Шарнирный: только вперёд'],
+      ['Bilak_R',10,P(0,44),[-60,70],'Ellipssimon'],
+      ['Panja_R',11,P(0,16),null,''],
+      ['Son_L',0,P(-4,6),[-110,45],'Шаровидный, 3 степени свободы'],
+      ['Tizza_L',13,P(0,62),[0,150],'Шарнирный: только назад 0…150°'],
+      ['Toʻpiq_L',14,P(0,60),[-35,40],'Шарнирный (2D)'],
+      ['Barmoq_L',15,P(18,4),null,''],
+      ['Son_R',0,P(4,6),[-110,45],'Sharsimon'],
+      ['Tizza_R',17,P(0,62),[0,150],'Шарнирный: только назад'],
+      ['Toʻpiq_R',18,P(0,60),[-35,40],'Шарнирный (2D)'],
+      ['Barmoq_R',19,P(18,4),null,'']
+    ].map(function(a,i){ return {i:i,n:a[0],p:a[1],off:a[2],lim:a[3],t:a[4],rot:0,end:/uchi|Panja|Barmoq/.test(a[0])}; });
+    J.forEach(function(j){ j.kids=J.filter(function(k){ return k.p===j.i; }); });
+    var rootPos=P(200,178), W=[], sel=J[5], drag=null;
+    var cv=Cv($('m08-sk-cv'),400,340,draw);
+    function solve(){ J.forEach(function(j){ if(j.p<0){ W[j.i]={p:P(rootPos.x,rootPos.y),a:j.rot*D2R}; return; } var pw=W[j.p], c=Math.cos(pw.a), s=Math.sin(pw.a); W[j.i]={p:P(pw.p.x+c*j.off.x-s*j.off.y, pw.p.y+s*j.off.x+c*j.off.y), a:pw.a+j.rot*D2R}; }); }
+    function isDesc(j,a){ var k=j; while(k&&k.p>=0){ if(k.p===a.i) return true; k=J[k.p]; } return false; }
+    function draw(){
+      solve(); var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,340);
+      c.strokeStyle=css('--line-2'); c.beginPath(); c.moveTo(0,320); c.lineTo(400,320); c.stroke();
+      var acc=css('--accent');
+      function bone(j,far){ if(j.p<0) return; var a=W[j.p].p, b=W[j.i].p; var hi=sel&&(J[j.p]===sel||isDesc(J[j.p],sel));
+        if(skin.checked){ var w=/Son|Tizza/.test(J[j.p].n)?20:/Toʻpiq/.test(J[j.p].n)?10:/Yelka|Tirsak/.test(J[j.p].n)?15:/Bilak/.test(J[j.p].n)?12:/Umurtqa|Koʻkrak/.test(J[j.p].n)?40:/Root/.test(J[j.p].n)?30:12; line(c,a,b,w,far?'rgba(120,140,180,.35)':'rgba(70,130,240,.38)'); }
+        line(c,a,b,far?3:4,hi?acc:(far?'#7c879f':'#c9d1e6')); }
+      // far side first
+      J.forEach(function(j){ if(/_R/.test(j.n)||(j.p>=0&&/_R/.test(J[j.p].n))) bone(j,true); });
+      J.forEach(function(j){ if(!(/_R/.test(j.n)||(j.p>=0&&/_R/.test(J[j.p].n)))) bone(j,false); });
+      var hp=W[4].p, np=W[3].p; if(skin.checked){ dot(c,P((hp.x+np.x)/2+4,(hp.y+np.y)/2-4),22,'rgba(242,201,160,.45)'); }
+      J.forEach(function(j){ if(j.end) return; var p=W[j.i].p, hi=j===sel, ch=sel&&isDesc(j,sel); dot(c,p,j.p<0?9:6,j.p<0?'#E04848':(hi?acc:(ch?'rgba(255,193,69,.7)':'#1d2233')),hi?'#fff':'#9aa3b8'); });
+      if(sel){ var sp=W[sel.i].p; c.strokeStyle=acc; c.lineWidth=1.5; c.setLineDash([3,4]); c.beginPath(); c.arc(sp.x,sp.y,sel.p<0?16:26,0,7); c.stroke(); c.setLineDash([]);
+        if(sel.lim&&lim.checked&&sel.p>=0){ var pa=W[sel.p].a+Math.atan2(sel.kids[0].off.y,sel.kids[0].off.x); c.strokeStyle='rgba(61,220,151,.6)'; c.lineWidth=5; c.beginPath(); c.arc(sp.x,sp.y,30,pa+sel.lim[0]*D2R,pa+sel.lim[1]*D2R); c.stroke(); } }
+      c.fillStyle=css('--muted'); c.font='12px Segoe UI'; c.textAlign='left'; c.fillText('Нажмите на сустав и тяните по окружности · Root — красный',8,16);
+      var nk=0; J.forEach(function(j){ if(sel&&isDesc(j,sel)&&!j.end) nk++; });
+      if(sel){ $('m08-sk-sel').textContent=sel.n; info.textContent=sel.t; rr.value=sel.rot; $('m08-sk-ro').textContent=Math.round(sel.rot)+'°'; txt.innerHTML=sel.p<0?'Если Root смещается или вращается, <b>все</b> '+(J.length-5)+' суставов следуют за ним.':'<b>'+sel.n+'</b> вращается, за ним следуют дочерние суставы: <b>'+nk+'</b> (жёлтые). Их локальные значения не меняются — меняется только положение в мире.'; }
+    }
+    function setRot(j,v){ if(j.lim&&lim.checked) v=clamp(v,j.lim[0],j.lim[1]); j.rot=v; }
+    var el=$('m08-sk-cv');
+    el.addEventListener('pointerdown',function(e){ solve(); var p=cv.pt(e), best=null, bd=14; J.forEach(function(j){ if(j.end) return; var d=Math.hypot(p.x-W[j.i].p.x,p.y-W[j.i].p.y); if(d<bd){ bd=d; best=j; } }); if(best){ stopA(); sel=best; drag=best; el.setPointerCapture(e.pointerId); draw(); } });
+    el.addEventListener('pointermove',function(e){ if(!drag) return; var p=cv.pt(e); solve();
+      if(drag.p<0){ rootPos=P(clamp(p.x,40,360),clamp(p.y,120,220)); }
+      else { var jp=W[drag.i].p, ch=drag.kids[0]; var want=Math.atan2(p.y-jp.y,p.x-jp.x)-Math.atan2(ch.off.y,ch.off.x)-W[drag.p].a; var deg=((want*R2D+540)%360)-180; setRot(drag,deg); }
+      draw(); });
+    el.addEventListener('pointerup',function(){ drag=null; });
+    rr.addEventListener('input',function(){ stopA(); if(!sel) return; setRot(sel,+rr.value); draw(); });
+    lim.addEventListener('change',function(){ J.forEach(function(j){ setRot(j,j.rot); }); draw(); });
+    skin.addEventListener('change',draw);
+    var t=0, by={}; J.forEach(function(j){ by[j.n]=j; });
+    var lp=Loop(root,function(dt){ t+=dt*3.2; var s=Math.sin(t), s2=Math.sin(t+Math.PI);
+      by['Son_L'].rot=-28*s; by['Son_R'].rot=-28*s2; by['Tizza_L'].rot=Math.max(0,50*Math.sin(t+1.6)); by['Tizza_R'].rot=Math.max(0,50*Math.sin(t+1.6+Math.PI));
+      by['Toʻpiq_L'].rot=8*Math.sin(t-0.6); by['Toʻpiq_R'].rot=8*Math.sin(t-0.6+Math.PI);
+      by['Yelka_L'].rot=22*s2; by['Yelka_R'].rot=22*s; by['Tirsak_L'].rot=-20+10*s; by['Tirsak_R'].rot=-20+10*s2; by['Umurtqa'].rot=-4; by['Boʻyin'].rot=3;
+      rootPos.y=178-4*Math.abs(Math.cos(t)); if(!lim.checked) {} draw(); });
+    var stopA=playBtn(pb,lp,'▶ Ходьба (FK)');
+    $('m08-sk-x').addEventListener('click',function(){ stopA(); J.forEach(function(j){ j.rot=0; }); rootPos=P(200,178); sel=J[5]; draw(); });
+    J[5].rot=-70; J[6].rot=-60;
+  })();
+
+  /* ===== 2. Skinning LBS vs DQS (3D tube) ===== */
+  (function(){
+    var root=$('m08-skin'), bR=$('m08-skin-b'), tR=$('m08-skin-t'), wR=$('m08-skin-w'), txt=$('m08-skin-txt'), pb=$('m08-skin-p');
+    var mode='lbs', view='skin', NR=28, NS=18, LEN=150, RAD=30;
+    var cv=Cv($('m08-skin-cv'),400,300,draw);
+    function qAxis(ax,a){ var s=Math.sin(a/2); return [Math.cos(a/2),ax[0]*s,ax[1]*s,ax[2]*s]; }
+    function qMul(a,b){ return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2], a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]; }
+    function qRot(q,v){ var u=[q[1],q[2],q[3]], s=q[0]; var uv=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]; var uuv=[u[1]*uv[2]-u[2]*uv[1],u[2]*uv[0]-u[0]*uv[2],u[0]*uv[1]-u[1]*uv[0]]; return [v[0]+2*(s*uv[0]+uuv[0]),v[1]+2*(s*uv[1]+uuv[1]),v[2]+2*(s*uv[2]+uuv[2])]; }
+    function qSlerp(q,w){ // slerp from identity to q
+      var d=clamp(q[0],-1,1), th=Math.acos(d); if(th<1e-5) return [1,0,0,0]; var s=Math.sin(th), a=Math.sin((1-w)*th)/s, b=Math.sin(w*th)/s; return [a+b*q[0],b*q[1],b*q[2],b*q[3]]; }
+    function view3(v){ // pitch then yaw, ortho
+      var p=-24*D2R, y=-18*D2R; var y1=v[1]*Math.cos(p)-v[2]*Math.sin(p), z1=v[1]*Math.sin(p)+v[2]*Math.cos(p); var x2=v[0]*Math.cos(y)+z1*Math.sin(y), z2=-v[0]*Math.sin(y)+z1*Math.cos(y); return [200+x2, 175+y1, z2]; }
+    function draw(){
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,300);
+      var bend=+bR.value*D2R, tw=+tR.value*D2R, wid=+wR.value;
+      var q2=qMul(qAxis([0,0,1],-bend),qAxis([1,0,0],tw));
+      var V=[], Wt=[];
+      for(var i=0;i<NR;i++){ var x=-LEN+2*LEN*i/(NR-1); var w=wid<1?(x>0?1:(x===0?0.5:0)):clamp((x+wid/2)/wid,0,1); w=w*w*(3-2*w);
+        for(var k=0;k<NS;k++){ var a=2*Math.PI*k/NS, rr=RAD*(1-0.12*Math.pow(Math.max(0,(x-LEN*0.7)/(LEN*0.3)),2)); var v=[x,rr*Math.cos(a),rr*Math.sin(a)], out;
+          if(mode==='lbs'){ var r=qRot(q2,v); out=[(1-w)*v[0]+w*r[0],(1-w)*v[1]+w*r[1],(1-w)*v[2]+w*r[2]]; }
+          else { out=qRot(qSlerp(q2,w),v); }
+          V.push(out); Wt.push(w); } }
+      var Pp=V.map(view3), quads=[];
+      for(i=0;i<NR-1;i++) for(k=0;k<NS;k++){ var a0=i*NS+k, a1=i*NS+(k+1)%NS, b0=(i+1)*NS+k, b1=(i+1)*NS+(k+1)%NS; var z=(Pp[a0][2]+Pp[a1][2]+Pp[b0][2]+Pp[b1][2])/4; quads.push([a0,a1,b1,b0,z]); }
+      quads.sort(function(p,q){ return p[4]-q[4]; });
+      var L=[-0.35,-0.65,0.68], ll=Math.hypot(L[0],L[1],L[2]); L=[L[0]/ll,L[1]/ll,L[2]/ll];
+      quads.forEach(function(q){ var A=Pp[q[0]],B=Pp[q[1]],C=Pp[q[2]],D=Pp[q[3]];
+        var ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=D[0]-A[0],vy=D[1]-A[1],vz=D[2]-A[2]; var nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, nl=Math.hypot(nx,ny,nz)||1; var sh=Math.abs((nx*L[0]+ny*L[1]+nz*L[2])/nl); var lit=0.35+0.65*sh;
+        var col; if(view==='w'){ var wv=(Wt[q[0]]+Wt[q[2]])/2; var g=Math.round(255*wv*(0.55+0.45*lit)); col='rgb('+g+','+g+','+g+')'; if(wv>0.02&&wv<0.98){ col='rgb('+Math.round(255*wv)+','+Math.round(60+150*wv)+','+Math.round(255*(1-wv)*0.9)+')'; } }
+        else col='rgb('+Math.round(242*lit)+','+Math.round(185*lit)+','+Math.round(138*lit)+')';
+        c.fillStyle=view==='wire'?'rgba(20,24,40,.0)':col; c.strokeStyle=view==='wire'?css('--text-2'):col; c.lineWidth=view==='wire'?0.6:0.8; c.beginPath(); c.moveTo(A[0],A[1]); c.lineTo(B[0],B[1]); c.lineTo(C[0],C[1]); c.lineTo(D[0],D[1]); c.closePath(); if(view!=='wire') c.fill(); c.stroke(); });
+      // bones
+      var s0=view3([-LEN,0,0]), e0=view3([0,0,0]), h=qRot(q2,[LEN,0,0]), h0=view3(h);
+      line(c,P(s0[0],s0[1]),P(e0[0],e0[1]),3,'#3D8BFF'); line(c,P(e0[0],e0[1]),P(h0[0],h0[1]),3,'#E04848');
+      dot(c,P(s0[0],s0[1]),5,'#3D8BFF','#fff'); dot(c,P(e0[0],e0[1]),5,'#FFC145','#fff'); dot(c,P(h0[0],h0[1]),5,'#E04848','#fff');
+      // volume at elbow ring
+      var mid=Math.floor(NR/2), cx=0,cy=0,cz=0; for(k=0;k<NS;k++){ var v=V[mid*NS+k]; cx+=v[0]; cy+=v[1]; cz+=v[2]; } cx/=NS; cy/=NS; cz/=NS; var rad=0; for(k=0;k<NS;k++){ v=V[mid*NS+k]; rad+=Math.hypot(v[0]-cx,v[1]-cy,v[2]-cz); } rad/=NS; var vol=Math.round(100*Math.pow(rad/RAD,2));
+      // also twist-ring a bit further into forearm
+      c.fillStyle=css('--text'); c.font='600 13px Segoe UI'; c.textAlign='left'; c.fillText((mode==='lbs'?'LBS':'DQS')+' · площадь сечения локтя: '+vol+'%',10,20);
+      c.fillStyle=css('--muted'); c.font='12px Segoe UI'; c.fillText('синий — кость плеча · красный — кость предплечья',10,38);
+      if(view==='w'){ c.fillText('белый = вес кости предплечья 1,0 · чёрный = 0 · цветной = переход (0<w<1)',10,292); }
+      var tw180=+tR.value>120;
+      txt.innerHTML=(mode==='lbs'?(tw180?'⚠️ <b>Обёртка от конфеты!</b> Поскольку LBS линейно усредняет повёрнутые точки, сечение локтя сжалось ('+vol+'%). ':(+bR.value>90?'LBS: при сильном сгибании внутренняя часть локтя «проваливается» — объём теряется ('+vol+'%). ':'LBS: при умеренном сгибании результат хороший. ')):'DQS: повороты смешиваются «как повороты» — сечение сохраняется ('+vol+'%). '+(+bR.value>110?'Обратите внимание: снаружи есть небольшое раздувание (bulging). ':''))+(wid<1?'Переход весов 0 — <b>жёсткий (rigid)</b> скиннинг: резкий излом в локте.':'');
+    }
+    [bR,tR,wR].forEach(function(r){ r.addEventListener('input',function(){ stopA(); $('m08-skin-bo').textContent=bR.value+'°'; $('m08-skin-to').textContent=tR.value+'°'; $('m08-skin-wo').textContent=wR.value+' px'; draw(); }); });
+    segBtns('m08-skin-m',function(b){ mode=b.dataset.m; draw(); });
+    segBtns('m08-skin-v',function(b){ view=b.dataset.v; draw(); });
+    var t=0, lp=Loop(root,function(dt){ t+=dt; bR.value=Math.round(75+65*Math.sin(t*1.3)); tR.value=Math.round(90+90*Math.sin(t*0.7-1.2)); $('m08-skin-bo').textContent=bR.value+'°'; $('m08-skin-to').textContent=tR.value+'°'; draw(); });
+    var stopA=playBtn(pb,lp,'▶ Пуск');
+    $('m08-skin-x').addEventListener('click',function(){ stopA(); bR.value=60; tR.value=0; wR.value=40; $('m08-skin-bo').textContent='60°'; $('m08-skin-to').textContent='0°'; $('m08-skin-wo').textContent='40 px'; draw(); });
+  })();
+
+  /* ===== 3. Blend shapes ===== */
+  (function(){
+    var root=$('m08-bs'), ins=root.querySelectorAll('input[type=range]'), vb=$('m08-bs-v'), pb=$('m08-bs-p');
+    var w=[0,0,0,0,0];
+    function ell(cx,cy,rx,ry,n){ var a=[]; for(var i=0;i<n;i++){ var t=Math.PI*2*i/n; a.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)]); } return a; }
+    var base={ m:ell(150,190,42,3,14), e1:ell(105,118,22,16,12), e2:ell(195,118,22,16,12), b1:[[80,92],[104,86],[128,90]], b2:[[172,90],[196,86],[220,92]] };
+    function tgt(fn){ var o={}; for(var k in base){ o[k]=base[k].map(function(p,i){ return fn(k,p,i); }); } return o; }
+    var T=[
+      tgt(function(k,p,i){ if(k!=='m') return [0,0]; var x=(p[0]-150)/42; return [x*8, -18*x*x + (p[1]>190?6:2)]; }),            // smile
+      tgt(function(k,p,i){ if(k!=='m') return [0,0]; var lower=p[1]>190||(Math.abs(p[1]-190)<0.01&&false); return [-(p[0]-150)*0.12, lower?40*Math.sqrt(Math.max(0,1-Math.pow((p[0]-150)/42,2))):-4*Math.sqrt(Math.max(0,1-Math.pow((p[0]-150)/42,2)))]; }), // jaw
+      tgt(function(k,p,i){ if(k==='b1'||k==='b2') return [0,-20+(i===1?-4:0)]; if(k==='e1'||k==='e2') return [0,p[1]<118?-4:0]; return [0,0]; }),       // brow up
+      tgt(function(k,p,i){ if(k==='e1'||k==='e2') return [0,(122-p[1])*(p[1]<118?1:0.25)]; return [0,0]; }),     // blink
+      tgt(function(k,p,i){ if(k!=='m') return [0,0]; var nx=150+(p[0]-150)*0.32, ny=190+(p[1]-190)*1+(p[1]>=190?1:-1)*Math.sqrt(Math.max(0,1-Math.pow((p[0]-150)/42,2)))*10; return [nx-p[0], ny-p[1]]; }) // pucker
+    ];
+    function blend(){ var o={}; for(var k in base){ o[k]=base[k].map(function(p,i){ var x=p[0],y=p[1]; for(var t=0;t<5;t++){ x+=w[t]*T[t][k][i][0]; y+=w[t]*T[t][k][i][1]; } return [x,y]; }); } return o; }
+    function cr(pts,closed){ var n=pts.length, d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1); var m=closed?n:n-1; for(var i=0;i<m;i++){ var p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n]; if(!closed){ p0=pts[Math.max(0,i-1)]; p3=pts[Math.min(n-1,i+2)]; }
+        d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+' '+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+' '+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1); } return d+(closed?' Z':''); }
+    function render(){ var s=blend();
+      $('m08-bs-m').setAttribute('d',cr(s.m,true)); $('m08-bs-e1').setAttribute('d',cr(s.e1,true)); $('m08-bs-e2').setAttribute('d',cr(s.e2,true)); $('m08-bs-b1').setAttribute('d',cr(s.b1,false)); $('m08-bs-b2').setAttribute('d',cr(s.b2,false));
+      var k=Math.max(0.02,1-w[3]); [['m08-bs-p1',105],['m08-bs-p2',195]].forEach(function(e){ var el=$(e[0]); el.setAttribute('cx',0); el.setAttribute('cy',0); el.setAttribute('transform','translate('+e[1]+' '+(120+w[3]*3)+') scale(1 '+k.toFixed(3)+')'); el.setAttribute('opacity',w[3]>0.85?0:1); });
+      var g=$('m08-bs-pts'); g.innerHTML=''; if(vb.checked){ for(var key in s) s[key].forEach(function(p){ var c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('cx',p[0]); c.setAttribute('cy',p[1]); c.setAttribute('r',2.6); g.appendChild(c); }); }
+      Array.prototype.forEach.call(ins,function(r,i){ r.value=w[i]; $('m08-bs-o'+i).textContent=w[i].toFixed(2); }); }
+    Array.prototype.forEach.call(ins,function(r,i){ r.addEventListener('input',function(){ stopA(); w[i]=+r.value; render(); }); });
+    vb.addEventListener('change',render);
+    var t=0, lp=Loop(root,function(dt){ t+=dt; w[0]=Math.max(0,Math.sin(t*0.9))*1; w[1]=Math.max(0,Math.sin(t*1.3+1))*0.8; w[2]=Math.max(0,Math.sin(t*0.7+2))*1; w[3]=(t%3.2)<0.18?1:0; w[4]=Math.max(0,Math.sin(t*0.9+Math.PI))*0.9; render(); });
+    var stopA=playBtn(pb,lp,'▶ Пуск');
+    $('m08-bs-x').addEventListener('click',function(){ stopA(); w=[0,0,0,0,0]; render(); });
+    render();
+  })();
+
+  /* ===== 4. Constraints lab ===== */
+  (function(){
+    var root=$('m08-cn'), wR=$('m08-cn-w'), txt=$('m08-cn-txt'), pb=$('m08-cn-p'), lab=root.querySelector('#m08-cn-wrap label');
+    var mode='ik', st, drag=null, t=0;
+    function reset(){ st={hip:P(170,70),a:100,b:96,tgt:P(230,240),pole:P(320,150),eye:P(300,90),path:[P(40,260),P(90,60),P(300,320),P(370,80)],u:0,cup:P(300,262),held:false,arm:0}; wR.value=mode==='path'?0:100; upd(); }
+    var cv=Cv($('m08-cn-cv'),400,330,draw);
+    function upd(){ var v=+wR.value; $('m08-cn-wo').textContent=v+'%'; lab.firstChild.nodeValue=mode==='path'?'Положение вдоль пути ':mode==='par'?'Время анимации ':'Влияние констрейнта (weight) '; }
+    function bz(p,u){ var q=1-u; return P(q*q*q*p[0].x+3*q*q*u*p[1].x+3*q*u*u*p[2].x+u*u*u*p[3].x, q*q*q*p[0].y+3*q*q*u*p[1].y+3*q*u*u*p[2].y+u*u*u*p[3].y); }
+    function cross(c,p,col){ c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.arc(p.x,p.y,9,0,7); c.moveTo(p.x-14,p.y); c.lineTo(p.x+14,p.y); c.moveTo(p.x,p.y-14); c.lineTo(p.x,p.y+14); c.stroke(); }
+    function ik(h,tg,a,b,pole){ var dx=tg.x-h.x, dy=tg.y-h.y, d=Math.hypot(dx,dy), reach=d<=a+b; var dd=clamp(d,Math.abs(a-b)+0.01,a+b-0.01); var base=Math.atan2(dy,dx), A=Math.acos(clamp((a*a+dd*dd-b*b)/(2*a*dd),-1,1));
+      var side=((tg.x-h.x)*(pole.y-h.y)-(tg.y-h.y)*(pole.x-h.x))>0?1:-1; var a1=base+side*A; var k=P(h.x+Math.cos(a1)*a,h.y+Math.sin(a1)*a); var a2=Math.atan2(tg.y-k.y,tg.x-k.x); var kneeI=Math.acos(clamp((a*a+b*b-dd*dd)/(2*a*b),-1,1));
+      return {a1:a1,a2:a2,k:k,reach:reach,d:d,kneeI:kneeI*R2D}; }
+    function draw(){
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,330); var W=+wR.value/100, acc=css('--accent');
+      if(mode==='ik'){
+        c.strokeStyle=css('--line-2'); c.beginPath(); c.moveTo(0,300); c.lineTo(400,300); c.stroke();
+        var s=ik(st.hip,st.tgt,st.a,st.b,st.pole), fa1=Math.PI/2, fa2=Math.PI/2; var a1=lerp(fa1,s.a1,W), a2=lerp(fa2,s.a2,W);
+        // shortest angle lerp
+        function la(x,y){ var d=((y-x+Math.PI*3)%(Math.PI*2))-Math.PI; return x+d*W; } a1=la(fa1,s.a1); a2=la(fa2,s.a2);
+        var k=P(st.hip.x+Math.cos(a1)*st.a, st.hip.y+Math.sin(a1)*st.a), f=P(k.x+Math.cos(a2)*st.b, k.y+Math.sin(a2)*st.b);
+        line(c,P(st.hip.x-30,st.hip.y-40),st.hip,36,'rgba(61,139,255,.35)');
+        c.strokeStyle='rgba(91,140,255,.75)'; c.setLineDash([4,5]); c.lineWidth=1.5; c.beginPath(); c.moveTo(k.x,k.y); c.lineTo(st.pole.x,st.pole.y); c.stroke(); c.setLineDash([]);
+        line(c,st.hip,k,20,'#30405f'); line(c,k,f,17,'#3b4b6e'); line(c,f,P(f.x+24,f.y+2),9,'#26324d');
+        dot(c,st.hip,7,'#E04848','#fff'); dot(c,k,6,'#FFC145','#fff'); dot(c,f,6,'#1d2233','#fff');
+        cross(c,st.tgt,acc); dot(c,st.pole,10,'rgba(91,140,255,.9)','#fff');
+        c.fillStyle=css('--text'); c.font='600 12px Segoe UI'; c.textAlign='left'; c.fillText('IK-цель (стопа)',st.tgt.x+14,st.tgt.y+4); c.fillText('Pole vector',st.pole.x+14,st.pole.y+4);
+        c.fillStyle=css('--muted'); c.fillText('d = '+Math.round(s.d)+' px   a + b = '+(st.a+st.b)+' px',10,18);
+        txt.innerHTML=(s.reach?'✅ Достаёт до цели. ':'⚠️ d &gt; a + b — цепочка полностью вытянута, стопа не достаёт до цели. ')+'Внутренний угол в колене (теорема косинусов): <b>'+Math.round(s.kneeI)+'°</b>. Перенесите pole на противоположную сторону от колена — колено согнётся в обратную сторону.'+(W<1?' Weight '+Math.round(W*100)+'%: результат — смесь FK (прямая нога) и IK.':'');
+      } else if(mode==='aim'){
+        var head=P(170,180); dot(c,head,70,'#F6CFA5','#1d2233');
+        [P(140,165),P(200,165)].forEach(function(e){ dot(c,e,20,'#fff','#1d2233'); var d=P(st.eye.x-e.x,st.eye.y-e.y), L=Math.hypot(d.x,d.y)||1, r=Math.min(10,L)*W; dot(c,P(e.x+d.x/L*r,e.y+d.y/L*r),8,'#1d2233'); });
+        var cam=P(70,60), ang=lerp(0,Math.atan2(st.eye.y-cam.y,st.eye.x-cam.x),W); c.save(); c.translate(cam.x,cam.y); c.rotate(ang); c.fillStyle='#5b6478'; c.fillRect(-18,-12,30,24); c.beginPath(); c.moveTo(12,-6); c.lineTo(28,-14); c.lineTo(28,14); c.lineTo(12,6); c.fill(); c.restore();
+        c.strokeStyle='rgba(255,193,69,.5)'; c.setLineDash([4,5]); c.beginPath(); c.moveTo(cam.x,cam.y); c.lineTo(cam.x+Math.cos(ang)*400,cam.y+Math.sin(ang)*400); c.stroke(); c.setLineDash([]);
+        cross(c,st.eye,acc); c.fillStyle=css('--text'); c.font='600 12px Segoe UI'; c.fillText('Nishon',st.eye.x+14,st.eye.y+4); c.fillText('камера',cam.x-20,cam.y+30);
+        txt.innerHTML='<b>Aim / Look At</b>: зрачки и камера смотрят на цель. Перетащите цель. Когда weight уменьшается, объекты возвращаются в исходное направление. В AE: выражение <code>Math.atan2</code> + <code>radiansToDegrees</code> или <i>Auto-Orient → Orient Towards Point of Interest</i> слоя (камера).';
+      } else if(mode==='path'){
+        var u=+wR.value/100; c.strokeStyle='#8a6a3f'; c.lineWidth=14; c.beginPath(); for(var i=0;i<=60;i++){ var p=bz(st.path,i/60); if(i) c.lineTo(p.x,p.y); else c.moveTo(p.x,p.y);} c.stroke();
+        c.strokeStyle='#c9ced9'; c.lineWidth=2; c.setLineDash([6,6]); c.beginPath(); for(i=0;i<=60;i++){ p=bz(st.path,i/60); if(i) c.lineTo(p.x,p.y); else c.moveTo(p.x,p.y);} c.stroke(); c.setLineDash([]);
+        c.strokeStyle=css('--line-2'); c.lineWidth=1; c.beginPath(); c.moveTo(st.path[0].x,st.path[0].y); c.lineTo(st.path[1].x,st.path[1].y); c.moveTo(st.path[3].x,st.path[3].y); c.lineTo(st.path[2].x,st.path[2].y); c.stroke();
+        st.path.forEach(function(q){ dot(c,q,7,acc,'#14161E'); });
+        var p0=bz(st.path,u), p1=bz(st.path,Math.min(1,u+0.01)), p2=bz(st.path,Math.max(0,u-0.01)), an=Math.atan2(p1.y-p2.y,p1.x-p2.x);
+        c.save(); c.translate(p0.x,p0.y); c.rotate(an); c.fillStyle='#E04848'; c.fillRect(-26,-14,52,24); c.fillStyle='#fff'; c.fillRect(6,-10,14,10); c.fillStyle='#1d2233'; dot(c,P(-14,12),6,'#1d2233'); dot(c,P(14,12),6,'#1d2233'); c.restore();
+        txt.innerHTML='<b>Path constraint</b>: поезд едет по кривой и поворачивается по направлению движения (auto-orient). Меняйте путь, перетаскивая жёлтые точки. В AE: скопируйте маску (<kbd>Ctrl</kbd>+<kbd>C</kbd>) и вставьте в Position слоя (<kbd>Ctrl</kbd>+<kbd>V</kbd>) + <span class="menu">Layer → Transform → Auto-Orient</span>, либо используйте «Path constraint» из Duik.';
+      } else {
+        var tm=+wR.value/100, sh=P(90,120), A1=100, A2=90, phase;
+        // keyframed FK arm: reach (0-.3), grab (.3), carry (.3-.75), release (.75), back
+        var tgts=[P(150,230),P(300,250),P(300,250),P(200,120),P(200,120),P(150,230)], ts=[0,0.28,0.32,0.72,0.76,1];
+        var seg=0; while(seg<ts.length-2&&tm>ts[seg+1]) seg++; var lt=ease(clamp((tm-ts[seg])/(ts[seg+1]-ts[seg]),0,1)); var hp=P(lerp(tgts[seg].x,tgts[seg+1].x,lt),lerp(tgts[seg].y,tgts[seg+1].y,lt));
+        var s2=ik(sh,hp,A1,A2,P(sh.x+60,sh.y+200));
+        var held=tm>=0.30&&tm<0.74; var cup=held?P(s2.k.x+Math.cos(s2.a2)*A2, s2.k.y+Math.sin(s2.a2)*A2+12):(tm>=0.74?P(200,132):P(300,262));
+        c.fillStyle='#8a6a3f'; c.fillRect(250,274,120,10); c.fillRect(170,144,80,8); c.fillStyle=css('--muted'); c.font='12px Segoe UI'; c.fillText('стол',295,300); c.fillText('полка',190,170);
+        line(c,P(sh.x-20,sh.y-30),P(sh.x-20,sh.y+100),50,'rgba(61,139,255,.35)');
+        line(c,sh,s2.k,18,'#3D5E99'); var hand=P(s2.k.x+Math.cos(s2.a2)*A2,s2.k.y+Math.sin(s2.a2)*A2); line(c,s2.k,hand,15,'#5E83C0'); dot(c,hand,10,'#F2C9A0');
+        c.fillStyle='#FFC145'; c.strokeStyle='#8a5a00'; c.lineWidth=2; c.beginPath(); c.moveTo(cup.x-12,cup.y-12); c.lineTo(cup.x+12,cup.y-12); c.lineTo(cup.x+9,cup.y+12); c.lineTo(cup.x-9,cup.y+12); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle=held?'#3DDC97':css('--muted'); c.font='700 13px Segoe UI'; c.fillText('Parent constraint: '+(held?'ON (родитель = кисть)':'OFF'),10,20);
+        txt.innerHTML='<b>Parent constraint</b> — временный родитель: миска стоит на столе (OFF), следует за рукой, когда та её берёт (ON), и снова становится независимой, когда её поставили на полку. В анимации это называется <i>space switching</i>. В AE столбец Parent нельзя анимировать ключевыми кадрами, поэтому используют «Parent constraint» из Duik или выражение (например, с <code>toComp()</code>).';
+      }
+    }
+    var el=$('m08-cn-cv');
+    function handles(){ if(mode==='ik') return [['tgt',st.tgt],['pole',st.pole]]; if(mode==='aim') return [['eye',st.eye]]; if(mode==='path') return st.path.map(function(p,i){ return ['p'+i,p]; }); return []; }
+    el.addEventListener('pointerdown',function(e){ var p=cv.pt(e); handles().forEach(function(h){ if(Math.hypot(p.x-h[1].x,p.y-h[1].y)<18) drag=h[0]; }); if(drag){ el.setPointerCapture(e.pointerId); if(mode!=='path') stopA(); } });
+    el.addEventListener('pointermove',function(e){ if(!drag) return; var p=cv.pt(e); p=P(clamp(p.x,8,392),clamp(p.y,8,322)); if(drag==='tgt') st.tgt=p; else if(drag==='pole') st.pole=p; else if(drag==='eye') st.eye=p; else st.path[+drag.slice(1)]=p; draw(); });
+    el.addEventListener('pointerup',function(){ drag=null; });
+    wR.addEventListener('input',function(){ stopA(); upd(); draw(); });
+    segBtns('m08-cn-m',function(b){ stopA(); mode=b.dataset.m; wR.value=(mode==='path'||mode==='par')?0:100; upd(); draw(); });
+    var lp=Loop(root,function(dt){ t+=dt;
+      if(mode==='ik'){ st.tgt=P(230+70*Math.cos(t*1.6),250-50*Math.max(0,Math.sin(t*1.6))); }
+      else if(mode==='aim'){ st.eye=P(220+130*Math.cos(t*0.9),170+110*Math.sin(t*1.4)); }
+      else { var v=(+wR.value+dt*(mode==='par'?18:25))%100; wR.value=v; upd(); }
+      draw(); });
+    var stopA=playBtn(pb,lp,'▶ Пуск');
+    $('m08-cn-x').addEventListener('click',function(){ stopA(); reset(); draw(); });
+    reset();
+  })();
+
+  /* ===== 5. Fist slider ===== */
+  (function(){
+    var root=$('m08-fist'), fR=$('m08-fist-f'), sR=$('m08-fist-s'), tR=$('m08-fist-t'), code=$('m08-fist-code'), pb=$('m08-fist-p');
+    var cv=Cv($('m08-fist-cv'),400,320,draw);
+    var F=[ {x:-48,len:[34,24,20],base:-12},{x:-16,len:[40,28,22],base:-4},{x:16,len:[44,30,22],base:2},{x:48,len:[38,26,20],base:9} ];
+    function draw(){
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,320);
+      var f=+fR.value/100, sp=+sR.value, th=+tR.value/100, cx=200, py=200;
+      // palm
+      c.fillStyle='#E9B88E'; c.strokeStyle='#8a5a3a'; c.lineWidth=2; c.beginPath(); c.moveTo(cx-72,py-10); c.quadraticCurveTo(cx-76,py+80,cx-40,py+100); c.lineTo(cx+40,py+100); c.quadraticCurveTo(cx+78,py+80,cx+70,py-10); c.closePath(); c.fill(); c.stroke();
+      var ang=[0,0,0]; var joints=[];
+      F.forEach(function(fi,k){ var a0=(fi.base+sp*(k-1.5)/1.5)*D2R, x=cx+fi.x, y=py-6; var cum=0; var pts=[P(x,y)];
+        for(var s=0;s<3;s++){ var bend=f*[80,95,70][s]; cum+=bend; var L=fi.len[s]*Math.cos(cum*D2R); var dx=Math.sin(a0)*L, dy=-Math.cos(a0)*L; x+=dx; y+=dy; pts.push(P(x,y)); }
+        // draw segments: if folded (cum>90) segment overlays palm darker
+        for(s=0;s<3;s++){ var folded=f*([80,175,245][s])>95; line(c,pts[s],pts[s+1],22-s*2,folded?'#C9946B':'#F2C9A0'); }
+        for(s=0;s<3;s++){ dot(c,pts[s],3,'rgba(120,70,40,.5)'); }
+        dot(c,pts[3],5,'#fde3d2');
+        joints.push(pts);
+      });
+      // thumb
+      var tb=P(cx-66,py+50), ta=(-40+th*95-f*25)*D2R, L1=38, L2=30; var t1=P(tb.x+Math.sin(ta)*L1*-1+0, tb.y-Math.cos(ta)*L1); var ta2=ta+(th*50+f*30)*D2R; var t2=P(t1.x-Math.sin(ta2)*L2*-1, t1.y-Math.cos(ta2)*L2);
+      t1=P(tb.x-Math.sin(-ta)*L1, tb.y-Math.cos(ta)*L1); t2=P(t1.x+Math.sin(ta2)*L2, t1.y-Math.cos(ta2)*L2);
+      line(c,tb,t1,24,'#EBBE95'); line(c,t1,t2,20,'#F2C9A0'); dot(c,t2,5,'#fde3d2');
+      // controller
+      c.fillStyle=css('--text'); c.font='600 13px Segoe UI'; c.textAlign='left'; c.fillText('15 суставов ← 1 слайдер',10,20);
+      var v=Math.round(f*95*10)/10; code.textContent='// Barmoq_2_B → Rotation\nvar f = thisComp.layer("Qol_Kontrol")\n        .effect("Musht")("Slider");\nvalue + linear(f, 0, 100, 0, 95);\n// natija: '+v+'°';
+    }
+    [fR,sR,tR].forEach(function(r){ r.addEventListener('input',function(){ stopA(); $('m08-fist-fo').textContent=fR.value; $('m08-fist-so').textContent=sR.value; $('m08-fist-to').textContent=tR.value; draw(); }); });
+    var t=0, lp=Loop(root,function(dt){ t+=dt; fR.value=Math.round(50-50*Math.cos(t*1.8)); tR.value=Math.round(+fR.value*0.8); sR.value=Math.round(20*Math.max(0,Math.cos(t*1.8))); $('m08-fist-fo').textContent=fR.value; $('m08-fist-so').textContent=sR.value; $('m08-fist-to').textContent=tR.value; draw(); });
+    var stopA=playBtn(pb,lp,'▶ Пуск');
+    $('m08-fist-x').addEventListener('click',function(){ stopA(); fR.value=0; sR.value=0; tR.value=0; $('m08-fist-fo').textContent=0; $('m08-fist-so').textContent=0; $('m08-fist-to').textContent=0; draw(); });
+  })();
+
+  /* ===== 6. Rubber hose (Create Nulls From Paths) ===== */
+  (function(){
+    var root=$('m08-rh'), tR=$('m08-rh-t'), wR=$('m08-rh-w'), au=$('m08-rh-a'), pb=$('m08-rh-p');
+    var N, drag=-1;
+    function reset(){ N=[P(150,120),P(210,190),P(300,140)]; }
+    var cv=Cv($('m08-rh-cv'),400,300,draw);
+    function autoE(){ var S=N[0],H=N[2], d=Math.hypot(H.x-S.x,H.y-S.y), L=200, sag=Math.sqrt(Math.max(0,(L/2)*(L/2)-(d/2)*(d/2))); var nx=-(H.y-S.y)/(d||1), ny=(H.x-S.x)/(d||1); if(ny<0){ nx=-nx; ny=-ny; } return P((S.x+H.x)/2+nx*sag*0.9,(S.y+H.y)/2+ny*sag*0.9); }
+    function draw(){
+      if(au.checked&&drag!==1) N[1]=autoE();
+      var c=cv.ctx; cv.clear(); c.fillStyle=css('--surface-2'); c.fillRect(0,0,400,300);
+      // body
+      c.fillStyle='#3D8BFF'; c.beginPath(); c.ellipse(110,170,52,80,0,0,7); c.fill(); dot(c,P(112,62),36,'#F2C9A0','#1d2233'); dot(c,P(124,56),4,'#1d2233');
+      var S=N[0],E=N[1],H=N[2], k=+tR.value, T=P((H.x-S.x)*k*0.5,(H.y-S.y)*k*0.5);
+      var c1=P(S.x+(E.x-S.x)*0.33,S.y+(E.y-S.y)*0.33), c2=P(E.x-T.x*0.66,E.y-T.y*0.66), c3=P(E.x+T.x*0.66,E.y+T.y*0.66), c4=P(H.x-(H.x-E.x)*0.33,H.y-(H.y-E.y)*0.33);
+      c.strokeStyle='#1d2233'; c.lineCap='round'; c.lineWidth=+wR.value+5; c.beginPath(); c.moveTo(S.x,S.y); c.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,E.x,E.y); c.bezierCurveTo(c3.x,c3.y,c4.x,c4.y,H.x,H.y); c.stroke();
+      c.strokeStyle='#2B2B2B'; c.lineWidth=+wR.value; c.stroke();
+      // glove
+      dot(c,H,16,'#fff','#1d2233'); c.strokeStyle='#1d2233'; c.lineWidth=2; c.beginPath(); c.moveTo(H.x-6,H.y-10); c.lineTo(H.x-6,H.y-2); c.moveTo(H.x+2,H.y-12); c.lineTo(H.x+2,H.y-3); c.stroke();
+      // tangents
+      c.strokeStyle=css('--line-2'); c.lineWidth=1; c.beginPath(); c.moveTo(c2.x,c2.y); c.lineTo(c3.x,c3.y); c.stroke(); dot(c,c2,3,css('--muted')); dot(c,c3,3,css('--muted'));
+      N.forEach(function(n,i){ c.strokeStyle='#E04848'; c.lineWidth=2; c.strokeRect(n.x-9,n.y-9,18,18); c.fillStyle=css('--text'); c.font='600 11px Segoe UI'; c.fillText(['Null Yelka','Null Tirsak'+(au.checked?' (auto)':''),'Null Panja'][i],n.x+12,n.y-10); });
+      c.fillStyle=css('--muted'); c.font='12px Segoe UI'; c.fillText('Shape Layer → Path 1 · Points Follow Nulls',10,290);
+    }
+    var el=$('m08-rh-cv');
+    el.addEventListener('pointerdown',function(e){ var p=cv.pt(e); N.forEach(function(n,i){ if(Math.abs(p.x-n.x)<16&&Math.abs(p.y-n.y)<16) drag=i; }); if(drag>=0){ stopA(); el.setPointerCapture(e.pointerId); } });
+    el.addEventListener('pointermove',function(e){ if(drag<0) return; var p=cv.pt(e); N[drag]=P(clamp(p.x,10,390),clamp(p.y,10,290)); if(drag===1) au.checked=false; draw(); });
+    el.addEventListener('pointerup',function(){ drag=-1; draw(); });
+    [tR,wR].forEach(function(r){ r.addEventListener('input',function(){ $('m08-rh-to').textContent=tR.value; $('m08-rh-wo').textContent=wR.value; draw(); }); });
+    au.addEventListener('change',draw);
+    var t=0, lp=Loop(root,function(dt){ t+=dt; au.checked=true; N[2]=P(290+40*Math.cos(t*4),70+30*Math.sin(t*4)); draw(); });
+    var stopA=playBtn(pb,lp,'▶ Помахать рукой');
+    $('m08-rh-x').addEventListener('click',function(){ stopA(); reset(); tR.value=0.55; wR.value=22; au.checked=true; $('m08-rh-to').textContent='0.55'; $('m08-rh-wo').textContent=22; draw(); });
+    reset();
+  })();
+})();
+</script>
+<section class="final" id="natija">
+  <h2>Ваши результаты на этом занятии</h2>
+  <p style="color:var(--text-2);margin:0">Результаты сохраняются в этом браузере. Прочитайте все разделы и выполните упражнения.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Мои личные заметки</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 Печать / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
+</section>
+<nav class="pager"><a class="prev" href="07_Character_animation_personaj_yaratish_va_harakatlantirish_as.html"><small>← Предыдущее занятие</small><b>Лекция 7. Character animation: основы создания и движения персонажа</b></a><a class="next" href="09_Fizikaga_asoslangan_animatsiya_ogirlik_inertsiya_toqnashuv_v.html"><small>Следующее занятие →</small><b>Лекция 9. Анимация на основе физики: вес, инерция, столкновение и динамическое движение</b></a></nav>
+<footer class="foot">На основе учебника «Компьютерная анимация» и учебной программы (KMA1506) Hakimov B.M. · Андижанский государственный университет · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Раздел'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' раздел'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Вкладка '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Тест','Проверьте свои знания');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Вопрос '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Верно!</b> ':'<b>Неверно.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Назад'); var nextBtn=el('button','btn sm primary','Далее →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Далее →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Тест'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Отлично! Вы хорошо усвоили тему.':p>=71?'Хороший результат. Ещё раз просмотрите вопросы, в которых вы ошиблись.':p>=56?'Удовлетворительно. Прочитайте тему ещё раз.':'Прочитайте тему заново и пройдите тест ещё раз.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' правильных ответов (из '+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Пройти заново</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Предыдущий результат: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Верно / Неверно','Верно ли утверждение?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">Верно</button><button class="btn sm" type="button" data-v="0">Неверно</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'Верно':'Неверно')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Верно/Неверно'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Заново'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Соответствие','Найдите пару');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Нажмите на элемент в левом столбце, затем на подходящий к нему элемент в правом столбце.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите из левого столбца'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё соответствует. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Последовательность','Расставьте в правильном порядке');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Перетащите элементы или используйте кнопки ↑ ↓, чтобы расположить их в правильном порядке, затем нажмите «Проверить».'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Правильный порядок!</b> Отлично.':'<b>'+got+' / '+data.length+'</b> элементов на своих местах. Переставьте те, что отмечены красным.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Последовательность'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Ключевые термины','Нажмите на карточку, чтобы увидеть определение');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Открыть все'), b=el('button','btn sm','Закрыть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Список всех горячих клавиш</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Какая клавиша?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Верно: <b>'+right+'</b> / '+total+'</span><span>Подряд: <b>'+streak+'</b></span><span>Рекорд: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Горячие клавиши'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Карта интерфейса','Изучайте, нажимая на точки');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Выберите точку</b><p>Нажимайте на пронумерованные точки на картинке — здесь появится назначение каждого элемента.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' изучено'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Индивидуальное задание','Найдите свой вариант');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Ваш номер в журнале:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="например, 7"><button class="btn primary sm" type="button">Показать</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Введите число');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Ваш вариант — номер '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+', при повторении списка с начала, соответствует варианту '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' баллов'):(n+' / '+items.length+' выполнено'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' б</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Старт</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Продолжить';return;} bs[0].textContent='Пауза'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Старт';toast('⏰ Время вышло!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Старт'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>прочитано разделов</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>выполнено упражнений</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>общий результат по упражнениям</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>выполнено шагов лабораторной работы</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Удалить все результаты и отметки в этом занятии?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Пробы</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Выполняйте каждую пробу в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Открыть все</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Выполнено: <b>'+d+' / '+data.length+'</b>'+(p?' · Верных предсказаний: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Предсказания к пробам'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Закрыть все':'Открыть все'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Проба '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Задание — выполните</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Наблюдайте</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала сделать предсказание, учиться эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>

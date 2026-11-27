@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验课 3. 基于简单几何对象创建运动动画 — 计算机动画</title>
+<meta name="description" content="圆形、方形和三角形是动画的「字母表」。在这次实验中，你将绘制形状图层，用 Position、Rotation、Scale 和 Opacity 让它们运动，并把直线路径变成平滑的弧线。">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ka26:theme')||'dark')}catch(e){}</script>
+<style>/* ===== Kompyuter animatsiyasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="th"]{--accent:#2DD4BF;--accent-2:#8BF3E3;--accent-rgb:45,212,191}
+body[data-prog="ae"]{--accent:#9999FF;--accent-2:#C9C2FF;--accent-rgb:153,153,255}
+body[data-prog="3d"]{--accent:#FF8A3D;--accent-2:#FFC08F;--accent-rgb:255,138,61}
+body[data-prog="ch"]{--accent:#FFC145;--accent-2:#FFE08A;--accent-rgb:255,193,69}
+body[data-prog="fx"]{--accent:#FF5470;--accent-2:#FF9DAD;--accent-rgb:255,84,112}
+body[data-prog="rt"]{--accent:#34D399;--accent-2:#A7F3D0;--accent-rgb:52,211,153}
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="th"]{--accent:#0F9E8C}
+:root[data-theme="light"] body[data-prog="ae"]{--accent:#5B5BE0}
+:root[data-theme="light"] body[data-prog="3d"]{--accent:#E0631A}
+:root[data-theme="light"] body[data-prog="ch"]{--accent:#C98A00}
+:root[data-theme="light"] body[data-prog="fx"]{--accent:#E0284A}
+:root[data-theme="light"] body[data-prog="rt"]{--accent:#109A6C}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+</style>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script></head>
+<body data-prog="ae">
+<script type="application/json" id="lesson-meta">{"id": "L03", "kind": "lab", "num": 3, "prog": "ae", "title": "基于简单几何对象创建运动动画", "lead": "圆形、方形和三角形是动画的「字母表」。在这次实验中，你将绘制形状图层，用 Position、Rotation、Scale 和 Opacity 让它们运动，并把直线路径变成平滑的弧线。", "duration": "2 学时（80 分钟）", "goals": ["你能用 Shape Layer 工具（Rectangle、Ellipse、Polygon、Star、Pen）创建几何图形", "你能理解 Anchor Point 在运动中的作用，并把它移到图形中心", "你能给 Position、Scale、Rotation 和 Opacity 属性设置关键帧，做出简单的运动", "你能在 Composition 面板中用贝塞尔手柄把运动路径（motion path）变成弧线", "你能用 Auto-Orient 让对象沿路径转向，并渲染出结果"], "plan": ["用形状图层创建几何对象", "用 Transform 属性为基本运动制作动画", "编辑运动路径（motion path）"], "equipment": "– 计算机（Windows 10，内存至少 8 GB，建议配独立显卡）<br>– Adobe After Effects CC 2018 (15.1) 软件<br>– 工作文件夹：「Lab03_Familiya」", "file": "03_Oddiy_geometrik_obyektlar_asosida_harakat_animatsiyasini_yar.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">Ae</span><span>计算机动画</span></a>
+  <span class="crumb">/ 实验课 / 实验课 3</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题颜色" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握进度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验课 · Adobe After Effects</span>
+  <h1>基于简单几何对象创建运动动画</h1>
+  <p class="lead">圆形、方形和三角形是动画的「字母表」。在这次实验中，你将绘制形状图层，用 Position、Rotation、Scale 和 Opacity 让它们运动，并把直线路径变成平滑的弧线。</p>
+  <div class="meta">
+    <span class="chip">📘 <b>实验课 3</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛠 <b>Adobe After Effects</b></span>
+    <span class="chip">🎓 60610300 – 计算机工程</span>
+  </div>
+  <div class="num">03</div>
+</header>
+<section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>学习目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够……</h4><ul class="clean"><li>你能用 Shape Layer 工具（Rectangle、Ellipse、Polygon、Star、Pen）创建几何图形</li><li>你能理解 Anchor Point 在运动中的作用，并把它移到图形中心</li><li>你能给 Position、Scale、Rotation 和 Opacity 属性设置关键帧，做出简单的运动</li><li>你能在 Composition 面板中用贝塞尔手柄把运动路径（motion path）变成弧线</li><li>你能用 Auto-Orient 让对象沿路径转向，并渲染出结果</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>用形状图层创建几何对象</li><li>用 Transform 属性为基本运动制作动画</li><li>编辑运动路径（motion path）</li></ol></div></div><div class="callout note"><span class="ct">所需设备和软件</span><p>– 计算机（Windows 10，内存至少 8 GB，建议配独立显卡）<br>– Adobe After Effects CC 2018 (15.1) 软件<br>– 工作文件夹：「Lab03_Familiya」</p></div></section>
+<style>
+#l03-xf .stage,#l03-tl .stage,#l03-mp .stage{display:block;place-items:stretch;padding:10px}
+.l03-svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.l03-readout{font:600 .82rem var(--f-mono);color:var(--text-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px;margin-top:8px}
+.l03-readout b{color:var(--accent);font-weight:700}
+.l03-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.l03-fig .l03-anim *{transform-box:fill-box;transform-origin:center}
+.l03-fig.play .l03-c{animation:l03hop 2.4s linear infinite}
+.l03-fig.play .l03-s{animation:l03rot 2.4s linear infinite}
+.l03-fig.play .l03-t{animation:l03sc 2.4s linear infinite}
+@keyframes l03hop{0%{transform:translate(0,0)}12.5%{transform:translate(55px,-44px)}25%{transform:translate(110px,-75px)}37.5%{transform:translate(165px,-94px)}50%{transform:translate(220px,-100px)}62.5%{transform:translate(275px,-94px)}75%{transform:translate(330px,-75px)}87.5%{transform:translate(385px,-44px)}100%{transform:translate(440px,0)}}
+@keyframes l03rot{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes l03sc{0%{transform:scale(0);opacity:0}40%{transform:scale(1.2);opacity:1}60%{transform:scale(1)}100%{transform:scale(1)}}
+.l03-chk{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--text-2);cursor:pointer}
+.l03-code{position:relative;margin:12px 0;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);overflow:auto}
+.l03-code pre{margin:0;padding:14px 16px;font:500 .86rem/1.6 var(--f-mono);color:var(--text);white-space:pre}
+</style>
+
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>核心术语</h2>
+  <p class="lead-p">本次实验中经常出现的术语。点击卡片——背面写有定义以及用哪个按键打开。</p>
+  <div class="w-flip" data-title="12 个核心术语"><script type="application/json">
+  [
+   {"t":"形状图层（Shape Layer）","d":"After Effects 内置的<b>矢量</b>图形图层。里面可以有多个图形、Fill 和 Stroke；放大时画质不会损失。"},
+   {"t":"Solid 图层","d":"单一颜色、尺寸精确的矩形图层（<kbd>Ctrl</kbd>+<kbd>Y</kbd>）。它作为单独的项目保存在 Project 面板的「Solids」文件夹中。"},
+   {"t":"Fill / Stroke","d":"Fill 是图形的内部填充色，Stroke 是它的轮廓线。两者都在 Tools 面板旁和 Contents 里设置。"},
+   {"t":"锚点（Anchor Point）","d":"图层旋转、缩放所围绕的点，Position 也以它为准。<kbd>A</kbd> — 展开该属性，<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> — 移到图形中心。"},
+   {"t":"Position","d":"Anchor Point 在合成中的坐标（X、Y，单位为像素）。按 <kbd>P</kbd> 键展开。"},
+   {"t":"Scale","d":"大小，以百分比表示（100% 为原始大小）。<kbd>S</kbd>。关闭链条图标后，宽度和高度可以分别改变。"},
+   {"t":"Rotation","d":"旋转角度：显示为 <code>0x+0.0°</code> — 「x」前面的数字是完整旋转的圈数。<kbd>R</kbd>。"},
+   {"t":"Opacity","d":"透明度，0–100%。<kbd>T</kbd>（取自 Transparency 一词）。"},
+   {"t":"关键帧（Keyframe）","d":"记录某个属性在特定时间的值的点。在 Timeline 上显示为菱形。中间的帧由软件自己计算（插值）。"},
+   {"t":"秒表（Stopwatch）","d":"属性名称前面的钟表图标。打开 — 进入动画模式并生成第一个关键帧；关闭 — <b>所有</b>关键帧都会被删除。"},
+   {"t":"运动路径（Motion Path）","d":"给 Position 做动画时在 Composition 面板中画出的虚线路径：点是帧，小方块是关键帧。"},
+   {"t":"Auto-Orient","d":"<span class=\"menu\">Layer → Transform → Auto-Orient</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>）：图层会自动按路径方向旋转。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Shakl qatlamlari" data-sub="1-reja · Nazariy maʼlumot">
+  <h2>用形状图层创建几何对象</h2>
+  <p class="lead-p"><strong>Shape Layer</strong> – After Effects 内置的矢量图形工具。图形用 Tools 面板中的 <b>Rectangle Tool</b> 绘制（用 <kbd>Q</kbd> 键切换：Rectangle、Rounded Rectangle、Ellipse、Polygon、Star），或用 <b>Pen Tool</b>（<kbd>G</kbd>）绘制。</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⇧</div><h4>Shift — 等边</h4><p>按住 <kbd>Shift</kbd> 时，方形和圆形会保持<b>等边</b>。必须一直按住这个键，直到松开鼠标。</p></div>
+    <div class="feature"><div class="ic">∅</div><h4>未选中任何图层</h4><p>在没有选中任何图层的情况下绘制，会创建<b>新的形状图层</b>。如果选中了形状图层，画出的图形会被添加到<i>该图层内部</i>。</p></div>
+    <div class="feature"><div class="ic">✎</div><h4>Pen Tool (G)</h4><p>自由轮廓 — 贝塞尔曲线。单击是角点，单击并拖动是平滑点（带手柄）。</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">表 3.1. 创建形状图层的工具</div>
+  <table><thead><tr><th>工具</th><th>快捷键</th><th>结果</th><th>附加参数（在 Contents 中）</th></tr></thead><tbody>
+    <tr><td>Rectangle Tool</td><td><kbd>Q</kbd></td><td>矩形（Shift – 正方形）</td><td>Size, Position, Roundness</td></tr>
+    <tr><td>Ellipse Tool</td><td><kbd>Q</kbd>（再次按下）</td><td>椭圆（Shift – 圆形）</td><td>Size, Position</td></tr>
+    <tr><td>Polygon Tool</td><td><kbd>Q</kbd>（再次按下）</td><td>多边形（Points – 边数）</td><td>Points, Outer Radius, Outer Roundness</td></tr>
+    <tr><td>Star Tool</td><td><kbd>Q</kbd>（再次按下）</td><td>星形</td><td>Points, Inner/Outer Radius, Inner/Outer Roundness</td></tr>
+    <tr><td>Pen Tool</td><td><kbd>G</kbd></td><td>自由轮廓（贝塞尔）</td><td>Path（点和手柄）</td></tr>
+  </tbody></table></div>
+
+  <h3>形状图层的内部结构</h3>
+  <p>在 Timeline 中展开形状图层（点击 ▸ 三角形），你会看到两个组：<b>Contents</b>（图形本身）和 <b>Transform</b>（整个图层的运动）。在 Contents 里，每个图形都是单独的一组：例如 <code>Ellipse 1</code> → <code>Ellipse Path 1</code>（几何形状）、<code>Stroke 1</code>、<code>Fill 1</code>，以及该组自己的 <code>Transform: Ellipse 1</code> 属性。本次实验中，我们只给<b>图层的 Transform</b> 组制作动画。</p>
+  <figure class="fig">
+    <svg viewBox="0 0 800 300" role="img" aria-label="形状图层的内部层级">
+      <rect x="20" y="20" width="760" height="260" rx="16" class="svg-surface"/>
+      <g font-size="15">
+        <rect x="40" y="40" width="250" height="36" rx="9" style="fill:var(--accent)" opacity=".9"/><text x="54" y="64" fill="#0B0D14" font-weight="700">★ 圆形 (Shape Layer)</text>
+        <path d="M70 76 v150 M70 106 h30 M70 226 h30" class="svg-stroke" fill="none" stroke-width="2"/>
+        <rect x="100" y="90" width="190" height="32" rx="8" class="svg-surface svg-stroke" stroke-width="1.5"/><text x="114" y="111" class="svg-text" font-weight="700">▾ Contents</text>
+        <path d="M130 122 v84 M130 146 h24 M130 176 h24 M130 206 h24" class="svg-stroke" fill="none" stroke-width="1.5"/>
+        <text x="160" y="151" class="svg-text">▾ Ellipse 1</text>
+        <g class="svg-muted" font-size="14"><text x="300" y="151">→ Ellipse Path 1 (Size 200,200)</text><text x="160" y="181">Fill 1 — 红色</text><text x="160" y="211">Stroke 1 — 关闭</text></g>
+        <rect x="100" y="210" width="190" height="32" rx="8" class="svg-surface" style="stroke:var(--accent)" stroke-width="2"/><text x="114" y="231" class="svg-text" font-weight="700">▾ Transform</text>
+        <g font-size="14"><text x="320" y="214" class="svg-text">Anchor Point · Position · Scale</text><text x="320" y="236" class="svg-text">Rotation · Opacity</text><text x="320" y="262" style="fill:var(--accent)" font-weight="700">← 本次实验要给这些制作动画</text></g>
+        <g transform="translate(640,120)"><circle r="46" fill="#E5484D"/><circle r="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M-12 0h24M0-12v24" stroke="#fff" stroke-width="2"/><text y="76" text-anchor="middle" class="svg-muted" font-size="13">Anchor — 在中心</text></g>
+      </g>
+    </svg>
+    <figcaption><b>图 3.1.</b> 形状图层的结构：Contents（几何形状、Fill、Stroke）和 Transform</figcaption>
+  </figure>
+
+  <div class="callout def"><span class="ct">定义</span><p><strong>Shape Layer 与 Solid 的区别。</strong>Solid 是保存在 Project 面板中、像素尺寸精确的单色矩形（素材）。Shape Layer 不会在 Project 中生成项目；它由参数化的矢量图形组成，里面可以有多个图形、渐变、Stroke 和特殊操作（Trim Paths、Repeater、Round Corners 等），放大时依然清晰。</p></div>
+
+  <h3>Transform 属性与坐标</h3>
+  <p>在 After Effects 合成中，坐标原点是<b>(0, 0) — 左上角</b>；X 向右增大，Y 则<b>向下</b>增大。因此 1920×1080 合成的中心是 (960, 540)，而「向上移动」就是<i>减小</i> Y。每个图层都有五个基本的 Transform 属性：</p>
+  <div class="table-wrap"><div class="cap">表 3.2. Transform 属性（补充信息）</div>
+  <table><thead><tr><th>属性</th><th>按键</th><th>单位 / 显示</th><th>控制什么</th></tr></thead><tbody>
+    <tr><td>Anchor Point</td><td><kbd>A</kbd></td><td>px（图层坐标）</td><td>旋转和缩放的中心</td></tr>
+    <tr><td>Position</td><td><kbd>P</kbd></td><td>px（合成坐标）</td><td>Anchor Point 所在的位置</td></tr>
+    <tr><td>Scale</td><td><kbd>S</kbd></td><td>%（100 为原始大小）</td><td>大小（负值为镜像）</td></tr>
+    <tr><td>Rotation</td><td><kbd>R</kbd></td><td><code>1x+90.0°</code> = 450°</td><td>旋转（正值为顺时针）</td></tr>
+    <tr><td>Opacity</td><td><kbd>T</kbd></td><td>%</td><td>透明度</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">实用提示</span><p>要同时展开几个属性，先按第一个键，再按住 <kbd>Shift</kbd> 添加下一个：<kbd>S</kbd>，然后 <kbd>Shift</kbd>+<kbd>T</kbd> — Scale 和 Opacity 会一起显示。拖动属性值时，<kbd>Ctrl</kbd> 变化慢（精确），<kbd>Shift</kbd> 变化快 10 倍。</p></div>
+
+  <div class="widget" id="l03-xf">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">Transform 游乐场：Anchor Point 决定什么？</span></div>
+    <p class="w-desc">合成大小为 1920×1080。拖动图形可以改变 Position，用滑块改变 Scale/Rotation/Opacity。然后把 Anchor Point 放到一个角上，点击「旋转」——图形现在绕着这个角转，而不是绕中心转。在「Pan Behind (Y)」模式下拖动锚点，图形不会移动——软件会自己重新计算 Position。</p>
+    <div class="demo"><div class="stage">
+      <svg class="l03-svg" id="l03-xf-svg" viewBox="0 0 1920 1080" role="img" aria-label="Transform 游乐场">
+        <rect width="1920" height="1080" fill="#1E1F26"/>
+        <g id="l03-xf-grid" stroke="#2E3040" stroke-width="2"></g>
+        <path d="M960 0V1080M0 540H1920" stroke="#3A3D52" stroke-width="3" stroke-dasharray="14 10"/>
+        <text x="20" y="44" fill="#8A8FA8" font-size="34" font-family="Segoe UI,sans-serif">(0,0)</text>
+        <text x="1900" y="1060" fill="#8A8FA8" font-size="34" text-anchor="end" font-family="Segoe UI,sans-serif">(1920,1080)</text>
+        <g id="l03-xf-layer"><path id="l03-xf-shape" d="" fill="#3B82F6"/><rect id="l03-xf-bbox" x="0" y="0" width="200" height="200" fill="none" stroke="#9999FF" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
+        <g id="l03-xf-anc" style="cursor:move"><circle r="26" fill="rgba(0,0,0,.001)"/><circle r="14" fill="none" stroke="#FFC145" stroke-width="4"/><path d="M-30 0H30M0-30V30" stroke="#FFC145" stroke-width="4"/></g>
+      </svg>
+      <div class="l03-readout" id="l03-xf-out"></div>
+    </div><div class="controls">
+      <div class="seg" id="l03-xf-mode"><button class="on" type="button">Selection (V)</button><button type="button">Pan Behind (Y)</button></div>
+      <div class="seg" id="l03-xf-shp"><button class="on" type="button">方形</button><button type="button">圆形</button><button type="button">三角形</button></div>
+      <div class="ctrl"><label>Scale <output id="l03-xf-so">100%</output></label><input id="l03-xf-s" type="range" min="-150" max="250" value="100"></div>
+      <div class="ctrl"><label>Rotation <output id="l03-xf-ro">0x+0°</output></label><input id="l03-xf-r" type="range" min="-360" max="720" value="0"></div>
+      <div class="ctrl"><label>Opacity <output id="l03-xf-oo">100%</output></label><input id="l03-xf-o" type="range" min="0" max="100" value="100"></div>
+      <div class="ctrl"><label>Anchor Point X（图层内） <output id="l03-xf-axo">100</output></label><input id="l03-xf-ax" type="range" min="-100" max="300" value="100"></div>
+      <div class="ctrl"><label>Anchor Point Y <output id="l03-xf-ayo">100</output></label><input id="l03-xf-ay" type="range" min="-100" max="300" value="100"></div>
+      <div class="l03-row"><button class="btn sm primary" type="button" id="l03-xf-spin">▶ 旋转</button><button class="btn sm" type="button" id="l03-xf-ctr">Ctrl+Alt+Home</button><button class="btn sm" type="button" id="l03-xf-corner">Anchor → 角</button><button class="btn sm" type="button" id="l03-xf-reset">↺ 重置</button></div>
+    </div></div>
+  </div>
+
+  <div class="callout warn"><span class="ct">重要</span><p>在 After Effects CC 2018 中，新绘制的形状图层的 Anchor Point 通常<b>不在图形中心</b>（而在图层的起始点，常常与合成中心重合）。所以旋转之前一定要按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>（<span class="menu">Layer → Transform → Center Anchor Point in Layer Content</span>）。新版本的 <span class="menu">Edit → Preferences → General</span> 中有「Center Anchor Point in New Shape Layers」选项——开启后，锚点会自动居中。</p></div>
+
+  <div class="w-hotspot" data-title="After Effects CC 2018：处理图形的窗口">
+    <svg viewBox="0 0 1000 600" role="img" aria-label="After Effects 界面示意图">
+      <rect width="1000" height="600" fill="#1E1E1E"/>
+      <rect width="1000" height="22" fill="#2B2B2B"/>
+      <g fill="#C8C8C8" font-size="12" font-family="Segoe UI,sans-serif"><text x="10" y="15">File  Edit  Composition  Layer  Effect  Animation  View  Window  Help</text></g>
+      <rect y="22" width="1000" height="34" fill="#2B2B2B" stroke="#151515"/>
+      <g font-family="Segoe UI,sans-serif" font-size="15" fill="#D6D6D6">
+        <text x="14" y="45">⌂</text><rect x="36" y="27" width="24" height="24" rx="3" fill="#3A3A3A"/><text x="42" y="45">➤</text><text x="70" y="45">✋</text><text x="96" y="45">🔍</text><text x="124" y="45">⟳</text><text x="150" y="45">⊕</text>
+        <rect x="176" y="27" width="26" height="24" rx="3" fill="#2D8CEB"/><rect x="182" y="33" width="14" height="12" fill="none" stroke="#fff" stroke-width="2"/>
+        <text x="212" y="45">✒</text><text x="238" y="45">T</text><text x="262" y="45">✐</text><text x="288" y="45">⎘</text><text x="314" y="45">◈</text>
+        <text x="400" y="44" font-size="12">Fill:</text><rect x="430" y="31" width="22" height="16" fill="#E5484D" stroke="#888"/><text x="464" y="44" font-size="12">Stroke:</text><rect x="510" y="31" width="22" height="16" fill="none" stroke="#888"/><path d="M510 47 L532 31" stroke="#E5484D" stroke-width="2"/><text x="544" y="44" font-size="12">— px</text>
+      </g>
+      <rect x="0" y="58" width="220" height="300" fill="#232323" stroke="#151515"/>
+      <rect x="0" y="58" width="220" height="22" fill="#2E2E2E"/><text x="10" y="74" fill="#E0E0E0" font-size="12" font-family="Segoe UI,sans-serif">Project ≡</text>
+      <g fill="#BDBDBD" font-size="12" font-family="Segoe UI,sans-serif"><text x="14" y="112">▣ 图形  1920x1080 · 25</text><text x="14" y="134">📁 Solids</text></g>
+      <rect x="222" y="58" width="560" height="300" fill="#262626" stroke="#151515"/>
+      <rect x="222" y="58" width="560" height="22" fill="#2E2E2E"/><text x="232" y="74" fill="#E0E0E0" font-size="12" font-family="Segoe UI,sans-serif">Composition: 图形 ≡</text>
+      <rect x="262" y="92" width="480" height="248" fill="#0F0F0F"/>
+      <circle cx="330" cy="216" r="26" fill="#E5484D"/><rect x="480" y="190" width="52" height="52" fill="#3B82F6"/><path d="M660 186 l30 52 h-60z" fill="#F5C542"/>
+      <path d="M330 216 C 400 120, 560 120, 680 216" fill="none" stroke="#9AA0B5" stroke-width="2" stroke-dasharray="2 6"/>
+      <rect x="784" y="58" width="216" height="300" fill="#232323" stroke="#151515"/>
+      <g fill="#BDBDBD" font-size="12" font-family="Segoe UI,sans-serif"><rect x="784" y="58" width="216" height="22" fill="#2E2E2E"/><text x="794" y="74" fill="#E0E0E0">Info · Preview · Effects &amp; Presets</text><text x="796" y="110">▶ ▮▶ ▶▶ (Preview)</text><text x="796" y="140">Align · Character</text></g>
+      <rect x="0" y="360" width="1000" height="240" fill="#232323" stroke="#151515"/>
+      <rect x="0" y="360" width="1000" height="22" fill="#2E2E2E"/><text x="10" y="376" fill="#E0E0E0" font-size="12" font-family="Segoe UI,sans-serif">图形 ≡   0:00:01:00</text>
+      <g font-family="Segoe UI,sans-serif" font-size="12" fill="#CFCFCF">
+        <rect x="0" y="384" width="420" height="20" fill="#333"/><text x="30" y="398">#   Layer Name</text><text x="330" y="398">Parent</text>
+        <rect x="0" y="406" width="420" height="20" fill="#3D4F6B"/><text x="10" y="420">▾ 1  ★ 圆形</text><text x="330" y="420">None ▾</text>
+        <text x="40" y="442">▸ Contents</text><text x="40" y="462">▾ Transform</text>
+        <text x="60" y="482">⏱ Anchor Point   100,100</text><text x="60" y="502" fill="#9EC3FF">⏱ Position   960,200</text><text x="60" y="522">⏱ Scale   100,100%</text><text x="60" y="542">⏱ Rotation   0x+0.0°</text><text x="60" y="562">⏱ Opacity   100%</text>
+        <text x="10" y="586">▸ 2  ★ 方形     ▸ 3  ★ 三角形</text>
+      </g>
+      <rect x="422" y="384" width="578" height="20" fill="#2B2B2B"/>
+      <g fill="#9A9A9A" font-size="11" font-family="Segoe UI,sans-serif"><text x="430" y="398">0s</text><text x="520" y="398">1s</text><text x="610" y="398">2s</text><text x="700" y="398">3s</text><text x="790" y="398">4s</text><text x="880" y="398">5s</text><text x="966" y="398">6s</text></g>
+      <rect x="422" y="406" width="560" height="20" fill="#4E6A8C" opacity=".8"/>
+      <g fill="#F5D76E"><path d="M432 496 l6 -6 6 6 -6 6z"/><path d="M522 496 l6 -6 6 6 -6 6z"/><path d="M612 496 l6 -6 6 6 -6 6z"/></g>
+      <path d="M528 384 V600" stroke="#2D8CEB" stroke-width="2"/><path d="M522 384 h12 l-6 8z" fill="#2D8CEB"/>
+    </svg>
+    <script type="application/json">
+    [{"x":2,"y":3,"t":"菜单栏","d":"<span class=\"menu\">Layer → New → Shape Layer</span>、<span class=\"menu\">Layer → Transform → Auto-Orient</span>、<span class=\"menu\">Composition → Add to Render Queue</span> 都在这里。"},
+     {"x":4,"y":7,"t":"Selection Tool (V)","d":"选择和拖动。Composition 面板中 motion path 的关键帧和手柄也用这个工具移动。"},
+     {"x":15,"y":7,"t":"Pan Behind / Anchor Point Tool (Y)","d":"在不移动图层的情况下移动 Anchor Point（Position 会自动调整）。"},
+     {"x":18.9,"y":7,"t":"形状工具 (Q)","d":"Rectangle → Rounded Rectangle → Ellipse → Polygon → Star。每按一次 <kbd>Q</kbd> 就切换到下一个；按住该键会展开列表。"},
+     {"x":21.4,"y":7,"t":"Pen Tool (G)","d":"绘制自由轮廓（贝塞尔）。按住 Alt 点击点 — 在角点和平滑点之间切换（Convert Vertex）。"},
+     {"x":46,"y":7,"t":"Fill 和 Stroke","d":"图形的颜色和轮廓。在 Fill 设置窗口中可以选择 None、Solid、Linear/Radial Gradient。Stroke 选「None」表示没有轮廓。"},
+     {"x":10,"y":19,"t":"Project 面板","d":"合成和导入的文件。Shape Layer 不会在这里生成项目，而 Solid 会进入「Solids」文件夹。"},
+     {"x":50,"y":36,"t":"Composition 面板","d":"画面的显示区。Position 动画的虚线路径（motion path）在这里显示并可编辑。"},
+     {"x":89,"y":18,"t":"Preview / Info / Align","d":"Preview — 播放设置（Space），Info — 光标坐标和颜色，Align — 对齐。"},
+     {"x":6,"y":83.5,"t":"秒表（Stopwatch）","d":"打开该属性的动画，并在当前时间放下第一个关键帧。再点一次——这个属性的所有关键帧都会被删除。"},
+     {"x":20,"y":77,"t":"Transform 组","d":"Anchor Point、Position、Scale、Rotation、Opacity。每个都用一个字母键单独展开：A、P、S、R、T。"},
+     {"x":33.5,"y":70,"t":"Parent 列","d":"把图层链接到另一个图层（层级关系）。详见实验课 5。"},
+     {"x":52.8,"y":64,"t":"Current Time Indicator (CTI)","d":"蓝色竖线 — 当前帧。关键帧放在当前时间。"},
+     {"x":61,"y":82.5,"t":"关键帧","d":"菱形标记。<kbd>U</kbd> — 展开图层所有带关键帧的属性，<kbd>J</kbd>/<kbd>K</kbd> — 跳到上一个/下一个关键帧。"}]
+    </script>
+  </div>
+
+  <div class="w-tf" data-title="快速检查：形状图层"><script type="application/json">
+  [{"s":"选中形状图层时用 Ellipse Tool 绘制，会创建一个新的单独图层。","a":false,"e":"它会作为新组（Ellipse 1）添加到选中的形状图层内部。如果需要新图层，先点击空白处或按 <kbd>F2</kbd> 取消选择。"},
+   {"s":"在合成中减小 Y 值，对象会向上移动。","a":true,"e":"坐标原点在左上角，Y 向下增大。所以在任务 3.3 中，「向上」就是 Y = 200。"},
+   {"s":"Rotation 值 1x+0° 和 0x+0° 看起来一样，但在动画中不同。","a":true,"e":"静止画面中两者位置相同，但 0x→1x 的动画正好转一整圈。"},
+   {"s":"Anchor Point 的位置只影响 Rotation。","a":false,"e":"Scale 也是围绕 Anchor Point 进行的：如果锚点在角上，图形就会从那个角「长出来」。"}]
+  </script></div>
+</section>
+
+<script>
+(function(){
+  var svg=document.getElementById('l03-xf-svg'); if(!svg) return;
+  var shape=document.getElementById('l03-xf-shape'), lay=document.getElementById('l03-xf-layer'), anc=document.getElementById('l03-xf-anc'), out=document.getElementById('l03-xf-out');
+  var grid=document.getElementById('l03-xf-grid'), gh=''; for(var x=120;x<1920;x+=120) gh+='<path d="M'+x+' 0V1080"/>'; for(var y=120;y<1080;y+=120) gh+='<path d="M0 '+y+'H1920"/>'; grid.innerHTML=gh;
+  var S={px:960,py:540,ax:100,ay:100,s:100,r:0,o:100,shp:0,mode:0};
+  var SH=['M0 0H200V200H0Z','M100 0A100 100 0 1 1 99.9 0Z','M100 0L200 190H0Z'], COL=['#3B82F6','#E5484D','#F5C542'];
+  var q=function(id){return document.getElementById(id);};
+  var sI=q('l03-xf-s'),rI=q('l03-xf-r'),oI=q('l03-xf-o'),axI=q('l03-xf-ax'),ayI=q('l03-xf-ay');
+  function rot(r){return (Math.trunc(r/360))+'x'+(r<0&&r>-360?'-':(r<0?'':'+'))+Math.abs(r%360).toFixed(0)+'°';}
+  function render(){
+    shape.setAttribute('d',SH[S.shp]); shape.setAttribute('fill',COL[S.shp]);
+    lay.setAttribute('transform','translate('+S.px+' '+S.py+') rotate('+S.r+') scale('+S.s/100+') translate('+(-S.ax)+' '+(-S.ay)+')');
+    lay.setAttribute('opacity',S.o/100);
+    anc.setAttribute('transform','translate('+S.px+' '+S.py+')');
+    q('l03-xf-so').textContent=S.s+'%'; q('l03-xf-ro').textContent=rot(S.r); q('l03-xf-oo').textContent=S.o+'%'; q('l03-xf-axo').textContent=Math.round(S.ax); q('l03-xf-ayo').textContent=Math.round(S.ay);
+    sI.value=S.s; rI.value=S.r; oI.value=S.o; axI.value=S.ax; ayI.value=S.ay;
+    out.innerHTML='<span>Position: <b>'+Math.round(S.px)+', '+Math.round(S.py)+'</b></span><span>Anchor: <b>'+Math.round(S.ax)+', '+Math.round(S.ay)+'</b></span><span>Scale: <b>'+S.s+'%</b></span><span>Rotation: <b>'+rot(S.r)+'</b></span><span>Opacity: <b>'+S.o+'%</b></span>';
+  }
+  function pt(e){ var p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  function toLocal(c){ var a=-S.r*Math.PI/180, dx=c.x-S.px, dy=c.y-S.py, k=(S.s||1)/100; return {x:(dx*Math.cos(a)-dy*Math.sin(a))/k+S.ax, y:(dx*Math.sin(a)+dy*Math.cos(a))/k+S.ay}; }
+  var drag=null;
+  svg.addEventListener('pointerdown',function(e){ var c=pt(e); svg.setPointerCapture(e.pointerId);
+    if(S.mode===1){ drag={t:'anc'}; } else { drag={t:'pos',ox:c.x-S.px,oy:c.y-S.py}; } stopSpin(); });
+  svg.addEventListener('pointermove',function(e){ if(!drag) return; var c=pt(e);
+    if(drag.t==='pos'){ S.px=Math.max(0,Math.min(1920,c.x-drag.ox)); S.py=Math.max(0,Math.min(1080,c.y-drag.oy)); }
+    else { var L=toLocal(c); S.ax=L.x; S.ay=L.y; S.px=c.x; S.py=c.y; }
+    render(); });
+  ['pointerup','pointercancel'].forEach(function(t){ svg.addEventListener(t,function(){drag=null;}); });
+  sI.oninput=function(){S.s=+sI.value;render();}; rI.oninput=function(){S.r=+rI.value;render();}; oI.oninput=function(){S.o=+oI.value;render();};
+  axI.oninput=function(){S.ax=+axI.value;render();}; ayI.oninput=function(){S.ay=+ayI.value;render();};
+  function seg(id,cb){ var bs=q(id).querySelectorAll('button'); Array.prototype.forEach.call(bs,function(b,i){ b.onclick=function(){ Array.prototype.forEach.call(bs,function(x){x.classList.remove('on');}); b.classList.add('on'); cb(i); }; }); }
+  seg('l03-xf-mode',function(i){S.mode=i; svg.style.cursor=i?'crosshair':'move';});
+  seg('l03-xf-shp',function(i){S.shp=i;render();});
+  // Ctrl+Alt+Home: anchor to content center, shape stays in place
+  function setAnchorKeep(nx,ny){ var a=S.r*Math.PI/180,k=S.s/100,dx=(nx-S.ax)*k,dy=(ny-S.ay)*k; S.px+=dx*Math.cos(a)-dy*Math.sin(a); S.py+=dx*Math.sin(a)+dy*Math.cos(a); S.ax=nx; S.ay=ny; render(); }
+  q('l03-xf-ctr').onclick=function(){ setAnchorKeep(100, S.shp===2?95:100); window.KG&&KG.toast('Anchor Point 移到了图形中心，图形留在原地'); };
+  q('l03-xf-corner').onclick=function(){ setAnchorKeep(0,0); };
+  q('l03-xf-reset').onclick=function(){ stopSpin(); S.px=960;S.py=540;S.ax=100;S.ay=100;S.s=100;S.r=0;S.o=100; render(); };
+  var raf=null,t0=0,r0=0;
+  function stopSpin(){ if(raf){cancelAnimationFrame(raf);raf=null;} q('l03-xf-spin').textContent='▶ 旋转'; }
+  function step(t){ if(document.hidden){stopSpin();return;} if(!t0)t0=t; var p=Math.min(1,(t-t0)/1600); S.r=Math.round(r0+360*p); render(); if(p<1) raf=requestAnimationFrame(step); else stopSpin(); }
+  q('l03-xf-spin').onclick=function(){ if(raf){stopSpin();return;} t0=0; r0=S.r>=360?0:S.r; q('l03-xf-spin').textContent='⏸ 暂停'; raf=requestAnimationFrame(step); };
+  // start with anchor NOT centered to mimic AE 2018 default
+  S.ax=-260; S.ay=-120; render();
+})();
+</script>
+
+<section class="sec" data-tocuz="Topshiriq 3.1" data-sub="Namunaviy topshiriq · 1-reja">
+  <h2>实验任务 3.1 — 创建一组几何对象</h2>
+  <div class="timer" data-min="15" data-label="Topshiriq 3.1 uchun"></div>
+  <p>请依次完成下面的步骤。每完成一步就点击「已完成」——结果会保存在这个浏览器中。</p>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">工作文件夹和项目</div>
+      <p>在磁盘上创建文件夹 <b>「Lab03_Familiya」</b>，并在里面创建 <code>03_Render</code> 文件夹。启动 After Effects 后马上保存项目：<span class="menu">File → Save As → Save As…</span>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>），名称为 <code>Lab03_Familiya.aep</code>。</p>
+      <p><i>为什么？</i> 项目保存得早，Auto-Save 和渲染文件才会放进正确的文件夹。</p></div></li>
+    <li><div class="st-card"><div class="st-title">合成「图形」</div>
+      <p><span class="menu">Composition → New Composition</span>（<kbd>Ctrl</kbd>+<kbd>N</kbd>）。Composition Name：<b>图形</b>；Preset：<b>HDTV 1080 25</b>，或手动设置 Width <b>1920</b>、Height <b>1080</b>、Pixel Aspect Ratio <b>Square Pixels</b>、Frame Rate <b>25</b>、Duration <b>0:00:06:00</b>、Background Color — 深灰色。<b>OK</b>。</p>
+      <p>结果：Project 面板中出现「图形」合成，Timeline 中有 0–6 s 的刻度。</p></div></li>
+    <li><div class="st-card"><div class="st-title">圆形（Ellipse Tool）</div>
+      <p>点击 Timeline 的空白处取消选择（或按 <kbd>F2</kbd>）。按 <kbd>Q</kbd> 直到出现 Ellipse Tool。在 Tools 面板中把 <b>Fill</b> 设为红色（例如 <code>#E5484D</code>），<b>Stroke</b> 设为 None（无）。在 Composition 面板中按住 <kbd>Shift</kbd>，画一个约 <b>200 px</b> 的圆。</p>
+      <p>精确大小：展开图层 → <span class="menu">Contents → Ellipse 1 → Ellipse Path 1 → Size</span> = <b>200, 200</b>。</p></div></li>
+    <li><div class="st-card"><div class="st-title">方形和三角形</div>
+      <p>再次取消选择，用 <b>Rectangle Tool</b> 按住 <kbd>Shift</kbd> 画一个<b>蓝色</b>方形。然后用 <b>Polygon Tool</b> 画一个<b>黄色</b>多边形，并设置 <span class="menu">Contents → Polystar 1 → Polystar Path 1 → Points</span> = <b>3</b> — 就得到三角形。</p>
+      <p>给图层命名：选中图层，按 <kbd>Enter</kbd> → 「圆形」「方形」「三角形」→ 再按 <kbd>Enter</kbd>。</p></div></li>
+    <li><div class="st-card"><div class="st-title">让 Anchor Point 居中</div>
+      <p>选中每个图层，按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> — 锚点会移到图形中心。也可以同时选中三个图层，只按一次。</p>
+      <p>检查：用 <kbd>A</kbd> 键展开 Anchor Point；在 Composition 面板中，图形中央应该有 ⊕ 标记。图形留在原位——软件会自动修正 Position。</p></div></li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 800 260" role="img" aria-label="任务 3.1 的预期结果">
+      <rect x="40" y="20" width="720" height="220" rx="14" fill="#1E1F26"/>
+      <g transform="translate(170,130)"><circle r="56" fill="#E5484D"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="2"/><circle r="5" fill="none" stroke="#fff" stroke-width="2"/></g>
+      <g transform="translate(400,130)"><rect x="-56" y="-56" width="112" height="112" fill="#3B82F6"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="2"/><circle r="5" fill="none" stroke="#fff" stroke-width="2"/></g>
+      <g transform="translate(630,136)"><path d="M0 -62 L60 46 H-60Z" fill="#F5C542"/><path d="M-10 0h20M0-10v20" stroke="#333" stroke-width="2"/><circle r="5" fill="none" stroke="#333" stroke-width="2"/></g>
+      <g fill="#C9CCDA" font-size="15" text-anchor="middle" font-family="Segoe UI,sans-serif"><text x="170" y="222">圆形 · 200 px</text><text x="400" y="222">方形</text><text x="630" y="222">三角形 · Points 3</text></g>
+    </svg>
+    <figcaption><b>图 3.2.</b> 任务 3.1 的结果：三个已命名的形状图层，锚点（⊕）位于中心</figcaption>
+  </figure>
+</section>
+
+<section class="sec" data-tocuz="Transform animatsiyasi" data-sub="2-reja · Nazariy maʼlumot">
+  <h2>用 Transform 属性为基本运动制作动画</h2>
+  <p class="lead-p">要制作动画，先点击属性名称前的<b>秒表</b>图标，然后把时间指示器移到另一帧并修改数值。关键帧在 Timeline 中显示为<b>菱形</b>。要显示图层所有带关键帧的属性，按 <kbd>U</kbd>。</p>
+  <ol class="num-list">
+    <li><b>秒表</b> — 在当前时间记录第一个关键帧（使用当前值）。</li>
+    <li><b>移动 CTI</b> — 跳到另一个时间（例如 <kbd>Ctrl</kbd>+<kbd>G</kbd> / Alt+Shift+J — 跳到精确时间）。</li>
+    <li><b>修改数值</b> — 秒表开启时，第二个关键帧会自动出现。</li>
+    <li><b>中间帧</b> — After Effects 自己计算它们（<i>插值</i>）。用动画师的话说，关键帧是「关键姿势」，中间的是「inbetween」。</li>
+  </ol>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>关键帧这个术语来自手绘动画：20 世纪 30 年代在迪士尼，首席动画师只画重要的（关键）姿势，中间帧由助手——<i>inbetweener</i>——来画。在 After Effects 中，助手的角色由插值算法承担：线性插值时，数值按公式 <code>v(t) = v₀ + (v₁ − v₀)·(t − t₀)/(t₁ − t₀)</code> 计算。</p></div>
+
+  <figure class="fig l03-fig" id="l03-fig1">
+    <svg viewBox="0 0 800 420" role="img" aria-label="三个几何图形的运动">
+      <text x="30" y="34" class="svg-text" font-size="17" font-weight="700">1) 圆形：Position（沿弧线）</text>
+      <path d="M60 180 Q 280 -20 500 180" fill="none" class="svg-stroke" stroke-width="2" stroke-dasharray="3 7"/>
+      <g opacity=".22" fill="#E5484D"><circle cx="60" cy="180" r="22"/><circle cx="170" cy="105" r="22"/><circle cx="280" cy="80" r="22"/><circle cx="390" cy="105" r="22"/></g>
+      <g class="l03-anim"><circle class="l03-c" cx="60" cy="180" r="24" fill="#E5484D"/></g>
+      <text x="545" y="34" class="svg-text" font-size="16" font-weight="700">2) 方形：Rotation 0°→360°</text>
+      <g opacity=".22" fill="#3B82F6"><rect x="560" y="110" width="60" height="60" transform="rotate(30 590 140)"/><rect x="640" y="110" width="60" height="60" transform="rotate(60 670 140)"/></g>
+      <g class="l03-anim"><rect class="l03-s" x="710" y="110" width="60" height="60" fill="#3B82F6"/></g>
+      <text x="30" y="250" class="svg-text" font-size="17" font-weight="700">3) 三角形：Scale + Opacity (overshoot)</text>
+      <g opacity=".25" fill="#F5C542"><path d="M60 380 l6 -12 6 12z"/><path d="M150 380 l30 -54 30 54z"/><path d="M250 380 l58 -104 58 104z"/></g>
+      <g class="l03-anim"><path class="l03-t" d="M420 380 l50 -90 50 90z" fill="#F5C542" stroke="#F08A24" stroke-width="2"/></g>
+      <g class="svg-muted" font-size="14" text-anchor="middle"><text x="66" y="404">0%</text><text x="180" y="404">60%</text><text x="308" y="404">120%</text><text x="470" y="404">100%</text></g>
+      <g transform="translate(560,270)"><rect width="220" height="130" rx="10" fill="#2B2D33"/>
+        <g font-size="13" fill="#E6E6E6" font-family="Segoe UI,sans-serif"><text x="10" y="32">圆形 P</text><text x="10" y="72">方形 R</text><text x="10" y="112">三角形 S T</text></g>
+        <g fill="#F2DE6B"><path d="M120 27 l6 -7 6 7 -6 7z"/><path d="M168 27 l6 -7 6 7 -6 7z"/><path d="M120 67 l6 -7 6 7 -6 7z"/><path d="M196 67 l6 -7 6 7 -6 7z"/><path d="M120 107 l6 -7 6 7 -6 7z"/><path d="M144 107 l6 -7 6 7 -6 7z"/><path d="M153 107 l6 -7 6 7 -6 7z"/></g></g>
+    </svg>
+    <figcaption><b>图 3.1.</b> 三个几何图形的运动：圆形跳跃，方形旋转，三角形变大。 <button class="btn sm" type="button" id="l03-fig1-b">▶ 播放</button></figcaption>
+  </figure>
+  <script>(function(){var f=document.getElementById('l03-fig1'),b=document.getElementById('l03-fig1-b');b.onclick=function(){var on=f.classList.toggle('play');b.textContent=on?'⏸ 停止':'▶ 播放';};})();</script>
+
+  <div class="widget" id="l03-tl">
+    <div class="w-head"><span class="w-badge">模拟器</span><span class="w-title">Timeline：放置、移动关键帧和中间帧</span></div>
+    <p class="w-desc">这是任务 3.2 的浏览器版本（25 fps，6 s）。拖动 CTI（蓝线）或点击 ▶。左右拖动菱形可以改变关键帧时间——它会「吸附」到帧上。点击菱形可以选中它并看到它的数值。「插值」按钮显示 Linear 和 Easy Ease（<kbd>F9</kbd>）的区别。</p>
+    <div class="demo"><div class="stage">
+      <svg class="l03-svg" id="l03-tl-view" viewBox="0 0 1920 1080" role="img" aria-label="合成视图">
+        <rect width="1920" height="1080" fill="#1E1F26"/>
+        <path id="l03-tl-trail" d="" fill="none" stroke="#9AA0B5" stroke-width="5" stroke-dasharray="4 16"/>
+        <circle id="l03-tl-c" r="100" fill="#E5484D"/>
+        <rect id="l03-tl-s" x="-100" y="-100" width="200" height="200" fill="#3B82F6"/>
+        <path id="l03-tl-t" d="M0 -105 L100 85 H-100Z" fill="#F5C542"/>
+        <text id="l03-tl-tc" x="30" y="70" fill="#9AA0B5" font-size="52" font-family="Consolas,monospace">0:00:00:00</text>
+      </svg>
+      <svg class="l03-svg" id="l03-tl-svg" viewBox="0 0 1000 250" role="img" aria-label="Timeline" style="margin-top:8px"></svg>
+      <div class="l03-readout" id="l03-tl-out"></div>
+    </div><div class="controls">
+      <div class="l03-row"><button class="btn sm primary" type="button" id="l03-tl-play">▶ Space</button><button class="btn sm" type="button" id="l03-tl-prev">◀ Page Up</button><button class="btn sm" type="button" id="l03-tl-next">Page Down ▶</button><button class="btn sm" type="button" id="l03-tl-j">J</button><button class="btn sm" type="button" id="l03-tl-k">K</button></div>
+      <div class="ctrl"><label>插值</label><div class="seg" id="l03-tl-int"><button class="on" type="button">Linear</button><button type="button">Easy Ease (F9)</button><button type="button">Hold</button></div></div>
+      <label class="l03-chk"><input type="checkbox" id="l03-tl-arc"> 任务 3.3：第 1 秒的中间关键帧（Y = 200）</label>
+      <label class="l03-chk"><input type="checkbox" id="l03-tl-ghost" checked> 显示轨迹（motion trail）</label>
+      <div class="card" id="l03-tl-info" style="font-size:.9rem;padding:12px 14px">点击菱形——它的数值会显示在这里。</div>
+      <button class="btn sm" type="button" id="l03-tl-reset">↺ 恢复书中的数值</button>
+    </div></div>
+  </div>
+  <script>
+  (function(){
+    var root=document.getElementById('l03-tl'); if(!root) return;
+    var q=function(id){return document.getElementById(id);};
+    var FPS=25, DUR=150, X0=210, X1=985, tsvg=q('l03-tl-svg');
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tracks, cur=0, sel=null, interp=0, playing=false, raf=null, last=0;
+    function def(){ tracks=[
+      {n:'圆形 · Position',k:'P',kf:[{f:0,v:[200,540]},{f:50,v:[1720,540]}]},
+      {n:'方形 · Rotation',k:'R',kf:[{f:0,v:0},{f:75,v:360}]},
+      {n:'三角形 · Scale',k:'S',kf:[{f:0,v:0},{f:25,v:120},{f:37,v:100}]},
+      {n:'三角形 · Opacity',k:'T',kf:[{f:0,v:0},{f:25,v:100}]}]; q('l03-tl-arc').checked=false; }
+    def();
+    function fx(f){return X0+(X1-X0)*f/DUR;}
+    function tc(f){ var s=Math.floor(f/FPS), fr=f%FPS; return '0:00:0'+s+':'+(fr<10?'0':'')+fr; }
+    function bez(x){ // cubic-bezier(.33,0,.67,1) solve
+      var a=0,b=1,t=x; for(var i=0;i<20;i++){ t=(a+b)/2; var xt=3*(1-t)*(1-t)*t*.33+3*(1-t)*t*t*.67+t*t*t; if(xt<x)a=t; else b=t; } return 3*(1-t)*t*t+t*t*t; }
+    function ease(u){ return interp===0?u:(interp===1?bez(u):0); }
+    function segOf(kf,f){ if(f<=kf[0].f) return {i:0,u:0,pre:true}; var L=kf.length-1; if(f>=kf[L].f) return {i:L-1,u:1,post:true};
+      for(var i=0;i<L;i++) if(f>=kf[i].f&&f<=kf[i+1].f) return {i:i,u:(f-kf[i].f)/((kf[i+1].f-kf[i].f)||1)}; }
+    function val(tr,f){ var kf=tr.kf, s=segOf(kf,f); var u=s.u; if(!s.pre&&!s.post) u=ease(u); if(interp===2&&!s.post&&f<kf[s.i+1].f) u=0;
+      var a=kf[s.i].v, b=kf[s.i+1].v;
+      if(Array.isArray(a)){ if(kf.length===2) return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u];
+        var P=kf.map(function(k){return k.v;}), i=s.i; function tan(j){ var p=P[Math.max(0,j-1)], n=P[Math.min(P.length-1,j+1)]; return [(n[0]-p[0])/6,(n[1]-p[1])/6]; }
+        var t0=tan(i), t1=tan(i+1), c1=[a[0]+t0[0],a[1]+t0[1]], c2=[b[0]-t1[0],b[1]-t1[1]], m=1-u;
+        return [m*m*m*a[0]+3*m*m*u*c1[0]+3*m*u*u*c2[0]+u*u*u*b[0], m*m*m*a[1]+3*m*m*u*c1[1]+3*m*u*u*c2[1]+u*u*u*b[1]]; }
+      return a+(b-a)*u; }
+    function drawView(){
+      var p=val(tracks[0],cur), r=val(tracks[1],cur), s=val(tracks[2],cur)/100, o=val(tracks[3],cur)/100;
+      q('l03-tl-c').setAttribute('cx',p[0]); q('l03-tl-c').setAttribute('cy',p[1]);
+      q('l03-tl-s').setAttribute('transform','translate(560 860) rotate('+r+')');
+      q('l03-tl-t').setAttribute('transform','translate(1360 860) scale('+s+')'); q('l03-tl-t').setAttribute('opacity',o);
+      q('l03-tl-tc').textContent=tc(cur)+'   (第'+cur+'帧)';
+      var d=''; if(q('l03-tl-ghost').checked){ for(var f=tracks[0].kf[0].f;f<=tracks[0].kf[tracks[0].kf.length-1].f;f++){ var pp=val(tracks[0],f); d+='M'+pp[0].toFixed(1)+' '+pp[1].toFixed(1)+'h0.1'; } }
+      var tr=q('l03-tl-trail'); tr.setAttribute('d',d); tr.setAttribute('stroke-dasharray','0'); tr.setAttribute('stroke-width','12'); tr.setAttribute('stroke-linecap','round');
+      q('l03-tl-out').innerHTML='<span>Position: <b>'+Math.round(p[0])+', '+Math.round(p[1])+'</b></span><span>Rotation: <b>'+Math.floor(r/360)+'x+'+(r%360).toFixed(1)+'°</b></span><span>Scale: <b>'+(s*100).toFixed(1)+'%</b></span><span>Opacity: <b>'+(o*100).toFixed(0)+'%</b></span>';
+    }
+    function drawTL(){
+      var h='<rect width="1000" height="250" fill="#232323"/><rect width="1000" height="30" fill="#2B2B2B"/>';
+      for(var f=0;f<=DUR;f+=5){ var x=fx(f), big=f%25===0; h+='<path d="M'+x+' '+(big?12:22)+'V30" stroke="#777" stroke-width="1"/>'; if(big) h+='<text x="'+(x+3)+'" y="20" fill="#AAA" font-size="13" font-family="Segoe UI,sans-serif">'+(f/25)+'s</text>'; }
+      tracks.forEach(function(t,i){ var y=48+i*48; h+='<rect x="0" y="'+(y-18)+'" width="200" height="40" fill="'+(i%2?'#2A2A2A':'#2F2F2F')+'"/><text x="12" y="'+(y+7)+'" fill="#DDD" font-size="15" font-family="Segoe UI,sans-serif">⏱ '+t.n+'</text><rect x="'+X0+'" y="'+(y-18)+'" width="'+(X1-X0)+'" height="40" fill="'+(i%2?'#262626':'#2B2B2B')+'"/>';
+        for(var k=0;k<t.kf.length-1;k++) h+='<path d="M'+fx(t.kf[k].f)+' '+(y+2)+'H'+fx(t.kf[k+1].f)+'" stroke="#4E6A8C" stroke-width="3"/>';
+        t.kf.forEach(function(kf,j){ var x=fx(kf.f), on=sel&&sel.t===i&&sel.k===j; var shp=interp===0?'M'+(x-9)+' '+(y+2)+'l9 -10 9 10 -9 10z':(interp===1?'M'+(x-9)+' '+(y+2)+'a9 10 0 0 1 9 -10 a9 10 0 0 1 9 10 a9 10 0 0 1 -9 10 a9 10 0 0 1 -9 -10z':'M'+(x-8)+' '+(y-8)+'h16v20h-16z');
+          h+='<path class="kf" data-t="'+i+'" data-k="'+j+'" d="'+shp+'" fill="'+(on?'#58A6FF':'#F2DE6B')+'" stroke="#111" stroke-width="1.5" style="cursor:ew-resize"/>'; }); });
+      var cx=fx(cur); h+='<path d="M'+cx+' 0V250" stroke="#2D8CEB" stroke-width="2.5"/><path d="M'+(cx-8)+' 0h16v10l-8 8-8-8z" fill="#2D8CEB"/>';
+      tsvg.innerHTML=h;
+    }
+    function all(){ drawTL(); drawView(); }
+    function pt(e){ var p=tsvg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(tsvg.getScreenCTM().inverse()); }
+    function fOf(x){ return Math.max(0,Math.min(DUR,Math.round((x-X0)/(X1-X0)*DUR))); }
+    var drag=null;
+    tsvg.style.touchAction='none';
+    tsvg.addEventListener('pointerdown',function(e){ var p=pt(e), tg=e.target; tsvg.setPointerCapture(e.pointerId); stop();
+      if(tg.classList&&tg.classList.contains('kf')){ sel={t:+tg.dataset.t,k:+tg.dataset.k}; drag='kf'; info(); }
+      else { drag='cti'; cur=fOf(p.x); } all(); });
+    tsvg.addEventListener('pointermove',function(e){ if(!drag) return; var f=fOf(pt(e).x);
+      if(drag==='cti'){ cur=f; } else { var kf=tracks[sel.t].kf, lo=sel.k>0?kf[sel.k-1].f+1:0, hi=sel.k<kf.length-1?kf[sel.k+1].f-1:DUR; kf[sel.k].f=Math.max(lo,Math.min(hi,f)); info(); }
+      all(); });
+    ['pointerup','pointercancel'].forEach(function(t){tsvg.addEventListener(t,function(){drag=null;});});
+    function info(){ if(!sel) return; var t=tracks[sel.t], k=t.kf[sel.k], v=Array.isArray(k.v)?k.v.join(', '):(t.k==='R'?(Math.floor(k.v/360)+'x+'+(k.v%360)+'°'):k.v+'%');
+      q('l03-tl-info').innerHTML='<b>'+t.n+'</b><br>关键帧 #'+(sel.k+1)+'：时间 <code>'+tc(k.f)+'</code> ('+k.f+'帧），值 <b>'+v+'</b>'; }
+    function allKf(){ var a=[]; tracks.forEach(function(t){t.kf.forEach(function(k){a.push(k.f);});}); return a.sort(function(x,y){return x-y;}); }
+    q('l03-tl-prev').onclick=function(){stop();cur=Math.max(0,cur-1);all();};
+    q('l03-tl-next').onclick=function(){stop();cur=Math.min(DUR,cur+1);all();};
+    q('l03-tl-j').onclick=function(){stop();var a=allKf().filter(function(f){return f<cur;}); if(a.length)cur=a[a.length-1]; all();};
+    q('l03-tl-k').onclick=function(){stop();var a=allKf().filter(function(f){return f>cur;}); if(a.length)cur=a[0]; all();};
+    var ib=q('l03-tl-int').querySelectorAll('button'); Array.prototype.forEach.call(ib,function(b,i){b.onclick=function(){Array.prototype.forEach.call(ib,function(x){x.classList.remove('on');});b.classList.add('on');interp=i;all();};});
+    q('l03-tl-arc').onchange=function(){ var kf=tracks[0].kf; if(this.checked){ if(kf.length===2){ var f=Math.max(kf[0].f+1,Math.min(kf[1].f-1,25)); var x=val(tracks[0],f)[0]; kf.splice(1,0,{f:f,v:[Math.round(x),200]}); } } else if(kf.length===3) kf.splice(1,1); sel=null; all(); };
+    q('l03-tl-ghost').onchange=all;
+    q('l03-tl-reset').onclick=function(){ stop(); def(); sel=null; cur=0; all(); q('l03-tl-info').textContent='已恢复书中的数值。'; };
+    function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; q('l03-tl-play').textContent='▶ Space'; }
+    function loop(t){ if(!playing) return; if(document.hidden){stop();return;} if(!last)last=t; if(t-last>=1000/FPS){ last=t; cur=(cur+1)%(DUR+1); all(); } raf=requestAnimationFrame(loop); }
+    q('l03-tl-play').onclick=function(){ if(playing){stop();return;} playing=true; last=0; q('l03-tl-play').textContent='⏸ 暂停'; raf=requestAnimationFrame(loop); };
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) stop(); }); }).observe(root);
+    all();
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">提示</span><p>关键帧标记的形状表示插值类型：<b>菱形</b> — Linear，<b>沙漏 / 圆形</b> — Bezier 或 Easy Ease（<kbd>F9</kbd>），<b>方形（矩形）</b> — Hold（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>）。实验任务中全部是 Linear — 所以运动显得「机械」；easing 会在以后的实验中学习。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 3.2" data-sub="Namunaviy topshiriq · 2-reja">
+  <h2>实验任务 3.2 — 为 Transform 属性制作动画</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 3.2 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">圆形的运动（Position）</div>
+      <p>选中「圆形」图层，按 <kbd>P</kbd>。在 CTI 位于 <b>0:00:00:00</b>（<kbd>Home</kbd>）时，输入 Position = <b>(200, 540)</b>，并打开<b>秒表</b> — 出现第一个菱形。</p>
+      <p>把 CTI 放到<b>第 2 秒</b>：点击 Timeline 中的时间数字，输入 <code>200</code>（= 0:00:02:00），或按 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>。Position = <b>(1720, 540)</b>。第二个关键帧会自动放下。</p>
+      <p>结果：圆形 2 秒内从左向右移动 1520 px，也就是以 <b>760 px/s</b> 的恒定速度运动。</p></div></li>
+    <li><div class="st-card"><div class="st-title">方形的旋转（Rotation）</div>
+      <p>在「方形」图层上按 <kbd>R</kbd>。第 0 秒 Rotation = <b>0x+0°</b>，打开秒表。在<b>第 3 秒</b>，在第一个框（x 前面的数字）中输入 <b>1</b>：<b>1x+0°</b> — 完整转一圈。</p>
+      <p>注意：如果 Anchor Point 不在中心，方形会「转着飞出去」——检查 3.1 的第 5 步。</p></div></li>
+    <li><div class="st-card"><div class="st-title">三角形的出现（Scale + Opacity）</div>
+      <p>在「三角形」上按 <kbd>S</kbd> 和 <kbd>Shift</kbd>+<kbd>T</kbd>（同时展开两个属性）。第 0 秒 Scale = <b>0%</b>，Opacity = <b>0%</b> — 打开两个秒表。</p>
+      <p><b>第 1 秒</b>：Scale = <b>120%</b>，Opacity = <b>100%</b>。在 <b>1:12</b>（1 秒 12 帧）Scale = <b>100%</b>。这就是「冲过头再回来」（overshoot）——图形「蹦」一下落到位置上。</p></div></li>
+    <li><div class="st-card"><div class="st-title">预览</div>
+      <p>按 <kbd>Space</kbd>（空格键）进行 preview。选中图层并按 <kbd>U</kbd>，所有带关键帧的属性都会展开。请注意这些运动看起来很<b>机械</b>——速度突然开始、突然停止。在以后的实验中会用 <b>easing</b> 来改善。</p>
+      <p>如果 preview 很卡：把 Composition 面板中的 Resolution 设为 <b>Half</b> 或 <b>Quarter</b>。</p></div></li>
+  </ol>
+  <div class="w-kbd" data-title="Transform 和关键帧按键"><script type="application/json">
+  [{"k":"P","d":"展开 Position 属性"},{"k":"S","d":"展开 Scale 属性"},{"k":"R","d":"展开 Rotation 属性"},{"k":"T","d":"展开 Opacity 属性"},{"k":"A","d":"展开 Anchor Point 属性"},{"k":"U","d":"显示所有带关键帧的属性"},{"k":"Ctrl+Alt+Home","d":"把 Anchor Point 移到图形中心"},{"k":"Q","d":"切换形状工具（Rectangle、Ellipse、Polygon、Star）"},{"k":"G","d":"Pen Tool"},{"k":"Ctrl+Alt+O","d":"Auto-Orient 窗口"},{"k":"Ctrl+M","d":"添加到 Render Queue"},{"k":"Ctrl+N","d":"新建合成"}]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Motion path" data-sub="3-reja · Nazariy maʼlumot">
+  <h2>编辑运动路径（motion path）</h2>
+  <p class="lead-p">给 Position 做动画时，运动路径（<b>motion path</b>）会在 Composition 面板中显示为虚线。每个点是一帧中的位置，小方块是关键帧。拖动从关键帧伸出的手柄（<b>Bezier handles</b>），可以把直线变成弧线。这就是动画的<b>「Arcs」</b>（弧线）原则的实现。</p>
+  <div class="callout note"><span class="ct">提示</span><p>路径上点密的地方，对象运动慢；点疏的地方，运动快。这是目测 spacing 最简单的方法。</p></div>
+  <div class="grid c2">
+    <div class="card"><h4>空间（spatial）插值</h4><p>对象<b>走哪条路</b>：直线（Linear）还是曲线（Bezier / Auto Bezier）。Composition 面板中 motion path 的形状就由它决定。设置方法：在关键帧上右键 → <span class="menu">Keyframe Interpolation… → Spatial Interpolation</span>。</p></div>
+    <div class="card"><h4>时间（temporal）插值</h4><p>对象<b>以什么速度</b>走完路径：匀速（Linear）、先慢后快再慢（Bezier/Easy Ease）或跳跃式（Hold）。Timeline 中标记的形状和 Graph Editor 中的曲线都与此相关。</p></div>
+  </div>
+  <div class="callout info"><span class="ct">补充：贝塞尔曲线</span><p>两个关键帧之间的弧线是<b>三次贝塞尔曲线</b>：<code>B(t) = (1−t)³·P₀ + 3(1−t)²t·P₁ + 3(1−t)t²·P₂ + t³·P₃</code>，其中 P₀ 和 P₃ 是关键帧，P₁ 和 P₂ 是手柄的端点。手柄越长，曲线就越被向那个方向「拉」。这个公式由雷诺公司工程师皮埃尔·贝塞尔在 20 世纪 60 年代为设计汽车车身而推广；今天它被用于 Illustrator、Figma、CSS 的 <code>cubic-bezier()</code> 以及所有动画软件中。</p></div>
+
+  <div class="widget" id="l03-mp">
+    <div class="w-head"><span class="w-badge">互动</span><span class="w-title">Motion path 编辑器：手柄、Arcs 和 Auto-Orient</span></div>
+    <p class="w-desc">有三个关键帧（小方块）和中间关键帧的两个手柄（小圆圈）——拖动它们。点是每一帧的位置（25 fps，2 s = 50 帧）。「Alt + 点击」按钮可以让手柄在角点和平滑点之间切换。打开 Auto-Orient 后，箭头会转向路径方向。</p>
+    <div class="demo"><div class="stage">
+      <svg class="l03-svg" id="l03-mp-svg" viewBox="0 0 1920 1080" role="img" aria-label="Motion path 编辑器">
+        <rect width="1920" height="1080" fill="#1E1F26"/>
+        <g id="l03-mp-g"></g>
+      </svg>
+      <div class="l03-readout" id="l03-mp-out"></div>
+    </div><div class="controls">
+      <div class="l03-row"><button class="btn sm primary" type="button" id="l03-mp-play">▶ 播放</button><button class="btn sm" type="button" id="l03-mp-alt">Alt + 点击（平滑 ⇄ 角点）</button></div>
+      <div class="seg" id="l03-mp-obj"><button class="on" type="button">圆形</button><button type="button">箭头</button></div>
+      <label class="l03-chk"><input type="checkbox" id="l03-mp-ao"> Auto-Orient → Orient Along Path</label>
+      <div class="ctrl"><label>Spacing（时间） <output id="l03-mp-eo">Linear</output></label><div class="seg" id="l03-mp-ease"><button class="on" type="button">Linear</button><button type="button">Easy Ease</button></div></div>
+      <div class="ctrl"><label>帧率 <output id="l03-mp-fo">25 fps</output></label><input id="l03-mp-f" type="range" min="6" max="50" value="25"></div>
+      <button class="btn sm" type="button" id="l03-mp-reset">↺ 重置（直线）</button>
+    </div></div>
+  </div>
+  <script>
+  (function(){
+    var svg=document.getElementById('l03-mp-svg'); if(!svg) return; var g=document.getElementById('l03-mp-g');
+    var q=function(id){return document.getElementById(id);};
+    var K, smooth=true, obj=0, ao=false, ease=0, fps=25, playing=false, raf=null, t0=0, tcur=0;
+    function def(){ K=[{x:200,y:540},{x:960,y:540},{x:1720,y:540}]; K.hin={x:-250,y:0}; K.hout={x:250,y:0}; smooth=true; }
+    def();
+    function segs(){ var a=K[0],m=K[1],b=K[2];
+      return [[a,{x:a.x+(m.x-a.x)/3,y:a.y+(m.y-a.y)/3},{x:m.x+K.hin.x,y:m.y+K.hin.y},m],[m,{x:m.x+K.hout.x,y:m.y+K.hout.y},{x:b.x-(b.x-m.x)/3,y:b.y-(b.y-m.y)/3},b]]; }
+    function B(s,t){ var u=1-t; return {x:u*u*u*s[0].x+3*u*u*t*s[1].x+3*u*t*t*s[2].x+t*t*t*s[3].x, y:u*u*u*s[0].y+3*u*u*t*s[1].y+3*u*t*t*s[2].y+t*t*t*s[3].y}; }
+    function ez(u){ return ease? (u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2):u; }
+    // Each keyframe 1 s apart; position along segment by arc-length param approx via sampling
+    function lut(s){ var L=[0],p=B(s,0); for(var i=1;i<=100;i++){ var n=B(s,i/100); L.push(L[i-1]+Math.hypot(n.x-p.x,n.y-p.y)); p=n; } return L; }
+    function at(s,L,u){ var d=u*L[100]; for(var i=1;i<=100;i++) if(L[i]>=d){ var f=(d-L[i-1])/((L[i]-L[i-1])||1); return (i-1+f)/100; } return 1; }
+    function posAt(T){ // T in seconds 0..2
+      var S=segs(), k=T<1?0:1, u=ez(Math.min(1,T-k)); var s=S[k], tt=at(s,lut(s),u), p=B(s,tt), p2=B(s,Math.min(1,tt+.01)), p1=B(s,Math.max(0,tt-.01));
+      return {x:p.x,y:p.y,a:Math.atan2(p2.y-p1.y,p2.x-p1.x)*180/Math.PI}; }
+    function draw(){
+      var S=segs(), h='', m=K[1];
+      h+='<path d="M'+S[0][0].x+' '+S[0][0].y+' C'+S[0][1].x+' '+S[0][1].y+' '+S[0][2].x+' '+S[0][2].y+' '+m.x+' '+m.y+' C'+S[1][1].x+' '+S[1][1].y+' '+S[1][2].x+' '+S[1][2].y+' '+S[1][3].x+' '+S[1][3].y+'" fill="none" stroke="#5C6070" stroke-width="3"/>';
+      var n=2*fps; for(var i=0;i<=n;i++){ var p=posAt(2*i/n); h+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="7" fill="#C9CCDA"/>'; }
+      h+='<path d="M'+(m.x+K.hin.x)+' '+(m.y+K.hin.y)+'L'+m.x+' '+m.y+'L'+(m.x+K.hout.x)+' '+(m.y+K.hout.y)+'" stroke="#9999FF" stroke-width="3"/>';
+      h+='<circle data-h="in" cx="'+(m.x+K.hin.x)+'" cy="'+(m.y+K.hin.y)+'" r="20" fill="#9999FF" stroke="#fff" stroke-width="3" style="cursor:grab"/>';
+      h+='<circle data-h="out" cx="'+(m.x+K.hout.x)+'" cy="'+(m.y+K.hout.y)+'" r="20" fill="#9999FF" stroke="#fff" stroke-width="3" style="cursor:grab"/>';
+      K.slice(0,3).forEach(function(k,i){ h+='<rect data-k="'+i+'" x="'+(k.x-20)+'" y="'+(k.y-20)+'" width="40" height="40" fill="#F2DE6B" stroke="#111" stroke-width="3" style="cursor:move"/>'; });
+      var p=posAt(tcur);
+      if(obj===0) h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="60" fill="#E5484D" opacity=".95"/>';
+      else h+='<g transform="translate('+p.x+' '+p.y+') rotate('+(ao?p.a:0)+')"><path d="M-70 -26 H20 V-60 L80 0 L20 60 V26 H-70Z" fill="#F5C542" stroke="#F08A24" stroke-width="4"/></g>';
+      g.innerHTML=h;
+      q('l03-mp-out').innerHTML='<span>帧：<b>'+Math.round(tcur*fps)+' / '+(2*fps)+'</b></span><span>Position: <b>'+Math.round(p.x)+', '+Math.round(p.y)+'</b></span><span>中间关键帧：<b>'+Math.round(m.x)+', '+Math.round(m.y)+'</b></span><span>手柄：<b>'+(smooth?'平滑（联动）':'角点（独立）')+'</b></span>';
+    }
+    function pt(e){ var p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    var drag=null;
+    svg.addEventListener('pointerdown',function(e){ var t=e.target; if(t.dataset.k!=null) drag={k:+t.dataset.k}; else if(t.dataset.h) drag={h:t.dataset.h}; if(drag) svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener('pointermove',function(e){ if(!drag) return; var p=pt(e); p.x=Math.max(0,Math.min(1920,p.x)); p.y=Math.max(0,Math.min(1080,p.y));
+      if(drag.k!=null){ K[drag.k].x=p.x; K[drag.k].y=p.y; }
+      else { var m=K[1], v={x:p.x-m.x,y:p.y-m.y}; if(drag.h==='in'){ K.hin=v; if(smooth){ var L=Math.hypot(K.hout.x,K.hout.y), l=Math.hypot(v.x,v.y)||1; K.hout={x:-v.x/l*L,y:-v.y/l*L}; } } else { K.hout=v; if(smooth){ var L2=Math.hypot(K.hin.x,K.hin.y), l2=Math.hypot(v.x,v.y)||1; K.hin={x:-v.x/l2*L2,y:-v.y/l2*L2}; } } }
+      draw(); });
+    ['pointerup','pointercancel'].forEach(function(t){svg.addEventListener(t,function(){drag=null;});});
+    q('l03-mp-alt').onclick=function(){ smooth=!smooth; if(smooth){ var L=Math.hypot(K.hout.x,K.hout.y), l=Math.hypot(K.hin.x,K.hin.y)||1; K.hout={x:-K.hin.x/l*L,y:-K.hin.y/l*L}; } draw(); window.KG&&KG.toast(smooth?'手柄已联动（平滑）':'手柄已独立（角点）'); };
+    function seg(id,cb){ var bs=q(id).querySelectorAll('button'); Array.prototype.forEach.call(bs,function(b,i){ b.onclick=function(){ Array.prototype.forEach.call(bs,function(x){x.classList.remove('on');}); b.classList.add('on'); cb(i); }; }); }
+    seg('l03-mp-obj',function(i){obj=i;draw();}); seg('l03-mp-ease',function(i){ease=i;q('l03-mp-eo').textContent=i?'Easy Ease':'Linear';draw();});
+    q('l03-mp-ao').onchange=function(){ao=this.checked; if(ao&&obj===0){ obj=1; var bs=q('l03-mp-obj').querySelectorAll('button'); bs[0].classList.remove('on'); bs[1].classList.add('on'); } draw();};
+    q('l03-mp-f').oninput=function(){fps=+this.value;q('l03-mp-fo').textContent=fps+' fps';draw();};
+    q('l03-mp-reset').onclick=function(){ stop(); def(); tcur=0; draw(); };
+    function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; q('l03-mp-play').textContent='▶ 播放'; }
+    function loop(t){ if(!playing) return; if(document.hidden){stop();return;} if(!t0)t0=t; var T=((t-t0)/1000)%2.6; tcur=Math.min(2,T); tcur=Math.floor(tcur*fps)/fps; draw(); raf=requestAnimationFrame(loop); }
+    q('l03-mp-play').onclick=function(){ if(playing){stop();return;} playing=true; t0=0; q('l03-mp-play').textContent='⏸ 暂停'; raf=requestAnimationFrame(loop); };
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)stop();});}).observe(svg);
+    draw();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">表 3.3. Auto-Orient 窗口选项（<span class="menu">Layer → Transform → Auto-Orient</span>）</div>
+  <table><thead><tr><th>选项</th><th>结果</th><th>何时需要</th></tr></thead><tbody>
+    <tr><td>Off</td><td>图层保留自己的 Rotation 值</td><td>默认状态</td></tr>
+    <tr><td>Orient Along Path</td><td>图层沿路径切线方向自动旋转</td><td>飞机、鱼、箭头、汽车沿路径运动</td></tr>
+    <tr><td>Orient Towards Camera</td><td>3D 图层始终朝向摄像机</td><td>3D 场景中的平面「公告牌」元素</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">实用提示</span><p>开启 Orient Along Path 时，对象的「头部」必须画成朝<b>右</b>（+X）。如果箭头画成朝上，它沿路径运动时就会呈 90° 横着走——可以给 Rotation 加上 −90° 来纠正（Auto-Orient 不会清除 Rotation，而是叠加在它上面）。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Topshiriq 3.3" data-sub="Namunaviy topshiriq · 3-reja">
+  <h2>实验任务 3.3 — 把运动路径变成弧线</h2>
+  <div class="timer" data-min="20" data-label="Topshiriq 3.3 uchun"></div>
+  <ol class="steps">
+    <li><div class="st-card"><div class="st-title">中间关键帧</div>
+      <p>在「圆形」图层上用 <kbd>P</kbd> 展开 Position，把 CTI 放到<b>第 1 秒</b>（0:00:01:00）。把圆形向上移动：Y = <b>200</b>（不要改 X——它大约在 960）。出现第三个关键帧。</p>
+      <p>现在 Composition 面板中不再是直线，而是「Λ」形（或柔和曲线）的路径。</p></div></li>
+    <li><div class="st-card"><div class="st-title">调整手柄</div>
+      <p>在 Composition 面板中点击中间关键帧（小方块）——会伸出两个手柄。用 <b>Selection Tool</b>（<kbd>V</kbd>）把手柄端点水平向外拖动，让轨迹变成<b>平滑的弧线</b>。</p>
+      <p>按住 <kbd>Alt</kbd>，用 <b>Pen Tool</b> 点击手柄（或关键帧）——它会在平滑和角点之间切换（Convert Vertex）。角点状态下手柄相互独立——适合表现弹跳的球撞到地面的那一点。</p></div></li>
+    <li><div class="st-card"><div class="st-title">自动转向</div>
+      <p>把圆形换成一个小的<b>箭头</b>形状：在新的形状图层上用 Pen Tool 画一个朝右的箭头，复制圆形的 Position 关键帧（<kbd>Ctrl</kbd>+<kbd>C</kbd> → 箭头图层，CTI 在 0 → <kbd>Ctrl</kbd>+<kbd>V</kbd>），粘贴到箭头上。</p>
+      <p><span class="menu">Layer → Transform → Auto-Orient</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>）→ <b>Orient Along Path</b> → OK。进行 preview，观察箭头如何按路径方向转动。</p></div></li>
+    <li><div class="st-card"><div class="st-title">渲染</div>
+      <p><kbd>Ctrl</kbd>+<kbd>M</kbd>（<span class="menu">Composition → Add to Render Queue</span>）。在 Render Queue 面板中：<b>Output Module</b> → Format：<b>QuickTime</b>（H.264 或 Animation 编码）或 <b>AVI</b>。<b>Output To</b> → <code>Lab03_Familiya/03_Render/Shakllar.mov</code>。点击 <b>Render</b> 按钮。</p>
+      <p class="svg-muted">在 AE 2024+ 中，MP4 (H.264) 可直接从 Render Queue 输出；在 CC 2018 中输出 MP4 要用 <span class="menu">Composition → Add to Adobe Media Encoder Queue</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>）。</p></div></li>
+  </ol>
+  <h3>预期结果（动态示例）</h3>
+  <p>把你的渲染结果与这个示例比较：圆形沿弧线跳跃（0–2 s），方形 3 秒内转一圈，三角形从 0 放大到 120% 再回到 100%。</p>
+  <figure class="fig l03-fig" id="l03-res">
+    <svg viewBox="0 0 800 300" role="img" aria-label="预期结果动画">
+      <rect x="20" y="10" width="760" height="280" rx="14" fill="#1E1F26"/>
+      <path d="M100 210 Q 400 -10 700 210" fill="none" stroke="#5C6070" stroke-width="2" stroke-dasharray="2 7"/>
+      <g class="l03-anim"><circle id="l03-res-c" cx="100" cy="210" r="26" fill="#E5484D"/></g>
+      <g class="l03-anim"><rect id="l03-res-s" x="370" y="215" width="60" height="60" fill="#3B82F6"/></g>
+      <g class="l03-anim"><path id="l03-res-t" d="M620 270 l36 -64 36 64z" fill="#F5C542"/></g>
+      <text id="l03-res-tc" x="40" y="44" fill="#9AA0B5" font-size="18" font-family="Consolas,monospace">0:00:00:00</text>
+    </svg>
+    <figcaption><b>图 3.3.</b> 任务结果的动态示例（任务 3.3 之后）。 <button class="btn sm" type="button" id="l03-res-b">▶ 播放</button></figcaption>
+  </figure>
+  <script>
+  (function(){
+    var b=document.getElementById('l03-res-b'); if(!b) return; var c=document.getElementById('l03-res-c'), s=document.getElementById('l03-res-s'), tr=document.getElementById('l03-res-t'), tc=document.getElementById('l03-res-tc');
+    var raf=null,t0=0;
+    function f(T){ var u=Math.min(1,T/2), x=100+600*u, y=(1-u)*(1-u)*210+2*(1-u)*u*(-10)+u*u*210; c.setAttribute('cx',x); c.setAttribute('cy',y);
+      s.setAttribute('transform','rotate('+(Math.min(1,T/3)*360)+' 400 245)');
+      var sc= T<1? 1.2*T : (T<1.48? 1.2-0.2*(T-1)/0.48 : 1), op=Math.min(1,T); tr.setAttribute('transform','translate(656 270) scale('+sc+') translate(-656 -270)'); tr.setAttribute('opacity',op);
+      var fr=Math.floor(T*25); tc.textContent='0:00:0'+Math.floor(fr/25)+':'+('0'+fr%25).slice(-2); }
+    function stop(){ if(raf)cancelAnimationFrame(raf); raf=null; b.textContent='▶ 播放'; }
+    function loop(t){ if(document.hidden){stop();return;} if(!t0)t0=t; var T=((t-t0)/1000)%4; f(Math.min(3.2,T)); raf=requestAnimationFrame(loop); }
+    b.onclick=function(){ if(raf){stop();return;} t0=0; b.textContent='⏸ 停止'; raf=requestAnimationFrame(loop); };
+    f(0);
+  })();
+  </script>
+</section>
+
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+  <h2>小实验</h2>
+  <p class="lead-p">请在「图形」合成中（或它的副本中——<kbd>Ctrl</kbd>+<kbd>D</kbd>）完成下面 10 个小实验。每个实验先<b>预测结果</b>，再在软件中验证，并与解释对照。</p>
+  <div class="w-trials" data-title="关于 Transform 和 motion path 的 10 个小实验"><script type="application/json">
+  [
+   {"t":"不按 Shift 和按 Shift 绘制","time":"3 分钟",
+    "task":"<ol><li>取消选择（<kbd>F2</kbd>），用 Ellipse Tool 以歪歪扭扭的动作画一个图形，<b>不按 Shift</b>。</li><li>然后按住 <kbd>Shift</kbd> 再画一个同样的。</li><li>比较两个图层的 <span class=\"menu\">Contents → Ellipse Path 1 → Size</span> 值。</li></ol>",
+    "observe":"Size 栏中的两个数字和链条图标。",
+    "predict":{"q":"按住 Shift 画出的图形，Size 值会是什么样？","o":["宽度和高度不同","宽度和高度相等（圆形）","根本没有 Size 栏"],"a":1},
+    "result":"不按 Shift — 椭圆（例如 260×180），按 Shift — 等边的圆（例如 220×220）。",
+    "why":"Shift 在绘制时把比例锁定为 1:1。参数化图形（Ellipse Path）的大小之后仍可通过 Size 精确输入——所以如果需要正好 200 px，画完后再修正 Size 更可靠。",
+    "more":"在 Rectangle 上设置 Contents → Rectangle Path → Roundness = 50，看看圆角是怎样形成的。"},
+   {"t":"选中图层时绘制（故意犯的错）","time":"3 分钟",
+    "task":"<ol><li>先选中「圆形」图层。</li><li>用 Rectangle Tool 在旁边画一个方形。</li><li>数一数 Timeline 中的图层数，然后展开「圆形」→ Contents。</li></ol>",
+    "observe":"是否出现了新图层。",
+    "predict":{"q":"选中图层时画出的方形会放到哪里？","o":["放进「圆形」图层内部，在 Contents 中成为 Rectangle 1","放进新的「Shape Layer 2」图层","什么也画不出来"],"a":0},
+    "result":"不会创建新图层；方形被添加到「圆形」图层的 Contents 组中，并随圆形一起运动。",
+    "why":"书中的规则：只有在<b>没有选中任何图层</b>时绘制，才会创建新的形状图层。否则图形会加入选中的图层。要分别给图形做动画，它们必须在不同的图层上。纠正方法：<kbd>Ctrl</kbd>+<kbd>Z</kbd>，或剪切 Rectangle 1 组（<kbd>Ctrl</kbd>+<kbd>X</kbd>）并粘贴到新图层。"},
+   {"t":"Anchor Point 不在中心——试试旋转","time":"4 分钟",
+    "task":"<ol><li>复制方形（<kbd>Ctrl</kbd>+<kbd>D</kbd>）。</li><li>在副本上用 Pan Behind Tool（<kbd>Y</kbd>）把 Anchor Point 移到方形的左上角。</li><li>拖动 Rotation 从 0° 到 90°。</li></ol>",
+    "observe":"方形绕哪个点旋转。",
+    "predict":{"q":"如果 Anchor 在角上，Rotation 改变时方形……","o":["原地绕自己的中心旋转","绕着角「像门一样」转动","完全不旋转，只是平移"],"a":1},
+    "result":"方形绕左上角转动，就像门绕着合页转。",
+    "why":"Rotation 和 Scale 总是围绕 Anchor Point 进行。Pan Behind Tool 移动锚点时，软件会向相反方向修正 Position——所以图形留在原地。做钟摆、门、手臂和腿的关节时，会特意把 Anchor 放在边上。",
+    "more":"现在按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>，再旋转一次。"},
+   {"t":"用 Scale 测试 Anchor Point","time":"3 分钟",
+    "task":"<ol><li>把三角形的 Anchor Point 移到它的<b>底边</b>中点（<kbd>Y</kbd>）。</li><li>拖动 Scale 从 0% 到 120%。</li></ol>",
+    "observe":"三角形从哪一边「长出来」。",
+    "predict":{"q":"如果 Anchor 在底部，Scale 增大时三角形……","o":["从中心向四周放大","底边留在原处向上放大，就像从地里长出来","只在宽度上拉伸"],"a":1},
+    "result":"底边留在原处，三角形向上「生长」——像从地里钻出的植物。",
+    "why":"缩放的中心也是 Anchor Point。所以任务 3.2 中「出现」效果是从中心开始还是从底部开始，取决于 Anchor 的位置。在文字和界面动画中把 Anchor 放对位置，是专业水准的标志。"},
+   {"t":"第二次点击秒表（故意犯的错）","time":"2 分钟",
+    "task":"<ol><li>确认「圆形」图层的 Position 有 2 个关键帧。</li><li>再点击一次 Position 前面的秒表。</li><li>然后按 <kbd>Ctrl</kbd>+<kbd>Z</kbd>。</li></ol>",
+    "observe":"Timeline 中的菱形和圆形的位置。",
+    "predict":{"q":"再次点击已开启的秒表会怎样？","o":["只有最后一个关键帧被删除","所有关键帧都被删除，属性固定在当前帧的值上","动画暂停，关键帧保留"],"a":1},
+    "result":"两个菱形都会消失；Position 取 CTI 所在帧的值并保持不变。<kbd>Ctrl</kbd>+<kbd>Z</kbd> 可以恢复它们。",
+    "why":"秒表是「这个属性有没有动画？」的开关。关掉它 = 完全去掉动画。要删除单个关键帧，选中它再按 <kbd>Delete</kbd>。"},
+   {"t":"Rotation：1x+0° 和 0x+360°","time":"3 分钟",
+    "task":"<ol><li>双击方形在第 3 秒的关键帧，把值输入为 0x+360°。</li><li>进行 preview。然后把它改成 <b>2x+0°</b>，再看一次。</li></ol>",
+    "observe":"旋转圈数和速度。",
+    "predict":{"q":"设置为 2x+0° 后，3 秒内会发生什么变化？","o":["方形转 2 圈——速度加倍","什么都不变——最终状态反正一样","方形反向旋转"],"a":0},
+    "result":"输入 0x+360° 时，软件会自动把它转换成 1x+0°（结果相同）。设置为 2x+0° 时，方形 3 秒内转 2 圈：120°/s → 240°/s。",
+    "why":"Rotation 保存的是<b>总角度</b>，所以虽然 720° 和 0° 在静止画面中看起来一样，插值仍会经过从 0 到 720 的所有值。角速度 = Δ角度 / Δ时间。负值（−1x+0°）表示逆时针旋转。"},
+   {"t":"Overshoot：删除 120% 的关键帧","time":"3 分钟",
+    "task":"<ol><li>复制三角形的 Scale 关键帧（在复制出的图层中留一份备份）。</li><li>删除第 1 秒的 120% 关键帧（<kbd>Delete</kbd>）；剩下 0 s — 0%，1:12 — 100%。</li><li>依次 preview 两个版本。</li></ol>",
+    "observe":"出现时的「生动感」。",
+    "predict":{"q":"去掉中间的 120% 关键帧后，出现效果是什么样？","o":["更有活力","平淡、「无聊」的放大——跳跃感消失了","三角形完全看不见"],"a":1},
+    "result":"三角形匀速变大，然后突然停住——弹性感消失了。",
+    "why":"超过 100% 再回来（overshoot）是「Follow Through and Overlapping Action」和「Squash &amp; Stretch」原则最简单的形式：对象凭惯性冲过目标，然后稳定下来。在界面动画（iOS、Material Design）中，按钮和窗口也是这样「带弹性」地出现的。"},
+   {"t":"Motion path 点的疏密","time":"4 分钟",
+    "task":"<ol><li>选中圆形的 Position 关键帧，按 <kbd>F9</kbd>（Easy Ease）。</li><li>在 Composition 面板中观察 motion path 的点。</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 回到 Linear，再看一次。</li></ol>",
+    "observe":"路径起点、中间和终点处点与点之间的距离。",
+    "predict":{"q":"用了 Easy Ease 之后，点在哪里变密？","o":["Yoʻlning oʻrtasida","到处都一样","关键帧附近（起点和终点）"],"a":2},
+    "result":"用 Easy Ease 时，点在关键帧附近密、中间疏；用 Linear 时，点到处等距。",
+    "why":"点是各帧中的位置。点密 = 帧间距离小 = 运动慢（ease）。这是书中提示的实际证明：motion path 是目测 spacing 的工具。用上面编辑器里的「Easy Ease」按钮也能看到这一点。"},
+   {"t":"手柄：平滑与角点","time":"4 分钟",
+    "task":"<ol><li>水平拉动任务 3.3 中间关键帧的手柄，做出平滑的弧线。</li><li>选择 Pen Tool（<kbd>G</kbd>），按住 <kbd>Alt</kbd> 点击中间关键帧。</li><li>现在单独移动一个手柄。</li></ol>",
+    "observe":"弧线最高点处的形状。",
+    "predict":{"q":"按住 Alt 点击之后，如果移动一个手柄……","o":["另一个也会对称地移动","只有那一侧改变——顶点处可能出现折角","弧线变成直线，手柄消失"],"a":1},
+    "result":"手柄被「折断」：两侧相互独立，可以在顶点做出尖锐的角。再次按住 Alt 点击会把手柄收回成角点（Linear），再拖出来又变成平滑点。",
+    "why":"在平滑点上，手柄位于同一条直线上——曲率连续（C1 平滑）。在角点上，方向会突然改变——用于撞击、反弹、急转弯（例如球接触地面的那一点）。"},
+   {"t":"Auto-Orient 和箭头方向","time":"4 分钟",
+    "task":"<ol><li>画一个朝上的箭头，给它设置 3.3 中带弧线的 Position 关键帧。</li><li><span class=\"menu\">Layer → Transform → Auto-Orient → Orient Along Path</span>。</li><li>进行 preview。然后设置 Rotation = −90°（或 90°）再看一次。</li></ol>",
+    "observe":"箭头尖端是否与路径方向一致。",
+    "predict":{"q":"对画成朝上的箭头开启 Orient Along Path……","o":["箭头会沿路径呈 90° 「横着漂」","箭头会自动对准正确的方向","Auto-Orient 对朝上的图形不起作用"],"a":0},
+    "result":"箭头会转动，但尖端垂直于路径——横着走。加上 Rotation = 90° 后，尖端就和路径方向一致了。",
+    "why":"Orient Along Path 把图层的 <b>+X 轴</b>（右侧）对齐到路径的切线，并把 Rotation 值叠加上去。所以需要转向的对象要画成「朝右」，或者用 Rotation 修正。",
+    "more":"关掉 Auto-Orient，试着每一帧都用 Rotation 关键帧手动转动箭头——你就会体会到自动化能节省多少时间。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+  <h2>常见错误</h2>
+  <div class="dodont">
+    <div class="do"><h4>正确</h4><ul>
+      <li>绘制前用 <kbd>F2</kbd> 取消选择——每个图形放在单独的图层上。</li>
+      <li>做动画前先按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> — 锚点在中心。</li>
+      <li>先把 CTI 放到需要的时间，再修改数值。</li>
+      <li>立即给图层命名（<kbd>Enter</kbd>）。</li>
+      <li>直接输入精确数值（而不是拖动）。</li>
+    </ul></div>
+    <div class="dont"><h4>错误</h4><ul>
+      <li>图形都在一个图层里——无法单独移动。</li>
+      <li>方形旋转时「飞到轨道上」——Anchor 不在中心。</li>
+      <li>第二个值覆盖了第一个关键帧——CTI 没有移动。</li>
+      <li>「Shape Layer 1, 2, 3…」——之后会分不清谁是谁。</li>
+      <li>再次点击秒表，把所有关键帧都删掉了。</li>
+    </ul></div>
+  </div>
+  <div class="callout bad"><span class="ct">常见的错误</span><p><b>错误：</b> 试图用 Selection Tool 移动 Anchor Point——整个图形都动了。<b>原因：</b> Selection Tool 改变的是 Position。<b>纠正：</b> Pan Behind Tool（<kbd>Y</kbd>）或 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>。</p></div>
+  <div class="callout bad"><span class="ct">常见的错误</span><p><b>错误：</b> 渲染出的视频体积非常大（几个 GB）。<b>原因：</b> AVI/QuickTime 中用了未压缩（None/Animation）编码。<b>纠正：</b> 提交时通过 Adobe Media Encoder 输出 H.264 (MP4)，高质量编码留作存档。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+  <h2>个人任务</h2>
+  <p>按你在点名册上的序号选择变体。每个变体都必须有：至少 <b>3 个形状图层</b>，<b>4 个 Transform 属性</b>（Position、Rotation、Scale、Opacity）的动画，<b>变成弧线的 motion path</b>，必要时加上 <b>Auto-Orient</b>。合成 1920×1080，25 fps，6 s。</p>
+  <div class="w-variant" data-title="个人任务变体"><script type="application/json">
+  ["纸飞机（三角形）沿弧线飞行 — Auto-Orient，结尾用 Opacity 消失","太阳（圆形 + Star 光芒）升起：沿弧线上升，光芒缓缓旋转","三个彩色球轮流弹跳（每个走自己的弧线，高度不同）","钟表：方形表盘，两根指针以不同速度旋转（Anchor — 在指针末端）","钟摆：Anchor Point 在上端，Rotation −30° ↔ 30°","风车：Star（4 个角）旋转，用 Scale 出现","火箭（Pen Tool）沿 S 形弧线飞行 — Orient Along Path","标志片头：3 个图形依次用 Scale 0→120→100% 出现","小鱼沿波浪形路径游动 — 4 个关键帧和平滑手柄","小星星（Star）沿弧线落下，旋转并缩小消失","公交站：方形在 3 个点停停走走","原子模型：3 个小圆绕中心旋转（Anchor 在中心）"]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+  <h2>评分标准</h2>
+  <p>提交作业前，请逐项检查并勾选（共 10 分）。</p>
+  <ul class="checklist">
+    <li data-pts="1">「图形」合成：1920×1080，25 fps，0:00:06:00</li>
+    <li data-pts="1">三个图形在单独的图层上，颜色和名称正确（圆形、方形、三角形）</li>
+    <li data-pts="1">所有图层的 Anchor Point 都在图形中心</li>
+    <li data-pts="1">圆形 Position：0 s (200, 540) → 2 s (1720, 540)</li>
+    <li data-pts="1">方形 Rotation：0 s 0x+0° → 3 s 1x+0°，原地旋转</li>
+    <li data-pts="1">三角形 Scale/Opacity：0/0 → 120/100 (1 s) → 100% (1:12)</li>
+    <li data-pts="1.5">第 1 秒有中间关键帧（Y = 200），并用手柄做出平滑弧线</li>
+    <li data-pts="1">箭头通过 Auto-Orient → Orient Along Path 沿路径方向转动</li>
+    <li data-pts="1">渲染文件在 03_Render 文件夹中，格式为 QuickTime 或 AVI</li>
+    <li data-pts="0.5">项目文件命名正确，文件夹整洁有序</li>
+  </ul>
+</section>
+
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+  <h2>保存和提交文件</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">AEP</div><h4>项目</h4><p><code>Lab03_Familiya/Lab03_Familiya.aep</code>。提交前可以用 <span class="menu">File → Dependencies → Collect Files…</span> 把所有文件收集到一个文件夹里。</p></div>
+    <div class="feature"><div class="ic">MOV</div><h4>渲染</h4><p><code>03_Render/Shakllar.mov</code>（QuickTime）或 <code>.avi</code>。个人任务：<code>03_Render/Lab03_Familiya_V№.mov</code>。</p></div>
+    <div class="feature"><div class="ic">ZIP</div><h4>提交</h4><p>把整个「Lab03_Familiya」文件夹打成 ZIP 压缩包，上传到老师指定的平台（LMS、Telegram 群）。</p></div>
+  </div>
+  <div class="callout note"><span class="ct">提示</span><p>AE CC 2018 的项目可以在新版本中打开，但在新版本中保存的项目无法在旧版本中打开。如果机房的版本与家里的不同，请注意这一点（<span class="menu">File → Save As → Save a Copy As 17.x</span> 之类的选项只支持上一个版本）。</p></div>
+</section>
+
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+  <h2>思考题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>1. 用 Shape Layer 绘制的图形与 Solid 图层有什么区别？</summary><p>Solid 是保存在 Project 面板「Solids」文件夹中、像素尺寸精确的单色矩形（素材项目）；它的形状只能通过蒙版（Mask）改变。Shape Layer 是 After Effects 内置的<b>矢量</b>工具：用 Rectangle、Ellipse、Polygon、Star 或 Pen Tool 绘制，不会在 Project 中生成项目，里面有多个图形、Fill 和 Stroke，参数（Size、Points、Roundness）可以做动画，放大时画质不会损失。</p></details>
+    <details class="qa"><summary>2. 如何快速把 Anchor Point 移到图形中心？</summary><p>选中图层（或多个图层），按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd>（<span class="menu">Layer → Transform → Center Anchor Point in Layer Content</span>）。锚点会移到图形中心，Position 自动修正——图形留在原位。手动移动要用 Pan Behind Tool（<kbd>Y</kbd>）。</p></details>
+    <details class="qa"><summary>3. 请说明创建关键帧的顺序。</summary><p>1) 选中图层，展开需要的属性（P、S、R、T、A）；2) 把 CTI 放到起始时间并输入数值；3) 点击属性名称前的秒表——第一个关键帧；4) 把 CTI 移到另一帧；5) 修改数值——第二个关键帧自动出现。关键帧在 Timeline 中显示为菱形，<kbd>U</kbd> 可以显示全部。中间帧由软件通过插值计算。</p></details>
+    <details class="qa"><summary>4. 什么是 motion path？路径上点的疏密表示什么？</summary><p>Motion path 是给 Position 做动画时在 Composition 面板中显示的虚线运动轨迹。每个点是一帧中的位置，小方块是关键帧；用关键帧手柄（Bezier handles）可以把路径弯成曲线（「Arcs」原则）。点密的地方对象运动慢，点疏的地方运动快——这是目测 spacing 最简单的方法。</p></details>
+    <details class="qa"><summary>5. Auto-Orient 功能有什么作用？</summary><p>选择 <span class="menu">Layer → Transform → Auto-Orient</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>）→ <b>Orient Along Path</b> 后，图层每一帧都会按运动方向（路径切线）自动旋转——箭头、飞机、鱼、汽车沿路径自然运动，不必手动给 Rotation 做动画。对 3D 图层还有「Orient Towards Camera」选项。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+  <h2>自测</h2>
+  <div class="w-quiz" data-title="10 道题的测验"><script type="application/json">
+  [
+   {"q":"哪个键可以切换形状工具（Rectangle → Ellipse → Polygon → Star）？","o":["<kbd>Q</kbd>","<kbd>G</kbd>","<kbd>W</kbd>","<kbd>Y</kbd>"],"a":0,"e":"Q — 形状工具组；G — Pen Tool；W — Rotation Tool；Y — Pan Behind。"},
+   {"q":"绘制时必须满足什么条件才会创建新的形状图层？","o":["没有选中任何图层","按住 Shift","秒表已开启","Composition 面板为 100% 缩放"],"a":0,"e":"如果选中了形状图层，画出的图形会添加到该图层中。"},
+   {"q":"用 Polygon Tool 得到三角形时，要把哪个参数设为 3？","o":["Points","Roundness","Outer Radius","Stroke Width"],"a":0,"e":"Polystar Path → Points — 边（顶点）数。"},
+   {"q":"<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Home</kbd> 的作用是什么？","o":["把 Anchor Point 移到图形中心","把图层移到合成中心","把 CTI 放回开头","把图层恢复到原始大小"],"a":0,"e":"Center Anchor Point in Layer Content。把图层移到中心 — Ctrl+Home。"},
+   {"q":"在 1920×1080 的合成中，Position = (960, 200) 会把对象放在哪里？","o":["上部，水平居中","下部，水平居中","左下角","画面之外"],"a":0,"e":"Y 从上向下增大：200 — 上部，540 — 中间，1080 — 底部。"},
+   {"q":"Rotation = 1x+0° 表示什么？","o":["完整旋转一圈（360°）","旋转 1 度","没有旋转，只是镜像","旋转 10°"],"a":0,"e":"「x」前面的数字是完整旋转的圈数，「+」后面是额外的度数。"},
+   {"q":"按什么可以同时展开 Scale 和 Opacity？","o":["<kbd>S</kbd>，然后 <kbd>Shift</kbd>+<kbd>T</kbd>","<kbd>S</kbd>+<kbd>O</kbd>","<kbd>U</kbd>","<kbd>Ctrl</kbd>+<kbd>T</kbd>"],"a":0,"e":"按住 Shift 再按字母键，该属性会加入已展开的属性中。"},
+   {"q":"在 motion path 上点密的地方，对象怎样运动？","o":["慢","Tez","Toʻxtaydi","倒着走"],"a":0,"e":"一个点 = 一帧。帧间距离小——速度低。"},
+   {"q":"把 motion path 中的直线变成弧线，体现了哪条动画原则？","o":["Arcs (yoylar)","Staging","Solid Drawing","Appeal"],"a":0,"e":"自然界中大多数运动都沿弧线进行——这就是「Arcs」原则。"},
+   {"q":"把合成添加到 Render Queue 的快捷键是？","o":["<kbd>Ctrl</kbd>+<kbd>M</kbd>","<kbd>Ctrl</kbd>+<kbd>R</kbd>","<kbd>Ctrl</kbd>+<kbd>Q</kbd>","<kbd>Ctrl</kbd>+<kbd>E</kbd>"],"a":0,"e":"Ctrl+M — Add to Render Queue；Ctrl+Alt+M — 加入 Media Encoder 队列。"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Fan dasturi · 3-mavzu">
+  <h2>自主学习</h2>
+  <p>课程大纲中的自主学习主题：<b>「基于帧序列、关键帧和 timeline 设计简单的动画运动」</b>（6 学时，小组完成）。</p>
+  <ol class="num-list">
+    <li><b>几何「微电影」（10–15 s）。</b>只用形状图层讲一个短故事：例如「圆形追方形」。每个角色至少用 2 个 Transform 属性制作动画，并且至少有一条弧线 motion path 和一个 Auto-Orient。</li>
+    <li><b>Spacing 分析。</b>用 Linear 和 Easy Ease 分别渲染同一个运动；把 Composition 面板中 motion path 的截图并排放好，用 5–6 句话说明点的疏密与速度的关系。</li>
+    <li><b>与现代工具比较。</b>用别的工具也做出同样的「弹跳圆形」——例如 Blender (Grease Pencil)、Rive 或 Figma Smart Animate——并用表格比较关键帧概念在各工具中的叫法。</li>
+  </ol>
+  <div class="takeaways">
+    <div><b>Shape Layer — 矢量</b>不选中图层绘制 = 新图层；在选中的图层内绘制 = 添加到该图层。</div>
+    <div><b>Anchor Point — 中心</b>Rotation 和 Scale 围绕锚点进行：Ctrl+Alt+Home。</div>
+    <div><b>秒表 → CTI → 数值</b>创建关键帧的三步公式。</div>
+    <div><b>Motion path = spacing 地图</b>点密 — 慢，点疏 — 快；手柄 — 弧线（Arcs）。</div>
+    <div><b>Auto-Orient</b>对象自己按路径方向转向——要把它画成「朝右」。</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你在本课的成绩</h2>
+  <p style="color:var(--text-2);margin:0">结果保存在这个浏览器中。请读完所有部分并完成练习。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的个人笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="printBtn" type="button">🖨 打印 / PDF</button><button class="btn sm" id="resetBtn" type="button">↻ 清除结果</button></div>
+</section>
+<nav class="pager"><a class="prev" href="02_Animatsion_loyiha_yaratish_sahna_obyekt_kamera_va_yoruglik_e.html"><small>← 上一课</small><b>实验课 2. 创建动画项目：放置场景、对象、摄像机和灯光元素</b></a><a class="next" href="04_Kadrlar_ketma_ketligi_va_vaqt_chizigi_asosida_sodda_animatsi.html"><small>下一课 →</small><b>实验课 4. 基于帧序列和时间线创建简单的动画运动</b></a></nav>
+<footer class="foot">依据 Hakimov B.M. 的《计算机动画》教材和课程大纲（KMA1506）· 安集延国立大学 · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="回到顶部">↑</button>
+<script>/* ===== Kompyuter animatsiyasi — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'ka26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'ka26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('ka26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('ka26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'部分'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+'部分'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签'+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','检测你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">题目'+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b>':'<b>错误。</b>')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一个'); var nextBtn=el('button','btn sm primary','下一个 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'下一个 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'太棒了！你很好地掌握了这个主题。':p>=71?'结果不错。请再看看做错的题目。':p>=56?'一般。请把这个主题再读一遍。':'请重新阅读这个主题，再做一次测验。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+'个正确答案（共'+data.length+'题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次结果：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'对 / 错','这个说法对吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">对</button><button class="btn sm" type="button" data-v="0">错</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'对':'错')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'对/错'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 重来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'配对','找出一对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左栏的一项，再点击右栏中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','按正确顺序排列');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项，或用 ↑ ↓ 键把它们排成正确的顺序，然后点击「检查」。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太好了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'核心术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击 — 查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>所有快捷键列表</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连续：<b>'+streak+'</b></span><span>纪录：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面示意图','点击圆点来学习');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个点</b><p>点击图上带编号的圆点——这里会显示每个元素的作用。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','找到你的变体');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册上的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的变体 — 序号'+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 按列表循环对应变体'+(k+1)+'。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('变体',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('变体',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='保存中…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读部分</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实验步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').forEach(function(w){ var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">小实验</span><span class="w-title">'+esc(w.dataset.title||'试一试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在软件中完成每个小实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在这个浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'小实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>小实验'+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务 — 动手做</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？— 解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再看，学习效果更好。仍然要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+</script>
+</body>
+</html>
