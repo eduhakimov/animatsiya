@@ -401,7 +401,7 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-r
 .final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .final .stat b{display:block;font:750 1.7rem var(--f-display)}
 .final .stat span{font-size:.84rem;color:var(--muted)}
-.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere;gap:14px;margin-top:26px}
 .pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
 .pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
 .pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
@@ -452,7 +452,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
 </style>
-<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script></head>
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../sayt.js" data-ks-ulangan></script><style id="tor-ekran">@media (max-width:480px){main table{display:block;max-width:100%;overflow-x:auto}main .sec-sub{white-space:normal;overflow-wrap:anywhere}main .sec>div:first-child{flex-wrap:wrap}}</style></head>
 <body data-prog="fx">
 <script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "fx", "title": "Suyuqlik, mato va yumshoq jismlar animatsiyasi asoslari", "lead": "Daryo oqadi, bayroq hilpiraydi, jele titraydi, soch har qadamda tebranadi. Bu darsda deformatsiyalanuvchi muhitlarning fizik modellari — Navye–Stoks, SPH, FLIP, massa-prujina, Verlet, shape matching — jonli simulyatsiyalarda ochiladi va After Effects’da ularni qanday taqlid qilish koʻrsatiladi.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["deformatsiyalanuvchi muhitlarning uch guruhini va simulyatsiya/imitatsiya yondashuvlarining farqini tushuntira olasiz", "Navye–Stoks tenglamalari mazmunini, Eyler (panjara), Lagranj (SPH), FLIP/APIC va sirt toʻlqinlari usullarini taqqoslay olasiz", "massa-prujina modelidagi struktura, shear va bend prujinalarining vazifasini, pinning va self-collision tushunchalarini izohlay olasiz", "yumshoq jism (shape matching, FEM) va soch (guide hairs) simulyatsiyasi tamoyillarini ikkilamchi harakat bilan bogʻlay olasiz", "After Effects CC 2018 dagi Wave World, Caustics, CC Mr. Mercury, CC Drizzle, Wave Warp, Displacement Map, Puppet Tool kabi vositalarni maqsadga qarab tanlay olasiz"], "plan": ["Deformatsiyalanuvchi muhitlar animatsiyasining umumiy tavsifi", "Suyuqlik simulyatsiyasi: fizik asoslar va hisoblash usullari", "Mato (cloth) simulyatsiyasi: massa-prujina modeli", "Yumshoq jismlar va soch animatsiyasi", "After Effects’da suyuqlik, mato va yumshoq jism effektlari"], "file": "11_Suyuqlik_mato_va_yumshoq_jismlar_animatsiyasi_asoslari.html"}</script>
 <header class="topbar">
