@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://eduhakimov.github.io/animatsiya/sitemap.xml
+Sitemap: https://eduhakimov.uz/animatsiya/sitemap.xml

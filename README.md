@@ -2,7 +2,7 @@
 
 Kompyuter animatsiyasi – interaktiv darslik
 
-**Ochish:** https://eduhakimov.github.io/animatsiya/
+**Ochish:** https://eduhakimov.uz/animatsiya/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 
