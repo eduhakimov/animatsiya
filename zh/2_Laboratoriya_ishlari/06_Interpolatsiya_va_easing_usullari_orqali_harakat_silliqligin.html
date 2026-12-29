@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">06</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>实验课目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">完成本实验后，你将能够……</h4><ul class="clean"><li>区分时间插值和空间插值，并在 Keyframe Interpolation 窗口中进行设置</li><li>提前预判 Linear、Bezier、Continuous/Auto Bezier、Hold 和 Easy Ease 的效果</li><li>正确使用 F9、Shift+F9、Ctrl+Shift+F9 和 Ctrl+Alt+H 快捷键</li><li>在 Graph Editor 的 Value Graph 和 Speed Graph 模式下调整 Influence 和 Speed</li><li>用关键帧和表达式（expression）制作 anticipation、overshoot 和 bounce</li><li>将缓动曲线读作 cubic-bezier 形式，并移植到其他工具（CSS、Lottie）中</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>时间插值与空间插值的类型</li><li>使用 Easy Ease 和 Graph Editor</li><li>制作 overshoot、anticipation 和 bounce 运动</li></ol></div></div><div class="callout note"><span class="ct">所需设备与软件</span><p>电脑（Windows 10，内存至少8 GB，建议配备独立显卡）；Adobe After Effects CC 2018 (15.1) 软件；工作文件夹：「Lab06_Familiya」。</p></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">本实验课回答“关键帧之间会发生什么？”这个问题。点击卡片，背面就是定义。</p>
   <div class="w-flip" data-title="14个核心术语"><script type="application/json">
@@ -517,7 +518,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="1-reja">
+<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="第 1 部分">
   <h2>时间插值与空间插值的类型</h2>
   <p class="lead-p">你只给出两个状态：“0秒时在左边”，“2秒时在右边”。中间的48帧由谁来画、怎么画？答案是<strong>插值</strong>。</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>插值</strong>是计算两个关键帧之间中间值的方法。在 After Effects 中，插值分为两个方面：<b>Temporal</b>（时间插值）——数值随时间变化的快慢；<b>Spatial</b>（空间插值）——对 Position 等空间属性而言，对象沿什么路径运动（直线或曲线）。</p></div>
@@ -692,7 +693,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="6.1-topshiriq" data-sub="Namunaviy topshiriq 6.1">
+<section class="sec" data-tocuz="6.1-topshiriq" data-sub="示范任务 6.1">
   <h2>实验任务6.1. 比较插值类型</h2>
   <div class="timer" data-min="20" data-label="6.1-topshiriq uchun"></div>
   <p>目标是把同一个运动用五种不同的插值并排观察，感受每一种的“性格”。结果应该与上面的“五个圆形赛跑”演示相似。</p>
@@ -726,7 +727,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="2-reja">
+<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="第 2 部分">
   <h2>使用 Easy Ease 和 Graph Editor</h2>
   <p class="lead-p">Easy Ease 是个好的开始，但“高级感”运动的秘密在 Graph Editor 里。专业的动态图形设计师大部分时间都花在这个窗口上。</p>
   <div class="callout def"><span class="ct">定义</span><p><b>Graph Editor</b>（<kbd>Shift</kbd>+<kbd>F3</kbd>）是精确控制运动速度的主要工具。它有两种模式：<b>Value Graph</b>——属性值随时间的变化；<b>Speed Graph</b>——变化的速度。如果 Speed Graph 中的曲线呈“山峰”形，对象就是慢慢起步，中间加速，结尾慢慢停下。拖动关键帧手柄，可以把山峰向左或向右移动，让它更尖或更柔和。</p></div>
@@ -895,7 +896,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"U","d":"显示图层所有做了动画的属性"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="6.2-topshiriq" data-sub="Namunaviy topshiriq 6.2">
+<section class="sec" data-tocuz="6.2-topshiriq" data-sub="示范任务 6.2">
   <h2>实验任务6.2. 用 Graph Editor 制作“高级感”运动</h2>
   <div class="timer" data-min="20" data-label="6.2-topshiriq uchun"></div>
   <ol class="steps">
@@ -915,7 +916,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="Qoʻshimcha ma’lumot">
+<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="补充知识">
   <h2>缓动函数图库</h2>
   <p class="lead-p">AE 的 F9 只是一条曲线。但在动态图形设计和网页动画中会用到整整一个“家族”。它们由 Robert Penner 于2001年公开发布，并在《Robert Penner's Programming Macromedia Flash MX》（2002）一书中系统化；从那以后，<b>Penner easing</b> 的名称（easeInQuad、easeOutCubic、easeOutBack、easeOutElastic、easeOutBounce……）成了行业标准。</p>
   <div class="grid c3">
@@ -979,7 +980,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">行业实践</span><p>Google 的 Material Design 体系把“标准缓动”定义为 <code>cubic-bezier(0.4, 0, 0.2, 1)</code>，而 Apple iOS 中许多动效基于弹簧（spring）模型。CSS 的现成关键字：<code>ease</code> = cubic-bezier(0.25, 0.1, 0.25, 1)，<code>ease-in</code> = (0.42, 0, 1, 1)，<code>ease-out</code> = (0, 0, 0.58, 1)，<code>ease-in-out</code> = (0.42, 0, 0.58, 1)。你在 After Effects 中做出的曲线，就是用这4个数字交给开发者的。Flow、Motion 等 AE 付费扩展也能以这种形式应用曲线。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="3-reja">
+<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="第 3 部分">
   <h2>制作 overshoot、anticipation 和 bounce 运动</h2>
   <p class="lead-p">经典动画原理很容易通过关键帧和插值来实现。迪士尼动画师 Ollie Johnston 和 Frank Thomas 在《The Illusion of Life》（1981）一书中描述了12条原理，今天我们在实践中应用其中三条——<b>slow in / slow out</b>、<b>anticipation</b> 和 <b>follow through / overlapping action</b>。</p>
   <div class="grid c3">
@@ -1115,7 +1116,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   })();
   </script>
 </section>
-<section class="sec" data-tocuz="6.3-topshiriq" data-sub="Namunaviy topshiriq 6.3">
+<section class="sec" data-tocuz="6.3-topshiriq" data-sub="示范任务 6.3">
   <h2>实验任务6.3. Anticipation、overshoot 和 bounce 运动</h2>
   <div class="timer" data-min="25" data-label="6.3-topshiriq uchun"></div>
   <p>合成：<b>Lab06_Principles</b>，1920×1080，25 fps，3秒。时间码采用 <code>秒:帧</code> 的形式：<code>0:08</code> = 第8帧，<code>1:02</code> = 1秒 + 2帧 = 第27帧。</p>
@@ -1160,7 +1161,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){go();io.disconnect();}});io.observe(w);}else w.classList.add('go');})();</script>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>实验</h2>
   <p class="lead-p">在 After Effects 中依次完成下面10个实验。每个实验先猜测结果，然后验证，并与解释对照。你也可以把浏览器中的模拟器当作辅助。</p>
   <div class="w-trials" data-title="关于插值与缓动的10个实验"><script type="application/json">
@@ -1239,7 +1240,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确做法</h4><ul>
@@ -1263,7 +1264,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   <div class="callout bad"><span class="ct">错误：按 F9 后什么都没有变化</span><p><b>原因：</b>选中的是图层，而不是关键帧；或者在笔记本上 <kbd>F9</kbd> 是多媒体键。<b>解决：</b>用框选的方式选中关键帧；在笔记本上按 <kbd>Fn</kbd>+<kbd>F9</kbd>，或使用菜单 <span class="menu">Animation → Keyframe Assistant → Easy Ease</span>。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>输入你在点名册中的序号。用任务6.1–6.3中学到的工具，制作你所对应变体的运动（2–4秒）。要求：至少一条在 <b>Graph Editor</b> 中手动调整的曲线（Influence ≠ 33%），至少一个 <b>anticipation</b> 或 <b>overshoot</b>，以及一个 <b>Hold</b> 或表达式（expression）。在报告中写明每组关键帧的插值方式。</p>
   <div class="w-variant" data-title="个人任务变体"><script type="application/json">
@@ -1271,7 +1272,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <p>提交作业之前，逐项打勾确认（共10分）。</p>
   <ul class="checklist">
@@ -1285,7 +1286,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存与提交文件</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">文件夹结构</h4><ul class="clean">
@@ -1303,7 +1304,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>时间插值与空间插值有什么区别？</summary><p><b>Temporal</b>（时间）插值决定数值随时间变化的<i>快慢</i>，所有可做动画的属性都有；它体现在 Timeline 图标和 Graph Editor 曲线上。<b>Spatial</b>（空间）插值只存在于 Position、Anchor Point 等空间属性上，决定对象沿<i>什么路径</i>运动（直线或曲线）；它体现在 Composition 窗口中的运动路径上。两者相互独立，在 <span class="menu">Keyframe Interpolation</span> 窗口（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd>）中分别选择。</p></details>
@@ -1314,7 +1315,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自我检测</h2>
   <div class="w-quiz" data-title="自我检测测验（10道题）"><script type="application/json">
   [{"q":"Timeline 中菱形的关键帧表示哪种插值？","o":["Linear","Auto Bezier","Hold","Easy Ease"],"a":0,"e":"菱形——Linear；圆形——Auto Bezier；沙漏——Bezier/Easy Ease；半个方块——Hold。"},
@@ -1330,7 +1331,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="自主练习">
   <h2>自主学习</h2>
   <p>课程大纲第4个主题：<b>“利用插值、缓动、ease-in 和 ease-out 方法保证物体运动的流畅与自然”</b>（6学时，小组完成）。</p>
   <ol class="num-list">
@@ -1513,7 +1514,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏中选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1527,7 +1528,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1593,8 +1594,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1620,7 +1621,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1680,14 +1681,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果会更好。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

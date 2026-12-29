@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html">
@@ -511,7 +512,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l17-formula b{color:var(--accent)}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">运动学只通过几何来描述运动，不考虑引起运动的力。点击卡片，背面是定义。</p>
   <div class="w-flip" data-title="FK/IK词汇表（14个术语）"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK va IK">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK 与 IK">
   <h2>简要理论</h2>
   <p>想象你的手臂：肩转40°、肘转30°，手就会落在<em>某处</em>——这就是<strong>FK</strong>。而当你说“把手放到杯子上”，大脑会自己找出肩和肘的角度——这就是<strong>IK</strong>。计算机动画两者都需要：FK用于自由的弧形运动，IK用于把末端固定在准确位置。</p>
   <div class="table-wrap"><div class="cap">表17.1. FK与IK的比较</div>
@@ -548,7 +549,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">在工业中</span><p>在机器人学中，这些问题正是所谓的“正运动学和逆运动学问题”：工业机械臂要到达焊接点，控制系统每秒都在求解IK。IK自20世纪80年代起就用于计算机图形学；如今Maya（IK Handle、RP/SC solver）、Blender（IK constraint）、Unity（Animation Rigging包：Two Bone IK、Chain IK、Multi-Aim）和Unreal Engine（Two Bone IK、FABRIK、CCDIK、Control Rig）都在实时使用它——例如让游戏角色的脚贴合楼梯（foot IK）。</p></div>
 </section>
 
-<section class="sec" data-tocuz="FK" data-sub="1-reja">
+<section class="sec" data-tocuz="FK" data-sub="第 1 部分">
   <h2>正向运动学（FK）：通过层级控制运动</h2>
   <p><b>正向运动学</b>（Forward Kinematics，FK）——链中每个关节的角度单独给定，链末端的位置由这些角度得出。对于双骨骼手臂，手的坐标为：</p>
   <div class="l17-formula">x = L₁·cos θ₁ + L₂·cos(θ₁ + θ₂)<br>y = L₁·sin θ₁ + L₂·sin(θ₁ + θ₂)</div>
@@ -573,7 +574,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="FK bilan qoʻl silkitish">
+<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="用 FK 制作挥手动作">
   <h2>实验任务17.1. 用FK做挥手</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
   <ol class="steps">
@@ -586,7 +587,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用提示：用Echo做“洋葱皮”</span><p>把手臂图层做成precomp（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>），并给它应用<span class="menu">Effect → Time → Echo</span>：<i>Echo Time</i> = −0.04（−1帧），<i>Number of Echoes</i> = 6–10，<i>Decay</i> = 0.7。运动路径会在你眼前画出——很容易判断弧线和spacing。</p></div>
 </section>
 
-<section class="sec" data-tocuz="IK" data-sub="2-reja">
+<section class="sec" data-tocuz="IK" data-sub="第 2 部分">
   <h2>反向运动学（IK）：用表达式创建双骨骼IK</h2>
   <p><b>反向运动学</b>（Inverse Kinematics，IK）——给定链末端的目标位置，计算各关节角度。对双骨骼链，可以用<b>余弦定理</b>解析求解：设肩到目标的距离为<b>d</b>，肘角由下面的公式得出。如果<b>d &gt; L₁ + L₂</b>，就够不到目标，手臂完全伸直。</p>
   <div class="l17-formula">cos θ₂ = (d² − L₁² − L₂²) / (2·L₁·L₂)</div>
@@ -708,7 +709,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   <div class="callout warn"><span class="ct">重要</span><p>这些表达式适用于2D图层和Scale = 100 %。如果肩的Parent是身体，表达式会减去身体的旋转（<code>parRot</code>）；如果身体也是另一个图层的子级，就需要所有父级旋转之和——对这种复杂绑定，用Duik IK更方便。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Ifoda orqali ikki boʻgʻinli IK">
+<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="用表达式实现双关节 IK">
   <h2>实验任务17.2. 用表达式做双骨骼IK</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
   <ol class="steps">
@@ -721,7 +722,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK va constraints">
+<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK 与约束">
   <h2>多关节链：FABRIK与约束（补充）</h2>
   <p>双骨骼链有解析（公式）解。三个及以上骨骼（尾巴、蛇、机械臂、手指、脊柱）的解有<b>无穷多个</b>——所以要用迭代算法：<b>CCD</b>（Cyclic Coordinate Descent——依次把每个关节转向目标）和<b>FABRIK</b>。FABRIK简单又快：每次迭代进行两趟。</p>
   <div class="grid c2">
@@ -755,7 +756,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="3-reja">
+<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="第 3 部分">
   <h2>比较Duik Bassel IK与FK/IK</h2>
   <p>在Duik Bassel中创建IK要简单得多：选中链的图层（肩、前臂、手）和控制器，点击<span class="menu">Links &amp; Constraints → IK</span>。对于双骨骼IK，Duik会在Effect Controls面板中创建额外参数：<b>IK / FK</b>切换、<b>Reverse</b>（弯曲方向）、<b>Auto-stretch</b>（拉伸）和<b>Softness</b>（缓和完全伸直时的“拉扯”）。</p>
   <div class="grid c2">
@@ -784,7 +785,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="Oyoq IK va FK/IK taqqoslash">
+<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="腿部 IK 与 FK/IK 对比">
   <h2>实验任务17.3. 比较腿部IK与FK/IK</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
   <ol class="steps">
@@ -1002,7 +1003,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="练习器">
   <h2>FK/IK工作的快捷键</h2>
   <div class="w-kbd" data-title="FK/IK快捷键"><script type="application/json">
   [{"k":"R","d":"打开Rotation属性（FK）"},
@@ -1017,7 +1018,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>实验</h2>
   <p class="lead-p">真正理解FK和IK的方法，是在极端情况下试验它们。每个实验都先预测，再在After Effects（或上面的演示）中验证。</p>
   <div class="w-trials" data-title="关于FK和IK的10个实验"><script type="application/json">
@@ -1206,7 +1207,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="对比">
   <h2>预期结果——实时示例</h2>
   <p>左边——用FK挥手（17.1）：肩抬起，前臂摆动，手滞后。右边——用IK深蹲（17.3）：脚在地面，膝盖自己弯曲；角色的手用IK按住桌上的一个点。</p>
   <figure class="fig">
@@ -1253,7 +1254,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="callout bad"><span class="ct">IK表达式之后手臂消失</span><p><b>原因：</b> <code>Math.acos</code>收到 [−1; 1] 之外的数（NaN）——d没有被限制，或L₁、L₂不对（为0）。<b>解决：</b>用<code>clamp</code>限制d；检查Anchor Point是否在关节处。</p></div>
   <div class="callout bad"><span class="ct">手臂没有指向目标，而是偏向一边</span><p><b>原因：</b> 图片在Rotation = 0时不是水平画的（例如下垂），又没有<code>r0</code>修正；或者Scale ≠ 100 %。<b>解决：</b>保留表达式中的r0/r2行，把Scale设为100 %。</p></div>
@@ -1266,7 +1267,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>完成你所在变体的动作：（1）至少一个FK链的动作（带overlapping），（2）通过表达式或Duik做IK，（3）一张比较FK和IK的简短表格。</p>
   <div class="w-variant" data-title="个人任务变体"><script type="application/json">
@@ -1274,7 +1275,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="2">17.1：肩 0:00 → 0:10（0° → −120°），前臂每6帧 −30°/+10°，手延迟2帧；手的轨迹为弧形</li>
@@ -1287,7 +1288,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存和提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>项目</h4><p><code>Lab17_Familiya/L17_Familiya.aep</code>；合成：<b>FK_Wave</b>、<b>IK_Expr</b>、<b>Squat_IK</b>、<b>Squat_FK</b>。</p></div>
@@ -1296,7 +1297,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. 说明FK和IK原理的区别。</summary><p><b>FK</b>中给定每个关节的角度，计算链末端的位置；运动呈弧形、自由——适合挥手、跳舞，但难以把末端固定在准确位置。<b>IK</b>中给定链末端（手、脚）的目标位置，计算各关节角度；末端点牢牢固定——适合脚踩地面、手撑桌子、抓取物体，但较难做出弧形运动。</p></details>
@@ -1307,7 +1308,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自我检测</h2>
   <div class="w-quiz" data-title="FK和IK——10道题"><script type="application/json">
   [{"q":"在FK中，动画师给定什么？","o":["每个关节的角度","链末端的位置","只给定根部位置","骨骼长度"],"a":0,"e":"FK——给定角度，计算末端位置。"},
@@ -1323,7 +1324,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 13-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="课程大纲 · 主题 13">
   <h2>自主学习</h2>
   <p>课程大纲中的<b>自主学习主题13</b>：“基于Forward Kinematics和Inverse Kinematics技术控制角色动作”（6学时，小组完成）。</p>
   <ol class="num-list">
@@ -1334,7 +1335,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>总结</h2>
   <div class="takeaways">
     <div><b>FK：角度 → 末端</b>x = L₁cos θ₁ + L₂cos(θ₁+θ₂)。自由的弧形运动，overlapping容易做。</div>
@@ -1510,7 +1511,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1524,7 +1525,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1590,8 +1591,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1617,7 +1618,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1677,14 +1678,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果更好。还是要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

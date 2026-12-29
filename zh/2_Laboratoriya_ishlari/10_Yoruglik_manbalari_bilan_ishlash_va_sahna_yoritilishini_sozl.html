@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/10_Yoruglik_manbalari_bilan_ishlash_va_sahna_yoritilishini_sozl.html">
@@ -523,7 +524,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 @media (prefers-reduced-motion:reduce){.l10-sweep.run .tx{animation:none;background-position:50% 0}}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">在开始处理灯光前先掌握这些术语：点击卡片，背面有定义和实用提示。</p>
   <div class="w-flip" data-title="14个核心术语"><script type="application/json">
@@ -546,7 +547,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="1-reja · nazariy ma’lumot">
+<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="第 1 部分 · 理论知识">
   <h2>理论简述：灯光类型与参数</h2>
   <p class="lead-p">After Effects CC 2018 中有<strong>四种灯光</strong>：<b>Parallel、Spot、Point 和 Ambient</b>。创建灯光后，可以在 <span class="menu">Layer → Light Settings</span> 窗口（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>）或 Timeline 中的 <b>Light Options</b> 组里更改灯光类型和参数。</p>
 
@@ -710,7 +711,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"3200 K 的灯光比6500 K 的看起来更偏蓝。","a":false,"e":"恰恰相反：低开尔文偏橙色／暖，高开尔文偏白蓝色／冷。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Uch nuqtali yoritish" data-sub="2-reja · nazariy ma’lumot">
+<section class="sec" data-tocuz="Uch nuqtali yoritish" data-sub="第 2 部分 · 理论知识">
   <h2>三点布光方案</h2>
   <p class="lead-p"><b>三点布光</b>是电影、摄影和3D图形的基本方案。它让物体显得<b>立体</b>、<b>清晰易辨</b>并<b>与背景分离</b>。</p>
   <div class="grid c3">
@@ -791,7 +792,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yorugʻlik animatsiyasi" data-sub="3-reja · nazariy ma’lumot">
+<section class="sec" data-tocuz="Yorugʻlik animatsiyasi" data-sub="第 3 部分 · 理论知识">
   <h2>灯光动画与灯光效果</h2>
   <p class="lead-p">灯光的每个参数都可以做动画：改变 <b>Intensity</b> 可做出摇曳的烛光或忽明忽暗的灯泡，移动 <b>Position</b> 可做出驶过汽车的车灯，改变 <b>Color</b> 可做出日落。为了增强光感，还会用到2D效果：<b>CC Light Rays、CC Light Sweep、Lens Flare、Glow</b>。</p>
 
@@ -840,7 +841,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout note"><span class="ct">注意</span><p>这些效果是<b>2D</b>的：它们与3D灯光没有关联。若想让 Lens Flare 的中心始终与3D灯光重合，可以使用 <code>thisComp.layer("Lamp").toComp([0,0,0])</code> 表达式——它把3D点转换为屏幕坐标。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Topshiriqlar 10.1 – 10.3">
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="任务 10.1 – 10.3">
   <h2>示例任务</h2>
   <div class="timer" data-min="60" data-label="Uch topshiriq (10.1–10.3) uchun"></div>
   <p class="lead-p">本实验由三个实验任务组成。先创建「Lab10_Familiya」文件夹，并立即将项目保存为 <code>Lab10_Familiya.aep</code>（<kbd>Ctrl</kbd>+<kbd>S</kbd>）。</p>
@@ -903,7 +904,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>试做练习</h2>
   <p class="lead-p">请在 After Effects 中依次完成下面10个试做练习（使用10.1 的场景）。每个练习都先<b>预测</b>结果，再动手验证，并与解析对照。其中很多也可以立刻在上面的实时演示里验证。</p>
   <div class="w-trials" data-title="灯光的10个试做练习"><script type="application/json">
@@ -975,7 +976,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确</h4><ul>
@@ -999,7 +1000,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">错误：wiggle 表达式报「Expression Disabled」</span><p><b>原因：</b>表达式写在了错误的属性上，用分号代替了逗号，或括号没有闭合。<b>解决：</b>把表达式写在 <b>Intensity</b>（一维属性）上：<code>wiggle(8,15)</code>——注意括号、逗号和小写字母。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>按你自己的题号制作一个场景：至少要有<b>三点布光</b>、一盏<b>带动画的灯光</b>和一个<b>2D灯光效果</b>（CC Light Sweep、Lens Flare、Glow 或 CC Light Rays）。时长5–8秒。</p>
   <div class="w-variant" data-title="个人任务题目"><script type="application/json">
@@ -1007,7 +1008,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <p>提交作业前请逐项勾选每条标准（共10分）。</p>
   <ul class="checklist">
@@ -1021,7 +1022,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>文件的保存与提交</h2>
   <div class="table-wrap"><table><thead><tr><th>文件</th><th>格式</th><th>命名</th></tr></thead><tbody>
     <tr><td>项目</td><td>.aep（+ <span class="menu">File → Dependencies → Collect Files</span>）</td><td><code>Lab10_Familiya.aep</code></td></tr>
@@ -1033,7 +1034,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用提示</span><p>在 AE CC 2018 中，MP4 不能直接从 Render Queue 输出——请通过 <span class="menu">Composition → Add to Adobe Media Encoder Queue</span>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>）选择 H.264。（AE 2023 及以上版本的 Render Queue 本身就有 H.264。）</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. After Effects 中有哪些灯光类型，它们有什么区别？</summary><p>CC 2018 中有四种类型。<b>Parallel</b>：来自无限远光源（太阳）的平行光线，不随距离衰减，阴影朝同一方向。<b>Spot</b>：锥形的定向光（投影仪、手电筒），由 Cone Angle 和 Cone Feather 控制。<b>Point</b>：从一点向四面八方发光（灯泡），可通过 Falloff 衰减。<b>Ambient</b>：无方向的均匀背景光，不产生阴影，也不表现立体感。Parallel、Spot 和 Point 可以投射阴影；Spot 和 Point 有 Falloff 以及 Radius/Falloff Distance。类型可在 <span class="menu">Layer → Light Settings</span>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>）中更改。</p></details>
@@ -1044,7 +1045,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="关于灯光的10道题"><script type="application/json">
   [{"q":"哪个快捷键可以打开 Light Settings 窗口？","o":["<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>","<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>"],"a":0,"e":"Ctrl+Shift+Y：所选灯光（或 solid）的设置。Ctrl+Y：新建 Solid。"},
@@ -1060,7 +1061,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="自主练习">
   <h2>自主学习</h2>
   <p><b>主题8（课程大纲）：</b>「利用光源构建动画场景的照明系统和视觉氛围」。</p>
   <ol class="num-list">
@@ -1070,7 +1071,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>四种类型，四种用途</b>Parallel 是太阳，Spot 是投光灯，Point 是灯泡，Ambient 是背景光。AE CC 2018 中没有 Area light。</div>
@@ -1514,7 +1515,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1528,7 +1529,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1594,8 +1595,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1621,7 +1622,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1681,14 +1682,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解析</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解析</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解析</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再学习，效果会更好。仍然要打开解析吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

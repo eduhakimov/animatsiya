@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">06</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Цель и план лабораторной работы</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу работы вы сможете…</h4><ul class="clean"><li>различать временную и пространственную интерполяцию и настраивать их в окне Keyframe Interpolation</li><li>заранее предсказывать результат Linear, Bezier, Continuous/Auto Bezier, Hold и Easy Ease</li><li>правильно применять сочетания клавиш F9, Shift+F9, Ctrl+Shift+F9 и Ctrl+Alt+H</li><li>настраивать Influence и Speed в режимах Value Graph и Speed Graph в Graph Editor</li><li>создавать anticipation, overshoot и bounce с помощью ключевых кадров и выражения (expression)</li><li>читать кривую easing в виде cubic-bezier и переносить её в другие инструменты (CSS, Lottie)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План</h4><ol class="plan"><li>Виды временной и пространственной интерполяции</li><li>Работа с Easy Ease и Graph Editor</li><li>Создание движений overshoot, anticipation и bounce</li></ol></div></div><div class="callout note"><span class="ct">Необходимое оборудование и программы</span><p>Компьютер (Windows 10, не менее 8 ГБ оперативной памяти, рекомендуется дискретная видеокарта); программа Adobe After Effects CC 2018 (15.1); рабочая папка: «Lab06_Familiya».</p></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые термины</h2>
   <p class="lead-p">В этой лабораторной работе мы отвечаем на вопрос «что происходит между ключевыми кадрами?». Нажмите на карточку — на обороте её определение.</p>
   <div class="w-flip" data-title="14 ключевых терминов"><script type="application/json">
@@ -517,7 +518,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="1-reja">
+<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="Пункт 1">
   <h2>Виды временной и пространственной интерполяции</h2>
   <p class="lead-p">Вы задаёте только два состояния: «в 0 секунд слева», «в 2 секунды справа». Кто и как рисует 48 промежуточных кадров? Ответ — <strong>интерполяция</strong>.</p>
   <div class="callout def"><span class="ct">Определение</span><p><strong>Интерполяция</strong> — способ вычисления промежуточных значений между двумя ключевыми кадрами. В After Effects интерполяцию рассматривают с двух сторон: <b>Temporal</b> (временная) — с какой скоростью значение меняется во времени; <b>Spatial</b> (пространственная) — для пространственных свойств, таких как Position, по какому пути движется объект (по прямой или по кривой).</p></div>
@@ -692,7 +693,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="6.1-topshiriq" data-sub="Namunaviy topshiriq 6.1">
+<section class="sec" data-tocuz="6.1-topshiriq" data-sub="Образец задания 6.1">
   <h2>Лабораторное задание 6.1. Сравнение видов интерполяции</h2>
   <div class="timer" data-min="20" data-label="6.1-topshiriq uchun"></div>
   <p>Цель — увидеть одно движение с пятью разными интерполяциями рядом и почувствовать «характер» каждой. Результат должен быть похож на демонстрацию «Гонка пяти кругов» выше.</p>
@@ -726,7 +727,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="2-reja">
+<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="Пункт 2">
   <h2>Работа с Easy Ease и Graph Editor</h2>
   <p class="lead-p">Easy Ease — хорошее начало, но секрет «премиального» движения — в Graph Editor. Профессиональные моушн-дизайнеры проводят в этом окне большую часть времени.</p>
   <div class="callout def"><span class="ct">Определение</span><p><b>Graph Editor</b> («Редактор диаграмм», <kbd>Shift</kbd>+<kbd>F3</kbd>) — главный инструмент точного управления скоростью движения. Он работает в двух режимах: <b>Value Graph</b> — изменение значения свойства во времени; <b>Speed Graph</b> — скорость изменения. Если кривая в Speed Graph имеет форму «пика», объект медленно начинает, ускоряется в середине и медленно останавливается в конце. Перетаскивая рукоятки ключевых кадров, можно сдвигать пик влево или вправо, делать его острее или мягче.</p></div>
@@ -895,7 +896,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"U","d":"Показать все анимируемые свойства слоя"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="6.2-topshiriq" data-sub="Namunaviy topshiriq 6.2">
+<section class="sec" data-tocuz="6.2-topshiriq" data-sub="Образец задания 6.2">
   <h2>Лабораторное задание 6.2. Создание «премиального» движения в Graph Editor</h2>
   <div class="timer" data-min="20" data-label="6.2-topshiriq uchun"></div>
   <ol class="steps">
@@ -915,7 +916,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="Qoʻshimcha ma’lumot">
+<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="Дополнительные сведения">
   <h2>Галерея функций easing</h2>
   <p class="lead-p">F9 в AE — это одна кривая. Но в моушн-дизайне и веб-анимации используется целое «семейство». Их открыто опубликовал Роберт Пеннер в 2001 году и систематизировал в книге «Robert Penner's Programming Macromedia Flash MX» (2002); с тех пор названия <b>Penner easing</b> (easeInQuad, easeOutCubic, easeOutBack, easeOutElastic, easeOutBounce…) стали отраслевым стандартом.</p>
   <div class="grid c3">
@@ -979,7 +980,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">В индустрии</span><p>Система Google Material Design определяет «стандартный easing» как <code>cubic-bezier(0.4, 0, 0.2, 1)</code>, а в Apple iOS многие движения строятся на модели пружины (spring). Готовые ключевые слова CSS: <code>ease</code> = cubic-bezier(0.25, 0.1, 0.25, 1), <code>ease-in</code> = (0.42, 0, 1, 1), <code>ease-out</code> = (0, 0, 0.58, 1), <code>ease-in-out</code> = (0.42, 0, 0.58, 1). Кривую, созданную в After Effects, вы передаёте разработчику именно этими 4 числами. Платные расширения для AE, такие как Flow и Motion, тоже позволяют применять кривые в таком виде.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="3-reja">
+<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="Пункт 3">
   <h2>Создание движений overshoot, anticipation и bounce</h2>
   <p class="lead-p">Классические принципы анимации легко реализуются с помощью ключевых кадров и интерполяции. Из 12 принципов, описанных аниматорами Disney Олли Джонстоном и Фрэнком Томасом в книге «The Illusion of Life» (1981), мы сегодня применяем на практике три — <b>slow in / slow out</b>, <b>anticipation</b> и <b>follow through / overlapping action</b>.</p>
   <div class="grid c3">
@@ -1115,7 +1116,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   })();
   </script>
 </section>
-<section class="sec" data-tocuz="6.3-topshiriq" data-sub="Namunaviy topshiriq 6.3">
+<section class="sec" data-tocuz="6.3-topshiriq" data-sub="Образец задания 6.3">
   <h2>Лабораторное задание 6.3. Движения anticipation, overshoot и bounce</h2>
   <div class="timer" data-min="25" data-label="6.3-topshiriq uchun"></div>
   <p>Композиция: <b>Lab06_Principles</b>, 1920×1080, 25 к/с, 3 с. Тайм-коды в виде <code>секунды:кадры</code>: <code>0:08</code> = 8-й кадр, <code>1:02</code> = 1 с + 2 кадра = 27-й кадр.</p>
@@ -1160,7 +1161,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){go();io.disconnect();}});io.observe(w);}else w.classList.add('go');})();</script>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Опыты</h2>
   <p class="lead-p">Выполните следующие 10 опытов в After Effects по порядку. В каждом сначала предположите результат, затем проверьте и сравните с объяснением. В качестве помощников можно также использовать симуляторы в браузере.</p>
   <div class="w-trials" data-title="10 опытов по интерполяции и easing"><script type="application/json">
@@ -1239,7 +1240,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="dodont">
     <div class="do"><h4>Правильно</h4><ul>
@@ -1263,7 +1264,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   <div class="callout bad"><span class="ct">Ошибка: при нажатии F9 ничего не изменилось</span><p><b>Причина:</b> выделен слой, а не ключевые кадры; либо на ноутбуке <kbd>F9</kbd> — мультимедийная клавиша. <b>Решение:</b> выделите ключевые кадры рамкой; на ноутбуке нажмите <kbd>Fn</kbd>+<kbd>F9</kbd> или используйте меню <span class="menu">Animation → Keyframe Assistant → Easy Ease</span>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>Введите свой порядковый номер по журналу. Создайте движение своего варианта (2–4 с) инструментами, изученными в заданиях 6.1–6.3. Требования: не менее одной кривой, настроенной вручную в <b>Graph Editor</b> (Influence ≠ 33 %), не менее одного <b>anticipation</b> или <b>overshoot</b> и один <b>Hold</b> или выражение (expression). Опишите в отчёте интерполяцию каждого набора ключевых кадров.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -1271,7 +1272,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Самопроверка">
   <h2>Критерии оценки</h2>
   <p>Перед сдачей работы отметьте каждый пункт (всего 10 баллов).</p>
   <ul class="checklist">
@@ -1285,7 +1286,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файла</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Структура папок</h4><ul class="clean">
@@ -1303,7 +1304,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>В чём разница между временной и пространственной интерполяцией?</summary><p><b>Temporal</b> (временная) интерполяция определяет, <i>с какой скоростью</i> значение меняется во времени, и есть у всех анимируемых свойств; она видна по значку на Timeline и по кривой в Graph Editor. <b>Spatial</b> (пространственная) интерполяция бывает только у пространственных свойств, таких как Position и Anchor Point, и определяет, <i>по какому пути</i> движется объект (по прямой или по кривой); она видна по траектории движения в окне Composition. Они независимы и выбираются отдельно в окне <span class="menu">Keyframe Interpolation</span> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd>).</p></details>
@@ -1314,7 +1315,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Тест для самопроверки (10 вопросов)"><script type="application/json">
   [{"q":"Какую интерполяцию обозначает ключевой кадр в форме ромба на Timeline?","o":["Linear","Auto Bezier","Hold","Easy Ease"],"a":0,"e":"Ромб — Linear; круг — Auto Bezier; песочные часы — Bezier/Easy Ease; половина квадрата — Hold."},
@@ -1330,7 +1331,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Самостоятельная работа">
   <h2>Самостоятельная работа</h2>
   <p>Тема 4 программы дисциплины: <b>«Обеспечение плавности и естественности движения объекта с помощью интерполяции, easing, ease-in и ease-out»</b> (6 часов, в малой группе).</p>
   <ol class="num-list">
@@ -1513,7 +1514,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите из левого столбца'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Отлично!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Отлично!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1527,7 +1528,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1593,8 +1594,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1620,7 +1621,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1680,14 +1681,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Наблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — объяснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала сделать предположение, обучение будет эффективнее. Всё равно открыть объяснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

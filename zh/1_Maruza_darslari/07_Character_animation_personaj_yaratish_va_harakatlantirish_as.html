@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/1_Maruza_darslari/07_Character_animation_personaj_yaratish_va_harakatlantirish_as.html">
@@ -525,7 +526,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .m07-paused .m07-bob{animation-play-state:paused}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">先来认识术语：点击卡片，背面就是定义。最后四个是教材词汇表之外的补充，但课上会经常用到。</p>
   <div class="w-flip" data-title="14 个核心术语"><script type="application/json">
@@ -551,7 +552,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p>本讲从理论上讲解角色设计、肢体语言、基本动作循环和面部动画，并介绍在 After Effects 中实现它们的方法。绑定（rigging）和骨骼系统将在下一讲（讲座 8）中详细学习。</p>
 </section>
 
-<section class="sec" data-tocuz="Personaj dizayni" data-sub="7.1-mavzu">
+<section class="sec" data-tocuz="Personaj dizayni" data-sub="主题 7.1">
   <h2>角色动画的概念与角色设计基础</h2>
   <p>准备好做动画的角色要经过<strong>设计阶段</strong>。设计师会创造出能体现角色性格（英雄、反派、搞笑、沉稳）、年龄、职业和所处世界的外形。这一阶段的成果是<strong>model sheet</strong>（角色设定表），其中从正面、侧面、四分之三侧面和背面，以及不同的姿势和表情来展示角色。Model sheet 保证所有动画师<strong>画出的角色都一致</strong>。</p>
 
@@ -649,7 +650,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tana tili: poza va muvozanat" data-sub="7.2-mavzu">
+<section class="sec" data-tocuz="Tana tili: poza va muvozanat" data-sub="主题 7.2">
   <h2>角色的肢体语言：姿势、剪影、平衡与重量</h2>
   <h3>姿势与 line of action</h3>
   <p>有力的动画从有力的姿势开始。<strong>Line of action</strong>是一条从角色头部延伸到脚部的假想曲线，决定姿势的方向和能量。<b>C</b>形或<b>S</b>形曲线让姿势有动感，而笔直的竖线会让姿势呆板乏味。有经验的动画师会先只画这条线，再把角色身体「穿」到线上。</p>
@@ -783,7 +784,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"q":"在对立式平衡姿势中，骨盆向哪一侧抬高？","o":["向承重腿一侧","向空闲腿一侧","都不抬——保持水平","与肩膀同一侧"],"a":0,"e":"骨盆向承重腿一侧抬高，肩膀向相反方向倾斜。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Harakat sikllari" data-sub="7.3-mavzu">
+<section class="sec" data-tocuz="Harakat sikllari" data-sub="主题 7.3">
   <h2>基本动作循环：行走、跑步、跳跃</h2>
   <h3>行走循环（walk cycle）</h3>
   <p>行走是角色动画的「字母表」。走路就是<strong>不断向前倒下、再迈出一脚稳住自己</strong>的过程。一个完整的循环由<b>两步</b>组成，每一步中有四个关键姿势。</p>
@@ -860,7 +861,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yuz animatsiyasi va lip sync" data-sub="7.4-mavzu">
+<section class="sec" data-tocuz="Yuz animatsiyasi va lip sync" data-sub="主题 7.4">
   <h2>面部动画：表情、眼球运动与口型同步</h2>
   <h3>表情与眼睛</h3>
   <p>观众首先通过<strong>眼睛</strong>与角色建立联系。瞳孔的方向显示角色在看什么、想什么；眨眼让角色「活起来」，也标志着想法的转变。<strong>眉毛</strong>是情感最有力的表达者：眉毛扬起表示惊讶、恐惧；眉毛下压并靠拢表示愤怒、专注；内侧端上扬的眉毛表示悲伤。美国心理学家<strong>保罗·艾克曼（Paul Ekman）</strong>归纳出六种基本的普遍情绪：快乐、悲伤、愤怒、恐惧、惊讶和厌恶。</p>
@@ -958,7 +959,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="AE vositalari" data-sub="7.5-mavzu">
+<section class="sec" data-tocuz="AE vositalari" data-sub="主题 7.5">
   <h2>After Effects 中的角色动画工具</h2>
   <p>After Effects 支持多种角色动画方法。可以根据项目的复杂程度和角色风格来选择，也可以组合使用。</p>
   <div class="table-wrap"><div class="cap">表 7.4。After Effects CC 2018 中的角色动画方法</div>
@@ -1067,7 +1068,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">现代工具</span><p>其他常用的 2D 角色动画工具有：<b>Moho (Anime Studio)</b>和<b>Toon Boom Harmony</b>——带骨骼的 cut-out 绑定，<b>Spine</b>和<b>DragonBones</b>——用于游戏的 2D 骨骼，<b>Rive</b>——交互式网页/应用角色（带 state machine），<b>Blender Grease Pencil</b>——2D 绘画 + 3D 骨骼。这些原理（姿势、剪影、CoG、timing）在所有工具中都一样。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="练习">
   <h2>巩固练习</h2>
   <div class="w-match" data-title="将术语与定义配对"><script type="application/json">
   [["Model sheet","角色的比例与角度设定页"],["Line of action","姿势的主要运动线"],["剪影测试","通过黑色轮廓检查姿势是否易读"],["Kontrapost","骨盆与肩膀向相反方向倾斜的承重姿势"],["Passing","摆动腿从支撑腿旁经过"],["Vizema","与某个音对应的可见口型"],["Starch Pin","让网格的一部分变硬，不再弯曲"],["Overlap Pin","决定网格的哪一部分在前面"]]
@@ -1080,7 +1081,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="检查">
   <h2>结业测试</h2>
   <div class="w-quiz" data-title="结业测试——12 道题"><script type="application/json">
   [{"q":"为什么把角色动画师称为「用铅笔表演的演员」？","o":["他通过动作来「演出」角色的想法和情感","他只用铅笔工作","他负责配音","他负责给场景打光"],"a":0,"e":"任务不是移动物体，而是让观众相信角色是活的、会思考的。"},
@@ -1098,7 +1099,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>为什么把角色动画师称为「用铅笔表演的演员」？</summary><p>因为这份工作不是把物体从 A 点移到 B 点，而是让观众相信角色是会思考、会感受的鲜活生命。就像演员在舞台上用身体和脸表演一样，动画师通过角色的每个姿势、每个眼神和动作的快慢，把角色的性格和内心体验「演」出来。这个说法在迪士尼工作室中广为流传，F. 托马斯和 O. 约翰斯顿在《The Illusion of Life》一书中作了发展。</p></details>
@@ -1114,7 +1115,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="任务">
   <h2>自主作业</h2>
   <ol class="num-list">
     <li><b>Model sheet。</b> 运用形状语言设计你自己的角色（例如乌兹别克童话中的英雄）：选定主形状，标出以头长计的身高，画出正面 / 3-4 / 侧面 / 背面视图和 4 种面部表情。</li>
@@ -1124,7 +1125,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p class="m07-note">课程大纲中的自学主题（主题 11–12）：为动画准备角色模型与绑定（rigging）——这些练习将为它们打下基础。</p>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>动画师是演员</b>目标是让人相信角色是活的、会思考的，而不是单纯移动一个物体。</div>
@@ -1718,7 +1719,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏中选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1732,7 +1733,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1798,8 +1799,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1825,7 +1826,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='保存中……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1885,14 +1886,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再看，学习效果更好。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

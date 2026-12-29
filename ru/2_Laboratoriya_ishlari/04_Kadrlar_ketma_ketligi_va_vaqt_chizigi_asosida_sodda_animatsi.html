@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/04_Kadrlar_ketma_ketligi_va_vaqt_chizigi_asosida_sodda_animatsi.html">
@@ -512,7 +513,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .l04-fps .lb{font:600 .82rem var(--f-mono);color:var(--text-2);text-align:center;margin-top:4px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Основные термины для работы со временем. Нажмите на карточку — на обороте определение.</p>
   <div class="w-flip" data-title="12 ключевых терминов"><script type="application/json">
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Timeline paneli" data-sub="1-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Timeline paneli" data-sub="Пункт 1 · Теория">
   <h2>Работа с панелью Timeline: индикатор времени, рабочая область и масштаб</h2>
   <p class="lead-p">Панель Timeline состоит из двух частей: <b>слева</b> — список слоёв и свойства, <b>справа</b> — шкала времени. <b>Current Time Indicator</b> (CTI, синяя вертикальная линия) показывает текущий кадр. <b>Work Area</b> (рабочая область) — отрезок времени, который просматривается и рендерится; её начало устанавливается на текущее время клавишей <kbd>B</kbd>, конец — клавишей <kbd>N</kbd>. Масштаб времени меняется клавишами <kbd>=</kbd> и <kbd>−</kbd>.</p>
 
@@ -695,7 +696,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.1" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 4.1" data-sub="Образец задания · Пункт 1">
   <h2>Лабораторное задание 4.1 — Упражнение по работе со временем</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 4.1 uchun"></div>
   <ol class="steps">
@@ -721,7 +722,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kadrma-kadr animatsiya" data-sub="2-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Kadrma-kadr animatsiya" data-sub="Пункт 2 · Теория">
   <h2>Создание покадровой (frame-by-frame) анимации</h2>
   <p class="lead-p">В покадровой анимации каждое изображение занимает отдельный кадр. Самый удобный способ сделать это в After Effects — импортировать изображения как <b>последовательность (sequence)</b>. Для этого файлы должны иметь одинаковое имя и порядковые номера: <code>koptok_01.png</code>, <code>koptok_02.png</code> и так далее. В окне импорта достаточно выбрать первый файл и поставить галочку <b>PNG Sequence</b>.</p>
   <div class="grid c2">
@@ -825,7 +826,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout warn"><span class="ct">Важно</span><p>По умолчанию последовательность импортируется с fps из <span class="menu">Edit → Preferences → Import → Sequence Footage</span> (обычно 30 или 29,97). Поэтому рисунки, нарисованные для 12 fps, «убегают» слишком быстро — в Interpret Footage обязательно нужно задать <b>Assume this frame rate = 12</b>. Если fps композиции и footage не совпадают, кадры повторяются или пропускаются.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.2" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 4.2" data-sub="Образец задания · Пункт 2">
   <h2>Лабораторное задание 4.2 — Анимация из последовательности изображений</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 4.2 uchun"></div>
   <div class="callout tip"><span class="ct">Если нет изображений</span><p>Если набора от преподавателя нет, подготовьте изображения сами: в Photoshop или другом редакторе нарисуйте 8 файлов 1280×720 с прозрачным фоном (положения на рис. 4.1: 01 — в самом верху, 04–05 — коснулся земли и сплющился, 08 — снова наверху). Имена должны быть точными: <code>koptok_01.png … koptok_08.png</code>. Альтернатива: нарисовать круг прямо в AE, менять его положение на каждом кадре и сделать <span class="menu">File → Export → … PNG Sequence</span>.</p></div>
@@ -863,7 +864,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Qatlamlarni vaqt boʻyicha boshqarish" data-sub="3-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Qatlamlarni vaqt boʻyicha boshqarish" data-sub="Пункт 3 · Теория">
   <h2>Управление слоями во времени: сдвиг, обрезка и последовательность</h2>
   <p class="lead-p">Положение слоёв на Timeline определяет, когда они появляются и когда исчезают. Слой можно перетащить целиком и <b>сдвинуть</b> по времени, потянуть за края и <b>обрезать (trim)</b> или нажать <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> и <b>разделить</b>. Обрезанная часть не удаляется — её можно восстановить, снова потянув край слоя.</p>
   <div class="grid c3">
@@ -956,7 +957,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.3" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 4.3" data-sub="Образец задания · Пункт 3">
   <h2>Лабораторное задание 4.3 — Простая сцена из последовательности слоёв</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 4.3 uchun"></div>
   <ol class="steps">
@@ -1007,7 +1008,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout note"><span class="ct">Образец вывода (напишите свой!)</span><p>В покадровой анимации каждое положение рисуется как отдельное изображение, поэтому форма может свободно меняться (мяч сплющивается о землю), но это много труда, а чтобы изменить скорость, нужно перерисовывать. В анимации по keyframe задаются только ключевые положения, а промежуточные считает программа — это быстро и легко редактируется, при росте частоты кадров движение становится плавнее, но чтобы оно не выглядело «механическим», нужны easing и дополнительные свойства. На практике оба метода используют вместе.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Пробные задания</h2>
   <p class="lead-p">Выполните следующие 10 проб в проекте «Kadrlar». В каждой сначала предскажите результат, затем проверьте в программе и сравните с пояснением.</p>
   <div class="w-trials" data-title="10 проб по времени и кадрам"><script type="application/json">
@@ -1076,7 +1077,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="dodont">
     <div class="do"><h4>Правильно</h4><ul>
@@ -1097,7 +1098,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">Распространённая ошибка</span><p><b>Проблема:</b> <kbd>Page Down</kbd> ничего не делает при нажатии. <b>Причина:</b> фокус клавиатуры находится на панели Project или другой панели. <b>Решение:</b> сначала один раз щёлкните по панели Timeline или Composition (вокруг панели появится синяя рамка). На ноутбуках для <kbd>Page Up/Down</kbd> может понадобиться <kbd>Fn</kbd>; альтернатива — <kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>По своему варианту нарисуйте покадровый цикл <b>не менее чем из 8 кадров</b> (или используйте набор преподавателя), импортируйте его как PNG Sequence и правильно настройте fps и Loop. Добавьте к нему вступительную/титульную сцену из 3 слоёв, собранных с помощью Sequence Layers. Композиция 1280×720, 12 fps.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -1105,7 +1106,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Самопроверка">
   <h2>Критерии оценивания</h2>
   <ul class="checklist">
     <li data-pts="1">Композиция «Kadrlar»: 1280×720, 12 fps, 0:00:04:00</li>
@@ -1120,7 +1121,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файлов</h2>
   <div class="table-wrap"><div class="cap">Таблица 4.3. Структура папки «Lab04_Familiya»</div>
   <table><thead><tr><th>Файл / папка</th><th>Содержимое</th></tr></thead><tbody>
@@ -1132,7 +1133,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout warn"><span class="ct">Важно</span><p>Файл проекта (.aep) не хранит изображения внутри — он лишь ссылается на них. Если при открытии на другом компьютере изображения не найдены, появляется красный «Missing footage». Поэтому перед сдачей соберите всё в одну папку командой <span class="menu">File → Dependencies → Collect Files…</span> и упакуйте в ZIP.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Что такое Current Time Indicator и Work Area?</summary><p><b>CTI</b> — синяя вертикальная линия на Timeline, показывающая текущий кадр; на панели Composition виден именно этот кадр, и новые keyframe ставятся на это время. <b>Work Area</b> — отрезок времени, который просматривается и рендерится; её начало устанавливается на текущее время клавишей <kbd>B</kbd>, конец — клавишей <kbd>N</kbd>, а двойной щелчок по её полосе растягивает её на всю композицию.</p></details>
@@ -1143,7 +1144,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Тест из 10 вопросов"><script type="application/json">
   [
@@ -1161,7 +1162,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Fan dasturi · 3-mavzu">
+<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Программа курса · тема 3">
   <h2>Самостоятельная работа</h2>
   <p>Тема из программы курса: <b>«Разработка простого анимационного движения на основе последовательности кадров, keyframe и timeline»</b> (6 часов, в малой группе).</p>
   <ol class="num-list">
@@ -1343,7 +1344,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок:'+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1357,7 +1358,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1423,8 +1424,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1450,7 +1451,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1510,14 +1511,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Наблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предсказать, учиться эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

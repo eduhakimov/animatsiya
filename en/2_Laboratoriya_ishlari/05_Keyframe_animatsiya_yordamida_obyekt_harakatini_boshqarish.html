@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/05_Keyframe_animatsiya_yordamida_obyekt_harakatini_boshqarish.html">
@@ -509,7 +510,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 #l05-ms canvas,#l05-wg canvas{width:100%;height:auto;display:block;border-radius:12px;touch-action:none}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">Terms for working professionally with keyframes. Click a card to see the definition on the back.</p>
   <div class="w-flip" data-title="12 key terms"><script type="application/json">
@@ -530,7 +531,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Keyframe’lar bilan ishlash" data-sub="1-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Keyframe’lar bilan ishlash" data-sub="Part 1 · Theory">
   <h2>Working with keyframes: creating, selecting, copying and moving</h2>
   <p class="lead-p">There are several handy ways to work with keyframes. You can select several keyframes by <b>dragging a box</b> with the mouse or by holding <kbd>Shift</kbd>. If you hold <kbd>Alt</kbd> and drag the end of the selected keyframes, they stretch or shrink <b>proportionally</b> — the fastest way to speed up or slow down the whole motion. Keyframes are copied to another time or another layer with <kbd>Ctrl</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
 
@@ -646,7 +647,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.1" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 5.1" data-sub="Sample task · Part 1">
   <h2>Lab Task 5.1 — Keyframe editing exercise</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 5.1 uchun"></div>
   <ol class="steps">
@@ -672,7 +673,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Murakkab harakat va ierarxiya" data-sub="2-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Murakkab harakat va ierarxiya" data-sub="Part 2 · Theory">
   <h2>Complex motion: coordinating several properties and hierarchy</h2>
   <p class="lead-p">Natural motion often consists of several properties changing at the same time: a car moves and its wheels turn, a bird flies and flaps its wings. A <b>hierarchy (Parent)</b> helps create such motion: the primary motion is animated on the parent layer, and the secondary motion on the child layers. This way each motion is independent and easy to edit.</p>
   <div class="grid c3">
@@ -784,7 +785,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r  (radians → degrees)</span></pre></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.2" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 5.2" data-sub="Sample task · Part 2">
   <h2>Lab Task 5.2 — Creating car motion</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 5.2 uchun"></div>
   <ol class="steps">
@@ -803,7 +804,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Motion Sketch, Wiggler, Smoother" data-sub="3-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Motion Sketch, Wiggler, Smoother" data-sub="Part 3 · Theory">
   <h2>Keyframe helper tools: Motion Sketch, Wiggler and Smoother</h2>
   <p class="lead-p">After Effects has three helper panels that speed up keyframe creation. <b>Motion Sketch</b> records mouse movement in real time and turns it into Position keyframes. <b>Wiggler</b> adds randomly oscillating keyframes between two selected keyframes. <b>Smoother</b> smooths a curve with very many keyframes and reduces the extra keyframes. They are opened from the <span class="menu">Window</span> menu.</p>
   <div class="table-wrap"><div class="cap">Table 5.2. Keyframe helper panels</div>
@@ -990,7 +991,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.3" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 5.3" data-sub="Sample task · Part 3">
   <h2>Lab Task 5.3 — Creating a fly’s flight with Motion Sketch and Smoother</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 5.3 uchun"></div>
   <ol class="steps">
@@ -1029,7 +1030,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
 </section>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Practice tests</h2>
   <p class="lead-p">Do the following 10 tests in the “Keyframe”, “Avtomobil” and “Pashsha” compositions (in copies of them). First predict, then check and read the explanation.</p>
   <div class="w-trials" data-title="10 tests on keyframes, Parent and helper panels"><script type="application/json">
@@ -1099,7 +1100,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="dodont">
     <div class="do"><h4>Correct</h4><ul>
@@ -1122,7 +1123,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   <div class="callout bad"><span class="ct">A common mistake</span><p><b>Mistake:</b> Motion Sketch records nothing. <b>Cause:</b> no layer is selected, or the CTI is at the end of the Work Area, or after Start Capture the mouse was pressed outside the Composition panel. <b>Fix:</b> select the layer, set the CTI to 0 (<kbd>Home</kbd>), and after Start Capture press and draw inside the Composition panel.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>According to your variant, create a 5–8 second animation that uses at least a <b>3-layer hierarchy</b> (Parent or Null), <b>primary + secondary motion</b>, keyframes <b>stretched with Alt or Time-Reverse</b>, and <b>one helper tool</b> (Motion Sketch, Wiggler or Smoother) or a <code>wiggle()</code>/<code>loopOut()</code> expression.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1130,7 +1131,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Self-check">
   <h2>Grading criteria</h2>
   <ul class="checklist">
     <li data-pts="1">“Keyframe” composition: a 150 px green square, 4 Position keyframes in the four corners (0–3 s)</li>
@@ -1145,7 +1146,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and submitting</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Project</h4><p><code>Lab05_Familiya/Lab05_Familiya.aep</code> — the “Keyframe”, “Avtomobil”, “Pashsha” and individual-variant compositions. Each is clearly named.</p></div>
@@ -1154,7 +1155,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. How can you proportionally stretch several keyframes in time?</summary><p>Select the keyframes by dragging a box or with <kbd>Shift</kbd> (or by clicking the property name), then hold <kbd>Alt</kbd> and drag the first or last keyframe. The keyframe at the opposite end stays in place and the others move in proportion — the motion keeps its rhythm and gets faster overall (if shortened) or slower (if stretched).</p></details>
@@ -1183,7 +1184,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = distance / r 
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Fan dasturi · 3- va 11-mavzu">
+<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Course programme · topics 3 and 11">
   <h2>Independent study</h2>
   <p>Topics from the course program: <b>“Developing a simple animated motion based on a frame sequence, keyframes and a timeline”</b> and <b>“Preparing a character model for animation, arranging object parts and forming hierarchical links”</b> (6 hours each, in small groups).</p>
   <ol class="num-list">
@@ -1365,7 +1366,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('First choose from the left column'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1379,7 +1380,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1445,8 +1446,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1472,7 +1473,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1532,14 +1533,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Learning is more effective if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

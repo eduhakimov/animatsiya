@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/07_2D_obyektlar_asosida_qisqa_animatsion_sahna_yaratish.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">07</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课，你将能够……</h4><ul class="clean"><li>为8–10秒的短片制作带精确时间的分镜脚本</li><li>以正确的模式导入Illustrator/Photoshop文件，并用Create Shapes from Vector Layer将其转换为形状图层</li><li>用Trim Paths制作线条绘制效果，并用Scale overshoot制作徽标出现效果</li><li>用Text Animator和Range Selector（Ramp Up）让名称逐字出现</li><li>用矩形蒙版或Track Matte制作标语文字的「展开」效果</li><li>合理安排场景构图，并导出为H.264（MP4）格式</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>准备场景脚本和分镜脚本</li><li>导入Illustrator/Photoshop文件并转换为形状图层</li><li>用Trim Paths、Text Animator和蒙版制作场景动画</li></ol></div></div><div class="callout note"><span class="ct">所需设备和软件</span><p>电脑（Windows 10，至少8 GB内存，建议配独立显卡）；Adobe After Effects CC 2018（15.1）；在Adobe Illustrator或Photoshop中制作的分层文件（徽标、图标）；工作文件夹：「Lab07_Familiya」。</p></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">今天你将完整做一个小型「工作室」项目：创意 → 分镜脚本 → 素材准备 → 动画 → 渲染。点击卡片，背面是释义。</p>
   <div class="w-flip" data-title="12个核心术语"><script type="application/json">
@@ -515,7 +516,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: storyboard" data-sub="1-reja">
+<section class="sec" data-tocuz="Nazariya: storyboard" data-sub="第 1 部分">
   <h2>准备场景脚本和分镜脚本</h2>
   <p class="lead-p">每个动画短片都<strong>从纸上开始</strong>。</p>
   <div class="callout def"><span class="ct">定义</span><p><b>分镜脚本（storyboard）</b>——把短片的关键画面按顺序画成草图的计划。每个画面下方写明<b>时间</b>、<b>动作说明</b>和<b>声音</b>（如果有）。分镜脚本让动画师提前看到整个工作、分配时间，避免多余的劳动。</p></div>
@@ -574,7 +575,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script>
 </section>
 
-<section class="sec" data-tocuz="7.1-topshiriq" data-sub="Namunaviy topshiriq 7.1">
+<section class="sec" data-tocuz="7.1-topshiriq" data-sub="示范任务 7.1">
   <h2>实验任务7.1 制作分镜脚本</h2>
   <div class="timer" data-min="15" data-label="7.1-topshiriq uchun"></div>
   <ol class="steps">
@@ -587,7 +588,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: import va shakllar" data-sub="2-reja">
+<section class="sec" data-tocuz="Nazariya: import va shakllar" data-sub="第 2 部分">
   <h2>导入Illustrator/Photoshop文件并转换为形状图层</h2>
   <p>导入Illustrator文件时（<b>Import As: Composition – Retain Layer Sizes</b>），每个图层都会作为独立图层进来。要充分利用矢量功能制作动画，必须把它们<b>转换为形状图层</b>：在图层上右键 → <span class="menu">Create → Create Shapes from Vector Layer</span>。这样，Illustrator的轮廓就变成形状图层的<b>Path</b>属性，可以用Trim Paths、Repeater等操作符来控制。</p>
   <div class="table-wrap"><div class="cap">导入模式（Import File对话框，<kbd>Ctrl</kbd>+<kbd>I</kbd>）</div>
@@ -664,7 +665,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="7.2-topshiriq" data-sub="Namunaviy topshiriq 7.2">
+<section class="sec" data-tocuz="7.2-topshiriq" data-sub="示范任务 7.2">
   <h2>实验任务7.2 准备矢量元素</h2>
   <div class="timer" data-min="15" data-label="7.2-topshiriq uchun"></div>
   <ol class="steps">
@@ -699,7 +700,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
   <div class="callout tip"><span class="ct">实用提示</span><p>由于圆环、标志和名称需要<b>分别</b>制作动画，在任务7.3中，在徽标的嵌套合成内部操作会很方便（双击进入）。也可以选中嵌套合成图层，使用<span class="menu">Layer → Open Layer Source</span>。AE 2018中没有专门的命令能把嵌套合成里的图层「提出来」放到外层合成——所以一开始就要想好结构。</p></div>
 </section>
-<section class="sec" data-tocuz="Nazariya: Trim Paths, matn, maska" data-sub="3-reja">
+<section class="sec" data-tocuz="Nazariya: Trim Paths, matn, maska" data-sub="第 3 部分">
   <h2>用Trim Paths、Text Animator和蒙版制作场景动画</h2>
   <p>分镜脚本中的动作通过以下工具实现：</p>
   <div class="grid c3">
@@ -835,7 +836,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="7.3-topshiriq" data-sub="Namunaviy topshiriq 7.3">
+<section class="sec" data-tocuz="7.3-topshiriq" data-sub="示范任务 7.3">
   <h2>实验任务7.3 制作场景动画</h2>
   <div class="timer" data-min="30" data-label="7.3-topshiriq uchun"></div>
   <ol class="steps">
@@ -873,7 +874,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"Ctrl+M","d":"添加到Render Queue"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>试验</h2>
   <p class="lead-p">请在After Effects中依次完成下面10个试验。每个试验先预测结果，再验证，并与说明进行对照。</p>
   <div class="w-trials" data-title="关于创建2D场景的10个试验"><script type="application/json">
@@ -952,7 +953,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确做法</h4><ul>
@@ -976,7 +977,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">错误：按Ctrl+Alt+M时Media Encoder打不开</span><p><b>原因：</b>没有安装Adobe Media Encoder，或版本不匹配。<b>解决：</b>从Creative Cloud安装与AE同年份的Media Encoder；暂时可以用Render Queue → QuickTime（H.264编码）或Lossless AVI导出。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人作业</h2>
   <p>输入你在点名册上的序号。针对你所抽到题目，制作一段<b>8–10秒</b>的2D徽标/信息短片。必须满足：分镜脚本（6个画面，含时间）、至少一个从Illustrator导入并转换为形状的元素、Trim Paths、Text Animator或Typewriter、蒙版或Track Matte、带overshoot的出现效果、1920×1080、25 fps、MP4。</p>
   <div class="w-variant" data-title="个人作业题目"><script type="application/json">
@@ -984,7 +985,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <p>提交作业前请逐项勾选（共10分）。</p>
   <ul class="checklist">
@@ -998,7 +999,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存与提交作业</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">文件夹结构</h4><ul class="clean">
@@ -1014,7 +1015,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>什么是分镜脚本？它在动画制作中起什么作用？</summary><p>分镜脚本是把短片的关键画面按顺序画成草图的计划；每个画面下方写明时间、动作说明和声音。它让动画师提前看到整个工作、分配时间并避免多余的劳动。例如，一段8秒的徽标短片分为5个画面：线条绘制（0:00–1:12）、标志出现（1:12–3:00）、名称写出（3:00–5:00）、标语（5:00–6:12）、最后一帧（6:12–8:00）。</p></details>
@@ -1025,7 +1026,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自我检测</h2>
   <div class="w-quiz" data-title="自我检测测验（10题）"><script type="application/json">
   [{"q":"为了制作动画，推荐用哪种模式导入AI文件？","o":["Composition – Retain Layer Sizes","Footage","Composition","Illustrator/PDF/EPS Sequence"],"a":0,"e":"每个图层保持自身尺寸，并带有位于中心的Anchor Point。"},
@@ -1041,7 +1042,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="自主练习">
   <h2>自主学习</h2>
   <p>课程大纲中的第5个主题：<b>「用2D对象创建简短动画场景并设计其构图方案」</b>（6学时，小组完成）。</p>
   <ol class="num-list">
@@ -1224,7 +1225,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1238,7 +1239,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1304,8 +1305,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1331,7 +1332,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1391,14 +1392,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——说明</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和说明</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和说明</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍然要打开说明吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/11_Kamera_joylashuvi_rakurs_va_fokus_masofasini_amaliy_sozlash.html">
@@ -518,7 +519,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 @media (max-width:640px){.l11-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые термины</h2>
   <p class="lead-p">Повторите термины перед работой с камерой — нажимайте на карточки.</p>
   <div class="w-flip" data-title="12 основных терминов"><script type="application/json">
@@ -539,7 +540,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="Nazariy ma’lumot">
+<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="Теория">
   <h2>Краткая теория</h2>
   <h3>1. Параметры Camera Settings взаимосвязаны</h3>
   <p class="lead-p">В окне Camera Settings оптические параметры камеры связаны между собой: <b>Focal Length</b> (фокусное расстояние, мм), <b>Angle of View</b> (угол обзора) и <b>Zoom</b> (пиксели) — если изменить один, остальные пересчитываются автоматически. <b>Film Size</b> — размер виртуального сенсора (по умолчанию 36 мм). Если отмечено <b>Lock to Zoom</b>, расстояние фокусировки меняется вместе с Zoom.</p>
@@ -616,7 +617,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"Телеобъектив меняет перспективу, даже если камера не двигается.","a":false,"e":"Zoom на месте — это просто обрезка (crop). Перспективу меняет расстояние."}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Topshiriqlar 11.1 – 11.3">
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Задания 11.1 – 11.3">
   <h2>Пример задания</h2>
   <div class="timer" data-min="60" data-label="Uch topshiriq (11.1–11.3) uchun"></div>
   <p class="lead-p">Создайте папку «Lab11_Familiya», импортируйте PNG-изображения (персонаж, дерево, здание, фон) (<kbd>Ctrl</kbd>+<kbd>I</kbd>) и сохраните проект под именем <code>Lab11_Familiya.aep</code>.</p>
@@ -745,7 +746,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"Ctrl+2","d":"Открыть панель Info (координаты и значение цвета)"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Опыты</h2>
   <p class="lead-p">Выполните следующие 10 опытов в After Effects в композиции Perspektiva или RackFocus. Сначала предскажите результат, затем проверьте и сравните с пояснением. Многие опыты можно сразу увидеть и в демонстрациях выше.</p>
   <div class="w-trials" data-title="10 опытов с камерой"><script type="application/json">
@@ -816,7 +817,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="dodont">
     <div class="do"><h4>Правильно</h4><ul>
@@ -840,7 +841,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">Ошибка: выражение выдаёт «Expression Disabled»</span><p><b>Причина:</b> имя слоя отличается от указанного в выражении («Personaj» ≠ «personaj.png») или неверные кавычки (нужны прямые " ", а не « »). <b>Исправление:</b> введите имя точно как на Timeline или перетащите на слой «pick whip» (значок-спираль).</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>По своему варианту соберите 3D-сцену из 3 слоёв (ближний–средний–дальний) и выполните: (1) кадры 15 мм и 200 мм, (2) ролик с ракурсами на 6 камер, (3) rack focus. Для каждого ракурса напишите описание «ощущения» в одном предложении.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -848,7 +849,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Самопроверка">
   <h2>Критерии оценивания</h2>
   <ul class="checklist">
     <li data-pts="1">3D-сцена: три слоя на Z = 0 / 800 / 2500, камера(ы) названы</li>
@@ -861,7 +862,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файлов</h2>
   <div class="table-wrap"><table><thead><tr><th>Файл</th><th>Формат</th><th>Именование</th></tr></thead><tbody>
     <tr><td>Проект (+ Collect Files)</td><td>.aep</td><td><code>Lab11_Familiya.aep</code></td></tr>
@@ -873,7 +874,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Практический совет</span><p>DOF заметно увеличивает время рендера. Во время работы поставьте Resolution в окне Composition на <b>Half</b> или <b>Third</b>, а для финального рендера в Render Settings установите <b>Full</b>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Как связаны параметры Focal Length, Angle of View и Zoom?</summary><p>Они выражают одну оптическую геометрию, и в Camera Settings, если изменить один, остальные автоматически пересчитываются. Если известны Film Size (сенсор, по умолчанию 36 мм) и ширина композиции W: <b>Angle of View = 2·arctg(Film Size / 2·Focal Length)</b>, <b>Zoom = W · Focal Length / Film Size</b>. Например, 1920 px, 50 мм → ≈39,6°, Zoom ≈ 2666,7 px. Если Focal Length растёт, угол сужается, а Zoom увеличивается. Если отмечено Lock to Zoom, Focus Distance тоже меняется вместе с Zoom.</p></details>
@@ -884,7 +885,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="10 вопросов о камере"><script type="application/json">
   [{"q":"Каков примерно Angle of View при Film Size 36 мм и Focal Length 15 мм?","o":["≈100°","≈54°","≈40°","≈10°"],"a":0,"e":"2·arctg(36/30) ≈ 100,4° — таблица 11.1."},
@@ -900,7 +901,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Самостоятельная работа">
   <h2>Самостоятельная работа</h2>
   <p><b>Тема 9 (программа курса):</b> «Проектирование кадров на основе виртуальной камеры, ракурса, фокусного расстояния и композиции сцены».</p>
   <ol class="num-list">
@@ -910,7 +911,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Итог">
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Три параметра — одна геометрия</b>Focal Length, Angle of View и Zoom связаны; Film Size — сенсор.</div>
@@ -1263,7 +1264,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1277,7 +1278,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1343,8 +1344,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1370,7 +1371,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1430,14 +1431,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Учиться эффективнее, если сначала предсказать. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html">
@@ -523,7 +524,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 #l21-tree-box .nd.bad{border-color:var(--bad)}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">在期末项目中你会用到专业工作室术语。点击卡片，背面是定义。</p>
   <div class="w-flip" data-title="12个项目术语"><script type="application/json">
@@ -544,7 +545,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="理论简介">
   <h2>理论简介</h2>
   <p><strong>实验目的。</strong> 整合课程中获得的知识和技能，独立完成一个<b>20–40秒</b>的期末动画场景——从创意到成片，以正确的格式渲染并完成答辩。</p>
   <p>期末项目<b>以小规模重现专业动画的制作流程</b>。在工作室（Pixar、Disney等）里也有同样的三个阶段——只不过每个阶段都有数百人参与。而你作为一个人或一个小团队，要承担每个“部门”的工作。</p>
@@ -594,7 +595,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout def"><span class="ct">Animatic——为什么需要它？</span><p><strong>Animatic</strong>是由storyboard画面按时间顺序组装成的初步视频。它能让你在开工之前检查短片的<b>节奏和时长</b>。在Pixar和Disney，animatic会被重新组装很多次——在animatic里删掉一个场景只需一分钟，而从做好的动画里删掉它就意味着白白浪费几周的工作。</p></div>
 </section>
 
-<section class="sec" data-tocuz="21.1 Pre-production" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.1 Pre-production" data-sub="示范任务">
   <h2>实验任务21.1. 前期制作</h2>
   <div class="timer" data-min="25" data-label="21.1 — gʻoya, ssenariy, storyboard va animatik uchun"></div>
   <p>请按顺序完成下面的步骤。每完成一步，就勾选左侧的数字。</p>
@@ -747,7 +748,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用建议</span><p>计划中一定要留出<b>10–20 %的缓冲</b>：渲染、编码器问题、电脑重启或“再改一点点”，总是比预想的更花时间。做动画时不要“一个场景做完再做下一个”，而是先对<b>所有场景做blocking</b>（关键姿势），再对全部做polish——这样即使时间不够，短片也是完整的。</p></div>
 </section>
 
-<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="示范任务">
   <h2>实验任务21.2. 制作场景</h2>
   <p>在制作阶段，项目要按<strong>模块化</strong>方式组织：每个场景是单独的合成，角色是单独的带绑定的合成，背景和特效是单独的部分。在主（<strong>“Master”</strong>）合成中，它们按时间组装在一起。这种做法让修改更容易，也减少出错。</p>
 
@@ -911,7 +912,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="示范任务">
   <h2>实验任务21.3. 收尾、渲染与展示</h2>
   <p>在收尾阶段要加入声音，并让动画与之同步。在Timeline中选中音频图层并按<kbd>L</kbd><kbd>L</kbd>，就会出现<b>波形（waveform）</b>——这便于让动作对上音乐的节拍。要给整个短片统一色彩风格，把一个<b>Adjustment Layer</b>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>）放在最上层，并对它应用<b>Lumetri Color</b>或<b>Curves</b>效果。然后渲染短片，并为答辩做准备。</p>
   <div class="timer" data-min="20" data-label="21.3 — tovush, rang, render va arxiv"></div>
@@ -1046,7 +1047,7 @@ if (n == 0) { value; } else {
   <div class="callout tip"><span class="ct">实用建议</span><p>计算器中的码率数值（画质是否足够）只是<b>大致估计</b>——真实需求取决于场景的复杂程度：纯色平面的motion graphics即使码率低也很干净，而粒子、噪点和渐变则需要更高的码率。所以从AME中的“High bitrate”预设开始，并在全屏下检查结果。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>小实验</h2>
   <p class="lead-p">请在你自己的项目（或其副本）上完成下面的10个实验。每个实验都要先<b>预测</b>结果，再在软件中观察，并与讲解对照。其中有几个是“故意犯错试试看”的实验。</p>
   <div class="w-trials" data-title="期末项目的10个实验"><script type="application/json">
@@ -1235,7 +1236,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="callout bad"><span class="ct">问题：渲染出的视频太短，或结尾是黑帧</span><p><b>原因：</b>合成时长或Work Area比短片长/短。<b>解决：</b>在<code>00_MASTER</code>中用<kbd>B</kbd> / <kbd>N</kbd>标出Work Area的起点/终点，或使用<span class="menu">Composition → Trim Comp to Work Area</span>；在AME中检查Work Area的设置：“Entire Composition”还是“Work Area”。</p></div>
   <div class="callout bad"><span class="ct">问题：换一台电脑出现“Missing footage”，字体被替换</span><p><b>原因：</b>源文件在项目文件夹之外，或者没有做Collect Files；那台电脑上没装该字体。<b>解决：</b>执行Collect Files（All）；检查报告中的字体列表；必要时用<span class="menu">Layer → Create → Create Shapes from Text</span>把重要的字幕转成形状。</p></div>
@@ -1246,7 +1247,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务方案</h2>
   <p>选择一个方案（或由老师指定）。每个方案都必须满足表21.1的全部8项要求。</p>
   <div class="w-variant" data-title="期末项目选题"><script type="application/json">
@@ -1254,7 +1255,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 ball">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 分">
   <h2>评分标准</h2>
   <p>教材中的表21.2（100分）。勾选列表中的每一项来给自己的作品打分——分数会自动累加。</p>
   <div class="table-wrap"><div class="cap">表21.2. 期末项目评分标准（100分）</div><table>
@@ -1281,7 +1282,7 @@ if (n == 0) { value; } else {
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="Fayllar, himoya, portfolio">
+<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="文件、答辩、作品集">
   <h2>文件的保存、提交与展示</h2>
   <div class="grid c2">
     <div class="card">
@@ -1361,7 +1362,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>什么是animatic？前期制作阶段为什么需要它？</summary><p>Animatic是由storyboard画面按时间顺序组装成的初步视频（通常配有音乐或旁白声音）。它能让你在开工之前检查短片的节奏和时长：哪个画面太长或太短，剪辑点是否对上音乐，故事是否清楚。在animatic里改一个场景只要几分钟，而在做好的动画里改就意味着白白浪费许多小时的工作。在AE中，导入画面图片，用Sequence Layers把它们依次排开，再配上音乐观看。</p></details>
@@ -1372,7 +1373,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="自测 — 10 道题"><script type="application/json">
   [
@@ -1390,7 +1391,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="18-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="主题 18">
   <h2>自主学习</h2>
   <p>课程大纲中的<b>第18个自主学习主题</b>：<i>「制作一个简短的期末动画项目，将已完成的作品整理成作品集，并准备专业的展示」</i>（6学时，小组完成）。另外还有第17个主题：<i>「渲染动画场景，优化渲染参数，并以合适的格式导出成片」</i>。</p>
   <ol class="num-list">
@@ -1403,7 +1404,7 @@ if (n == 0) { value; } else {
   <div class="callout warn"><span class="ct">学术诚信</span><p>如果你使用了别人的作品（模板、角色、音乐），要注明来源和许可。如果你用了生成式AI工具（例如用于背景或创意），要在答辩时坦率说明，并且主要动画要自己完成。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Kurs xulosasi" data-sub="Darslik yakuni">
+<section class="sec" data-tocuz="Kurs xulosasi" data-sub="课程总结">
   <h2>小结</h2>
   <p>本教材把计算机动画的理论基础和实践技术作为一个完整的体系加以阐述：从运动错觉的心理生理基础和动画史，到时间、空间和运动的规律，2D和3D技术，建模，材质与灯光，角色动画，绑定与运动学，物理模拟，粒子系统，摄像机与构图，再到渲染以及交互式和实时系统。</p>
   <p>实验课在Adobe After Effects CC 2018环境中循序渐进地安排，学生从简单几何图形的运动出发，独立走完一条路径，直到包含已绑定角色、摄像机运动、物理特效和粒子系统的期末动画项目。每次实验中，软件工具都与动画原理紧密结合：学生学到的不只是“按哪个按钮”，还有“为什么必须这样做”。</p>
@@ -1592,7 +1593,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1606,7 +1607,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1672,8 +1673,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1699,7 +1700,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1759,14 +1760,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

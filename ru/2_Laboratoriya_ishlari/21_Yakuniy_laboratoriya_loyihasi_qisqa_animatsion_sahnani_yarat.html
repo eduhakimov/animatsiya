@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/21_Yakuniy_laboratoriya_loyihasi_qisqa_animatsion_sahnani_yarat.html">
@@ -523,7 +524,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 #l21-tree-box .nd.bad{border-color:var(--bad)}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">В итоговом проекте вы работаете с профессиональными студийными терминами. Нажмите на карточку — на обороте определение.</p>
   <div class="w-flip" data-title="12 терминов проекта"><script type="application/json">
@@ -544,7 +545,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Краткая теория">
   <h2>Краткая теория</h2>
   <p><strong>Цель работы.</strong> Объединить знания и навыки, полученные на курсе, и самостоятельно создать итоговую анимационную сцену <b>длительностью 20–40 секунд</b> — от идеи до готового видео, правильно отрендерить её и защитить.</p>
   <p>Итоговый проект <b>повторяет профессиональный процесс производства анимации в малом масштабе</b>. В студиях (Pixar, Disney и других) те же три этапа — только на каждом работают сотни людей. А вы, как один человек или небольшая команда, выполняете роль каждого «отдела».</p>
@@ -594,7 +595,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout def"><span class="ct">Аниматик — зачем он нужен?</span><p><strong>Аниматик</strong> — черновое видео, собранное по времени из кадров storyboard. Он позволяет проверить <b>ритм и длительность</b> ролика до начала работы. В Pixar и Disney аниматик пересобирают несколько раз — удалить сцену в аниматике занимает минуту, а удалить её из готовой анимации значит потерять недели труда.</p></div>
 </section>
 
-<section class="sec" data-tocuz="21.1 Pre-production" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.1 Pre-production" data-sub="Образец задания">
   <h2>Лабораторное задание 21.1. Pre-production</h2>
   <div class="timer" data-min="25" data-label="21.1 — gʻoya, ssenariy, storyboard va animatik uchun"></div>
   <p>Выполняйте шаги ниже по порядку. Закончив каждый шаг, отметьте цифру слева.</p>
@@ -747,7 +748,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Практический совет</span><p>Всегда оставляйте в плане <b>запас 10–20 %</b>: рендер, проблема с кодеком, перезагрузка компьютера или «ещё одна маленькая правка» всегда занимают больше времени, чем ожидается. Анимируйте не «каждую сцену до конца», а сначала <b>blocking всех сцен</b> (ключевые позы), потом polish всего — тогда ролик будет цельным, даже если не хватит времени.</p></div>
 </section>
 
-<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.2 Sahnalarni yaratish" data-sub="Образец задания">
   <h2>Лабораторное задание 21.2. Создание сцен</h2>
   <p>На этапе производства проект организуется <strong>модульно</strong>: каждая сцена — отдельная композиция, персонаж — отдельная композиция с ригом, фон и эффекты — отдельные части. В главной (<strong>«Master»</strong>) композиции они собираются по времени. Такой подход облегчает внесение изменений и уменьшает количество ошибок.</p>
 
@@ -911,7 +912,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="21.3 Yakunlash va render" data-sub="Образец задания">
   <h2>Лабораторное задание 21.3. Завершение, рендер и презентация</h2>
   <p>На этапе завершения добавляется звук, и анимация синхронизируется с ним. Если выделить аудиослой в Timeline и нажать <kbd>L</kbd><kbd>L</kbd>, появится <b>форма волны (waveform)</b> — это удобно, чтобы подогнать движения под удары музыки. Чтобы придать всему ролику единый цветовой стиль, поместите самым верхним <b>Adjustment Layer</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd>) и примените к нему эффект <b>Lumetri Color</b> или <b>Curves</b>. Затем ролик рендерится и готовится к защите.</p>
   <div class="timer" data-min="20" data-label="21.3 — tovush, rang, render va arxiv"></div>
@@ -1046,7 +1047,7 @@ if (n == 0) { value; } else {
   <div class="callout tip"><span class="ct">Практический совет</span><p>Цифры битрейта (достаточность качества) в калькуляторе <b>условные</b> — реальная потребность зависит от сложности сцены: motion graphics с плоскими цветами выглядят чисто и при малом битрейте, а частицам, шуму и градиентам нужно больше. Поэтому начинайте с пресета «High bitrate» в AME и проверяйте результат на весь экран.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Опыты</h2>
   <p class="lead-p">Выполните 10 испытаний ниже на своём проекте (или его копии). В каждом сначала <b>предскажите</b> результат, затем понаблюдайте в программе и сравните с пояснением. Несколько из них — испытания «попробуйте ошибиться специально».</p>
   <div class="w-trials" data-title="10 испытаний по итоговому проекту"><script type="application/json">
@@ -1235,7 +1236,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="callout bad"><span class="ct">Ошибка: отрендеренное видео короткое или заканчивается чёрными кадрами</span><p><b>Причина:</b> длительность композиции или Work Area длиннее/короче ролика. <b>Исправление:</b> в <code>00_MASTER</code> отметьте начало/конец Work Area клавишами <kbd>B</kbd> / <kbd>N</kbd> или выполните <span class="menu">Composition → Trim Comp to Work Area</span>; в AME проверьте Work Area: «Entire Composition» или «Work Area».</p></div>
   <div class="callout bad"><span class="ct">Ошибка: на другом компьютере «Missing footage», шрифты заменены</span><p><b>Причина:</b> источники находятся вне папки проекта или не выполнен Collect Files; шрифт там не установлен. <b>Исправление:</b> Collect Files (All); проверьте список шрифтов в отчёте; важные титры при необходимости превратите в фигуры через <span class="menu">Layer → Create → Create Shapes from Text</span>.</p></div>
@@ -1246,7 +1247,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Варианты индивидуального задания</h2>
   <p>Выберите вариант (или его даст преподаватель). Каждый вариант должен выполнять все 8 требований таблицы 21.1.</p>
   <div class="w-variant" data-title="Темы итоговых проектов"><script type="application/json">
@@ -1254,7 +1255,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 ball">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="100 баллов">
   <h2>Критерии оценивания</h2>
   <p>Таблица 21.2 из учебника (100 баллов). Отмечайте каждый пункт списка, чтобы оценить свою работу, — баллы суммируются автоматически.</p>
   <div class="table-wrap"><div class="cap">Таблица 21.2. Критерии оценивания итогового проекта (100 баллов)</div><table>
@@ -1281,7 +1282,7 @@ if (n == 0) { value; } else {
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="Fayllar, himoya, portfolio">
+<section class="sec" data-tocuz="Topshirish va taqdimot" data-sub="Файлы, защита, портфолио">
   <h2>Сохранение файла, сдача и презентация</h2>
   <div class="grid c2">
     <div class="card">
@@ -1361,7 +1362,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>Что такое аниматик и зачем он нужен на этапе pre-production?</summary><p>Аниматик — черновое видео, собранное по времени из кадров storyboard (часто с музыкой или голосом диктора). Он позволяет проверить ритм и длительность ролика до начала работы: какой кадр слишком длинный или короткий, совпадают ли склейки с музыкой, понятна ли история. Изменить сцену в аниматике — несколько минут, а в готовой анимации это потеря многих часов труда. В AE изображения кадров импортируются, раскладываются друг за другом с помощью Sequence Layers и просматриваются с музыкой.</p></details>
@@ -1372,7 +1373,7 @@ if (n == 0) { value; } else {
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Самопроверка — 10 вопросов"><script type="application/json">
   [
@@ -1390,7 +1391,7 @@ if (n == 0) { value; } else {
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="18-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Тема 18">
   <h2>Самостоятельная работа</h2>
   <p>Тема <b>самостоятельной работы № 18</b> из программы дисциплины: <i>«Создание короткого итогового анимационного проекта, систематизация выполненных работ в виде портфолио и подготовка к профессиональной презентации»</i> (6 часов, в малых группах). Также тема 17: <i>«Рендеринг анимационной сцены, оптимизация параметров рендера и экспорт итогового видео в нужных форматах»</i>.</p>
   <ol class="num-list">
@@ -1403,7 +1404,7 @@ if (n == 0) { value; } else {
   <div class="callout warn"><span class="ct">Академическая честность</span><p>Если вы используете чужую работу (шаблон, персонаж, музыку), укажите источник и лицензию. Если вы использовали генеративные ИИ-инструменты (например, для фона или идеи), скажите об этом открыто на защите и выполните основную анимацию сами.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Kurs xulosasi" data-sub="Darslik yakuni">
+<section class="sec" data-tocuz="Kurs xulosasi" data-sub="Завершение курса">
   <h2>Итоги</h2>
   <p>В этом учебнике теоретические основы и практические технологии компьютерной анимации изложены как целостная система: от психофизиологических основ иллюзии движения и истории анимации, через законы времени, пространства и движения, 2D- и 3D-технологии, моделирование, материалы и свет, анимацию персонажей, риггинг и кинематику, физическую симуляцию, системы частиц, камеру и композицию — до рендеринга и интерактивных систем и систем реального времени.</p>
   <p>Лабораторные работы выстроены пошагово в среде Adobe After Effects CC 2018, и студент самостоятельно проходит путь от движения простых геометрических фигур до итогового анимационного проекта, включающего персонажа с ригом, движения камеры, физические эффекты и системы частиц. В каждой работе программные инструменты тесно связаны с принципами анимации: студент учится не только тому, «какую кнопку нажать», но и тому, «почему нужно сделать именно так».</p>
@@ -1592,7 +1593,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок:'+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1606,7 +1607,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверка'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1672,8 +1673,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1699,7 +1700,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1759,14 +1760,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предскажете, обучение будет эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/06_Interpolatsiya_va_easing_usullari_orqali_harakat_silliqligin.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">06</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lab goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lab you will be able to…</h4><ul class="clean"><li>tell temporal and spatial interpolation apart and set them in the Keyframe Interpolation dialog</li><li>predict the results of Linear, Bezier, Continuous/Auto Bezier, Hold and Easy Ease in advance</li><li>use the shortcuts F9, Shift+F9, Ctrl+Shift+F9 and Ctrl+Alt+H correctly</li><li>adjust Influence and Speed in the Value Graph and Speed Graph modes of the Graph Editor</li><li>create anticipation, overshoot and bounce with keyframes and with an expression</li><li>read an easing curve as cubic-bezier and carry it over to other tools (CSS, Lottie)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Temporal and spatial interpolation types</li><li>Working with Easy Ease and the Graph Editor</li><li>Creating overshoot, anticipation and bounce motion</li></ol></div></div><div class="callout note"><span class="ct">Required equipment and software</span><p>Computer (Windows 10, at least 8 GB of RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); working folder: “Lab06_Familiya”.</p></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">In this lab we answer the question “what happens between keyframes?” Click a card to see the definition on its back.</p>
   <div class="w-flip" data-title="14 key terms"><script type="application/json">
@@ -517,7 +518,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="1-reja">
+<section class="sec" data-tocuz="Nazariya: interpolatsiya turlari" data-sub="Part 1">
   <h2>Temporal and spatial interpolation types</h2>
   <p class="lead-p">You give only two states: “at 0 seconds on the left”, “at 2 seconds on the right”. Who draws the 48 frames in between, and how? The answer is <strong>interpolation</strong>.</p>
   <div class="callout def"><span class="ct">Definition</span><p><strong>Interpolation</strong> is the method of calculating the in-between values between two keyframes. In After Effects, interpolation is viewed in two ways: <b>Temporal</b> (time-based) — how fast the value changes over time; <b>Spatial</b> — for spatial properties such as Position, which path the object moves along (a straight line or a curve).</p></div>
@@ -692,7 +693,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="6.1-topshiriq" data-sub="Namunaviy topshiriq 6.1">
+<section class="sec" data-tocuz="6.1-topshiriq" data-sub="Sample task 6.1">
   <h2>Lab Task 6.1. Comparing interpolation types</h2>
   <div class="timer" data-min="20" data-label="6.1-topshiriq uchun"></div>
   <p>The goal is to see one motion with five different interpolations side by side and feel the “character” of each. The result should look like the “Race of five circles” demo above.</p>
@@ -726,7 +727,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="2-reja">
+<section class="sec" data-tocuz="Nazariya: Graph Editor" data-sub="Part 2">
   <h2>Working with Easy Ease and the Graph Editor</h2>
   <p class="lead-p">Easy Ease is a good start, but the secret of “premium” motion lies in the Graph Editor. Professional motion designers spend most of their time in exactly this window.</p>
   <div class="callout def"><span class="ct">Definition</span><p><b>Graph Editor</b> (<kbd>Shift</kbd>+<kbd>F3</kbd>) is the main tool for precisely controlling motion speed. It works in two modes: <b>Value Graph</b> — how the property value changes over time; <b>Speed Graph</b> — the rate of change. If the curve in the Speed Graph is “peak”-shaped, the object starts slowly, speeds up in the middle and stops slowly at the end. By dragging the keyframe handles you can shift the peak left or right and make it sharper or softer.</p></div>
@@ -895,7 +896,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"U","d":"Show all animated properties of the layer"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="6.2-topshiriq" data-sub="Namunaviy topshiriq 6.2">
+<section class="sec" data-tocuz="6.2-topshiriq" data-sub="Sample task 6.2">
   <h2>Lab Task 6.2. Creating “premium” motion with the Graph Editor</h2>
   <div class="timer" data-min="20" data-label="6.2-topshiriq uchun"></div>
   <ol class="steps">
@@ -915,7 +916,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="Qoʻshimcha ma’lumot">
+<section class="sec" data-tocuz="Nazariya: easing galereyasi" data-sub="Additional information">
   <h2>Gallery of easing functions</h2>
   <p class="lead-p">AE's F9 is a single curve. But in motion design and web animation a whole “family” is used. They were published openly by Robert Penner in 2001 and systematized in the book “Robert Penner's Programming Macromedia Flash MX” (2002); since then the <b>Penner easing</b> names (easeInQuad, easeOutCubic, easeOutBack, easeOutElastic, easeOutBounce…) have become an industry standard.</p>
   <div class="grid c3">
@@ -979,7 +980,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">In the industry</span><p>Google's Material Design system defines “standard easing” as <code>cubic-bezier(0.4, 0, 0.2, 1)</code>, while in Apple iOS many motions are based on a spring model. CSS's ready-made keywords: <code>ease</code> = cubic-bezier(0.25, 0.1, 0.25, 1), <code>ease-in</code> = (0.42, 0, 1, 1), <code>ease-out</code> = (0, 0, 0.58, 1), <code>ease-in-out</code> = (0.42, 0, 0.58, 1). You pass the curve you made in After Effects to a developer with exactly these 4 numbers. Paid extensions for AE such as Flow and Motion also let you apply curves in this form.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="3-reja">
+<section class="sec" data-tocuz="Nazariya: anticipation va overshoot" data-sub="Part 3">
   <h2>Creating overshoot, anticipation and bounce motion</h2>
   <p class="lead-p">Classic animation principles are easy to realize with keyframes and interpolation. Of the 12 principles described by the Disney animators Ollie Johnston and Frank Thomas in the book “The Illusion of Life” (1981), we apply three in practice today — <b>slow in / slow out</b>, <b>anticipation</b> and <b>follow through / overlapping action</b>.</p>
   <div class="grid c3">
@@ -1115,7 +1116,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   })();
   </script>
 </section>
-<section class="sec" data-tocuz="6.3-topshiriq" data-sub="Namunaviy topshiriq 6.3">
+<section class="sec" data-tocuz="6.3-topshiriq" data-sub="Sample task 6.3">
   <h2>Lab Task 6.3. Anticipation, overshoot and bounce motion</h2>
   <div class="timer" data-min="25" data-label="6.3-topshiriq uchun"></div>
   <p>Composition: <b>Lab06_Principles</b>, 1920×1080, 25 fps, 3 s. Timecodes are in the <code>seconds:frames</code> form: <code>0:08</code> = frame 8, <code>1:02</code> = 1 s + 2 frames = frame 27.</p>
@@ -1160,7 +1161,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){go();io.disconnect();}});io.observe(w);}else w.classList.add('go');})();</script>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Experiments</h2>
   <p class="lead-p">Do the following 10 experiments in After Effects one after another. In each, first guess the result, then check it and compare it with the explanation. You can also use the simulators in the browser as a helper.</p>
   <div class="w-trials" data-title="10 experiments on interpolation and easing"><script type="application/json">
@@ -1239,7 +1240,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="dodont">
     <div class="do"><h4>Correct</h4><ul>
@@ -1263,7 +1264,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   <div class="callout bad"><span class="ct">Error: nothing changed when F9 was pressed</span><p><b>Cause:</b> the layer is selected, not the keyframes; or on a laptop <kbd>F9</kbd> is a multimedia key. <b>Fix:</b> select the keyframes with a marquee; on a laptop press <kbd>Fn</kbd>+<kbd>F9</kbd> or use the menu <span class="menu">Animation → Keyframe Assistant → Easy Ease</span>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>Enter your serial number in the class register. Create the motion for your variant (2–4 s) using the tools learned in Tasks 6.1–6.3. Requirements: at least one curve tuned by hand in the <b>Graph Editor</b> (Influence ≠ 33%), at least one <b>anticipation</b> or <b>overshoot</b>, and one <b>Hold</b> or an expression. Describe the interpolation of every keyframe set in the report.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1271,7 +1272,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Self-check">
   <h2>Grading criteria</h2>
   <p>Check off every item before submitting your work (10 points in total).</p>
   <ul class="checklist">
@@ -1285,7 +1286,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and submitting the file</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Folder structure</h4><ul class="clean">
@@ -1303,7 +1304,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>What is the difference between temporal and spatial interpolation?</summary><p><b>Temporal</b> interpolation sets <i>how fast</i> a value changes over time and exists for all animatable properties; it is visible in the Timeline icon and the Graph Editor curve. <b>Spatial</b> interpolation exists only for spatial properties such as Position and Anchor Point and sets <i>along which path</i> the object moves (a straight line or a curve); it is visible in the motion path in the Composition window. The two are independent and are chosen separately in the <span class="menu">Keyframe Interpolation</span> dialog (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd>).</p></details>
@@ -1330,7 +1331,7 @@ if (n &gt; 0 &amp;&amp; t &lt; 1){
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Independent work">
   <h2>Independent study</h2>
   <p>Topic 4 of the course program: <b>“Ensuring smoothness and naturalness of object motion using interpolation, easing, ease-in and ease-out methods”</b> (6 hours, in a small group).</p>
   <ol class="num-list">
@@ -1513,7 +1514,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1527,7 +1528,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1593,8 +1594,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1620,7 +1621,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1680,14 +1681,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

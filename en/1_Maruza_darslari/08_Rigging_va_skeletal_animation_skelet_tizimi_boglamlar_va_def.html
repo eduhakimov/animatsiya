@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/1_Maruza_darslari/08_Rigging_va_skeletal_animation_skelet_tizimi_boglamlar_va_def.html">
@@ -509,7 +510,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .m08-layers div:nth-child(1){border-left:4px solid #3D8BFF}.m08-layers div:nth-child(2){border-left:4px solid #2EA86E}.m08-layers div:nth-child(3){border-left:4px solid var(--accent)}.m08-layers div:nth-child(4){border-left:4px solid #E05A9B}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <div class="w-flip" data-title="14 key terms"><script type="application/json">
   [
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">Did you know?</span><p>The word “rig” comes from a nautical term: on a ship, “rigging” is the system of masts, ropes and sails used to control it. In the same way, a rig in animation sets a character in motion through “ropes” — links and controls.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Rig va uning qatlamlari" data-sub="8.1-mavzu">
+<section class="sec" data-tocuz="Rig va uning qatlamlari" data-sub="Topic 8.1">
   <h2>The concept of rigging and the parts of a rig</h2>
   <p>A good rig lets the animator control the character <b>quickly, intuitively and precisely</b>, and at the same time frees them from technical details. A rig usually consists of four layers.</p>
   <div class="table-wrap"><div class="cap">Table 8.1. The parts of a rig</div>
@@ -573,7 +574,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">In industry</span><p>In large studios (Pixar, DreamWorks, Disney) rigging is a separate department: <b>character TDs</b> (technical directors) and riggers take the character from modeling, give animators the rig, and improve it based on their feedback. Pipeline: <i>Design → Modeling → Rigging → Animation → (Simulation: hair, cloth) → Lighting → Render</i>. A good rig is the animator’s best helper; a bad rig slows down the whole project.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Skelet va ierarxiya" data-sub="8.2-mavzu">
+<section class="sec" data-tocuz="Skelet va ierarxiya" data-sub="Topic 8.2">
   <h2>The skeletal system: joints, bones and hierarchy</h2>
   <p>A skeleton is a hierarchical tree made of <strong>joints</strong> and the <strong>bones</strong> that connect them. The <b>root</b> of the hierarchy is usually located at the character’s <b>pelvis</b>: from it, branches go up to the spine, neck and head, to the sides to the collarbone, shoulder, elbow and wrist joints, and down to the hip, knee, ankle and foot. <b>When a parent joint rotates, all its children move with it.</b></p>
 
@@ -659,7 +660,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"Rotation limits protect the animator from anatomically wrong poses.","a":true,"e":"For example, the angle is restricted so that the knee cannot bend forward."}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Skinning va deformatsiya" data-sub="8.3-mavzu">
+<section class="sec" data-tocuz="Skinning va deformatsiya" data-sub="Topic 8.3">
   <h2>Skinning and deformation methods</h2>
   <p>Once the skeleton is ready, the model mesh is “dressed” onto it. This process is called <strong>skinning</strong> (or <b>binding</b>). Each vertex is attached to one or more bones, and each attachment is expressed by a <strong>weight</strong>. For example, if a vertex at the elbow is attached 50% to the upper-arm bone and 50% to the forearm bone, it moves smoothly between the two bones when the arm bends. Weights are “painted” with a special brush (<strong>weight painting</strong>): <b>white – full influence, black – no influence</b>.</p>
   <div class="callout def"><span class="ct">Formula (additional): Linear Blend Skinning</span><p>A vertex’s new position is the <b>weighted average</b> of where each bone would take it: <code>v′ = Σ w<sub>i</sub> · M<sub>i</sub> · B<sub>i</sub><sup>−1</sup> · v</code>, where <code>Σ w<sub>i</sub> = 1</code>, <code>M<sub>i</sub></code> is the bone’s current matrix, and <code>B<sub>i</sub><sup>−1</sup></code> is the inverse of the matrix in the bind pose. In real-time engines (Unity, Unreal), a vertex is usually influenced by <b>up to 4</b> bones.</p></div>
@@ -719,7 +720,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Constraints va kontrollerlar" data-sub="8.4-mavzu">
+<section class="sec" data-tocuz="Constraints va kontrollerlar" data-sub="Topic 8.4">
   <h2>Constraints and controllers</h2>
   <p>A <strong>constraint</strong> is a rule that automatically links one object’s property to another object. Constraints make up the rig’s <b>“mechanics”</b> and make the animator’s work much easier.</p>
   <div class="table-wrap"><div class="cap">Table 8.3. The main constraint types</div>
@@ -764,7 +765,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
   <div class="dodont"><div class="do"><h4>A good controller</h4><ul><li>Its shape tells its purpose: a circle — rotate, a square/cross — move, an arrow — direction.</li><li>Color code: left — blue, right — red, center — yellow.</li><li>Only the needed channels are open (for example, only one axis on the elbow controller).</li><li>In the bind pose all values are 0 (or 100%) — “zero out”.</li></ul></div><div class="dont"><h4>A bad controller</h4><ul><li>Animating the bone or the mesh directly.</li><li>All channels are open — the animator accidentally breaks Scale.</li><li>Controllers overlap one another and are hard to select.</li><li>Unnamed “Null 1, Null 2…”.</li></ul></div></div>
 </section>
-<section class="sec" data-tocuz="AE’da rigging" data-sub="8.5-mavzu">
+<section class="sec" data-tocuz="AE’da rigging" data-sub="Topic 8.5">
   <h2>Rigging in After Effects: parenting, expressions, Create Nulls From Paths and Duik Bassel</h2>
   <h3>Parenting and Nulls</h3>
   <p>The simplest skeleton in After Effects is the <strong>Parent &amp; Link</strong> hierarchy. The character’s parts are split into layers, each layer’s Anchor Point is moved to its joint, and child layers are linked to their parents: hand → forearm → shoulder → body. This kind of hierarchy works on the <b>forward kinematics (FK)</b> principle. <b>Null Object</b>s are used as controllers. (Practice — Lab 14.)</p>
@@ -899,7 +900,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   <div class="callout tip"><span class="ct">Modern tools</span><p><b>AE CC 2019 (16.0)+</b>: a faster JavaScript engine for expressions (CC 2018 has the old ExtendScript engine). <b>Blender</b>: Armature, Weight Paint mode, Rigify (automatic rig), Bone Constraints (IK, Copy Rotation, Damped Track). <b>Maya</b>: HumanIK, Skin Cluster (Classic Linear / Dual Quaternion / Weight Blended). <b>Unity / Unreal</b>: Humanoid Avatar and Control Rig — “retargeting” animations to different characters in games (Lab 18). <b>Spine</b>, <b>Moho</b>, <b>Rive</b> — bone + mesh weights in 2D (2D skinning).</p></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Exercises">
   <h2>Review</h2>
   <div class="w-match" data-title="Term and definition"><script type="application/json">
   [["Rig","A “digital puppet” controlled by the animator"],["Root","The root of the hierarchy, usually at the pelvis"],["Skinning","Attaching the mesh to the skeleton and setting the weights"],["Blend shape","Blending between saved shapes"],["Pole vector","The bending direction of an IK chain"],["Aim constraint","Pointing an object at a target"],["Slider Control","A control effect in AE for entering a number"],["Duik Bassel","A free open-source rigging script for AE"]]
@@ -909,7 +910,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Review">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test — 12 questions"><script type="application/json">
   [{"q":"What is rigging?","o":["Installing a skeleton, deformers and controls into a model to prepare it for animation","Giving the model textures","Lighting the scene","Rendering the frames"],"a":0,"e":"Rigging is making a model controllable; it is done by a rigger (technical animator)."},
@@ -927,7 +928,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>What is rigging, and what does a rigger do?</summary><p>Rigging is the process of installing a skeleton, deformers and controls into a model to prepare it for animation. Moving thousands of vertices by hand in every frame is impossible, so an internal skeleton is installed in the model and convenient controls are provided. The rigger (technical animator) builds this system — the rig: the skeleton, skinning, IK and constraints, and controllers; it lets the animator control the character quickly, intuitively and precisely, and frees them from technical details.</p></details>
@@ -943,7 +944,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="Task">
   <h2>Independent work</h2>
   <p><b>Topic 12</b> of the course syllabus: “Creating a control system for a character based on rigging, the skeletal system, and joint and bone elements” (6 hours).</p>
   <ol class="num-list">
@@ -953,7 +954,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Summary">
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>A rig is a digital puppet</b>It consists of the deformation, mechanics, control and additional-deformer layers.</div>
@@ -1461,7 +1462,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('First choose from the left column'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1475,7 +1476,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1541,8 +1542,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1568,7 +1569,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1628,14 +1629,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Learning is more effective if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

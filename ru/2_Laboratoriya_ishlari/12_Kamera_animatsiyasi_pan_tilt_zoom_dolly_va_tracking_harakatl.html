@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/12_Kamera_animatsiyasi_pan_tilt_zoom_dolly_va_tracking_harakatl.html">
@@ -526,7 +527,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   @keyframes l12orbc{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Названия движений камеры пришли из языка кинооператоров и одинаково используются во всём мире. Нажмите на карточку — на обороте её определение.</p>
   <div class="w-flip" data-title="14 основных терминов"><script type="application/json">
@@ -549,7 +550,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Краткая теория">
   <h2>Краткая теория</h2>
   <p>Виртуальная камера — это глаз зрителя. Как движется камера, так зритель и «переживает» сцену: медленный dolly — приближение, знакомство; быстрый pan — торопливый взгляд; ручная камера — документальность, ощущение «я здесь». Поэтому нужно знать <strong>название, механику и эмоциональное воздействие</strong> каждого движения камеры.</p>
 
@@ -665,7 +666,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Практический совет</span><p>Размер объекта на экране примерно пропорционален отношению <b>Zoom / расстояние</b>. Поэтому при <b>dolly zoom</b> во сколько раз увеличивается расстояние, во столько же раз надо увеличить Zoom: если расстояние 800 → 2400 (×3), то и Zoom ×3. «Примерно 3 раза» в учебнике получено из этой формулы.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="Brauzerda sinab koʻring">
+<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="Попробуйте в браузере">
   <h2>Попробуйте движения камеры в браузере</h2>
   <p class="lead-p">Демонстрации ниже — упрощённая модель 3D-сцены в After Effects: небо, горы (Z = 3000), дом и деревья, персонаж в центре (Z = 0) и кусты на переднем плане. Камера «снимает» с перспективной проекцией, как в AE, а справа сцена показана <b>сверху</b>.</p>
 
@@ -935,7 +936,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 })();
 </script>
 
-<section class="sec" data-tocuz="Topshiriq 12.1: rig" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 12.1: rig" data-sub="Образец задания · Пункт 1">
   <h2>Лабораторное задание 12.1 — Создание рига камеры</h2>
   <div class="timer" data-min="20" data-label="12.1-topshiriq uchun"></div>
   <p>Откройте 3D-сцену из предыдущей работы или параллакс-сцену из 3–5 слоёв (Composition: 1920×1080, 25 fps, 12 с). Убедитесь, что у всех слоёв сцены включён переключатель-кубик <b>3D Layer</b>.</p>
@@ -1003,7 +1004,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 12.2: asosiy harakatlar" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 12.2: asosiy harakatlar" data-sub="Образец задания · Пункт 2">
   <h2>Лабораторное задание 12.2 — Последовательность основных движений</h2>
   <div class="timer" data-min="25" data-label="12.2-topshiriq uchun"></div>
   <p>Полезно анимировать каждое движение камеры отдельным <b>двухсекундным отрезком</b> и сравнить их. Ко всем движениям применяется <b>Easy Ease</b>: настоящий оператор тоже начинает движение медленно и медленно его заканчивает. Результат должен совпадать с режимом «Последовательность 0–10 с» в симуляторе выше.</p>
@@ -1026,7 +1027,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 12.3: murakkab effektlar" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 12.3: murakkab effektlar" data-sub="Образец задания · Пункт 3">
   <h2>Лабораторное задание 12.3 — Сложные эффекты камеры</h2>
   <p><strong>Orbit</strong> – камера кружит вокруг объекта; для этого null Rig_Pan помещают в центр объекта и вращают. <strong>Dolly zoom (эффект Vertigo)</strong> – камера удаляется, а Zoom соответственно увеличивается, в результате размер объекта не меняется, а фон «растягивается». Для <strong>эффекта ручной камеры</strong> выражение wiggle() добавляется к верхним null рига.</p>
 
@@ -1079,7 +1080,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Oʻz ishingiz bilan solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Сравните со своей работой">
   <h2>Ожидаемый результат: живой образец</h2>
   <p>Лента «раскадровки» ниже показывает 6 ключевых кадров итогового ролика. Нажмите ▶ — вся 10-секундная последовательность (pan → tilt → dolly → truck → zoom) проигрывается в одном кадре. Сравните свой рендер с ней.</p>
   <div class="widget" id="l12-sb">
@@ -1108,7 +1109,7 @@ w = wiggle(2, 15);
 </script>
 
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Тренажёр">
   <h2>Горячие клавиши</h2>
   <div class="w-kbd" data-title="Горячие клавиши для анимации камеры"><script type="application/json">
   [{"k":"Ctrl+Alt+Shift+C","d":"Новая камера (Layer → New → Camera)"},
@@ -1124,7 +1125,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Практические пробы</h2>
   <p class="lead-p">Выполните следующие 10 проб в After Effects одну за другой. В каждой сначала предположите результат, затем проверьте и сравните с объяснением. Для проб используйте сцену с ригом из заданий 12.1–12.3 (после каждой пробы возвращайте прежнее состояние клавишами <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
   <div class="w-trials" data-title="10 проб по анимации камеры"><script type="application/json">
@@ -1197,7 +1198,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="dodont">
     <div class="do"><h4>Правильно</h4><ul>
@@ -1222,7 +1223,7 @@ w = wiggle(2, 15);
   <div class="callout bad"><span class="ct">Ошибка: orbit «останавливается» на каждом обороте</span><p><b>Причина:</b> к ключевым кадрам Y Rotation применён Easy Ease. <b>Исправление:</b> сделайте ключевые кадры Linear (щелчок по ключевому кадру с <kbd>Ctrl</kbd>) или используйте выражение <code>time*60</code>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>Создайте 10–15-секундную анимацию камеры по своему варианту. Обязательно: риг из 4 звеньев, не менее <b>3 разных основных движений</b> (pan/tilt/zoom/dolly/truck) и не менее <b>одного сложного эффекта</b> (orbit, dolly zoom или ручная камера). Движения должны служить смыслу сцены.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -1241,7 +1242,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Самопроверка">
   <h2>Критерии оценивания</h2>
   <ul class="checklist">
     <li data-pts="2">Риг камеры собран правильно: камера One-Node, три 3D null, иерархия Position → Pan → Tilt → Camera, цветные label.</li>
@@ -1254,7 +1255,7 @@ w = wiggle(2, 15);
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файла</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>Проект</h4><p><code>Lab12_Familiya.aep</code> — в папке «Lab12_Familiya». Композиции: <code>12_1_Rig</code>, <code>12_2_Moves</code>, <code>12_3_Orbit</code>, <code>12_3_DollyZoom</code>, <code>12_3_Handheld</code>, <code>Lab12_Final</code>.</p></div>
@@ -1264,7 +1265,7 @@ w = wiggle(2, 15);
   <div class="callout tip"><span class="ct">Практический совет</span><p>Перед переносом на другой компьютер выполните <span class="menu">File → Dependencies → Collect Files</span> — все исходные файлы соберутся в одной папке.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Зачем нужен риг камеры и как он строится?</summary><p>Прямой анимации камеры достаточно для простых движений, но в сложных движениях многие свойства смешиваются — редактирование одного движения ломает другое. В риге камера привязана к нескольким Null-объектам, и каждый null отвечает за свой тип движения. Структура (таблица 12.1): <b>Rig_Position</b> (3D Null, без родителя, Position — dolly, truck, pedestal) → <b>Rig_Pan</b> (Y Rotation — pan, orbit) → <b>Rig_Tilt</b> (X Rotation — tilt) → <b>Camera</b> (One-Node; Zoom и Z Rotation — zoom, roll). Все они вначале находятся в одной точке с камерой (960, 540, −1500) и последовательно связаны через Parent.</p></details>
@@ -1275,7 +1276,7 @@ w = wiggle(2, 15);
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Анимация камеры — 10 вопросов"><script type="application/json">
   [{"q":"С помощью какого свойства в риге из учебника выполняется движение dolly?","o":["Rig_Position → Z","Rig_Pan → Y Rotation","Camera → Zoom","Rig_Tilt → X Rotation"],"a":0,"e":"Dolly — это движение камеры вперёд/назад: Rig_Position → Z (−1500 → −700)."},
@@ -1291,7 +1292,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Самостоятельная работа">
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы предмета: <b>«Создание анимации камеры с использованием приёмов pan, tilt, zoom, dolly и tracking»</b> (6 часов, в малых группах).</p>
   <ol class="num-list">
@@ -1466,7 +1467,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок:'+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1480,7 +1481,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1546,8 +1547,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1573,7 +1574,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1633,14 +1634,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — объяснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Обучение эффективнее, если сначала сделать предположение. Всё равно открыть объяснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

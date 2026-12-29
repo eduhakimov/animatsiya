@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html">
@@ -511,7 +512,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l15-chk input{accent-color:var(--accent);width:18px;height:18px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">Rigging turns a character into a "puppet": a skeleton inside and control strings on the outside. Click a card to see the definition on the back.</p>
   <div class="w-flip" data-title="Rigging glossary (14 terms)"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Theory in brief">
   <h2>Brief theory</h2>
   <p>With keyframe animation, you can set a keyframe on every property of every layer, but for a character this quickly turns into an unmanageable "forest": 20–30 properties for a single step. A <strong>rig</strong> solves this problem: parts are linked into a logical <strong>hierarchy</strong>, complex dependencies are automated with <strong>expressions</strong>, and the animator handles just a few convenient <strong>controllers</strong>.</p>
   <div class="callout def"><span class="ct">Definition</span><p><strong>Rigging</strong> is the process of adding a skeleton system (bones and joints) to a character model or drawing, linking them hierarchically, attaching the image to the skeleton and creating controls convenient for the animator. The result is a <strong>rig</strong>.</p></div>
@@ -707,7 +708,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 })();
 </script>
 
-<section class="sec" data-tocuz="Expression Controls" data-sub="1-reja">
+<section class="sec" data-tocuz="Expression Controls" data-sub="Part 1">
   <h2>Building a control panel with Expression Controls</h2>
   <p>To make a rig easy to control, many properties are driven through <strong>Expression Controls</strong> effects added to a single control layer (usually a <strong>Null</strong>). For example, one "Koz_yumish" (eye blink) slider controls the Scale Y of the eyelid layer, and a "Bosh_burilish" (head turn) angle control rotates the head and neck. Linking is done with the <strong>pick whip</strong> (hold <kbd>Alt</kbd>, click the stopwatch, then drag the spiral icon to the effect).</p>
   <div class="callout info"><span class="ct">Why a single panel?</span><p>The animator does not have to hunt for the eyelid among 15 layers: all the "face" and "pose" controls sit in the Effect Controls panel (<kbd>F3</kbd>) of a single Null. In professional rigs this is called a <em>"control panel"</em> or <em>"rig UI"</em>. Keyframes are gathered in one place too — which makes editing, copying and viewing in the Graph Editor easier.</p></div>
@@ -829,7 +830,7 @@ value + off * on                                    <span class="cm">// If Check
   <div class="callout warn"><span class="ct">Important</span><p>For the eyelid to "drop" from its top edge, move its <b>Anchor Point</b> to the <b>top edge</b> of the eyelid with the Pan Behind (<kbd>Y</kbd>) tool. Otherwise Scale Y grows from the center in both directions — the eyelid "opens" from the middle of the eye. Compare by turning off the "Anchor Point at the top edge" checkbox in the demo above.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.1" data-sub="Koʻz va bosh boshqaruvi">
+<section class="sec" data-tocuz="Topshiriq 15.1" data-sub="Eye and head control">
   <h2>Lab Task 15.1. Eye and head control</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 15.1 uchun"></div>
   <ol class="steps">
@@ -845,7 +846,7 @@ value + off * on                                    <span class="cm">// If Check
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Egiluvchan rig" data-sub="2-reja">
+<section class="sec" data-tocuz="Egiluvchan rig" data-sub="Part 2">
   <h2>A flexible rig with Create Nulls From Paths and the Puppet Tool</h2>
   <p>Some parts (a tail, a lock of hair, a snake, "rubber-hose" arms) are not one rigid piece but <strong>flexible</strong>. There are two ways to handle them: <strong>a shape path + Create Nulls From Paths</strong> (Points Follow Nulls) and <strong>Advanced Puppet Tool pins</strong>. In both cases the bending is driven by <strong>null controllers</strong>.</p>
 
@@ -1075,7 +1076,7 @@ value + off * on                                    <span class="cm">// If Check
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.2" data-sub="Egiluvchan dum rigʻi">
+<section class="sec" data-tocuz="Topshiriq 15.2" data-sub="Flexible tail rig">
   <h2>Lab Task 15.2. A flexible tail rig</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 15.2 uchun"></div>
   <ol class="steps">
@@ -1102,7 +1103,7 @@ value + off * on                                    <span class="cm">// If Check
   <div class="callout tip"><span class="ct">Practical tip: linking pins to nulls</span><p>Keyframing Puppet pins with the mouse is awkward. Create a null for each pin and write an expression on the pin's Position: <code>n = thisComp.layer("Null 2"); fromComp(n.toComp(n.anchorPoint))</code>. Now the pins follow the nulls, and you can also attach the nulls to a Parent chain. In Duik Bassel, the <b>Links &amp; Constraints → Bone</b> button does this automatically.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Duik Bassel" data-sub="3-reja">
+<section class="sec" data-tocuz="Duik Bassel" data-sub="Part 3">
   <h2>Installing Duik Bassel and creating an automatic rig</h2>
   <p><b>Duik</b> is a <b>free, open-source</b> rigging and animation tool developed by the French animator Nicolas Dufresne (Duduf) and the RxLab (Rainbox Laboratory) team. <b>Duik Bassel</b> (version 16) works with After Effects CC 2018; its successor <b>Duik Angela</b> (version 17) is intended for later AE versions.</p>
   <p><b>Installing Duik Bassel:</b> copy the <code>Duik Bassel.jsx</code> file from the archive into the <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code> folder (administrator rights are required) and restart After Effects. Then in <span class="menu">Edit → Preferences → General</span> ("Общие" in the Russian interface), turn on <b>Allow Scripts to Write Files and Access Network</b>. The panel opens via <span class="menu">Window → Duik Bassel.jsx</span>.</p>
@@ -1271,7 +1272,7 @@ value + off * on                                    <span class="cm">// If Check
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.3" data-sub="Duik Bassel bilan qoʻl va oyoq rigʻi">
+<section class="sec" data-tocuz="Topshiriq 15.3" data-sub="Arm and leg rig with Duik Bassel">
   <h2>Lab Task 15.3. An arm and leg rig with Duik Bassel</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 15.3 uchun"></div>
   <ol class="steps">
@@ -1289,7 +1290,7 @@ value + off * on                                    <span class="cm">// If Check
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trainer">
   <h2>Shortcut keys for rigging</h2>
   <div class="w-kbd" data-title="Rigging shortcuts"><script type="application/json">
   [{"k":"Ctrl+Alt+Shift+Y","d":"Create a new Null Object"},
@@ -1305,7 +1306,7 @@ value + off * on                                    <span class="cm">// If Check
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Tests</h2>
   <p class="lead-p">A rig is a mechanism: you only understand it by "breaking" it. Do the 10 tests below in After Effects: first predict the result, then check it and compare with the explanation.</p>
   <div class="w-trials" data-title="10 tests on rigging"><script type="application/json">
@@ -1494,7 +1495,7 @@ value + off * on                                    <span class="cm">// If Check
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Compare">
   <h2>Expected result — a live sample</h2>
   <p>When you finish, the character should move roughly like this: the eyes blink (Kontrol → Koz_yumish), the head and neck turn in a distributed way (Angle × 0.5), and the tail waves with the null chain.</p>
   <figure class="fig">
@@ -1530,7 +1531,7 @@ value + off * on                                    <span class="cm">// If Check
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="callout bad"><span class="ct">The arm rotates in the middle, not at the elbow</span><p><b>Cause:</b> the forearm layer's Anchor Point is in the center. <b>Fix:</b> with <kbd>Y</kbd> (Pan Behind), move the Anchor Point to the elbow joint; in Duik, fit the structure joints precisely.</p></div>
   <div class="callout bad"><span class="ct">Expression error: "Couldn’t find layer named Kontrol"</span><p><b>Cause:</b> the layer name differs from the one in the expression (upper/lower case, a space, a Latin/Cyrillic "К"). <b>Fix:</b> make the names exactly the same or recreate the expression with the pick whip.</p></div>
@@ -1543,7 +1544,7 @@ value + off * on                                    <span class="cm">// If Check
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>For the character or part assigned to your variant: (1) a Null with an Expression Controls panel (at least 1 Slider and 1 Angle), (2) a flexible-part rig (Create Nulls From Paths or Puppet), (3) an IK rig of at least one arm or leg with Duik Bassel.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1551,7 +1552,7 @@ value + off * on                                    <span class="cm">// If Check
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Check yourself">
   <h2>Grading criteria</h2>
   <ul class="checklist">
     <li data-pts="1">Files are in the "Lab15_Familiya" folder, layers have standard names (L_/R_, CTRL_ prefixes)</li>
@@ -1564,7 +1565,7 @@ value + off * on                                    <span class="cm">// If Check
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and submitting the files</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Project</h4><p><code>L15_Familiya.aep</code> — <span class="menu">File → Save As</span>. If you used Duik, it does not have to be installed on the teacher's computer: the expressions are saved in the project.</p></div>
@@ -1573,7 +1574,7 @@ value + off * on                                    <span class="cm">// If Check
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. What role do Expression Controls effects play in a rig?</summary><p>They are "empty" effects that do not change the image and serve as a <b>source of values</b> for expressions. With Slider, Angle, Checkbox, Point, Color and Layer Controls added to the control Null, you can drive many properties from one place: for example, the "Koʻz_yumish" slider drives the eyelid Scale Y, and the "Bosh_burilish" angle drives the Rotation of the head and neck. As a result, the animator sets all keyframes in a single panel, and the rig calculates the rest through expressions.</p></details>
@@ -1600,7 +1601,7 @@ value + off * on                                    <span class="cm">// If Check
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Course programme · topic 12">
   <h2>Independent study</h2>
   <p>Independent study topic 12 of the course syllabus: <b>"Creating a control system for a character based on rigging, the skeleton system, and joint and bone elements"</b> (6 hours, in a small group).</p>
   <ol class="num-list">
@@ -1611,7 +1612,7 @@ value + off * on                                    <span class="cm">// If Check
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Summary">
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Rig = skeleton + links + controllers</b>The animator grabs only the controllers; the hierarchy and expressions calculate the rest.</div>
@@ -1798,7 +1799,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1812,7 +1813,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1878,8 +1879,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1905,7 +1906,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1965,14 +1966,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You will learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

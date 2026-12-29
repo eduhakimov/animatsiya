@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/1_Maruza_darslari/07_Character_animation_personaj_yaratish_va_harakatlantirish_as.html">
@@ -525,7 +526,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .m07-paused .m07-bob{animation-play-state:paused}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые термины</h2>
   <p class="lead-p">Сначала познакомьтесь с терминами: нажмите на карточку — на обороте её определение. Последние четыре — дополнение к списку в учебнике, но на занятиях они используются постоянно.</p>
   <div class="w-flip" data-title="14 ключевых терминов"><script type="application/json">
@@ -551,7 +552,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p>В этой лекции теоретически рассматриваются дизайн персонажа, язык тела, основные циклы движения и анимация лица, а также способы их реализации в After Effects. Риггинг и скелетные системы подробно изучаются в следующей лекции (Лекция 8).</p>
 </section>
 
-<section class="sec" data-tocuz="Personaj dizayni" data-sub="7.1-mavzu">
+<section class="sec" data-tocuz="Personaj dizayni" data-sub="Тема 7.1">
   <h2>Понятие анимации персонажей и основы дизайна персонажа</h2>
   <p>Персонаж, готовый к анимации, проходит <strong>этап дизайна</strong>. Дизайнер создаёт внешность, отражающую характер персонажа (герой, злодей, смешной, спокойный), его возраст, профессию и мир. Результат этого этапа — <strong>model sheet</strong> (лист персонажа), где персонаж показан спереди, сбоку, в три четверти и сзади, в разных позах и с разной мимикой. Model sheet гарантирует, что все аниматоры <strong>рисуют персонажа одинаково</strong>.</p>
 
@@ -649,7 +650,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tana tili: poza va muvozanat" data-sub="7.2-mavzu">
+<section class="sec" data-tocuz="Tana tili: poza va muvozanat" data-sub="Тема 7.2">
   <h2>Язык тела персонажа: поза, силуэт, равновесие и вес</h2>
   <h3>Поза и line of action</h3>
   <p>Сильная анимация начинается с сильных поз. <strong>Line of action</strong> — воображаемая кривая от головы персонажа до его ноги, задающая направление и энергию позы. Кривая в форме <b>C</b> или <b>S</b> делает позу динамичной, а прямая вертикальная линия — статичной и скучной. Опытные аниматоры сначала рисуют только эту линию, а потом «одевают» на неё тело персонажа.</p>
@@ -783,7 +784,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"q":"В какую сторону поднимается таз в позе контрапост?","o":["В сторону опорной ноги","В сторону свободной ноги","Ни в какую — остаётся горизонтальным","В ту же сторону, что и плечи"],"a":0,"e":"Таз поднимается в сторону опорной ноги, а плечи наклоняются в противоположную."}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Harakat sikllari" data-sub="7.3-mavzu">
+<section class="sec" data-tocuz="Harakat sikllari" data-sub="Тема 7.3">
   <h2>Основные циклы движения: ходьба, бег, прыжок</h2>
   <h3>Цикл ходьбы (walk cycle)</h3>
   <p>Ходьба — «алфавит» анимации персонажей. Ходьба — это процесс <strong>постоянного падения и удержания себя постановкой ноги вперёд</strong>. Один полный цикл состоит из <b>двух шагов</b>, и в каждом шаге выделяют четыре ключевые позы.</p>
@@ -860,7 +861,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yuz animatsiyasi va lip sync" data-sub="7.4-mavzu">
+<section class="sec" data-tocuz="Yuz animatsiyasi va lip sync" data-sub="Тема 7.4">
   <h2>Анимация лица: мимика, движение глаз и синхронизация губ</h2>
   <h3>Мимика и глаза</h3>
   <p>Зритель связывается с персонажем прежде всего через <strong>глаза</strong>. Направление зрачка показывает, на что смотрит персонаж и о чём думает; моргание «оживляет» персонажа и отмечает смену мысли. <strong>Брови</strong> — самый сильный выразитель чувств: поднятые брови — удивление, страх; опущенные и сведённые — гнев, сосредоточенность; брови с приподнятыми внутренними концами — печаль. Американский психолог <strong>Пол Экман</strong> выделил шесть основных универсальных эмоций: радость, грусть, гнев, страх, удивление и отвращение.</p>
@@ -958,7 +959,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="AE vositalari" data-sub="7.5-mavzu">
+<section class="sec" data-tocuz="AE vositalari" data-sub="Тема 7.5">
   <h2>Инструменты анимации персонажей в After Effects</h2>
   <p>After Effects поддерживает несколько подходов к анимации персонажей. Их можно выбирать или использовать вместе — в зависимости от сложности проекта и стиля персонажа.</p>
   <div class="table-wrap"><div class="cap">Таблица 7.4. Подходы к анимации персонажей в After Effects CC 2018</div>
@@ -1067,7 +1068,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Современные инструменты</span><p>Другие популярные инструменты для 2D-анимации персонажей: <b>Moho (Anime Studio)</b> и <b>Toon Boom Harmony</b> — cut-out риг с костями, <b>Spine</b> и <b>DragonBones</b> — 2D-скелеты для игр, <b>Rive</b> — интерактивные веб/мобильные персонажи (со state machine), <b>Blender Grease Pencil</b> — 2D-рисунок + 3D-кости. Принципы (поза, силуэт, CoG, тайминг) во всех инструментах одинаковы.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-match" data-title="Соотнесите термин и определение"><script type="application/json">
   [["Model sheet","Лист пропорций и ракурсов персонажа"],["Line of action","Основная линия движения позы"],["Тест силуэта","Проверка читаемости позы по чёрному контуру"],["Kontrapost","Опорная поза с наклоном таза и плеч в противоположные стороны"],["Passing","Двигающаяся нога проходит рядом с опорной"],["Vizema","Видимая форма рта для звука"],["Starch Pin","Делает часть сетки жёсткой, чтобы она не изгибалась"],["Overlap Pin","Определяет, какая часть сетки находится спереди"]]
@@ -1080,7 +1081,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест — 12 вопросов"><script type="application/json">
   [{"q":"Почему аниматора персонажей называют «актёром, играющим карандашом»?","o":["Он через движение «играет» мысли и чувства персонажа","Он работает только карандашом","Он озвучивает","Он освещает сцену"],"a":0,"e":"Задача — не переместить объект, а убедить зрителя, что персонаж живой и думающий."},
@@ -1098,7 +1099,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>Почему аниматора персонажей называют «актёром, играющим карандашом»?</summary><p>Потому что задача — не переместить объект из точки A в точку B, а убедить зрителя, что персонаж — живое существо, которое думает и чувствует. Как актёр играет на сцене телом и лицом, так аниматор «играет» характер и переживания персонажа через каждую его позу, взгляд и скорость движения. Это выражение широко распространено в студии Disney; Ф. Томас и О. Джонстон развили его в книге «The Illusion of Life».</p></details>
@@ -1114,7 +1115,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
   <ol class="num-list">
     <li><b>Model sheet.</b> Спроектируйте собственного персонажа (например, героя узбекской сказки) на основе языка форм: выберите основную форму, отметьте рост в головах, нарисуйте виды спереди / 3-4 / сбоку / сзади и 4 выражения лица.</li>
@@ -1124,7 +1125,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p class="m07-note">Темы самостоятельного обучения в программе предмета (темы 11–12): подготовка модели персонажа к анимации и риггинг — эти упражнения станут для них основой.</p>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Итог">
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Аниматор — актёр</b>Цель — убедить, что персонаж живой и думает, а не просто переместить объект.</div>
@@ -1718,7 +1719,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё соотнесено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё соотнесено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1732,7 +1733,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1798,8 +1799,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1825,7 +1826,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1885,14 +1886,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Мои наблюдения и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Мои наблюдения и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала сделать предположение, обучение эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

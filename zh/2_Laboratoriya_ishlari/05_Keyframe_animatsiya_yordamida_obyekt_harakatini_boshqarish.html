@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/05_Keyframe_animatsiya_yordamida_obyekt_harakatini_boshqarish.html">
@@ -509,7 +510,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 #l05-ms canvas,#l05-wg canvas{width:100%;height:auto;display:block;border-radius:12px;touch-action:none}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">专业使用关键帧的相关术语。点击卡片，背面是定义。</p>
   <div class="w-flip" data-title="12 个核心术语"><script type="application/json">
@@ -530,7 +531,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Keyframe’lar bilan ishlash" data-sub="1-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Keyframe’lar bilan ishlash" data-sub="第 1 部分 · 理论知识">
   <h2>关键帧操作：创建、选择、复制和移动</h2>
   <p class="lead-p">处理关键帧有几种方便的方法。可以用鼠标<b>拖出选框</b>或按住 <kbd>Shift</kbd> 来选择多个关键帧。按住 <kbd>Alt</kbd> 拖动选中关键帧的边缘，它们会<b>成比例地</b>拉长或缩短——这是整体加快或放慢动作的最快方法。用 <kbd>Ctrl</kbd>+<kbd>C</kbd> 和 <kbd>Ctrl</kbd>+<kbd>V</kbd> 可以把关键帧复制到其他时间或其他图层。</p>
 
@@ -646,7 +647,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.1" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 5.1" data-sub="示范任务 · 第 1 部分">
   <h2>实验任务 5.1 — 关键帧编辑练习</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 5.1 uchun"></div>
   <ol class="steps">
@@ -672,7 +673,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Murakkab harakat va ierarxiya" data-sub="2-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Murakkab harakat va ierarxiya" data-sub="第 2 部分 · 理论知识">
   <h2>复杂运动：多个属性的配合与层级</h2>
   <p class="lead-p">自然的运动往往是多个属性同时变化：汽车前进的同时车轮在转，鸟儿飞翔的同时扇动翅膀。制作这类运动时，<b>层级（Parent）</b>很有用：主运动在父层上做动画，次运动在子层上做动画。这样每种运动都是独立的，也便于编辑。</p>
   <div class="grid c3">
@@ -784,7 +785,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（弧度 → 度）</span></pre></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.2" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 5.2" data-sub="示范任务 · 第 2 部分">
   <h2>实验任务 5.2 — 制作汽车运动</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 5.2 uchun"></div>
   <ol class="steps">
@@ -803,7 +804,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Motion Sketch, Wiggler, Smoother" data-sub="3-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Motion Sketch, Wiggler, Smoother" data-sub="第 3 部分 · 理论知识">
   <h2>关键帧辅助工具：Motion Sketch、Wiggler 和 Smoother</h2>
   <p class="lead-p">After Effects 中有三个能加快创建关键帧的辅助面板。<b>Motion Sketch</b>（运动草图）实时记录鼠标的移动，并转换为 Position 关键帧。<b>Wiggler</b>（摆动器）在选中的两个关键帧之间添加随机抖动的关键帧。<b>Smoother</b>（平滑器）平滑含有大量关键帧的曲线，并减少多余的关键帧。它们都从 <span class="menu">Window</span> 菜单打开。</p>
   <div class="table-wrap"><div class="cap">表 5.2　关键帧辅助面板</div>
@@ -990,7 +991,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 5.3" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 5.3" data-sub="示范任务 · 第 3 部分">
   <h2>实验任务 5.3 — 用 Motion Sketch 和 Smoother 制作苍蝇飞行</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 5.3 uchun"></div>
   <ol class="steps">
@@ -1029,7 +1030,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
 </section>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>尝试练习</h2>
   <p class="lead-p">请在“Keyframe”、“Avtomobil”和“Pashsha”合成（它们的副本）中完成下面 10 项尝试。先预测，再检验，然后阅读解释。</p>
   <div class="w-trials" data-title="关于关键帧、Parent 和辅助面板的 10 项尝试"><script type="application/json">
@@ -1099,7 +1100,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确做法</h4><ul>
@@ -1122,7 +1123,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   <div class="callout bad"><span class="ct">常见错误</span><p><b>错误：</b>Motion Sketch 什么也没录下来。<b>原因：</b>没有选中图层，或 CTI 停在 Work Area 末尾，或点击 Start Capture 后鼠标按在了 Composition 面板之外。<b>解决：</b>选中图层，把 CTI 放到 0（<kbd>Home</kbd>），点击 Start Capture 后就在 Composition 面板内按下并绘制。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人作业</h2>
   <p>按你的题号，制作一段 5–8 秒的动画，其中至少用到：<b>3 层的层级</b>（Parent 或 Null）、<b>主运动 + 次运动</b>、<b>用 Alt 拉伸或 Time-Reverse 处理的关键帧</b>，以及<b>一种辅助工具</b>（Motion Sketch、Wiggler 或 Smoother）或 <code>wiggle()</code>/<code>loopOut()</code> 表达式。</p>
   <div class="w-variant" data-title="个人作业题目"><script type="application/json">
@@ -1130,7 +1131,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="1">“Keyframe”合成：150 px 绿色方块，4 个 Position 关键帧位于四个角（0–3 秒）</li>
@@ -1145,7 +1146,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存与提交</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>项目</h4><p><code>Lab05_Familiya/Lab05_Familiya.aep</code>——“Keyframe”、“Avtomobil”、“Pashsha”和个人题目的合成。每个合成都要有明确的名称。</p></div>
@@ -1154,7 +1155,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. 如何在时间上成比例地拉伸多个关键帧？</summary><p>用拖选框或 <kbd>Shift</kbd> 选中关键帧（或点击属性名称），然后按住 <kbd>Alt</kbd> 拖动第一个或最后一个关键帧。另一端的关键帧保持不动，其余的按比例移动——保持运动节奏的同时整体变快（缩短时）或变慢（拉长时）。</p></details>
@@ -1165,7 +1166,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="10 道题的测验"><script type="application/json">
   [
@@ -1183,7 +1184,7 @@ radiansToDegrees((x - x0) / r);           <span class="cm">// θ = 距离 / r（
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Fan dasturi · 3- va 11-mavzu">
+<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="课程大纲 · 主题 3 和 11">
   <h2>自主学习</h2>
   <p>课程大纲中的主题：<b>“基于帧序列、关键帧和 timeline 制作简单的动画运动”</b>以及<b>“为动画准备角色模型，整理物体各部分并建立层级链接”</b>（各 6 学时，小组完成）。</p>
   <ol class="num-list">
@@ -1365,7 +1366,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1379,7 +1380,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1445,8 +1446,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1472,7 +1473,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1532,14 +1533,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果会更好。仍然要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

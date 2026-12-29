@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/1_Maruza_darslari/08_Rigging_va_skeletal_animation_skelet_tizimi_boglamlar_va_def.html">
@@ -509,7 +510,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .m08-layers div:nth-child(1){border-left:4px solid #3D8BFF}.m08-layers div:nth-child(2){border-left:4px solid #2EA86E}.m08-layers div:nth-child(3){border-left:4px solid var(--accent)}.m08-layers div:nth-child(4){border-left:4px solid #E05A9B}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <div class="w-flip" data-title="14个核心术语"><script type="application/json">
   [
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">你知道吗？</span><p>“Rig”一词来自航海术语：船上的“rigging”是指用来操控船只的桅杆、绳索和风帆系统。同样，动画中的 rig 也是通过“绳索”——即各种连接与控制——让角色动起来。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Rig va uning qatlamlari" data-sub="8.1-mavzu">
+<section class="sec" data-tocuz="Rig va uning qatlamlari" data-sub="主题 8.1">
   <h2>绑定的概念与 rig 的组成部分</h2>
   <p>好的 rig 让动画师能够<b>快速、直观、精确</b>地操控角色，同时让他们不必操心技术细节。一个 rig 通常由四个层次组成。</p>
   <div class="table-wrap"><div class="cap">表 8.1 rig 的组成部分</div>
@@ -573,7 +574,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">行业实践</span><p>在大型工作室（Pixar、DreamWorks、Disney）中，绑定是一个独立的部门：<b>character TD</b>（技术总监）和绑定师从建模环节接手角色，把 rig 交给动画师，并根据他们的反馈不断改进。流程：<i>Design → Modeling → Rigging → Animation → (Simulation：头发、布料) → Lighting → Render</i>。好的 rig 是动画师最得力的助手；糟糕的 rig 会拖慢整个项目。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Skelet va ierarxiya" data-sub="8.2-mavzu">
+<section class="sec" data-tocuz="Skelet va ierarxiya" data-sub="主题 8.2">
   <h2>骨骼系统：关节、骨骼与层级</h2>
   <p>骨骼是由<strong>关节（joint）</strong>和连接它们的<strong>骨骼（bone）</strong>组成的层级树。层级的根（<b>root</b>）通常位于角色的<b>骨盆</b>：从这里向上分出脊柱、脖子和头部，向两侧分出锁骨、肩、肘和腕关节，向下分出髋、膝、踝和脚。<b>父关节旋转时，它所有的子关节都会随之运动。</b></p>
 
@@ -659,7 +660,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"Rotation limits 可以避免动画师摆出解剖学上错误的姿势。","a":true,"e":"例如，限制角度，使膝盖不能向前弯曲。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Skinning va deformatsiya" data-sub="8.3-mavzu">
+<section class="sec" data-tocuz="Skinning va deformatsiya" data-sub="主题 8.3">
   <h2>蒙皮与变形方法</h2>
   <p>骨骼完成后，模型网格会被“穿”到骨骼上。这个过程叫做<strong>蒙皮（skinning）</strong>（或<b>binding</b>）。每个顶点会绑定到一根或多根骨骼上，每个绑定用一个<strong>权重</strong>表示。例如，肘部的某个顶点如果 50% 绑定到上臂骨、50% 绑定到前臂骨，手臂弯曲时它就会在两根骨骼之间平滑运动。权重用专门的笔刷来“绘制”（<strong>weight painting</strong>）：<b>白色表示完全影响，黑色表示没有影响</b>。</p>
   <div class="callout def"><span class="ct">公式（补充）：Linear Blend Skinning</span><p>顶点的新位置是每根骨骼将它带到的位置的<b>加权平均</b>：<code>v′ = Σ w<sub>i</sub> · M<sub>i</sub> · B<sub>i</sub><sup>−1</sup> · v</code>，其中 <code>Σ w<sub>i</sub> = 1</code>，<code>M<sub>i</sub></code> 是骨骼的当前矩阵，<code>B<sub>i</sub><sup>−1</sup></code> 是 bind pose 下矩阵的逆矩阵。在实时引擎（Unity、Unreal）中，一个顶点通常受<b>最多 4 根</b>骨骼影响。</p></div>
@@ -719,7 +720,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Constraints va kontrollerlar" data-sub="8.4-mavzu">
+<section class="sec" data-tocuz="Constraints va kontrollerlar" data-sub="主题 8.4">
   <h2>约束（constraints）与控制元素（controllers）</h2>
   <p><strong>约束（constraint）</strong>是把一个对象的属性自动关联到另一个对象的规则。约束构成了 rig 的<b>“机制”</b>，能大大减轻动画师的工作。</p>
   <div class="table-wrap"><div class="cap">表 8.3 主要的约束（constraint）类型</div>
@@ -764,7 +765,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
   <div class="dodont"><div class="do"><h4>好的控制器</h4><ul><li>形状就能说明用途：圆形——旋转，方形/十字——移动，箭头——方向。</li><li>颜色编码：左侧——蓝色，右侧——红色，中间——黄色。</li><li>只开放需要的通道（例如肘部控制器只开放一个轴）。</li><li>在 bind pose 下，所有值都是 0（或 100%）——即“zero out”。</li></ul></div><div class="dont"><h4>糟糕的控制器</h4><ul><li>直接对骨骼或网格做动画。</li><li>所有通道都开放——动画师可能不小心弄坏 Scale。</li><li>控制器相互重叠，很难选中。</li><li>没有命名：“Null 1、Null 2……”。</li></ul></div></div>
 </section>
-<section class="sec" data-tocuz="AE’da rigging" data-sub="8.5-mavzu">
+<section class="sec" data-tocuz="AE’da rigging" data-sub="主题 8.5">
   <h2>After Effects 中的绑定：parenting、表达式、Create Nulls From Paths 与 Duik Bassel</h2>
   <h3>Parenting 与 Null</h3>
   <p>After Effects 中最简单的骨骼就是<strong>Parent &amp; Link</strong>层级。把角色的各个部分拆成图层，把每个图层的 Anchor Point 移到关节处，再把子图层链接到父图层：手 → 前臂 → 肩 → 身体。这样的层级按<b>正向运动学（FK）</b>原理工作。控制器使用<b>Null Object</b>。（实践——实验课 14。）</p>
@@ -899,7 +900,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   <div class="callout tip"><span class="ct">现代工具</span><p><b>AE CC 2019 (16.0)+</b>：表达式使用更快的 JavaScript 引擎（CC 2018 使用旧的 ExtendScript 引擎）。<b>Blender</b>：Armature、Weight Paint 模式、Rigify（自动 rig）、Bone Constraints（IK、Copy Rotation、Damped Track）。<b>Maya</b>：HumanIK、Skin Cluster（Classic Linear / Dual Quaternion / Weight Blended）。<b>Unity / Unreal</b>：Humanoid Avatar 与 Control Rig——在游戏中把动画“重定向（retarget）”到不同的角色（实验课 18）。<b>Spine</b>、<b>Moho</b>、<b>Rive</b>——2D 中的骨骼 + 网格权重（2D 蒙皮）。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="练习">
   <h2>巩固练习</h2>
   <div class="w-match" data-title="术语与定义"><script type="application/json">
   [["Rig","由动画师操控的“数字木偶”"],["Root","层级的根，通常位于骨盆"],["Skinning","把网格绑定到骨骼并设置权重"],["Blend shape","在已保存的形状之间混合"],["Pole vector","IK 链的弯曲方向"],["Aim constraint","让对象朝向目标"],["Slider Control","AE 中用于输入数值的控制效果"],["Duik Bassel","适用于 AE 的免费开源绑定脚本"]]
@@ -909,7 +910,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="检查">
   <h2>期末测验</h2>
   <div class="w-quiz" data-title="期末测验——12 道题"><script type="application/json">
   [{"q":"什么是绑定（rigging）？","o":["为模型装配骨骼、变形器和控制元素，使其为动画做好准备","给模型添加纹理","给场景打光","渲染帧"],"a":0,"e":"绑定就是让模型变得可控；由绑定师（技术动画师）完成。"},
@@ -927,7 +928,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>什么是绑定？绑定师做什么工作？</summary><p>绑定是为模型装配骨骼、变形器和控制元素，使其为动画做好准备的过程。在每一帧里手动移动成千上万个顶点是不可能的，所以要给模型装上内部骨骼，并提供方便的控制。绑定师（技术动画师）负责搭建这套系统——rig：骨骼、蒙皮、IK 与约束、控制器；它让动画师能够快速、直观、精确地操控角色，并使他们不必操心技术细节。</p></details>
@@ -943,7 +944,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="任务">
   <h2>自主作业</h2>
   <p>课程大纲的<b>第 12 个主题</b>：“基于绑定、骨骼系统以及 joint 和 bone 元素为角色创建控制系统”（6 学时）。</p>
   <ol class="num-list">
@@ -953,7 +954,7 @@ thisComp.layer("Bosh_Kontrol").effect("Koz_yumish")("Checkbox") == 1 ? 0 : 100;<
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>rig 就是数字木偶</b>它由变形层、机制层、控制层和附加变形器层组成。</div>
@@ -1461,7 +1462,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏中选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对正确。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对正确。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1475,7 +1476,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1541,8 +1542,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1568,7 +1569,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1628,14 +1629,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果会更好。还是要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

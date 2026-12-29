@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html">
@@ -511,7 +512,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l17-formula b{color:var(--accent)}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">Kinematics describes motion through geometry alone, without the forces that cause it. Click a card to see the definition on the back.</p>
   <div class="w-flip" data-title="FK/IK glossary (14 terms)"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK va IK">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK and IK">
   <h2>Brief theory</h2>
   <p>Picture your arm: if you rotate the shoulder by 40° and the elbow by 30°, the hand ends up <em>somewhere</em> — that is <strong>FK</strong>. Now if you say "put your hand on the glass", your brain finds the shoulder and elbow angles by itself — that is <strong>IK</strong>. In computer animation you need both: FK for free, arc-like motion and IK for holding the tip at an exact spot.</p>
   <div class="table-wrap"><div class="cap">Table 17.1. Comparing FK and IK</div>
@@ -548,7 +549,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">In industry</span><p>In robotics these exact problems are called the "forward and inverse kinematics problem": for an industrial robot arm to reach a welding point, the control system solves IK every second. IK has been used in computer graphics since the 1980s; today Maya (IK Handle, RP/SC solver), Blender (IK constraint), Unity (Animation Rigging package: Two Bone IK, Chain IK, Multi-Aim) and Unreal Engine (Two Bone IK, FABRIK, CCDIK, Control Rig) use it in real time — for example, to fit a game character's feet to stairs (foot IK).</p></div>
 </section>
 
-<section class="sec" data-tocuz="FK" data-sub="1-reja">
+<section class="sec" data-tocuz="FK" data-sub="Part 1">
   <h2>Forward kinematics (FK): controlling motion through a hierarchy</h2>
   <p><b>Forward kinematics</b> (FK) – the angle of each joint in the chain is set separately and the position of the chain's tip follows from these angles. For a two-bone arm the hand coordinates are:</p>
   <div class="l17-formula">x = L₁·cos θ₁ + L₂·cos(θ₁ + θ₂)<br>y = L₁·sin θ₁ + L₂·sin(θ₁ + θ₂)</div>
@@ -573,7 +574,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="FK bilan qoʻl silkitish">
+<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="Waving an arm with FK">
   <h2>Lab task 17.1. Waving with FK</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
   <ol class="steps">
@@ -586,7 +587,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Practical tip: "onion skin" with Echo</span><p>Precompose the arm layers (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) and apply <span class="menu">Effect → Time → Echo</span> to it: <i>Echo Time</i> = −0.04 (−1 frame), <i>Number of Echoes</i> = 6–10, <i>Decay</i> = 0.7. The motion path is drawn before your eyes — it is easy to judge the arcs and spacing.</p></div>
 </section>
 
-<section class="sec" data-tocuz="IK" data-sub="2-reja">
+<section class="sec" data-tocuz="IK" data-sub="Part 2">
   <h2>Inverse kinematics (IK): building a two-bone IK with an expression</h2>
   <p><b>Inverse kinematics</b> (IK) – the desired position of the chain's tip is set and the joint angles are calculated. For a two-bone chain this is solved analytically with the <b>law of cosines</b>: if the distance from the shoulder to the target is <b>d</b>, the elbow angle comes from the formula below. If <b>d &gt; L₁ + L₂</b>, the target cannot be reached and the arm straightens fully.</p>
   <div class="l17-formula">cos θ₂ = (d² − L₁² − L₂²) / (2·L₁·L₂)</div>
@@ -708,7 +709,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   <div class="callout warn"><span class="ct">Important</span><p>These expressions are for 2D layers and Scale = 100 %. If the shoulder is parented to the body, the expression subtracts the body's rotation (<code>parRot</code>); if the body is also parented to another layer, you need the sum of all parent rotations — for such complex rigs Duik IK is more convenient.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Ifoda orqali ikki boʻgʻinli IK">
+<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Two-bone IK with an expression">
   <h2>Lab task 17.2. Two-bone IK with an expression</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
   <ol class="steps">
@@ -721,7 +722,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK va constraints">
+<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK and constraints">
   <h2>Multi-joint chains: FABRIK and constraints (extra)</h2>
   <p>A two-bone chain has an analytic (formula) solution. With three or more bones (a tail, a snake, a robot arm, fingers, a spine) there are <b>infinitely many</b> solutions — so iterative algorithms are used: <b>CCD</b> (Cyclic Coordinate Descent — rotating each joint toward the target in turn) and <b>FABRIK</b>. FABRIK is simple and fast: each iteration makes two passes.</p>
   <div class="grid c2">
@@ -755,7 +756,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="3-reja">
+<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="Part 3">
   <h2>Comparing Duik Bassel IK and FK/IK</h2>
   <p>In Duik Bassel, creating IK is much simpler: select the chain layers (shoulder, forearm, hand) and the controller, then click <span class="menu">Links &amp; Constraints → IK</span>. For two-bone IK, Duik creates extra parameters in the Effect Controls panel: the <b>IK / FK</b> switch, <b>Reverse</b> (bend direction), <b>Auto-stretch</b> and <b>Softness</b> (softens the "pull" at full extension).</p>
   <div class="grid c2">
@@ -784,7 +785,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="Oyoq IK va FK/IK taqqoslash">
+<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="Leg IK and FK/IK comparison">
   <h2>Lab task 17.3. Comparing leg IK and FK/IK</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
   <ol class="steps">
@@ -1002,7 +1003,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trainer">
   <h2>Quick keys for FK/IK work</h2>
   <div class="w-kbd" data-title="FK/IK shortcuts"><script type="application/json">
   [{"k":"R","d":"Open the Rotation property (FK)"},
@@ -1017,7 +1018,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Experiments</h2>
   <p class="lead-p">The way to truly understand FK and IK is to try them in edge cases. In each experiment, first predict, then check in After Effects (or in the demos above).</p>
   <div class="w-trials" data-title="10 experiments on FK and IK"><script type="application/json">
@@ -1206,7 +1207,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Compare">
   <h2>Expected result — a live example</h2>
   <p>On the left — waving with FK (17.1): the shoulder rises, the forearm swings, the hand lags. On the right — squatting with IK (17.3): the feet stay on the ground and the knees bend by themselves; the character's hand holds a point on the table with IK.</p>
   <figure class="fig">
@@ -1253,7 +1254,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="callout bad"><span class="ct">The arm disappears after the IK expression</span><p><b>Cause:</b> <code>Math.acos</code> received a number outside [−1; 1] (NaN) — d is not clamped, or L₁, L₂ are wrong (0). <b>Fix:</b> limit d with <code>clamp</code>; check that the Anchor Points are at the joints.</p></div>
   <div class="callout bad"><span class="ct">The arm points to the side instead of at the target</span><p><b>Cause:</b> the picture was not drawn horizontal at Rotation = 0 (for example, hanging down) and there is no <code>r0</code> correction; or Scale ≠ 100 %. <b>Fix:</b> keep the r0/r2 lines in the expression and set Scale to 100 %.</p></div>
@@ -1266,7 +1267,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>Do the motion for your variant: (1) at least one FK-chain motion (with overlapping), (2) IK through an expression or Duik, (3) a short table comparing FK and IK.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1274,7 +1275,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Check yourself">
   <h2>Grading criteria</h2>
   <ul class="checklist">
     <li data-pts="2">17.1: shoulder 0:00 → 0:10 (0° → −120°), forearm −30°/+10° every 6 frames, hand lags by 2 frames; the hand path is arc-shaped</li>
@@ -1287,7 +1288,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and submitting the files</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Project</h4><p><code>Lab17_Familiya/L17_Familiya.aep</code>; compositions: <b>FK_Wave</b>, <b>IK_Expr</b>, <b>Squat_IK</b>, <b>Squat_FK</b>.</p></div>
@@ -1296,7 +1297,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Explain the difference between the principles of FK and IK.</summary><p>In <b>FK</b> the angle of each joint is set and the position of the chain's tip is calculated; motion is arc-like and free — good for waving and dancing, but it is hard to hold the tip at an exact spot. In <b>IK</b> the desired position of the chain's tip (hand, foot) is set and the joint angles are calculated; the tip point stays firmly in place — good for a foot on the ground, a hand on a table, or grabbing an object, but arc-like motion is harder.</p></details>
@@ -1323,7 +1324,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 13-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Course programme · topic 13">
   <h2>Independent study</h2>
   <p>The <b>independent study topic 13</b> of the course program: "Controlling character motion with Forward Kinematics and Inverse Kinematics technologies" (6 hours, in a small group).</p>
   <ol class="num-list">
@@ -1334,7 +1335,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Summary">
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>FK: angle → tip</b>x = L₁cos θ₁ + L₂cos(θ₁+θ₂). Free, arc-like motion; overlapping is easy.</div>
@@ -1510,7 +1511,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('First choose from the left column'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1524,7 +1525,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1590,8 +1591,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1617,7 +1618,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1677,14 +1678,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why does this happen? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

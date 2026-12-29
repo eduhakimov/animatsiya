@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/04_Kadrlar_ketma_ketligi_va_vaqt_chizigi_asosida_sodda_animatsi.html">
@@ -512,7 +513,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .l04-fps .lb{font:600 .82rem var(--f-mono);color:var(--text-2);text-align:center;margin-top:4px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">Basic terms for working with time. Click a card to see the definition on the back.</p>
   <div class="w-flip" data-title="12 key terms"><script type="application/json">
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Timeline paneli" data-sub="1-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Timeline paneli" data-sub="Part 1 · Theory">
   <h2>Working with the Timeline panel: time indicator, work area and scale</h2>
   <p class="lead-p">The Timeline panel has two parts: <b>on the left</b> the layer list and properties, <b>on the right</b> the time graph. The <b>Current Time Indicator</b> (CTI, the blue vertical line) shows the current frame. The <b>Work Area</b> is the portion of time that is previewed and rendered; its start is set to the current time with <kbd>B</kbd> and its end with <kbd>N</kbd>. The time scale is changed with the <kbd>=</kbd> and <kbd>−</kbd> keys.</p>
 
@@ -695,7 +696,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.1" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 4.1" data-sub="Sample task · Part 1">
   <h2>Lab Task 4.1 — Time Exercise</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 4.1 uchun"></div>
   <ol class="steps">
@@ -721,7 +722,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kadrma-kadr animatsiya" data-sub="2-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Kadrma-kadr animatsiya" data-sub="Part 2 · Theory">
   <h2>Creating frame-by-frame animation</h2>
   <p class="lead-p">In frame-by-frame animation, each image takes up its own frame. The most convenient way to do this in After Effects is to import the images as a <b>sequence</b>. For that, the files must have the same name and ordered numbers: <code>koptok_01.png</code>, <code>koptok_02.png</code> and so on. In the import dialog, just select the first file and tick <b>PNG Sequence</b>.</p>
   <div class="grid c2">
@@ -825,7 +826,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout warn"><span class="ct">Important</span><p>By default, a sequence is imported with the fps set in <span class="menu">Edit → Preferences → Import → Sequence Footage</span> (usually 30 or 29.97). So images drawn for 12 fps “run” far too fast — you must set <b>Assume this frame rate = 12</b> in Interpret Footage. If the composition and footage fps do not match, frames are repeated or dropped.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.2" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 4.2" data-sub="Sample task · Part 2">
   <h2>Lab Task 4.2 — Animation from an Image Sequence</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 4.2 uchun"></div>
   <div class="callout tip"><span class="ct">If you have no images</span><p>If you do not have the teacher’s set, prepare the images yourself: in Photoshop or another editor, draw 8 files of 1280×720 with a transparent background (the poses in Figure 4.1: 01 — at the very top, 04–05 — touching the ground and flattened, 08 — at the top again). The names must be exact: <code>koptok_01.png … koptok_08.png</code>. Alternative: draw a circle in AE itself, change its position on every frame, and use <span class="menu">File → Export → … PNG Sequence</span>.</p></div>
@@ -863,7 +864,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Qatlamlarni vaqt boʻyicha boshqarish" data-sub="3-reja · Nazariy maʼlumot">
+<section class="sec" data-tocuz="Qatlamlarni vaqt boʻyicha boshqarish" data-sub="Part 3 · Theory">
   <h2>Controlling layers in time: sliding, trimming and sequencing</h2>
   <p class="lead-p">A layer’s position on the Timeline determines when it appears and when it disappears. You can drag a layer as a whole to <b>slide</b> it in time, drag its edges to <b>trim</b> it, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> to <b>split</b> it. The trimmed part is not deleted — you can restore it by dragging the layer edge back.</p>
   <div class="grid c3">
@@ -956,7 +957,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </script>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 4.3" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 4.3" data-sub="Sample task · Part 3">
   <h2>Lab Task 4.3 — A Simple Scene from a Sequence of Layers</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 4.3 uchun"></div>
   <ol class="steps">
@@ -1007,7 +1008,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout note"><span class="ct">Sample conclusion (write your own!)</span><p>In frame-by-frame animation, every pose is drawn as a separate image, so the shape can change freely (the ball flattens on the ground), but it takes a lot of work and you have to redraw to change the speed. In keyframe animation, only key poses are given and the program calculates the in-betweens — it is fast and easy to edit, and the motion gets smoother as the frame rate rises, but easing and extra properties are needed so it does not look “mechanical”. In practice both methods are used together.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Tests</h2>
   <p class="lead-p">Do the following 10 tests in the “Kadrlar” project. For each, first predict the result, then check it in the program and compare it with the explanation.</p>
   <div class="w-trials" data-title="10 tests on time and frames"><script type="application/json">
@@ -1076,7 +1077,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="dodont">
     <div class="do"><h4>Correct</h4><ul>
@@ -1097,7 +1098,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">A common mistake</span><p><b>Problem:</b> <kbd>Page Down</kbd> does nothing when pressed. <b>Cause:</b> keyboard focus is on the Project or another panel. <b>Fix:</b> first click the Timeline or Composition panel once (a blue frame appears around the panel). On laptops, <kbd>Page Up/Down</kbd> may need <kbd>Fn</kbd>; an alternative is <kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>According to your variant, draw a frame-by-frame loop of <b>at least 8 frames</b> (or use the teacher’s set), import it as a PNG Sequence, and set fps and Loop correctly. Add an intro/title scene made of 3 layers arranged with Sequence Layers. The composition is 1280×720, 12 fps.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1105,7 +1106,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Self-check">
   <h2>Assessment criteria</h2>
   <ul class="checklist">
     <li data-pts="1">“Kadrlar” composition: 1280×720, 12 fps, 0:00:04:00</li>
@@ -1120,7 +1121,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and submitting the files</h2>
   <div class="table-wrap"><div class="cap">Table 4.3. Structure of the “Lab04_Familiya” folder</div>
   <table><thead><tr><th>File / folder</th><th>Contents</th></tr></thead><tbody>
@@ -1132,7 +1133,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout warn"><span class="ct">Important</span><p>The project file (.aep) does not store the images inside — it only links to them. If the images are not found when it is opened on another computer, a red “Missing footage” appears. So before submitting, gather everything into one folder with <span class="menu">File → Dependencies → Collect Files…</span> and ZIP it.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. What are the Current Time Indicator and the Work Area?</summary><p><b>CTI</b> is the blue vertical line on the Timeline that shows the current frame; the Composition panel shows that frame’s image, and new keyframes are placed at that time. <b>Work Area</b> is the portion of time that is previewed and rendered; its start is set to the current time with <kbd>B</kbd> and its end with <kbd>N</kbd>, and double-clicking its bar expands it to the whole composition.</p></details>
@@ -1161,7 +1162,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Fan dasturi · 3-mavzu">
+<section class="sec" data-tocuz="Mustaqil taʼlim" data-sub="Course programme · topic 3">
   <h2>Independent study</h2>
   <p>Topic from the course syllabus: <b>“Developing simple animated motion based on a frame sequence, keyframes and the timeline”</b> (6 hours, in a small group).</p>
   <ol class="num-list">
@@ -1343,7 +1344,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('First choose from the left column'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes:'+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1357,7 +1358,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1423,8 +1424,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1450,7 +1451,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1510,14 +1511,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Do you still want to open the explanation?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

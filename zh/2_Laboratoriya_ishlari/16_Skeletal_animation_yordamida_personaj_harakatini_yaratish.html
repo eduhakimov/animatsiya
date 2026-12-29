@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html">
@@ -510,7 +511,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l16-wf{animation:l16wf 0.96s steps(8) infinite}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">骨骼已就绪——接下来是动作的语言：姿势、循环和时间。点击卡片，背面是释义。</p>
   <div class="w-flip" data-title="角色动作词汇表（14 个术语）"><script type="application/json">
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="理论简介">
   <h2>理论简介</h2>
   <p>在实验课 15 中，角色有了“骨骼”。现在我们为它赋予<strong>动作</strong>。在骨骼动画中，我们不是对图像图层做动画，而是对<strong>控制器</strong>（手和脚的 IK 控制器、身体/骨盆、头）做动画——图像跟随它们。这样用更少的 keyframe 就能获得更多控制。</p>
   <div class="grid c2">
@@ -557,7 +558,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Kalit pozalar" data-sub="1-reja">
+<section class="sec" data-tocuz="Kalit pozalar" data-sub="第 1 部分">
   <h2>角色姿势：关键姿势与 breakdown</h2>
   <p>骨骼动画采用 <strong>pose to pose</strong> 方法：先创建动作的关键姿势（key poses），再创建它们之间的 breakdown 姿势，最后调整 timing 和 easing。建议在关键姿势上为<strong>所有控制器</strong>都设置 keyframe——这样各个姿势可以互不影响地单独编辑。</p>
   <div class="callout note"><span class="ct">提示</span><p>在关键姿势阶段，把所有 keyframe 都设为 <b>Hold</b>（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>）。这样动画会在姿势之间跳变，你只需评估姿势及其时间。姿势确认后，再把 keyframe 改为 <b>Easy Ease</b>（<kbd>F9</kbd>）。</p></div>
@@ -585,7 +586,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Sakrash harakatining kalit pozalari">
+<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="跳跃动作的关键姿势">
   <h2>实验任务 16.1。跳跃的关键姿势</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
   <ol class="steps">
@@ -602,7 +603,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用提示：breakdown</span><p>在 0:14 → 0:22 之间，骨盆应沿<b>弧线</b>（抛物线）运动。Easy Ease 有时会给出一条直线——在 0:18 设置一个 breakdown keyframe，把骨盆拉回弧线上。在 AE 中，Position 路径（motion path）在 Composition 面板里显示为虚线；你也可以拖动它的 Bezier 手柄。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Yurish sikli" data-sub="2-reja">
+<section class="sec" data-tocuz="Yurish sikli" data-sub="第 2 部分">
   <h2>制作步行循环</h2>
   <p>在 25 fps 下，步行循环通常为<strong>24–26 帧</strong>（一步约 12 帧）。循环建立在四个关键姿势上：<b>Contact</b>（第 0 帧）、<b>Down</b>（第 3 帧）、<b>Passing</b>（第 6 帧）、<b>Up</b>（第 9 帧），然后换另一条腿重复：Contact（12）、Down（15）、Passing（18）、Up（21），再回到 Contact（24）= 第 0 帧。角色<strong>原地行走</strong>（in place），向前移动之后再单独添加。</p>
 
@@ -656,7 +657,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Joyida yurish sikli">
+<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="原地行走循环">
   <h2>实验任务 16.2。原地步行循环</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
   <ol class="steps">
@@ -699,7 +700,7 @@ loopOut(<span class="st">"cycle"</span>)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Sahnada yurish" data-sub="3-reja">
+<section class="sec" data-tocuz="Sahnada yurish" data-sub="第 3 部分">
   <h2>在场景中应用步行循环与次级运动</h2>
   <p>要让原地行走的角色在场景中移动，需要对<b>控制 null 的 Position X</b>做动画。为了让双脚在地面上不“打滑”，移动速度必须与步长匹配：如果一步是 <b>160 px</b>、<b>12 帧</b>，角色每帧就应移动 <b>约 13.3 px</b>。对于这种线性运动，保持 keyframe 为 <b>Linear</b>，或使用表达式：<code>value + [time * 333, 0]</code>（25 fps × 13.3 px）。</p>
   <div class="card" style="text-align:center;font-size:1.05rem">
@@ -1051,7 +1052,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Sahnadagi yurish va ikkilamchi harakatlar">
+<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="场景中的行走与次要动作">
   <h2>实验任务 16.3。场景中的行走与次级运动</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
   <ol class="steps">
@@ -1069,7 +1070,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="练习器">
   <h2>角色动画快捷键</h2>
   <div class="w-kbd" data-title="姿势与循环快捷键"><script type="application/json">
   [{"k":"Ctrl+Alt+H","d":"把 keyframe 切换为 Hold / 切换回来"},
@@ -1086,7 +1087,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>小实验</h2>
   <p class="lead-p">步行循环是动画师的“试金石”。下面的 10 个实验能让你体会每个参数如何影响动作。先预测，再在 After Effects 中（或在上面的演示里）验证。</p>
   <div class="w-trials" data-title="关于姿势与步行循环的 10 个实验"><script type="application/json">
@@ -1275,7 +1276,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="对比">
   <h2>预期结果——实时示例</h2>
   <p>任务 16.2 的结果是不间断的原地行走（左），任务 16.3 的结果是在场景中不打滑地行走（右，脚下的点在地面上不动）。把你自己的渲染结果与此对比。</p>
   <div class="grid c2">
@@ -1316,7 +1317,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="callout bad"><span class="ct">循环边界处的“跳变”</span><p><b>原因：</b>第 24 帧与第 0 帧不同，或者某些属性在第 24 帧没有 keyframe。<b>解决：</b>把第 0 帧的<i>所有</i> keyframe 复制到第 24 帧；确保每个有动画的属性上都有 <code>loopOut("cycle")</code>。</p></div>
   <div class="callout bad"><span class="ct">双脚在地面上打滑</span><p><b>原因：</b>移动系数与步长不匹配，或者支撑脚的 keyframe 是 Easy Ease。<b>解决：</b>k = 步长 ÷ 12 × 25；支撑脚 X 用 Linear；注意考虑 precomp 的缩放。</p></div>
@@ -1329,7 +1330,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>用 pose to pose 方法制作你所选变体的动作：（1）关键姿势用 Hold；（2）Easy Ease 和 breakdown；（3）如果是循环——<code>loopOut</code>，并在场景中不打滑地移动；（4）至少一个次级运动。</p>
   <div class="w-variant" data-title="个人任务方案"><script type="application/json">
@@ -1337,7 +1338,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="2">跳跃：5 个关键姿势在正确的时间（0:00、0:10、0:14、0:22、1:06）以及 1:14 的恢复；已完成 Hold → Easy Ease 的各阶段</li>
@@ -1350,7 +1351,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存和提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab16_Familiya/L16_Familiya.aep</code>；合成：<b>Jump</b>、<b>Walk_Cycle</b>、<b>Walk_Tired</b>、<b>Scene_Walk</b>。</p></div>
@@ -1359,7 +1360,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. 用 pose to pose 方法工作时，顺序是怎样的？</summary><p>首先创建动作的<b>关键姿势</b>（key poses）——给所有控制器设置 keyframe；然后在它们之间添加 <b>breakdown</b> 姿势（运动路径、弧线）；最后调整 <b>timing 和 easing</b>（Easy Ease、Graph Editor）。用工作室的话说：blocking → breakdown → spline → polish。</p></details>
@@ -1370,7 +1371,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="骨骼动画——10 个问题"><script type="application/json">
   [{"q":"在 pose to pose 方法中，首先创建什么？","o":["关键姿势","Inbetween 帧","次级运动","渲染设置"],"a":0,"e":"关键姿势是动作的骨架；其余一切都建立在它们之上。"},
@@ -1386,7 +1387,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12–13-mavzular">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="课程大纲 · 主题 12–13">
   <h2>自主学习</h2>
   <p>结合课程大纲中的<b>第 12 专题</b>（绑定与控制系统）和<b>第 13 专题</b>（基于 FK/IK 控制角色动作）的小组任务：</p>
   <ol class="num-list">
@@ -1397,7 +1398,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>Pose to pose</b>关键姿势 → breakdown → inbetween → timing。关键姿势上所有控制器都要有 keyframe。</div>
@@ -1573,7 +1574,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左栏选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1587,7 +1588,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1653,8 +1654,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1680,7 +1681,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1740,14 +1741,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

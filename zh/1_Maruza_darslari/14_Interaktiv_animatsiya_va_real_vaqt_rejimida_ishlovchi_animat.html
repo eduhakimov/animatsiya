@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/1_Maruza_darslari/14_Interaktiv_animatsiya_va_real_vaqt_rejimida_ishlovchi_animat.html">
@@ -518,7 +519,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .widget[id^="m14-"] .controls{min-width:0}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">点击卡片，背面是释义。包括教材中的 10 个术语和来自现代实践的 4 个补充术语。</p>
   <div class="w-flip" data-title="14 个核心术语"><script type="application/json">
@@ -541,14 +542,14 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kirish" data-sub="Muammo">
+<section class="sec" data-tocuz="Kirish" data-sub="问题">
   <h2>为什么「交互式」动画是一个独立的主题？</h2>
   <p>电影和电视动画本质上是<strong>线性的（linear）</strong>：制作一次、渲染一次，每次播放都完全相同。而电脑游戏、手机应用、网站以及虚拟现实和增强现实需要另一类动画——它要响应用户的操作，每次略有不同，最重要的是要<strong>实时计算</strong>。这种动画称为<strong>交互式动画</strong>。</p>
   <div class="callout info"><span class="ct">你知道吗？</span><p>在现代智能手机屏幕上，每天都能看到数百个微动画：应用图标展开、消息「飞」进来、加载指示器、按钮被按下时轻轻「下沉」。每一个都由设计师设计，而且常常先在 After Effects 中做出原型。</p></div>
   <p>这个页面本身也是交互式动画的例子：下面的每个演示都由浏览器通过 <code>requestAnimationFrame</code> 实时计算——你拖动滑块时，下一帧已经用新的数值绘制出来了。对动画师来说，这需要一种新的思维方式：现在你设计的不是<em>帧</em>，而是<em>规则</em>。</p>
 </section>
 
-<section class="sec" data-tocuz="Chiziqli va interaktiv" data-sub="14.1-mavzu">
+<section class="sec" data-tocuz="Chiziqli va interaktiv" data-sub="主题 14.1">
   <h2>线性动画与交互式动画：概念与区别</h2>
   <p>在线性动画中，动画师掌控<strong>每一帧</strong>：他清楚地知道角色在哪一帧站在哪里。在交互式动画中，动画师创建的是<strong>规则和动画片段</strong>，何时、如何组合它们，则由程序（引擎）根据用户的操作来决定。</p>
   <div class="table-wrap"><div class="cap">表 14.1　线性动画与交互式动画的比较</div><table>
@@ -577,7 +578,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Oʻyin sikli va kadr byudjeti" data-sub="14.2-mavzu">
+<section class="sec" data-tocuz="Oʻyin sikli va kadr byudjeti" data-sub="主题 14.2">
   <h2>实时系统基础：游戏循环、帧预算与插值</h2>
 
   <h3>游戏循环</h3>
@@ -854,7 +855,7 @@ requestAnimationFrame(loop);</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Holatlar mashinasi va blend tree" data-sub="14.3-mavzu">
+<section class="sec" data-tocuz="Holatlar mashinasi va blend tree" data-sub="主题 14.3">
   <h2>游戏引擎中的动画：状态机、混合与程序化动画</h2>
 
   <h3>动画状态机</h3>
@@ -1150,7 +1151,7 @@ requestAnimationFrame(loop);</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Veb va mobil animatsiya" data-sub="14.4-mavzu">
+<section class="sec" data-tocuz="Veb va mobil animatsiya" data-sub="主题 14.4">
   <h2>网页与移动界面中的动画技术</h2>
   <p>界面动画向用户<strong>说明系统的状态</strong>：什么被按下了，什么正在加载，元素从哪里来、到哪里去。在 Google 的 <strong>Material Design</strong> 和 Apple 的 <strong>Human Interface Guidelines</strong> 中，动效被定义为界面不可分割的一部分：动画应当<strong>简短（通常 100–500 ms）</strong>、有明确目的，并使用自然的 easing。</p>
   <div class="table-wrap"><div class="cap">表 14.3　网页和移动平台上的动画技术</div><table>
@@ -1243,7 +1244,7 @@ a.reverse();          <span class="m14-cm">// 倒放</span></code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Lottie, MOGRT, data-driven" data-sub="14.5-mavzu">
+<section class="sec" data-tocuz="Lottie, MOGRT, data-driven" data-sub="主题 14.5">
   <h2>从 After Effects 到交互环境：Lottie (Bodymovin)、Essential Graphics 与数据驱动动画</h2>
 
   <h3>Lottie 与 Bodymovin</h3>
@@ -1424,7 +1425,7 @@ Samarqand,61</textarea>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="练习">
   <h2>巩固练习</h2>
   <div class="w-match" data-title="技术及其用途"><script type="application/json">
   [["Bodymovin","把 AE 合成导出为 Lottie JSON"],["MOGRT","可以在 Premiere Pro 中调整的动画模板"],["Blend tree","根据参数连续混合片段"],["状态机","通过条件决定何时播放哪个片段"],["requestAnimationFrame","在浏览器中每一帧都会被调用的循环函数"],["Ragdoll","对倒下身体的物理模拟"],["Rive","内置状态机的矢量动画"],["Master Properties","在主合成中控制 precomp 的属性"]]
@@ -1437,7 +1438,7 @@ Samarqand,61</textarea>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="检查">
   <h2>期末测验</h2>
   <div class="w-quiz" data-title="期末测验 —— 12 道题"><script type="application/json">
   [
@@ -1457,7 +1458,7 @@ Samarqand,61</textarea>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
     <details class="qa"><summary>列举线性动画与交互式动画的主要区别。</summary><p>线性动画是提前（离线）计算的——一帧可能要花几个小时，结果每次都相同，动画师完全掌控每一帧，质量几乎没有限制，以视频文件的形式交付（动画片、广告、片头）。交互式动画是实时计算的——每帧只有几毫秒，结果随用户和情境而变，动画师创建规则和片段，由程序把它们组合起来，质量受设备性能限制，以代码 + 动画数据（JSON、FBX）+ 引擎的形式交付（游戏、UI、AR/VR、交互式信息图）。</p></details>
@@ -1473,7 +1474,7 @@ Samarqand,61</textarea>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Topshiriq">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="任务">
   <h2>自主作业</h2>
   <div class="card">
     <h4 style="margin-top:0">迷你项目「交互式角色」（2–3 小时）</h4>
@@ -1487,7 +1488,7 @@ Samarqand,61</textarea>
   <div class="callout tip"><span class="ct">拓展（适合会编程的同学）</span><p>仿照本页的「状态机」演示，写一个简单的 HTML+JS 页面：<code>requestAnimationFrame</code> 循环、用 Δt 驱动的运动、3–4 个状态，以及它们之间 0.2 秒的 cross-fade。这是迈向技术动画师职业的第一步。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>是规则，而不是帧</b>在交互式动画中，动画师创建片段和切换规则，引擎在实时中把它们组合起来。</div>
@@ -1674,7 +1675,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1688,7 +1689,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1754,8 +1755,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1781,7 +1782,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1841,14 +1842,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？—— 解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学到的会更多。还是要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

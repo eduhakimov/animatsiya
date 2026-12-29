@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/15_Rigging_asoslari_skelet_tizimi_va_boglamlar_bilan_ishlash.html">
@@ -511,7 +512,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l15-chk input{accent-color:var(--accent);width:18px;height:18px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">绑定（Rigging）把角色变成“木偶”：里面是骨骼，外面是控制线。点击卡片，背面是定义。</p>
   <div class="w-flip" data-title="绑定词汇表（14 个术语）"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="理论简介">
   <h2>简要理论</h2>
   <p>关键帧动画中，可以给每个图层的每个属性打关键帧，但对角色来说，这很快就会变成难以掌控的“森林”：走一步就要动 20–30 个属性。<strong>Rig</strong> 解决了这个问题：各部分被合理地连成<strong>层级</strong>，复杂的依赖关系用<strong>表达式</strong>自动化，动画师只需操作几个方便的<strong>控制器</strong>。</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>绑定（Rigging）</strong>是给角色模型或图画添加骨骼系统（骨骼和关节），把它们按层级连接，把图像附着到骨骼上，并为动画师创建便于操作的控制元素的过程。结果就是 <strong>rig</strong>。</p></div>
@@ -707,7 +708,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 })();
 </script>
 
-<section class="sec" data-tocuz="Expression Controls" data-sub="1-reja">
+<section class="sec" data-tocuz="Expression Controls" data-sub="第 1 部分">
   <h2>用 Expression Controls 制作控制面板</h2>
   <p>为了方便操控 rig，许多属性都通过添加在同一个控制图层（通常是 <strong>Null</strong>）上的 <strong>Expression Controls</strong> 效果来控制。例如，一个“Koz_yumish”（眨眼）滑块控制眼睑图层的 Scale Y，而“Bosh_burilish”（转头）角度控制头和脖子的旋转。连接通过 <strong>pick whip</strong> 完成（按住 <kbd>Alt</kbd> 点击秒表，再把螺旋图标拖到效果上）。</p>
   <div class="callout info"><span class="ct">为什么只用一个面板？</span><p>动画师不用在 15 个图层里找眼睑：所有“脸部”和“姿势”控制都放在同一个 Null 的 Effect Controls 面板（<kbd>F3</kbd>）里。在专业 rig 中，这被称为<em>“control panel”</em>或<em>“rig UI”</em>。关键帧也集中在一处 — 编辑、复制以及在 Graph Editor 中查看都更方便。</p></div>
@@ -829,7 +830,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   <div class="callout warn"><span class="ct">重要</span><p>要让眼睑从上边缘“落下”，请用 Pan Behind（<kbd>Y</kbd>）工具把它的 <b>Anchor Point</b> 移到眼睑的<b>上边缘</b>。否则 Scale Y 会从中心向两边增长 — 眼睑会从眼睛中间“张开”。在上面的演示中取消“Anchor Point 在上边缘”进行对比。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.1" data-sub="Koʻz va bosh boshqaruvi">
+<section class="sec" data-tocuz="Topshiriq 15.1" data-sub="眼睛和头部控制">
   <h2>实验任务 15.1. 眼睛和头的控制</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 15.1 uchun"></div>
   <ol class="steps">
@@ -845,7 +846,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Egiluvchan rig" data-sub="2-reja">
+<section class="sec" data-tocuz="Egiluvchan rig" data-sub="第 2 部分">
   <h2>基于 Create Nulls From Paths 和 Puppet Tool 的柔性绑定</h2>
   <p>有些部分（尾巴、一缕头发、蛇、“橡皮管”手臂）不是一块刚性的整体，而是<strong>柔软的</strong>。对它们有两种方法：<strong>形状路径 + Create Nulls From Paths</strong>（Points Follow Nulls）和 <strong>Advanced Puppet Tool 图钉</strong>。两种情况下，弯曲都通过 <strong>null 控制器</strong>来控制。</p>
 
@@ -1075,7 +1076,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.2" data-sub="Egiluvchan dum rigʻi">
+<section class="sec" data-tocuz="Topshiriq 15.2" data-sub="柔性尾巴绑定">
   <h2>实验任务 15.2. 柔软的尾巴 rig</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 15.2 uchun"></div>
   <ol class="steps">
@@ -1102,7 +1103,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   <div class="callout tip"><span class="ct">实用建议：把图钉连接到 null</span><p>用鼠标给 Puppet 图钉打关键帧很不方便。为每个图钉创建一个 null，并给图钉的 Position 写表达式：<code>n = thisComp.layer("Null 2"); fromComp(n.toComp(n.anchorPoint))</code>。这样图钉就会跟随 null，而且你还可以把 null 接入 Parent 链。在 Duik Bassel 中，<b>Links &amp; Constraints → Bone</b> 按钮会自动完成这项工作。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Duik Bassel" data-sub="3-reja">
+<section class="sec" data-tocuz="Duik Bassel" data-sub="第 3 部分">
   <h2>安装 Duik Bassel 并生成自动绑定</h2>
   <p><b>Duik</b> 是由法国动画师 Nicolas Dufresne（Duduf）和 RxLab（Rainbox Laboratory）团队开发的<b>免费开源</b>绑定与动画工具。<b>Duik Bassel</b>（16 版）适用于 After Effects CC 2018；它的后继版本 <b>Duik Angela</b>（17 版）面向之后的 AE 版本。</p>
   <p><b>安装 Duik Bassel：</b>把压缩包中的 <code>Duik Bassel.jsx</code> 文件复制到 <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code> 文件夹（需要管理员权限），然后重启 After Effects。接着在 <span class="menu">Edit → Preferences → General</span>（俄语界面为“Общие”）中勾选 <b>Allow Scripts to Write Files and Access Network</b>。面板通过 <span class="menu">Window → Duik Bassel.jsx</span> 打开。</p>
@@ -1271,7 +1272,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 15.3" data-sub="Duik Bassel bilan qoʻl va oyoq rigʻi">
+<section class="sec" data-tocuz="Topshiriq 15.3" data-sub="用 Duik Bassel 绑定手臂和腿">
   <h2>实验任务 15.3. 用 Duik Bassel 绑定手臂和腿</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 15.3 uchun"></div>
   <ol class="steps">
@@ -1289,7 +1290,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="练习器">
   <h2>绑定常用快捷键</h2>
   <div class="w-kbd" data-title="绑定快捷键"><script type="application/json">
   [{"k":"Ctrl+Alt+Shift+Y","d":"新建 Null Object"},
@@ -1305,7 +1306,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>测试</h2>
   <p class="lead-p">Rig 是一套机制：只有“弄坏”它才能真正理解。请在 After Effects 中完成下面的 10 个测试：先预测结果，再检查并与解释对照。</p>
   <div class="w-trials" data-title="10 个绑定测试"><script type="application/json">
@@ -1494,7 +1495,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="对比">
   <h2>预期结果 — 实时示例</h2>
   <p>完成后，角色大致应该这样运动：眼睛眨动（Kontrol → Koz_yumish），头和脖子分散地转动（Angle × 0.5），尾巴随 null 链摆动。</p>
   <figure class="fig">
@@ -1530,7 +1531,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="callout bad"><span class="ct">手臂不是在肘部，而是从中间转动</span><p><b>原因：</b>前臂图层的 Anchor Point 在中心。<b>解决：</b>用 <kbd>Y</kbd>（Pan Behind）把 Anchor Point 移到肘关节；在 Duik 中，准确调整结构关节。</p></div>
   <div class="callout bad"><span class="ct">表达式错误：“Couldn’t find layer named Kontrol”</span><p><b>原因：</b>图层名称与表达式中的不同（大小写、空格、拉丁/西里尔字母“К”）。<b>解决：</b>让名称完全一致，或用 pick whip 重新创建表达式。</p></div>
@@ -1543,7 +1544,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>针对你的方案中的角色或部件：(1) 一个带 Expression Controls 面板的 Null（至少 1 个 Slider 和 1 个 Angle），(2) 柔性部件的 rig（Create Nulls From Paths 或 Puppet），(3) 用 Duik Bassel 做至少一条手臂或一条腿的 IK rig。</p>
   <div class="w-variant" data-title="个人任务方案"><script type="application/json">
@@ -1551,7 +1552,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="1">文件放在“Lab15_Familiya”文件夹中，图层按规范命名（L_/R_、CTRL_ 前缀）</li>
@@ -1564,7 +1565,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存和提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>项目</h4><p><code>L15_Familiya.aep</code> — <span class="menu">File → Save As</span>。如果你用了 Duik，老师的电脑上不一定要安装 Duik：表达式保存在项目里。</p></div>
@@ -1573,7 +1574,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Expression Controls 效果在 rig 中起什么作用？</summary><p>它们是不改变图像的“空”效果，作为表达式的<b>数值来源</b>。在控制用的 Null 上添加 Slider、Angle、Checkbox、Point、Color、Layer Control，就可以在一个地方控制许多属性：例如，“Koʻz_yumish”滑块控制眼睑的 Scale Y，“Bosh_burilish”角度控制头和脖子的 Rotation。这样，动画师在同一个面板里打所有关键帧，其余的由 rig 通过表达式计算。</p></details>
@@ -1584,7 +1585,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="绑定基础 — 10 道题"><script type="application/json">
   [{"q":"在 After Effects 中，图层绕哪个点旋转？","o":["Anchor Point","始终绕 Position 点","合成的中心","父图层的中心"],"a":0,"e":"Rotation 和 Scale 是绕 Anchor Point 进行的 — 所以它必须在关节处。"},
@@ -1600,7 +1601,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="课程大纲 · 主题 12">
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题 12：<b>“基于绑定、骨骼系统、joint 和 bone 元素为角色创建控制系统”</b>（6 学时，小组完成）。</p>
   <ol class="num-list">
@@ -1611,7 +1612,7 @@ value + off * on                                    <span class="cm">// 若 Chec
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>总结</h2>
   <div class="takeaways">
     <div><b>Rig = 骨骼 + 连接 + 控制器</b>动画师只操作控制器，其余由层级和表达式计算。</div>
@@ -1798,7 +1799,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1812,7 +1813,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1878,8 +1879,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1905,7 +1906,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1965,14 +1966,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？— 解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测会学得更有效。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

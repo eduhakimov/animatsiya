@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/12_Kamera_animatsiyasi_pan_tilt_zoom_dolly_va_tracking_harakatl.html">
@@ -526,7 +527,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   @keyframes l12orbc{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">摄像机运动的名称来自电影摄影师的行话，全世界通用。点击卡片，背面是定义。</p>
   <div class="w-flip" data-title="14 个核心术语"><script type="application/json">
@@ -549,7 +550,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="理论简介">
   <h2>理论简述</h2>
   <p>虚拟摄像机就是观众的眼睛。摄像机怎么动，观众就怎么“经历”这个场景：缓慢的 dolly 是走近、熟悉；快速的 pan 是匆忙一瞥；手持摄像机带来纪录片般“我就在现场”的感觉。所以你需要了解每种摄像机运动的<strong>名称、原理和情绪效果</strong>。</p>
 
@@ -665,7 +666,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用提示</span><p>物体在屏幕上的大小大致与 <b>Zoom / 距离</b> 的比值成正比。所以在 <b>dolly zoom</b> 中，距离增大多少倍，Zoom 也要增大多少倍：距离从 800 → 2400（×3），Zoom 也要 ×3。教材里的“约 3 倍”就来自这个公式。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="Brauzerda sinab koʻring">
+<section class="sec" data-tocuz="Jonli namoyishlar" data-sub="在浏览器中试一试">
   <h2>在浏览器中试一试摄像机运动</h2>
   <p class="lead-p">下面的演示是 After Effects 中 3D 场景的简化模型：天空、山（Z = 3000）、房子和树、中央的角色（Z = 0）以及前景的灌木。摄像机像 AE 一样用透视投影“拍摄”，右侧是场景的<b>俯视图</b>。</p>
 
@@ -935,7 +936,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 })();
 </script>
 
-<section class="sec" data-tocuz="Topshiriq 12.1: rig" data-sub="Namunaviy topshiriq · 1-reja">
+<section class="sec" data-tocuz="Topshiriq 12.1: rig" data-sub="示范任务 · 第 1 部分">
   <h2>实验任务 12.1——创建摄像机 rig</h2>
   <div class="timer" data-min="20" data-label="12.1-topshiriq uchun"></div>
   <p>打开上一次实验的 3D 场景或由 3–5 个图层组成的视差场景（Composition：1920×1080，25 fps，12 秒）。确保所有场景图层都打开了 <b>3D Layer</b> 立方体开关。</p>
@@ -1003,7 +1004,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 12.2: asosiy harakatlar" data-sub="Namunaviy topshiriq · 2-reja">
+<section class="sec" data-tocuz="Topshiriq 12.2: asosiy harakatlar" data-sub="示范任务 · 第 2 部分">
   <h2>实验任务 12.2——基本运动序列</h2>
   <div class="timer" data-min="25" data-label="12.2-topshiriq uchun"></div>
   <p>把每种摄像机运动单独做成一个<b>2 秒的片段</b>再对比，会很有帮助。所有运动都应用 <b>Easy Ease</b>：真实的摄影师也是缓慢起步、缓慢收尾。结果应与上面模拟器的“序列 0–10 秒”模式一致。</p>
@@ -1026,7 +1027,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 12.3: murakkab effektlar" data-sub="Namunaviy topshiriq · 3-reja">
+<section class="sec" data-tocuz="Topshiriq 12.3: murakkab effektlar" data-sub="示范任务 · 第 3 部分">
   <h2>实验任务 12.3——复杂的摄像机效果</h2>
   <p><strong>Orbit</strong>——摄像机绕着物体转圈；做法是把 Rig_Pan 这个 null 放在物体中心并旋转它。<strong>Dolly zoom（Vertigo 效果）</strong>——摄像机后退，同时 Zoom 相应增大，于是物体大小不变，背景被“拉伸”。<strong>手持摄像机效果</strong>则是把 wiggle() 表达式加到 rig 上层的 null 上。</p>
 
@@ -1079,7 +1080,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Oʻz ishingiz bilan solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="与自己的作品对比">
   <h2>预期结果：动态示例</h2>
   <p>下面的“分镜”条显示了最终视频的 6 个关键画面。点击 ▶，整个 10 秒序列（pan → tilt → dolly → truck → zoom）会在一个画面中播放。把你自己的渲染结果与它对比。</p>
   <div class="widget" id="l12-sb">
@@ -1108,7 +1109,7 @@ w = wiggle(2, 15);
 </script>
 
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="练习器">
   <h2>快捷键</h2>
   <div class="w-kbd" data-title="摄像机动画快捷键"><script type="application/json">
   [{"k":"Ctrl+Alt+Shift+C","d":"新建摄像机（Layer → New → Camera）"},
@@ -1124,7 +1125,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>实操测试</h2>
   <p class="lead-p">在 After Effects 中依次完成下面 10 个测试。每个测试先预测结果，再动手验证，并与解释对照。测试使用任务 12.1–12.3 中带 rig 的场景（每个测试后用 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销）。</p>
   <div class="w-trials" data-title="摄像机动画 10 个测试"><script type="application/json">
@@ -1197,7 +1198,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确做法</h4><ul>
@@ -1222,7 +1223,7 @@ w = wiggle(2, 15);
   <div class="callout bad"><span class="ct">错误：orbit 每转一圈就“停一下”</span><p><b>原因：</b>Y Rotation 的关键帧用了 Easy Ease。<b>解决：</b>把关键帧改成 Linear（按住 <kbd>Ctrl</kbd> 点击关键帧），或使用 <code>time*60</code> 表达式。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>按你的变体制作一段 10–15 秒的摄像机动画。必须包含：四级 rig、至少 <b>3 种不同的基本运动</b>（pan/tilt/zoom/dolly/truck）和至少<b>一个复杂效果</b>（orbit、dolly zoom 或手持摄像机）。运动要服务于场景的含义。</p>
   <div class="w-variant" data-title="个人任务变体"><script type="application/json">
@@ -1241,7 +1242,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="2">摄像机 rig 搭建正确：One-Node 摄像机、3 个 3D null、Position → Pan → Tilt → Camera 层级、彩色 label。</li>
@@ -1254,7 +1255,7 @@ w = wiggle(2, 15);
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存与提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>项目</h4><p><code>Lab12_Familiya.aep</code>——位于“Lab12_Familiya”文件夹中。合成：<code>12_1_Rig</code>、<code>12_2_Moves</code>、<code>12_3_Orbit</code>、<code>12_3_DollyZoom</code>、<code>12_3_Handheld</code>、<code>Lab12_Final</code>。</p></div>
@@ -1264,7 +1265,7 @@ w = wiggle(2, 15);
   <div class="callout tip"><span class="ct">实用提示</span><p>换到另一台电脑之前，先执行 <span class="menu">File → Dependencies → Collect Files</span>——所有源文件会被收集到一个文件夹中。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. 为什么需要摄像机 rig？它是怎样搭建的？</summary><p>简单运动直接给摄像机做动画就够了，但复杂运动中很多属性会混在一起——编辑一个运动会破坏另一个。在 rig 中，摄像机被绑定到多个 Null 对象上，每个 null 负责一种运动。结构（表12.1）：<b>Rig_Position</b>（3D Null，无父级，Position——dolly、truck、pedestal）→ <b>Rig_Pan</b>（Y Rotation——pan、orbit）→ <b>Rig_Tilt</b>（X Rotation——tilt）→ <b>Camera</b>（One-Node；Zoom 和 Z Rotation——zoom、roll）。它们一开始都与摄像机在同一点 (960, 540, −1500)，并通过 Parent 依次绑定。</p></details>
@@ -1275,7 +1276,7 @@ w = wiggle(2, 15);
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="摄像机动画——10 道题"><script type="application/json">
   [{"q":"教材中的 rig 里，dolly 运动是用哪个属性做的？","o":["Rig_Position → Z","Rig_Pan → Y Rotation","Camera → Zoom","Rig_Tilt → X Rotation"],"a":0,"e":"Dolly 是摄像机前后移动：Rig_Position → Z（−1500 → −700）。"},
@@ -1291,7 +1292,7 @@ w = wiggle(2, 15);
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="自主练习">
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“运用 pan、tilt、zoom、dolly 和 tracking 技法制作摄像机动画”</b>（6 学时，小组完成）。</p>
   <ol class="num-list">
@@ -1466,7 +1467,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先在左列中选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太好了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太好了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1480,7 +1481,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1546,8 +1547,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1573,7 +1574,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1633,14 +1634,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再看答案，学习效果更好。还是要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

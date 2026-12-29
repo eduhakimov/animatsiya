@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html">
@@ -514,7 +515,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .l14-code button{position:absolute;top:8px;right:8px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
@@ -532,7 +533,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Краткая теория">
   <h2>Краткая теория</h2>
   <p class="lead-p"><b>Цель работы.</b> Правильно разделить персонаж на слои для cut-out анимации, импортировать его в After Effects, поместить опорную точку каждой части в сустав и построить полную иерархию родитель — потомок, подготовив персонаж к анимации.</p>
 
@@ -674,7 +675,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     </div></div>
   </div>
 </section>
-<section class="sec" data-tocuz="AE interfeysi" data-sub="Oynalar va tugmalar">
+<section class="sec" data-tocuz="AE interfeysi" data-sub="Окна и кнопки">
   <h2>Окна и клавиши, которые понадобятся в работе</h2>
   <div class="w-hotspot" data-title="Timeline: столбец Parent и Pan Behind Tool (AE CC 2018)">
     <svg viewBox="0 0 1000 560" role="img" aria-label="Timeline и панель инструментов After Effects">
@@ -720,7 +721,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Bosqichma-bosqich">
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Шаг за шагом">
   <h2>Образец задания</h2>
   <div class="timer" data-min="45" data-label="Namunaviy topshiriq uchun"></div>
 
@@ -781,7 +782,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   <script>(function(){ Array.prototype.forEach.call(document.querySelectorAll('.l14-code button[data-copy]'),function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.dataset.copy).textContent; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Скопировано'; setTimeout(function(){ b.textContent='⧉ Копировать'; },1500); }).catch(function(){}); }catch(e){} }); }); })();</script>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Практические пробы</h2>
   <p class="lead-p">Выполните 10 проб ниже в After Effects по порядку. В каждой сначала предположите результат, потом проверьте и сравните с пояснением. Для проб используйте копию композиции «Personaj» (<kbd>Ctrl</kbd>+<kbd>D</kbd>), чтобы не испортить исходный риг.</p>
   <div class="w-trials" data-title="10 проб по подготовке персонажа"><script type="application/json">
@@ -852,7 +853,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   ]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="callout bad"><span class="ct">Часть вращается, оторвавшись от сустава</span><p><b>Причина:</b> Anchor Point остался в центре слоя. <b>Исправление:</b> перенесите его в центр сустава клавишей <kbd>Y</kbd>; увеличьте масштаб (200–400%) и поставьте точно.</p></div>
   <div class="callout bad"><span class="ct">Часть сместилась или увеличилась сразу после привязки</span><p><b>Причина:</b> у родителя или потомка Rotation ≠ 0° либо Scale ≠ 100%. <b>Исправление:</b> установите Parent в None, верните значения к 0° / 100%, затем привяжите заново (или запустите скрипт «Tekshir.jsx»).</p></div>
@@ -862,7 +863,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   <div class="dodont"><div class="do"><h4>Правильно</h4><ul><li><code>Qol_old_bilak</code>, <code>Oyoq_orqa_son</code> — латиница, без пробелов.</li><li>Импорт: Composition – Retain Layer Sizes.</li><li>Anchor Point — клавишей <kbd>Y</kbd>, в сустав.</li><li>Риг — в состоянии 0° / 100%.</li><li>Копия исходного состояния — «Personaj_Tayyor».</li></ul></div><div class="dont"><h4>Неправильно</h4><ul><li><code>Qoʻl old bilak</code>, <code>Layer 12</code>.</li><li>Импорт как Footage или Document Size.</li><li>Ввод значения Anchor Point вручную (изображение смещается).</li><li>Привязка слоёв, уже выведенных в позу.</li><li>Переименование после готовности рига.</li></ul></div></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>Нарисуйте (или подготовьте) персонаж по вашему варианту, полностью выполните задания 14.1–14.3 и в качестве пробной позы задайте через Rotation движение из вашего варианта. Обязательно: не менее 14 слоёв, полная иерархия и контроллер Null.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -870,7 +871,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Самопроверка">
   <h2>Критерии оценивания</h2>
   <ul class="checklist">
     <li data-pts="1">PSD-файл разделён на слои по таблице 14.1 (не менее 14 слоёв), дальние части темнее и находятся за туловищем</li>
@@ -884,7 +885,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файла</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">📁</div><h4>Папка</h4><p>Внутри <code>Lab14_Familiya/</code>: <code>PSD/Personaj.psd</code>, <code>AE/Lab14_Familiya.aep</code>, <code>Render/</code>.</p></div>
@@ -893,7 +894,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>На какие слои разделяется файл для cut-out персонажа?</summary><p>Персонаж рисуют в профиль или в ракурсе 3/4, а каждую подвижную часть выделяют в отдельный слой. Рекомендуемый порядок (сверху вниз): рука ближе к камере (<code>Qol_old_panja</code>, <code>_bilak</code>, <code>_yelka</code>) — перед туловищем; <code>Bosh</code> (внутри отдельно <code>Kozlar</code>, <code>Qoshlar</code>, <code>Ogiz</code>); <code>Boyin</code>; <code>Tana</code>; ближняя нога (<code>Oyoq_old_panja</code>, <code>_boldir</code>, <code>_son</code>); в самом низу — дальние нога и рука (<code>_orqa_</code>), чуть более тёмного цвета. В названиях не используются пробелы и узбекские специальные знаки.</p></details>
@@ -904,7 +905,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Самопроверка — 10 вопросов"><script type="application/json">
   [{"q":"В каком режиме нужно импортировать PSD cut-out персонажа в AE?","o":["Composition – Retain Layer Sizes","Footage – Merged Layers","Composition (Document Size)","Sequence"],"a":0,"e":"Retain Layer Sizes даёт каждый слой в его размере, а Anchor Point — в центре части."},
@@ -920,7 +921,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Самостоятельная работа">
   <h2>Самостоятельная работа</h2>
   <p><b>Тема 11</b> программы курса: «Подготовка модели персонажа к анимации, упорядочивание частей объекта и формирование иерархических связей» (6 часов, в малой группе).</p>
   <ol class="num-list">
@@ -1315,7 +1316,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1329,7 +1330,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1395,8 +1396,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1422,7 +1423,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1482,14 +1483,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предсказать, учиться эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

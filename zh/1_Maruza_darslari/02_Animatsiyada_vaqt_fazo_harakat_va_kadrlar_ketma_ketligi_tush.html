@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/1_Maruza_darslari/02_Animatsiyada_vaqt_fazo_harakat_va_kadrlar_ketma_ketligi_tush.html">
@@ -516,7 +517,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   @keyframes m02rock{from{transform:skewY(-6deg) scaleX(.92)}to{transform:skewY(6deg) scaleX(1.05)}}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">点击卡片，背面是定义。最后四个是教材清单之外的补充。</p>
   <div class="w-flip" data-title="14个核心术语"><script type="application/json">
@@ -543,7 +544,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </section>
 
 
-<section class="sec" data-tocuz="Vaqt: timing va taymkod" data-sub="2.1-mavzu">
+<section class="sec" data-tocuz="Vaqt: timing va taymkod" data-sub="主题 2.1">
   <h2>动画中的时间：timing、帧率与时间码</h2>
   <h3>timing 的概念</h3>
   <div class="callout def"><span class="ct">定义</span><p><strong>Timing</strong> 表示一个动作持续多少帧。如果在 24 fps 下动作持续12帧，它就占用<b>半秒</b>：<code>t = 帧数 / fps</code>。</p></div>
@@ -697,7 +698,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </section>
 
 
-<section class="sec" data-tocuz="Fazo: koordinatalar va Transform" data-sub="2.2-mavzu">
+<section class="sec" data-tocuz="Fazo: koordinatalar va Transform" data-sub="主题 2.2">
   <h2>动画中的空间：坐标系与变换属性</h2>
   <h3>坐标系</h3>
   <p>在计算机图形学中，物体的位置用坐标表示。与数学课不同，在 After Effects（以及大多数图形软件）中，<b>坐标原点位于合成的左上角</b>：<b>X</b>轴向右增大，<b>Y</b>轴则<b>向下</b>增大。例如，1920×1080 合成的中心位于<b>(960, 540)</b>这一点。对于 3D 图层会增加第三个轴——<b>Z</b>，它朝屏幕“里面”增大，也就是远离观众的方向。</p>
@@ -817,7 +818,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </section>
 
 
-<section class="sec" data-tocuz="Harakat: tezlik va spacing" data-sub="2.3-mavzu">
+<section class="sec" data-tocuz="Harakat: tezlik va spacing" data-sub="主题 2.3">
   <h2>运动的物理：速度、加速度与 spacing</h2>
   <p>要做出自然的运动，需要了解经典力学的基础。<b>速度（v）</b>是单位时间内走过的距离，<b>加速度（a）</b>是速度随时间的变化。在动画中，这些量通过帧与帧之间的距离——<strong>spacing</strong>——来表现：帧间距离大，物体运动得快；距离小，则运动得慢。</p>
   <div class="callout def"><span class="ct">公式（补充）</span><p>按帧计算：<code>v<sub>n</sub> = (x<sub>n</sub> − x<sub>n−1</sub>) · fps</code>（px/秒）——即 spacing × fps。<code>a<sub>n</sub> = (v<sub>n</sub> − v<sub>n−1</sub>) · fps</code>。匀速运动：<code>x = x₀ + v·t</code>；匀加速运动：<code>x = x₀ + v₀t + a·t²/2</code>。</p></div>
@@ -954,7 +955,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </section>
 
 
-<section class="sec" data-tocuz="Kadrlar ketma-ketligi" data-sub="2.4-mavzu">
+<section class="sec" data-tocuz="Kadrlar ketma-ketligi" data-sub="主题 2.4">
   <h2>帧序列：关键帧、中间帧与循环动画</h2>
   <p>在传统动画工作室里，分工十分严格：<b>主动画师</b>只画关键帧（<b>keys</b>），也就是动作最重要、最有特点的状态；<b>助理动画师</b>在它们之间画<b>breakdown</b>（过渡主要）姿势，而初级画师——<b>inbetweener</b>——则画其余的中间帧。在计算机动画中，主动画师的角色保留下来，而 inbetweener 的工作由<b>软件</b>完成。</p>
   <figure class="fig">
@@ -1094,7 +1095,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">名言</span><p>“动画就是创造生命的幻觉。如果你自己没有生命力，就无法创造出来。”——<b>布拉德·伯德</b>（Brad Bird），《超人总动员》和《料理鼠王》的导演。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Motion blur" data-sub="2.5-mavzu">
+<section class="sec" data-tocuz="Motion blur" data-sub="主题 2.5">
   <h2>运动模糊与和视觉感知相关的技术参数</h2>
   <p>用真实摄影机拍摄时，每一帧都是通过在短时间内保持打开的<b>快门</b>记录下来的。如果这段时间里物体在运动，它在画面中就会模糊。这种现象叫作<strong>motion blur</strong>（运动模糊）。我们的眼睛也会把快速运动看成模糊的，所以没有 motion blur 的计算机动画看起来“有锯齿感”、不自然。</p>
   <p>在 After Effects 中，motion blur 分<b>两步</b>开启：（1）勾选图层的<b>Motion Blur</b>开关；（2）激活 Timeline 面板顶部的<b>Enable Motion Blur</b>按钮。模糊程度由<span class="menu">Composition Settings → Advanced</span>部分中的<b>Shutter Angle</b>（快门角度）参数控制。电影中的标准值是<b>180°</b>，表示快门在帧时间的一半内保持打开。<b>360°</b>产生最大模糊，而<b>90° 及以下</b>的数值则得到清晰的“运动相机”风格画面。</p>
@@ -1169,7 +1170,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 </section>
 
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="练习">
   <h2>巩固练习</h2>
   <div class="w-match" data-title="概念与定义"><script type="application/json">
   [["Timing","分配给动作的帧数"],["Spacing","相邻帧中位置之间的距离"],["Inbetween","两个关键帧之间由计算得出的帧"],["Anchor Point","旋转和缩放的中心"],["Drop-frame","在 29.97 fps 下跳过帧编号"],["Shutter Angle","决定 motion blur 程度的角度"],["posterizeTime(12)","产生“on twos”风格的表达式"]]
@@ -1182,7 +1183,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="检查">
   <h2>期末测验</h2>
   <div class="w-quiz" data-title="第2讲座期末测验（12题）"><script type="application/json">
   [{"q":"动作的持续时间，即分配给它的帧数，叫什么？","o":["Timing","Spacing","Frame rate","Easing"],"a":0,"e":"spacing 是帧与帧之间的距离；timing 是帧数。"},
@@ -1200,7 +1201,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. 举例说明 timing 和 spacing 的区别。</summary><p><b>Timing</b> — 动作持续多少帧（时间）：24 fps 时，12帧 = 0.5秒。<b>Spacing</b> — 物体在这些帧中位置之间的距离（速度的分布）。例子：球用10帧走完同一条路径显得轻，用40帧走完显得重（这是 timing 的差别）。即使两者都用20帧，一个可以是等间隔（机械式），另一个可以是开头密、结尾疏（加速）——这就是 spacing 的差别。</p></details>
@@ -1216,7 +1217,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ish" data-sub="Mustaqil ta’lim">
+<section class="sec" data-tocuz="Mustaqil ish" data-sub="自主学习">
   <h2>自主学习</h2>
   <p>课程大纲中的<b>自主学习主题2</b>：“通过实际案例学习动画的基本原理，以及时间、空间、运动、timing 和 spacing 的概念”（6学时）。</p>
   <ol class="num-list">
@@ -1227,7 +1228,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>Timing = 时间</b>帧数：t = 帧数 / fps。它传达重量、力量和情绪。</div>
@@ -1404,7 +1405,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1418,7 +1419,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1484,8 +1485,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1511,7 +1512,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='保存中……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1571,14 +1572,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？— 解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果会更好。还是要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

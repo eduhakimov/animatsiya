@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/14_Personaj_modelini_animatsiyaga_tayyorlash_obyekt_qismlarini_.html">
@@ -514,7 +515,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .l14-code button{position:absolute;top:8px;right:8px}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
@@ -532,7 +533,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="理论简介">
   <h2>理论简述</h2>
   <p class="lead-p"><b>实验目的。</b> 为剪纸动画把角色正确拆分成图层，导入 After Effects，把每个部件的锚点放到关节上，并建立完整的父子层级，为动画做好准备。</p>
 
@@ -674,7 +675,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     </div></div>
   </div>
 </section>
-<section class="sec" data-tocuz="AE interfeysi" data-sub="Oynalar va tugmalar">
+<section class="sec" data-tocuz="AE interfeysi" data-sub="窗口与按钮">
   <h2>实验中需要用到的窗口和按键</h2>
   <div class="w-hotspot" data-title="Timeline：Parent 列和 Pan Behind Tool（AE CC 2018）">
     <svg viewBox="0 0 1000 560" role="img" aria-label="After Effects 的 Timeline 和工具栏">
@@ -720,7 +721,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="Bosqichma-bosqich">
+<section class="sec" data-tocuz="Namunaviy topshiriq" data-sub="分步讲解">
   <h2>示例任务</h2>
   <div class="timer" data-min="45" data-label="Namunaviy topshiriq uchun"></div>
 
@@ -781,7 +782,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   <script>(function(){ Array.prototype.forEach.call(document.querySelectorAll('.l14-code button[data-copy]'),function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.dataset.copy).textContent; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ 已复制'; setTimeout(function(){ b.textContent='⧉ 复制'; },1500); }).catch(function(){}); }catch(e){} }); }); })();</script>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>实测</h2>
   <p class="lead-p">在 After Effects 中依次完成下面10个实测。每个实测先预测结果，再检查并与解释对照。实测请使用“Personaj”合成的副本（<kbd>Ctrl</kbd>+<kbd>D</kbd>），以免破坏原始骨骼绑定。</p>
   <div class="w-trials" data-title="角色准备的10个实测"><script type="application/json">
@@ -852,7 +853,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   ]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="callout bad"><span class="ct">部件脱离关节旋转</span><p><b>原因：</b> Anchor Point 留在了图层中心。<b>解决：</b>用<kbd>Y</kbd>把它移到关节中心；放大（200–400%）后精确放置。</p></div>
   <div class="callout bad"><span class="ct">一绑定部件就移位或变大</span><p><b>原因：</b> 父级或子级的 Rotation ≠ 0° 或 Scale ≠ 100%。<b>解决：</b>把 Parent 设为 None，把值恢复为 0° / 100%，然后重新绑定（或运行“Tekshir.jsx”脚本）。</p></div>
@@ -862,7 +863,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   <div class="dodont"><div class="do"><h4>正确</h4><ul><li><code>Qol_old_bilak</code>、<code>Oyoq_orqa_son</code>——拉丁字母，无空格。</li><li>导入：Composition – Retain Layer Sizes。</li><li>Anchor Point——用<kbd>Y</kbd>，放到关节上。</li><li>骨骼绑定——处于 0° / 100% 状态。</li><li>原始状态的副本——“Personaj_Tayyor”。</li></ul></div><div class="dont"><h4>错误</h4><ul><li><code>Qoʻl old bilak</code>, <code>Layer 12</code>.</li><li>以 Footage 或 Document Size 导入。</li><li>手动输入 Anchor Point 的值（画面会移位）。</li><li>绑定已经摆过姿势的图层。</li><li>骨骼绑定完成后再改名。</li></ul></div></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>绘制（或准备）你所在变体的角色，完整完成任务14.1–14.3，并用 Rotation 设置变体中的动作作为测试姿势。必须至少有14个图层、完整的层级和 Null 控制器。</p>
   <div class="w-variant" data-title="个人任务变体"><script type="application/json">
@@ -870,7 +871,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我检测">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="1">PSD 文件按表14.1拆分成图层（至少14个图层），远侧部件颜色更深并在躯干后面</li>
@@ -884,7 +885,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="文件">
   <h2>保存并提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">📁</div><h4>文件夹</h4><p><code>Lab14_Familiya/</code>里包含<code>PSD/Personaj.psd</code>、<code>AE/Lab14_Familiya.aep</code>、<code>Render/</code>。</p></div>
@@ -893,7 +894,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>剪纸角色的文件要拆分成哪些图层？</summary><p>角色以侧面或3/4视角绘制，每个可活动的部件单独放在一个图层。推荐顺序（自上而下）：靠近镜头的手臂（<code>Qol_old_panja</code>、<code>_bilak</code>、<code>_yelka</code>）——在躯干前面；<code>Bosh</code>（内部另有单独的<code>Kozlar</code>、<code>Qoshlar</code>、<code>Ogiz</code>）；<code>Boyin</code>；<code>Tana</code>；近侧的腿（<code>Oyoq_old_panja</code>、<code>_boldir</code>、<code>_son</code>）；最下面——远侧的腿和手臂（<code>_orqa_</code>），颜色略深。名称中不使用空格和乌兹别克语特殊符号。</p></details>
@@ -904,7 +905,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="自测——10道题"><script type="application/json">
   [{"q":"剪纸角色的 PSD 应当以哪种模式导入 AE？","o":["Composition – Retain Layer Sizes","Footage – Merged Layers","Composition (Document Size)","Sequence"],"a":0,"e":"Retain Layer Sizes 让每个图层保持自己的尺寸，且 Anchor Point 在部件中心。"},
@@ -920,7 +921,7 @@ value + thisComp.layer("Personaj_Boshqaruv").effect("Bosh_burilish")("Angle")
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="自主练习">
   <h2>自主学习</h2>
   <p>课程大纲的<b>第11主题</b>：“为动画准备角色模型、整理对象部件并建立层级绑定”（6学时，小组完成）。</p>
   <ol class="num-list">
@@ -1315,7 +1316,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数： '+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1329,7 +1330,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1395,8 +1396,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1422,7 +1423,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1482,14 +1483,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再学习会更有效。仍然要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

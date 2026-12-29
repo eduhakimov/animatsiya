@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html">
@@ -510,7 +511,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l16-wf{animation:l16wf 0.96s steps(8) infinite}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">The skeleton is ready — now the language of motion: poses, cycle and time. Click a card to see its definition on the back.</p>
   <div class="w-flip" data-title="Character motion glossary (14 terms)"><script type="application/json">
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Theory in brief">
   <h2>Brief theory</h2>
   <p>In Lab 15 the character got a “skeleton”. Now we give it <strong>motion</strong>. In skeletal animation we animate not the image layers but the <strong>controllers</strong> (hand and foot IK controllers, body/pelvis, head) — the image follows them. This gives more control with fewer keyframes.</p>
   <div class="grid c2">
@@ -557,7 +558,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Kalit pozalar" data-sub="1-reja">
+<section class="sec" data-tocuz="Kalit pozalar" data-sub="Part 1">
   <h2>Character poses: key poses and breakdowns</h2>
   <p>Skeletal animation is done with the <strong>pose to pose</strong> method: first the key poses of the motion are created, then the breakdown poses between them, and finally timing and easing are tuned. It is recommended to set keyframes on <strong>all controllers</strong> in the key poses – this lets you edit the poses independently of each other.</p>
   <div class="callout note"><span class="ct">Note</span><p>At the key pose stage, make all keyframes <b>Hold</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>). Then the animation jumps from pose to pose and you judge only the poses and their timing. Once the poses are approved, switch the keyframes to <b>Easy Ease</b> (<kbd>F9</kbd>).</p></div>
@@ -585,7 +586,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Sakrash harakatining kalit pozalari">
+<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Key poses of a jump">
   <h2>Lab task 16.1. Key poses of the jump</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
   <ol class="steps">
@@ -602,7 +603,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Practical tip: breakdown</span><p>Between 0:14 → 0:22 the pelvis should move along an <b>arc</b> (parabola). Easy Ease sometimes gives a straight line — set a breakdown keyframe at 0:18 and bring the pelvis onto the arc. In AE the Position path (motion path) is shown as a dotted line in the Composition panel; you can also drag its Bezier handles.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Yurish sikli" data-sub="2-reja">
+<section class="sec" data-tocuz="Yurish sikli" data-sub="Part 2">
   <h2>Creating a walk cycle</h2>
   <p>At 25 fps a walk cycle is usually <strong>24–26 frames</strong> (one step ≈ 12 frames). The cycle is built on four key poses: <b>Contact</b> (frame 0), <b>Down</b> (3), <b>Passing</b> (6), <b>Up</b> (9), then it repeats with the opposite leg: Contact (12), Down (15), Passing (18), Up (21) and Contact again (24) = frame 0. The character <strong>walks in place</strong>, and forward travel is added separately later.</p>
 
@@ -656,7 +657,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Joyida yurish sikli">
+<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Walk cycle in place">
   <h2>Lab task 16.2. Walk cycle in place</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
   <ol class="steps">
@@ -699,7 +700,7 @@ loopOut(<span class="st">"cycle"</span>)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Sahnada yurish" data-sub="3-reja">
+<section class="sec" data-tocuz="Sahnada yurish" data-sub="Part 3">
   <h2>Applying the walk cycle in a scene and secondary motion</h2>
   <p>To move a character walking in place across the scene, animate the <b>Position X of the control null</b>. For the feet not to “slide” on the ground, the travel speed must match the step length: if one step is <b>160 px</b> and <b>12 frames</b>, the character must move <b>≈13.3 px</b> each frame. For such linear motion keep the keyframes <b>Linear</b> or use an expression: <code>value + [time * 333, 0]</code> (25 fps × 13.3 px).</p>
   <div class="card" style="text-align:center;font-size:1.05rem">
@@ -1051,7 +1052,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Sahnadagi yurish va ikkilamchi harakatlar">
+<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Walking through the scene and secondary motion">
   <h2>Lab task 16.3. Walking in a scene and secondary motion</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
   <ol class="steps">
@@ -1069,7 +1070,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trainer">
   <h2>Shortcuts for character animation</h2>
   <div class="w-kbd" data-title="Pose and cycle shortcuts"><script type="application/json">
   [{"k":"Ctrl+Alt+H","d":"Toggle a keyframe to Hold / back"},
@@ -1086,7 +1087,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Experiments</h2>
   <p class="lead-p">The walk cycle is an animator’s “touchstone”. The 10 experiments below let you feel how each parameter affects the motion. Predict first, then check in After Effects (or in the demos above).</p>
   <div class="w-trials" data-title="10 experiments on poses and the walk cycle"><script type="application/json">
@@ -1275,7 +1276,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Compare">
   <h2>Expected result — a live sample</h2>
   <p>The result of Task 16.2 is the continuous walk in place (left), and the result of 16.3 is the walk across the scene with no sliding (right, the dots under the feet do not move on the ground). Compare your own render with this.</p>
   <div class="grid c2">
@@ -1316,7 +1317,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="callout bad"><span class="ct">A “jump” at the cycle boundary</span><p><b>Cause:</b> frame 24 differs from frame 0, or some properties have no keyframe at frame 24. <b>Fix:</b> copy <i>all</i> keyframes from frame 0 to frame 24; make sure <code>loopOut("cycle")</code> is on every animated property.</p></div>
   <div class="callout bad"><span class="ct">The feet slide on the ground</span><p><b>Cause:</b> the travel coefficient does not match the step length, or the supporting foot keyframes are Easy Ease. <b>Fix:</b> k = step ÷ 12 × 25; supporting foot X — Linear; take the precomp scale into account.</p></div>
@@ -1329,7 +1330,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual task</h2>
   <p>Create the motion for your variant with the pose to pose method: (1) key poses in Hold, (2) Easy Ease and breakdown, (3) if it is a cycle — <code>loopOut</code> and travel across the scene with no sliding, (4) at least one secondary motion.</p>
   <div class="w-variant" data-title="Individual task variants"><script type="application/json">
@@ -1337,7 +1338,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Check yourself">
   <h2>Grading criteria</h2>
   <ul class="checklist">
     <li data-pts="2">Jump: 5 key poses at the right times (0:00, 0:10, 0:14, 0:22, 1:06) and the 1:14 recovery; the Hold → Easy Ease stages completed</li>
@@ -1350,7 +1351,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and handing in the file</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab16_Familiya/L16_Familiya.aep</code>; compositions: <b>Jump</b>, <b>Walk_Cycle</b>, <b>Walk_Tired</b>, <b>Scene_Walk</b>.</p></div>
@@ -1359,7 +1360,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Control questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. In what order is work done with the pose to pose method?</summary><p>First the <b>key poses</b> of the motion are created — keyframes on all controllers; then the <b>breakdown</b> poses between them are added (motion path, arcs); finally <b>timing and easing</b> are tuned (Easy Ease, Graph Editor). In studio language: blocking → breakdown → spline → polish.</p></details>
@@ -1386,7 +1387,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12–13-mavzular">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Course programme · topics 12–13">
   <h2>Independent study</h2>
   <p>A group task within <b>Topic 12</b> (rigging and control system) and <b>Topic 13</b> (controlling character motion with FK/IK) of the course syllabus:</p>
   <ol class="num-list">
@@ -1397,7 +1398,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Summary">
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Pose to pose</b>Key poses → breakdown → inbetween → timing. Keyframes on all controllers in key poses.</div>
@@ -1573,7 +1574,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1587,7 +1588,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1653,8 +1654,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1680,7 +1681,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1740,14 +1741,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is it so? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

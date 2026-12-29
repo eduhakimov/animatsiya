@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/2_Laboratoriya_ishlari/20_Particle_systems_yordamida_tutun_yomgir_olov_yoki_chang_effe.html">
@@ -513,7 +514,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l20-ae{font:600 .8rem var(--f-mono);color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;line-height:1.55}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">请先熟悉本次实验课用到的效果和参数。</p>
   <div class="w-flip" data-title="12 个核心术语"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="1-reja">
+<section class="sec" data-tocuz="Qisqacha nazariya" data-sub="第 1 部分">
   <h2>理论简述：CC Particle World 基础操作</h2>
   <p><b>实验目的。</b> 掌握用 After Effects 内置粒子效果（<b>CC Particle World、CC Rainfall、CC Snowfall、CC Particle Systems II</b>）制作自然现象效果、调整粒子参数，并把粒子与 <b>Fractal Noise</b> 等效果结合起来的技能。</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>CC Particle World</strong>（<span class="menu">Effect → Simulation</span> / <span class="menu">Эффект → Моделирование</span>）是 After Effects 的 <b>3D 粒子生成器</b>。它应用于 <b>Solid</b> 图层，并与合成的 <b>摄像机</b> 配合工作。主要参数组：<b>Birth Rate</b> 和 <b>Longevity</b>（粒子的数量和寿命），<b>Producer</b>（发射器的位置和大小 – Radius X/Y/Z），<b>Physics</b>（Animation 类型、Velocity、Gravity、Resistance、Extra），<b>Particle</b>（Particle Type、Birth/Death Size、Opacity、Birth/Death Color、Transfer Mode）。</p></div>
@@ -627,7 +628,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 20.1: Uchqunlar" data-sub="Namunaviy topshiriq">
+<section class="sec" data-tocuz="Topshiriq 20.1: Uchqunlar" data-sub="示范任务">
   <h2>实验任务 20.1. 火花喷泉</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 20.1 uchun"></div>
   <p>按顺序完成下面的步骤。每一步之后都预览一下（<kbd>Space</kbd>），并把结果与上面模拟器中的“20.1 火花”预设对比。</p>
@@ -651,7 +652,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">实用提示</span><p>Effect Controls 中的 <b>Grid &amp; Guides</b> 只在工作时可见，不会出现在渲染结果中。如果粒子“不见了”，先检查 Birth Rate 和 Longevity，再检查 Producer Position — 发射器可能跑到画面之外了。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 20.2: Yomgʻir va tutun" data-sub="2-reja">
+<section class="sec" data-tocuz="Topshiriq 20.2: Yomgʻir va tutun" data-sub="第 2 部分">
   <h2>自然效果：雨、雪和烟雾</h2>
   <p>雨和雪有现成的 <b>CC Rainfall</b> 和 <b>CC Snowfall</b> 效果：它们带有雨滴/雪花数量（<b>Drops/Flakes</b>）、大小（<b>Size</b>）、速度（<b>Speed</b>）、风（<b>Wind</b>）、方向变化（<b>Variation</b>）和深度（<b>Depth</b>）等参数。要得到逼真的效果，不是只用一个效果，而是为近景和远景使用 <b>2–3 个图层</b>。做烟雾时，CC Particle World 使用 <b>大而柔和、半透明</b>的粒子。</p>
 
@@ -763,7 +764,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 20.3: Gulxan va chang" data-sub="3-reja">
+<section class="sec" data-tocuz="Topshiriq 20.3: Gulxan va chang" data-sub="第 3 部分">
   <h2>火和灰尘效果：粒子与程序化纹理的结合</h2>
   <p>火焰效果是通过 <b>把粒子与程序化纹理结合</b> 制作的。粒子提供 <b>火星和运动</b>，而 <b>Fractal Noise + Turbulent Displace + 色彩映射</b>（Colorama 或 CC Toner）构成 <b>火焰主体</b>。做灰尘时使用 <b>极小、几乎看不见、缓慢飘浮的</b> 粒子，以及照亮它们的光线（<b>CC Light Rays</b>）。</p>
 
@@ -848,7 +849,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="动手试试并解释">
   <h2>实验</h2>
   <p class="lead-p">在 After Effects 中依次完成下面的 10 个实验（其中大部分可以先在本页的模拟器里试一试）。每个实验先预测结果，再检验，并与解释对照。</p>
   <div class="w-trials" data-title="粒子的 10 个实验"><script type="application/json">
@@ -927,7 +928,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="错误 → 原因 → 修正">
   <h2>常见错误</h2>
   <div class="dodont">
     <div class="do"><h4>正确</h4><ul>
@@ -951,7 +952,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   <div class="callout bad"><span class="ct">错误：预览非常慢，内存被占满</span><p><b>原因：</b>使用 Full 分辨率、Birth Rate 太大、叠了好几个 Glow 和 Blur。<b>解决办法：</b>用 Half/Quarter、Region of Interest，暂时降低 Birth Rate；<span class="menu">Edit → Purge → All Memory &amp; Disk Cache</span>。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="任务选项">
   <h2>个人任务</h2>
   <p>选择你的方案，在一个 5–8 秒的场景中制作粒子效果。每个方案至少要同时用到一个粒子系统，以及一个程序化纹理（Fractal Noise）或现成的生成器（CC Rainfall/Snowfall/Drizzle）。</p>
   <div class="w-variant" data-title="个人任务变体"><script type="application/json">
@@ -959,7 +960,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzini baholash">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="自我评价">
   <h2>评分标准</h2>
   <ul class="checklist">
     <li data-pts="2">任务 20.1：火花喷泉 — Explosive，正确的 Gravity，Faded Sphere，Add，颜色变化，摄像机旋转，带有 Glow。</li>
@@ -972,7 +973,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Formatlar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="格式">
   <h2>保存与提交文件</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>项目</h4><p><code>Lab20_Familiya.aep</code> — <span class="menu">File → Save</span>（<kbd>Ctrl</kbd>+<kbd>S</kbd>）。提交前使用 <span class="menu">File → Dependencies → Collect Files</span> — 它会把项目和背景图片一起收集到一个文件夹里。</p></div>
@@ -982,7 +983,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   <div class="callout note"><span class="ct">在 AE 2024+ 中</span><p>Render Queue 中可以直接选择 <b>H.264 (MP4)</b> 格式（从 AE 2023 起）— 不再需要 Media Encoder。CC Particle World 和其他 CC 效果在新版本中名称不变。</p></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>思考题</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. CC Particle World 应用于哪种类型的图层？请列出它的主要参数组。</summary><p>它应用于 <b>Solid</b> 图层（Solid 的颜色看不到 — 效果会取代它）。该效果与合成的摄像机配合工作。主要参数组：<b>Birth Rate</b> 和 <b>Longevity</b>（粒子的数量和寿命）；<b>Producer</b>（发射器的位置和大小 – Position、Radius X/Y/Z）；<b>Physics</b>（Animation 类型、Velocity、Gravity、Resistance、Extra）；<b>Particle</b>（Particle Type、Birth/Death Size、Opacity、Birth/Death Color、Transfer Mode）。另外还有 Grid &amp; Guides。</p></details>
@@ -993,7 +994,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="测验">
   <h2>自测</h2>
   <div class="w-quiz" data-title="自测 — 10 道题"><script type="application/json">
   [{"q":"CC Particle World 在哪个菜单里？","o":["Effect → Simulation (Эффект → Моделирование)","Effect → Generate","Effect → Noise &amp; Grain","Layer → New → Particle"],"a":0,"e":"所有 CC 粒子和模拟效果都在 Simulation 组里。"},
@@ -1009,7 +1010,7 @@ time*<span class="n">200</span></code></pre><button class="btn sm" type="button"
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="16-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="主题 16">
   <h2>自主学习</h2>
   <p>课程大纲的第 <b>16</b> 个主题：“用 Particle Systems 制作烟、火、雨、灰尘或爆炸等动态视觉效果”（6 学时，小组完成）。</p>
   <ol class="num-list">
@@ -1367,7 +1368,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1381,7 +1382,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1447,8 +1448,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1474,7 +1475,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1534,14 +1535,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察与结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再看，学习效果更好。仍然要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

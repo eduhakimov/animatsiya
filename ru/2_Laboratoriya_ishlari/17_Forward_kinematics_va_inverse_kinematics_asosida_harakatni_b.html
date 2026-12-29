@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/17_Forward_kinematics_va_inverse_kinematics_asosida_harakatni_b.html">
@@ -511,7 +512,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l17-formula b{color:var(--accent)}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Кинематика описывает движение только через геометрию, без сил, которые его вызывают. Нажмите на карточку — на обороте определение.</p>
   <div class="w-flip" data-title="Словарь FK/IK (14 терминов)"><script type="application/json">
@@ -534,7 +535,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK va IK">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="FK и IK">
   <h2>Краткая теория</h2>
   <p>Представьте свою руку: если повернуть плечо на 40°, а локоть на 30°, кисть окажется <em>где-то</em> — это <strong>FK</strong>. А если сказать «поставь кисть на стакан», мозг сам найдёт углы плеча и локтя — это <strong>IK</strong>. В компьютерной анимации нужны обе: FK — для свободных дугообразных движений, IK — чтобы удерживать конец в точном месте.</p>
   <div class="table-wrap"><div class="cap">Таблица 17.1. Сравнение FK и IK</div>
@@ -548,7 +549,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">В промышленности</span><p>В робототехнике именно эти задачи называются «прямой и обратной задачей кинематики»: чтобы промышленная рука-робот дошла до точки сварки, система управления решает IK каждую секунду. В компьютерной графике IK применяется с 1980-х годов; сегодня её в реальном времени используют Maya (IK Handle, RP/SC solver), Blender (IK constraint), Unity (пакет Animation Rigging: Two Bone IK, Chain IK, Multi-Aim) и Unreal Engine (Two Bone IK, FABRIK, CCDIK, Control Rig) — например, чтобы подстроить ноги игрового персонажа под ступени лестницы (foot IK).</p></div>
 </section>
 
-<section class="sec" data-tocuz="FK" data-sub="1-reja">
+<section class="sec" data-tocuz="FK" data-sub="Пункт 1">
   <h2>Прямая кинематика (FK): управление движением через иерархию</h2>
   <p><b>Прямая кинематика</b> (Forward Kinematics, FK) – угол каждого сустава в цепи задаётся отдельно, а положение конца цепи следует из этих углов. Для двухзвенной руки координаты кисти:</p>
   <div class="l17-formula">x = L₁·cos θ₁ + L₂·cos(θ₁ + θ₂)<br>y = L₁·sin θ₁ + L₂·sin(θ₁ + θ₂)</div>
@@ -573,7 +574,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="FK bilan qoʻl silkitish">
+<section class="sec" data-tocuz="Topshiriq 17.1" data-sub="Взмах рукой с FK">
   <h2>Лабораторное задание 17.1. Махание рукой с помощью FK</h2>
   <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
   <ol class="steps">
@@ -586,7 +587,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Практический совет: «onion skin» через Echo</span><p>Сделайте precomp из слоёв руки (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) и примените к нему <span class="menu">Effect → Time → Echo</span>: <i>Echo Time</i> = −0,04 (−1 кадр), <i>Number of Echoes</i> = 6–10, <i>Decay</i> = 0,7. Путь движения рисуется у вас на глазах — легко оценить дуги и spacing.</p></div>
 </section>
 
-<section class="sec" data-tocuz="IK" data-sub="2-reja">
+<section class="sec" data-tocuz="IK" data-sub="Пункт 2">
   <h2>Обратная кинематика (IK): создание двухзвенной IK через выражение</h2>
   <p><b>Обратная кинематика</b> (Inverse Kinematics, IK) – задаётся нужное положение конца цепи, а углы суставов вычисляются. Для двухзвенной цепи это решается аналитически через <b>теорему косинусов</b>: если расстояние от плеча до цели равно <b>d</b>, угол локтя находится по формуле ниже. Если <b>d &gt; L₁ + L₂</b>, до цели не дотянуться, и рука полностью выпрямляется.</p>
   <div class="l17-formula">cos θ₂ = (d² − L₁² − L₂²) / (2·L₁·L₂)</div>
@@ -708,7 +709,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   <div class="callout warn"><span class="ct">Важно</span><p>Эти выражения — для 2D-слоёв и Scale = 100 %. Если плечо привязано к телу, выражение вычитает поворот тела (<code>parRot</code>); если тело тоже привязано к другому слою, нужна сумма поворотов всех родителей — для таких сложных ригов удобнее Duik IK.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Ifoda orqali ikki boʻgʻinli IK">
+<section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Двухзвенный IK через выражение">
   <h2>Лабораторное задание 17.2. Двухзвенная IK через выражение</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
   <ol class="steps">
@@ -721,7 +722,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK va constraints">
+<section class="sec" data-tocuz="Koʻp boʻgʻinli IK" data-sub="FABRIK и ограничения">
   <h2>Многозвенные цепи: FABRIK и ограничения (дополнительно)</h2>
   <p>У двухзвенной цепи есть аналитическое (формульное) решение. Для трёх и более звеньев (хвост, змея, рука-робот, пальцы, позвоночник) решений <b>бесконечно много</b> — поэтому используют итерационные алгоритмы: <b>CCD</b> (Cyclic Coordinate Descent — поочерёдный поворот каждого сустава к цели) и <b>FABRIK</b>. FABRIK прост и быстр: в каждой итерации выполняются два прохода.</p>
   <div class="grid c2">
@@ -755,7 +756,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="3-reja">
+<section class="sec" data-tocuz="Duik IK va FK/IK" data-sub="Пункт 3">
   <h2>Сравнение Duik Bassel IK и FK/IK</h2>
   <p>В Duik Bassel создание IK намного проще: выделяются слои цепи (плечо, предплечье, кисть) и контроллер, затем нажимается <span class="menu">Links &amp; Constraints → IK</span>. Для двухзвенной IK Duik создаёт в панели Effect Controls дополнительные параметры: переключатель <b>IK / FK</b>, <b>Reverse</b> (направление сгиба), <b>Auto-stretch</b> (растяжение) и <b>Softness</b> (смягчение «подтягивания» при полном выпрямлении).</p>
   <div class="grid c2">
@@ -784,7 +785,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="Oyoq IK va FK/IK taqqoslash">
+<section class="sec" data-tocuz="Topshiriq 17.3" data-sub="IK ноги и сравнение FK/IK">
   <h2>Лабораторное задание 17.3. Сравнение IK и FK/IK ноги</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
   <ol class="steps">
@@ -1002,7 +1003,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Тренажёр">
   <h2>Горячие клавиши для работы с FK/IK</h2>
   <div class="w-kbd" data-title="Горячие клавиши FK/IK"><script type="application/json">
   [{"k":"R","d":"Открыть свойство Rotation (FK)"},
@@ -1017,7 +1018,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Опыты</h2>
   <p class="lead-p">Понять FK и IK по-настоящему можно, проверяя их в предельных случаях. В каждом опыте сначала сделайте прогноз, затем проверьте в After Effects (или в демонстрациях выше).</p>
   <div class="w-trials" data-title="10 опытов по FK и IK"><script type="application/json">
@@ -1206,7 +1207,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Сравните">
   <h2>Ожидаемый результат — живой пример</h2>
   <p>Слева — махание рукой через FK (17.1): плечо поднимается, предплечье качается, кисть запаздывает. Справа — приседание через IK (17.3): ноги на земле, колени сгибаются сами; рука персонажа через IK удерживает точку на столе.</p>
   <figure class="fig">
@@ -1253,7 +1254,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="callout bad"><span class="ct">Рука пропала после выражения IK</span><p><b>Причина:</b> в <code>Math.acos</code> передано число вне [−1; 1] (NaN) — d не ограничено или L₁, L₂ неверны (0). <b>Исправление:</b> ограничьте d через <code>clamp</code>; проверьте, что Anchor Point стоят в суставах.</p></div>
   <div class="callout bad"><span class="ct">Рука смотрит не на цель, а в сторону</span><p><b>Причина:</b> рисунок при Rotation = 0 нарисован не горизонтально (например, свисает вниз) и нет поправки <code>r0</code>; либо Scale ≠ 100 %. <b>Исправление:</b> оставьте в выражении строки r0/r2, поставьте Scale 100 %.</p></div>
@@ -1266,7 +1267,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>Выполните движение по своему варианту: (1) минимум одно движение с цепью FK (с overlapping), (2) IK через выражение или Duik, (3) краткая таблица сравнения FK и IK.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -1274,7 +1275,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Проверьте себя">
   <h2>Критерии оценки</h2>
   <ul class="checklist">
     <li data-pts="2">17.1: плечо 0:00 → 0:10 (0° → −120°), предплечье каждые 6 кадров −30°/+10°, кисть отстаёт на 2 кадра; траектория кисти дугообразная</li>
@@ -1287,7 +1288,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файлов</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Проект</h4><p><code>Lab17_Familiya/L17_Familiya.aep</code>; композиции: <b>FK_Wave</b>, <b>IK_Expr</b>, <b>Squat_IK</b>, <b>Squat_FK</b>.</p></div>
@@ -1296,7 +1297,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. Объясните разницу между принципами FK и IK.</summary><p>В <b>FK</b> задаётся угол каждого сустава, а положение конца цепи вычисляется; движение дугообразное, свободное — удобно для махания рукой и танца, но конец трудно удерживать в точном месте. В <b>IK</b> задаётся нужное положение конца цепи (кисть, стопа), а углы суставов вычисляются; конечная точка прочно стоит на месте — удобно, когда стопа на земле, рука на столе или нужно схватить предмет, но дугообразное движение получить труднее.</p></details>
@@ -1307,7 +1308,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="FK и IK — 10 вопросов"><script type="application/json">
   [{"q":"Что задаёт аниматор в FK?","o":["Угол каждого сустава","Положение конца цепи","Только положение корня","Длины костей"],"a":0,"e":"FK — задаются углы, положение конца вычисляется."},
@@ -1323,7 +1324,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 13-mavzu">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Программа курса · тема 13">
   <h2>Самостоятельная работа</h2>
   <p><b>Тема самостоятельной работы 13</b> программы курса: «Управление движениями персонажа на основе технологий Forward Kinematics и Inverse Kinematics» (6 часов, в малой группе).</p>
   <ol class="num-list">
@@ -1334,7 +1335,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Итог">
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>FK: угол → конец</b>x = L₁cos θ₁ + L₂cos(θ₁+θ₂). Свободное дугообразное движение, overlapping делается легко.</div>
@@ -1510,7 +1511,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите из левого столбца'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Число ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Сопоставление'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1524,7 +1525,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверить'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1590,8 +1591,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1617,7 +1618,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохраняется…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1677,14 +1678,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Наблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала сделайте прогноз</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — объяснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и объяснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала сделать прогноз, учиться эффективнее. Всё равно открыть объяснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/en/2_Laboratoriya_ishlari/07_2D_obyektlar_asosida_qisqa_animatsion_sahna_yaratish.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">07</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson, you will be able to…</h4><ul class="clean"><li>build a storyboard with exact timings for an 8–10 second clip</li><li>import an Illustrator/Photoshop file in the right mode and convert it into a shape layer with Create Shapes from Vector Layer</li><li>draw a line with Trim Paths and make a logo appear with a Scale overshoot</li><li>type out a name letter by letter with Text Animator and Range Selector (Ramp Up)</li><li>create a “reveal” effect for the slogan text with a Rectangle mask or Track Matte</li><li>balance the composition of the scene and export it in H.264 (MP4) format</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan</h4><ol class="plan"><li>Preparing the scene script and storyboard</li><li>Importing Illustrator/Photoshop files and converting them to shape layers</li><li>Animating the scene with Trim Paths, Text Animator and masks</li></ol></div></div><div class="callout note"><span class="ct">Required equipment and software</span><p>Computer (Windows 10, at least 8 GB RAM, a discrete graphics card is recommended); Adobe After Effects CC 2018 (15.1); a layered file prepared in Adobe Illustrator or Photoshop (logo, pictograms); working folder: “Lab07_Familiya”.</p></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Glossary">
   <h2>Key terms</h2>
   <p class="lead-p">Today you will complete a small “studio” project from start to finish: idea → storyboard → asset preparation → animation → render. Click a card — the definition is on the back.</p>
   <div class="w-flip" data-title="12 key terms"><script type="application/json">
@@ -515,7 +516,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: storyboard" data-sub="1-reja">
+<section class="sec" data-tocuz="Nazariya: storyboard" data-sub="Part 1">
   <h2>Preparing the scene script and storyboard</h2>
   <p class="lead-p">Every animated clip <strong>starts on paper</strong>.</p>
   <div class="callout def"><span class="ct">Definition</span><p><b>Storyboard</b> – a plan that shows the key frames of a clip as a sequence of drawn sketches. Under each frame the <b>timing</b>, <b>description of the action</b> and <b>sound</b> (if any) are written. A storyboard lets the animator preview the whole job, allocate time and avoid unnecessary work.</p></div>
@@ -574,7 +575,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script>
 </section>
 
-<section class="sec" data-tocuz="7.1-topshiriq" data-sub="Namunaviy topshiriq 7.1">
+<section class="sec" data-tocuz="7.1-topshiriq" data-sub="Sample task 7.1">
   <h2>Lab task 7.1. Making a storyboard</h2>
   <div class="timer" data-min="15" data-label="7.1-topshiriq uchun"></div>
   <ol class="steps">
@@ -587,7 +588,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Nazariya: import va shakllar" data-sub="2-reja">
+<section class="sec" data-tocuz="Nazariya: import va shakllar" data-sub="Part 2">
   <h2>Importing Illustrator/Photoshop files and converting them to shape layers</h2>
   <p>When an Illustrator file is imported (<b>Import As: Composition – Retain Layer Sizes</b>), each layer arrives as a separate layer. To animate them with full vector capabilities, they must be <b>converted to a shape layer</b>: right-click the layer → <span class="menu">Create → Create Shapes from Vector Layer</span>. As a result, the Illustrator outlines become the <b>Path</b> properties of the shape layer and can be controlled with operators such as Trim Paths and Repeater.</p>
   <div class="table-wrap"><div class="cap">Import modes (Import File dialog, <kbd>Ctrl</kbd>+<kbd>I</kbd>)</div>
@@ -664,7 +665,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="7.2-topshiriq" data-sub="Namunaviy topshiriq 7.2">
+<section class="sec" data-tocuz="7.2-topshiriq" data-sub="Sample task 7.2">
   <h2>Lab task 7.2. Preparing vector elements</h2>
   <div class="timer" data-min="15" data-label="7.2-topshiriq uchun"></div>
   <ol class="steps">
@@ -699,7 +700,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
   <div class="callout tip"><span class="ct">Practical tip</span><p>Because the ring, mark and name must be animated <b>separately</b>, in Task 7.3 it is convenient to work inside the logo's nested composition (double-click to enter). Or select the nested composition layer and use <span class="menu">Layer → Open Layer Source</span>. In AE 2018 there is no special command to “pull out” the layers of a nested composition into the outer one — so plan the structure from the very beginning.</p></div>
 </section>
-<section class="sec" data-tocuz="Nazariya: Trim Paths, matn, maska" data-sub="3-reja">
+<section class="sec" data-tocuz="Nazariya: Trim Paths, matn, maska" data-sub="Part 3">
   <h2>Animating the scene with Trim Paths, Text Animator and masks</h2>
   <p>The motions in the storyboard are done with these tools:</p>
   <div class="grid c3">
@@ -835,7 +836,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="7.3-topshiriq" data-sub="Namunaviy topshiriq 7.3">
+<section class="sec" data-tocuz="7.3-topshiriq" data-sub="Sample task 7.3">
   <h2>Lab task 7.3. Animating the scene</h2>
   <div class="timer" data-min="30" data-label="7.3-topshiriq uchun"></div>
   <ol class="steps">
@@ -873,7 +874,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"k":"Ctrl+M","d":"Add to the Render Queue"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Try it and explain">
   <h2>Experiments</h2>
   <p class="lead-p">Do the following 10 experiments in After Effects one after another. For each, first predict the result, then check it and compare it with the explanation.</p>
   <div class="w-trials" data-title="10 experiments on creating a 2D scene"><script type="application/json">
@@ -952,7 +953,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Error → cause → fix">
   <h2>Common mistakes</h2>
   <div class="dodont">
     <div class="do"><h4>Right</h4><ul>
@@ -976,7 +977,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout bad"><span class="ct">Error: Media Encoder doesn't open when you press Ctrl+Alt+M</span><p><b>Cause:</b> Adobe Media Encoder isn't installed or its version doesn't match. <b>Fix:</b> install the Media Encoder of the same year as AE from Creative Cloud; in the meantime, export with Render Queue → QuickTime (H.264 codec) or Lossless AVI.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variants">
   <h2>Individual assignment</h2>
   <p>Enter your number from the class register. For the topic in your variant, create a <b>8–10 second</b> 2D logo/information clip. Mandatory requirements: a storyboard (6 frames, with timings), at least one element imported from Illustrator and converted to a shape, Trim Paths, Text Animator or Typewriter, a mask or Track Matte, an appearance with overshoot, 1920×1080, 25 fps, MP4.</p>
   <div class="w-variant" data-title="Individual assignment variants"><script type="application/json">
@@ -984,7 +985,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻz-oʻzini tekshirish">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Self-check">
   <h2>Grading criteria</h2>
   <p>Check off each item before handing in your work (10 points in total).</p>
   <ul class="checklist">
@@ -998,7 +999,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Files">
   <h2>Saving and handing in your work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Folder structure</h4><ul class="clean">
@@ -1014,7 +1015,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Q&amp;A">
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>What is a storyboard, and what role does it play in animation work?</summary><p>A storyboard is a plan that shows a clip's key frames as a sequence of drawn sketches; under each frame the timing, the action description and the sound are written. It lets the animator preview the whole job, allocate time and avoid unnecessary work. For example, an 8-second logo clip is divided into 5 frames: line drawing (0:00–1:12), the mark appearing (1:12–3:00), the name being written (3:00–5:00), the slogan (5:00–6:12), the final frame (6:12–8:00).</p></details>
@@ -1041,7 +1042,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Mustaqil ish">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Independent work">
   <h2>Independent study</h2>
   <p>Topic 5 in the course syllabus: <b>“Creating a short animated scene from 2D objects and developing its compositional solution”</b> (6 hours, in a small group).</p>
   <ol class="num-list">
@@ -1224,7 +1225,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Choose from the left column first'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Number of mistakes: '+errors+'. <button class="btn sm" type="button">↻ Again</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1238,7 +1239,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Up">↑</button><button type="button" aria-label="Down">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1304,8 +1305,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Mark as done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Mark as done'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1331,7 +1332,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Write your notes, questions and ideas from this lesson — they are saved in this browser."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
 });
@@ -1391,14 +1392,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ My observation and conclusion</div><textarea placeholder="What did you see? Was your prediction right? Why?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show the result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Mark as done')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('You learn more effectively if you predict first. Open the explanation anyway?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Mark as done'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

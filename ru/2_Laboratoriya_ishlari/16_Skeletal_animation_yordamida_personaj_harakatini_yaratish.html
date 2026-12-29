@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/ru/2_Laboratoriya_ishlari/16_Skeletal_animation_yordamida_personaj_harakatini_yaratish.html">
@@ -510,7 +511,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   .l16-wf{animation:l16wf 0.96s steps(8) infinite}
 </style>
 
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Словарь">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Скелет готов — теперь язык движения: позы, цикл и время. Нажмите на карточку — на обороте определение.</p>
   <div class="w-flip" data-title="Словарь движения персонажа (14 терминов)"><script type="application/json">
@@ -533,7 +534,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Qisqacha nazariya">
+<section class="sec" data-tocuz="Nazariy ma’lumot" data-sub="Краткая теория">
   <h2>Краткая теория</h2>
   <p>В лабораторной работе 15 у персонажа появился «скелет». Теперь мы дадим ему <strong>движение</strong>. В скелетной анимации мы анимируем не слои изображения, а <strong>контроллеры</strong> (IK-контроллеры рук и ног, тело/таз, голова) — изображение следует за ними. Это даёт больше контроля при меньшем числе keyframe.</p>
   <div class="grid c2">
@@ -557,7 +558,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </figure>
 </section>
 
-<section class="sec" data-tocuz="Kalit pozalar" data-sub="1-reja">
+<section class="sec" data-tocuz="Kalit pozalar" data-sub="Пункт 1">
   <h2>Позы персонажа: ключевые позы и breakdown</h2>
   <p>Скелетная анимация выполняется методом <strong>pose to pose</strong>: сначала создаются ключевые позы движения (key poses), затем промежуточные breakdown-позы, и в конце настраиваются timing и easing. В ключевых позах рекомендуется ставить keyframe на <strong>все контроллеры</strong> – это позволяет редактировать позы независимо друг от друга.</p>
   <div class="callout note"><span class="ct">Примечание</span><p>На этапе ключевых поз сделайте все keyframe <b>Hold</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>). Тогда анимация будет скакать от позы к позе, и вы оцениваете только позы и их тайминг. Когда позы утверждены, переведите keyframe в <b>Easy Ease</b> (<kbd>F9</kbd>).</p></div>
@@ -585,7 +586,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Sakrash harakatining kalit pozalari">
+<section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Ключевые позы прыжка">
   <h2>Лабораторное задание 16.1. Ключевые позы прыжка</h2>
   <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
   <ol class="steps">
@@ -602,7 +603,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout tip"><span class="ct">Практический совет: breakdown</span><p>Между 0:14 → 0:22 таз должен двигаться по <b>дуге</b> (параболе). Easy Ease иногда даёт прямую линию — поставьте breakdown keyframe на 0:18 и выведите таз на дугу. В AE путь Position (motion path) отображается в окне Composition пунктирной линией; можно также перетаскивать его Bezier-рычаги.</p></div>
 </section>
 
-<section class="sec" data-tocuz="Yurish sikli" data-sub="2-reja">
+<section class="sec" data-tocuz="Yurish sikli" data-sub="Пункт 2">
   <h2>Создание цикла ходьбы</h2>
   <p>При 25 fps цикл ходьбы обычно занимает <strong>24–26 кадров</strong> (один шаг ≈ 12 кадров). Цикл строится на четырёх ключевых позах: <b>Contact</b> (кадр 0), <b>Down</b> (3), <b>Passing</b> (6), <b>Up</b> (9), затем повторяется с другой ногой: Contact (12), Down (15), Passing (18), Up (21) и снова Contact (24) = кадр 0. Персонаж <strong>идёт на месте</strong> (in place), а перемещение вперёд добавляется позже отдельно.</p>
 
@@ -656,7 +657,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Joyida yurish sikli">
+<section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Цикл ходьбы на месте">
   <h2>Лабораторное задание 16.2. Цикл ходьбы на месте</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
   <ol class="steps">
@@ -699,7 +700,7 @@ loopOut(<span class="st">"cycle"</span>)</code></pre></div>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-tocuz="Sahnada yurish" data-sub="3-reja">
+<section class="sec" data-tocuz="Sahnada yurish" data-sub="Пункт 3">
   <h2>Применение цикла ходьбы в сцене и вторичное движение</h2>
   <p>Чтобы переместить персонажа, идущего на месте, по сцене, анимируется <b>Position X управляющего null</b>. Чтобы ноги не «скользили» по земле, скорость перемещения должна соответствовать длине шага: если один шаг — <b>160 px</b> за <b>12 кадров</b>, персонаж должен смещаться на <b>≈13,3 px</b> за кадр. Для такого линейного движения оставьте keyframe <b>Linear</b> или используйте выражение: <code>value + [time * 333, 0]</code> (25 fps × 13,3 px).</p>
   <div class="card" style="text-align:center;font-size:1.05rem">
@@ -1051,7 +1052,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 })();
 </script>
 
-<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Sahnadagi yurish va ikkilamchi harakatlar">
+<section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Ходьба по сцене и вторичные движения">
   <h2>Лабораторное задание 16.3. Ходьба по сцене и вторичное движение</h2>
   <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
   <ol class="steps">
@@ -1069,7 +1070,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Trenajyor">
+<section class="sec" data-tocuz="Tezkor tugmalar" data-sub="Тренажёр">
   <h2>Горячие клавиши для анимации персонажа</h2>
   <div class="w-kbd" data-title="Клавиши для поз и цикла"><script type="application/json">
   [{"k":"Ctrl+Alt+H","d":"Превратить keyframe в Hold / вернуть"},
@@ -1086,7 +1087,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Sinov ishlari" data-sub="Sinab koʻring va izohlang">
+<section class="sec" data-tocuz="Sinov ishlari" data-sub="Попробуйте и объясните">
   <h2>Опыты</h2>
   <p class="lead-p">Цикл ходьбы — «пробный камень» аниматора. Следующие 10 опытов помогут почувствовать, как каждый параметр влияет на движение. Сначала предскажите результат, затем проверьте в After Effects (или в демонстрациях выше).</p>
   <div class="w-trials" data-title="10 опытов по позам и циклу ходьбы"><script type="application/json">
@@ -1275,7 +1276,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Kutilgan natija" data-sub="Solishtiring">
+<section class="sec" data-tocuz="Kutilgan natija" data-sub="Сравните">
   <h2>Ожидаемый результат — живой образец</h2>
   <p>Результат задания 16.2 — непрерывная ходьба на месте (слева), результат 16.3 — ходьба по сцене без скольжения (справа, точки под ногами не двигаются по земле). Сравните свой рендер с этим.</p>
   <div class="grid c2">
@@ -1316,7 +1317,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script>
 </section>
 
-<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Xato → sabab → tuzatish">
+<section class="sec" data-tocuz="Koʻp uchraydigan xatolar" data-sub="Ошибка → причина → исправление">
   <h2>Частые ошибки</h2>
   <div class="callout bad"><span class="ct">«Скачок» на границе цикла</span><p><b>Причина:</b> 24-й кадр отличается от 0-го или у некоторых свойств нет keyframe на 24-м кадре. <b>Исправление:</b> скопируйте <i>все</i> keyframe с кадра 0 на кадр 24; убедитесь, что <code>loopOut("cycle")</code> стоит на каждом анимированном свойстве.</p></div>
   <div class="callout bad"><span class="ct">Ноги скользят по земле</span><p><b>Причина:</b> коэффициент перемещения не соответствует длине шага или keyframe опорной ноги — Easy Ease. <b>Исправление:</b> k = шаг ÷ 12 × 25; X опорной ноги — Linear; учитывайте масштаб precomp.</p></div>
@@ -1329,7 +1330,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Individual topshiriq" data-sub="Variantlar">
+<section class="sec" data-tocuz="Individual topshiriq" data-sub="Варианты">
   <h2>Индивидуальное задание</h2>
   <p>Создайте движение своего варианта методом pose to pose: (1) ключевые позы в Hold, (2) Easy Ease и breakdown, (3) если это цикл — <code>loopOut</code> и перемещение по сцене без скольжения, (4) хотя бы одно вторичное движение.</p>
   <div class="w-variant" data-title="Варианты индивидуального задания"><script type="application/json">
@@ -1337,7 +1338,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Oʻzingizni tekshiring">
+<section class="sec" data-tocuz="Baholash mezonlari" data-sub="Проверьте себя">
   <h2>Критерии оценивания</h2>
   <ul class="checklist">
     <li data-pts="2">Прыжок: 5 ключевых поз в правильное время (0:00, 0:10, 0:14, 0:22, 1:06) и восстановление на 1:14; этапы Hold → Easy Ease выполнены</li>
@@ -1350,7 +1351,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ul>
 </section>
 
-<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Fayllar">
+<section class="sec" data-tocuz="Saqlash va topshirish" data-sub="Файлы">
   <h2>Сохранение и сдача файла</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">AEP</div><h4>Loyiha</h4><p><code>Lab16_Familiya/L16_Familiya.aep</code>; композиции: <b>Jump</b>, <b>Walk_Cycle</b>, <b>Walk_Tired</b>, <b>Scene_Walk</b>.</p></div>
@@ -1359,7 +1360,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>1. В каком порядке ведётся работа методом pose to pose?</summary><p>Сначала создаются <b>ключевые позы</b> движения (key poses) — keyframe на всех контроллерах; затем между ними добавляются <b>breakdown</b>-позы (траектория движения, дуги); в конце настраиваются <b>timing и easing</b> (Easy Ease, Graph Editor). На языке студий: blocking → breakdown → spline → polish.</p></details>
@@ -1370,7 +1371,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </div>
 </section>
 
-<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Test">
+<section class="sec" data-tocuz="Oʻzini tekshirish" data-sub="Тест">
   <h2>Самопроверка</h2>
   <div class="w-quiz" data-title="Скелетная анимация — 10 вопросов"><script type="application/json">
   [{"q":"Что создаётся первым в методе pose to pose?","o":["Ключевые позы","Кадры inbetween","Вторичные движения","Настройки рендера"],"a":0,"e":"Ключевые позы — скелет движения; всё остальное строится на них."},
@@ -1386,7 +1387,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Fan dasturi, 12–13-mavzular">
+<section class="sec" data-tocuz="Mustaqil ta’lim" data-sub="Программа курса · темы 12–13">
   <h2>Самостоятельная работа</h2>
   <p>Групповое задание в рамках <b>темы 12</b> (риггинг и система управления) и <b>темы 13</b> (управление движениями персонажа на основе FK/IK) программы дисциплины:</p>
   <ol class="num-list">
@@ -1397,7 +1398,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
   </ol>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="Итог">
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Pose to pose</b>Ключевые позы → breakdown → inbetween → timing. В ключевых позах keyframe на всех контроллерах.</div>
@@ -1573,7 +1574,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Сначала выберите в левом столбце'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Молодец!</b> Всё сопоставлено. Количество ошибок: '+errors+'. <button class="btn sm" type="button">↻ Заново</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Соответствие'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1587,7 +1588,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Проверка'), rs=el('button','btn sm','↻ Перемешать'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Наверх">↑</button><button type="button" aria-label="Вниз">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1653,8 +1654,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Отметить'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Выполнено':'Отметить'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1680,7 +1681,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Запишите для себя заметки, вопросы и идеи по этому занятию — они сохранятся в этом браузере."></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Сохранение…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Сохранено'; },500); });
 });
@@ -1740,14 +1741,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Понаблюдайте</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Сначала предскажите</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Результат</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Почему так? — пояснение</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Попробовать ещё раз</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Моё наблюдение и вывод</div><textarea placeholder="Что вы увидели? Сбылся ли ваш прогноз? Почему?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Показать результат и пояснение</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Выполнено':'Отметить')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Если сначала предскажете, обучение будет эффективнее. Всё равно открыть пояснение?')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Выполнено':'Отметить'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });

@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+.sec-head>div{min-width:0;flex:1}.sec-head h2,.sec-head .sec-sub{overflow-wrap:anywhere}@media(max-width:640px){.st-title{flex-wrap:wrap}}
 </style>
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li"><meta name="copyright" content="(c) Hakimov B.M. Barcha huquqlar himoyalangan"><script src="../../sayt.js" data-ks-ulangan></script><!--eh-seo-->
 <link rel="canonical" href="https://eduhakimov.github.io/animatsiya/zh/1_Maruza_darslari/03_2D_animatsiya_texnologiyalari_va_ularning_raqamli_media_mahs.html">
@@ -494,7 +495,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="num">03</div>
 </header>
 <section class="sec" data-tocuz="Maqsad va reja" data-no="★"><h2>本课目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课，你将……</h4><ul class="clean"><li>你将能够区分2D动画的主要技术（frame-by-frame、tweening、cut-out、motion graphics、转描）并举例</li><li>你将能够说明位图和矢量图形在动画中的优缺点</li><li>你将能够说出After Effects中Shape Layer操作符、Text Animator、Mask和Track Matte的作用</li><li>你将了解2D动画软件生态及各软件的专长</li><li>你将能够根据平台正确选择画面尺寸、宽高比和导出格式（MP4、MOV、PNG、GIF、Lottie）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划</h4><ol class="plan"><li>2D动画的主要技术和风格</li><li>位图与矢量图形：从动画角度看</li><li>After Effects中的2D动画工具：形状、文字和蒙版</li><li>2D动画软件工具生态</li><li>数字媒体产品中的2D动画：格式与平台</li></ol></div></div></section>
-<section class="sec" data-tocuz="Tayanch iboralar" data-sub="Lugʻat">
+<section class="sec" data-tocuz="Tayanch iboralar" data-sub="术语表">
   <h2>核心术语</h2>
   <p class="lead-p">本课的主要术语。点击卡片——背面是定义。</p>
   <div class="w-flip" data-title="14个核心术语"><script type="application/json">
@@ -517,7 +518,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nima uchun 2D?" data-sub="Kirish">
+<section class="sec" data-tocuz="Nima uchun 2D?" data-sub="导论">
   <h2>为什么2D依然领先？</h2>
   <p class="lead-p">尽管3D图形很普及，二维动画仍然是数字媒体中<strong>制作量最大</strong>的动画类型。</p>
   <p>社交媒体广告、教学视频、手机应用界面、电视片头、信息图——其中大多数都是用2D技术制作的。原因很简单：2D动画<b>制作更快</b>，<b>所需资源更少</b>，而且<b>传达信息清晰简洁</b>。</p>
@@ -530,7 +531,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <div class="callout info"><span class="ct">你知道吗？</span><p>一种流行的2D动画风格——<b>“flat design”</b>（扁平化设计）——在2010年代广泛流行。它几乎不使用阴影、渐变和立体感，重点放在色彩、形状和运动节奏上。这种风格特别适合在After Effects中使用形状图层。</p></div>
 </section>
 
-<section class="sec" data-tocuz="2D texnologiyalar va uslublar" data-sub="3.1-mavzu">
+<section class="sec" data-tocuz="2D texnologiyalar va uslublar" data-sub="主题 3.1">
   <h2>2D动画的主要技术和风格</h2>
 
   <h3>传统（手绘）动画</h3>
@@ -662,7 +663,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"Duik Bassel为After Effects添加骨架和反向运动学。","a":true,"e":"Duik Bassel是一个免费脚本，能简化cut-out角色rig的创建。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Rastr va vektor" data-sub="3.2-mavzu">
+<section class="sec" data-tocuz="Rastr va vektor" data-sub="主题 3.2">
   <h2>位图与矢量图形：从动画角度看</h2>
   <p>动画中使用的图像分为两大类。<b>位图</b>由像素构成：照片、在Photoshop中绘制的图画、视频帧。它的缺点是放大时质量下降（<b>像素化</b>）。<b>矢量图形</b>则由点和连接这些点的<b>贝塞尔曲线</b>来表示；它在任何缩放比例下都保持清晰，文件体积也小。</p>
   <p>对动画来说，矢量图形还有一个重要优势：它的<b>每个点和参数</b>（轮廓、颜色、粗细）都可以随时间制作动画。例如，在After Effects中给形状的<b>Path</b>属性设置keyframe，就可以让一个形状平滑变成另一个（<b>morphing</b>）。</p>
@@ -728,7 +729,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"s":"SVG文件导入After Effects CC 2018时，要先通过Illustrator转换为AI格式。","a":true,"e":"按书中的表3.2——是的。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="AE vositalari: shakl, matn, maska" data-sub="3.3-mavzu">
+<section class="sec" data-tocuz="AE vositalari: shakl, matn, maska" data-sub="主题 3.3">
   <h2>After Effects中的2D动画工具：形状、文字和蒙版</h2>
 
   <h3>形状图层（Shape Layers）</h3>
@@ -980,7 +981,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
    {"q":"在文字内部显示视频，最方便的方法是哪种？","o":["Track Matte（Alpha Matte）","Mask Expansion","Repeater","Continuously Rasterize"],"a":0,"e":"文字图层是matte，其下方的视频使用Alpha Matte模式。"}]
   </script></div>
 </section>
-<section class="sec" data-tocuz="Dasturlar ekotizimi" data-sub="3.4-mavzu">
+<section class="sec" data-tocuz="Dasturlar ekotizimi" data-sub="主题 3.4">
   <h2>2D动画软件工具生态</h2>
   <p>After Effects并不是2D动画的唯一软件。每个软件都专注于某类任务，而在专业工作室里它们常常<b>配合</b>使用：例如，角色在<b>Toon Boom Harmony</b>中制作动画，特效和合成则在<b>After Effects</b>中完成。</p>
   <div class="table-wrap"><div class="cap">表3.4。2D动画的主要软件</div>
@@ -1027,7 +1028,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script>
 </section>
 
-<section class="sec" data-tocuz="Formatlar va platformalar" data-sub="3.5-mavzu">
+<section class="sec" data-tocuz="Formatlar va platformalar" data-sub="主题 3.5">
   <h2>数字媒体产品中的2D动画：格式与平台</h2>
   <p>动画的<b>尺寸、时长、帧率和格式</b>要根据播放位置来选择。在数字媒体时代，同一个视频往往要准备多种格式：电视用横版，社交媒体用竖版或方形。</p>
   <div class="table-wrap"><div class="cap">表3.5。按平台推荐的画面尺寸</div>
@@ -1153,7 +1154,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Mustahkamlash" data-sub="Mashqlar">
+<section class="sec" data-tocuz="Mustahkamlash" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-match" data-title="操作符与作用"><script type="application/json">
   [["Trim Paths","裁剪路径的起点和终点——描绘效果"],["Repeater","把形状重复成多个副本"],["Wiggle Paths","让路径随机波动"],["Pucker & Bloat","把形状向内收缩或向外膨胀"],["Merge Paths","合并或相减形状"],["Offset Paths","扩大或收缩路径"],["Zig Zag","让路径呈锯齿状"]]
@@ -1166,7 +1167,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Yakuniy test" data-sub="Nazorat">
+<section class="sec" data-tocuz="Yakuniy test" data-sub="检查">
   <h2>期末测试</h2>
   <div class="w-quiz" data-title="期末测试（12题）"><script type="application/json">
   [{"q":"把角色拆分成单独的部分，通过移动和旋转这些部分让它动起来的方法叫什么？","o":["Cut-out动画","Rotoskopiya","Stop-motion","Morphing"],"a":0,"e":"Cut-out——各部件是通过parenting链接的图层。"},
@@ -1184,7 +1185,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </script></div>
 </section>
 
-<section class="sec" data-tocuz="Nazorat savollari" data-sub="Savol-javob">
+<section class="sec" data-tocuz="Nazorat savollari" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
     <details class="qa"><summary>为什么2D动画仍然是数字媒体中最普及的动画类型？</summary><p>因为2D动画制作更快，所需资源更少，而且传达信息清晰简洁。社交媒体广告、教学视频、手机应用界面、电视片头和信息图中的大多数都是用2D技术制作的。而矢量图形让一个项目更容易适配不同的屏幕和格式。</p></details>
@@ -1200,7 +1201,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
 </section>
 
-<section class="sec" data-tocuz="Xulosa" data-sub="Yakun">
+<section class="sec" data-tocuz="Xulosa" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>2D——制作量最大</b>快速、便宜、清晰：广告、教育、UI、片头、信息图。</div>
@@ -1378,7 +1379,7 @@ $$('.w-match').forEach(function(w){
     shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列选择'); return; }
       if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
         $('.w-score',w).textContent=matched+' / '+data.length;
-        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对成功。错误次数： '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b>全部配对成功。错误次数： '+errors+'. <button class="btn sm" type="button">↻ 重来</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'配对'); }
       } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
   }
   build();
@@ -1392,7 +1393,7 @@ $$('.w-order').forEach(function(w){
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
   var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
   function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
-    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="向上">↑</button><button type="button" aria-label="向下">↓</button></span>'); li.dataset.i=i; li.draggable=true;
       var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
       li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
       li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
@@ -1458,8 +1459,8 @@ $$('.w-variant').forEach(function(w){
 /* ---- STEPS ---- */
 $$('ol.steps').forEach(function(ol,oi){
   var key='steps'+oi; var st=store.get(key,{});
-  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
-    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'Bajardim'; }
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','标记完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'标记完成'; }
     set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
 });
 
@@ -1485,7 +1486,7 @@ $$('.timer').forEach(function(t){
 
 /* ---- NOTES ---- */
 $$('.notes-box').forEach(function(n,i){
-  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var key='notes'+i; n.innerHTML='<textarea placeholder="写下本课的笔记、问题和想法，它们会保存在此浏览器中。"></textarea><div class="saved"></div>';
   var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
   ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存……'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
 });
@@ -1545,14 +1546,14 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
-    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'Bajardim')+'</button></div></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ 我的观察和结论</div><textarea placeholder="你看到了什么？你的预测对吗？为什么？"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 显示结果和解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'标记完成')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
     var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
     function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
     c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先预测再看，学习效果更好。仍要打开解释吗？')) return; reveal(); };
-    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'Bajardim'; sset(key,st); upd(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'标记完成'; sset(key,st); upd(); };
     if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
       function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
       Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
