@@ -876,13 +876,13 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p style="font-size:.88rem;color:var(--muted)">* ——教材表格之外的补充；这些贴图总会出现在 PBR 贴图套件中（例如 Substance、Quixel Megascans）。“色彩空间”一列也是补充内容：彩色图像必须按 sRGB 读取，而“数据”类贴图（normal、roughness……）必须按<em>Non-Color/Linear</em>读取，否则材质会出错。</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Normal vs Bump">
+    <div class="tab" data-label="Normal 与 Bump">
       <p><strong>Bump map</strong>是单通道的黑白图像：白色表示高，黑色表示低。软件根据相邻像素的差值计算坡度。而<strong>normal map</strong>则直接保存坡度：R 通道是沿 X 方向的倾斜，G 是沿 Y，B 是沿 Z。法线为 (0, 0, 1) 的平坦位置对应 RGB(128, 128, 255)，所以法线贴图呈蓝紫色。</p>
     </div>
     <div class="tab" data-label="Displacement">
       <p><strong>Displacement</strong>是唯一一种连<em>轮廓</em>也会改变的贴图：顶点真的会移动。为此网格必须足够密（subdivision/tessellation），渲染会变慢。Normal/bump 只是“骗”过了光照：看看球体的边缘，它的轮廓依然是光滑的。</p>
     </div>
-    <div class="tab" data-label="OpenGL va DirectX">
+    <div class="tab" data-label="OpenGL 与 DirectX">
       <p>法线贴图有两种约定：<strong>OpenGL</strong>（Y+——Blender、Maya、Unity）和<strong>DirectX</strong>（Y−——Unreal、3ds Max）。如果用了错误类型的贴图，凸起的地方看起来会是凹的。解决办法是反转绿色（G）通道。</p>
     </div>
   </div>

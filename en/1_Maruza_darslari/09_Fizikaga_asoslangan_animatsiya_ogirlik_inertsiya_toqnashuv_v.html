@@ -851,13 +851,13 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p>A computer calculates a physical system not continuously but in <strong>small time steps (Δt)</strong>. The simplest method is the <strong>Euler method</strong>: on every step the velocity is updated by <code>v = v + a·Δt</code> and the position by <code>x = x + v·Δt</code>. This method is fast, but with large steps it can be inaccurate and unstable (a spring <b>“blows up”</b>). That is why game and simulation engines use semi-implicit Euler (symplectic Euler), Verlet and Runge–Kutta methods. These methods are also important in the real-time systems covered in Lecture 14.</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Aniq Euler">
+    <div class="tab" data-label="Explicit Euler">
       <p><b>Explicit Euler.</b> First the position is updated with the <i>old</i> velocity, then the velocity. In a spring some energy is <b>added</b> on every step → the amplitude grows and the system “explodes”.</p>
       <div class="m09-code"><span class="lab">Explicit Euler</span><pre>a = F(x) / m;
 x = x + v * dt;   <span class="c">// with the old v</span>
 v = v + a * dt;</pre></div>
     </div>
-    <div class="tab" data-label="Yarim yashirin Euler">
+    <div class="tab" data-label="Semi-implicit Euler">
       <p><b>Semi-implicit (symplectic) Euler.</b> Only the order of two lines is swapped: first the velocity, then the position with the <i>new</i> velocity. Energy is conserved on average – which is why it is the basis of many game engines such as Box2D and PhysX.</p>
       <div class="m09-code"><span class="lab">Semi-implicit Euler</span><pre>a = F(x) / m;
 v = v + a * dt;

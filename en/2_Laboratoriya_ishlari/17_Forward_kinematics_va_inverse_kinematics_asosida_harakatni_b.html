@@ -576,7 +576,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 17.1" data-sub="Waving an arm with FK">
   <h2>Lab task 17.1. Waving with FK</h2>
-  <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
+  <div class="timer" data-min="15" data-label="For task 17.1"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Preparation — check the hierarchy</div><p>Save the character from Labs 15–16 as <code>Lab17_Familiya/L17_Familiya.aep</code>. Create a copy composition named <b>FK_Wave</b>. Press <kbd>Shift</kbd>+<kbd>F4</kbd> to open the Parent column: it should read <b>Panja → Bilak</b>, <b>Bilak → Yelka</b>, <b>Yelka → Tana</b>. The Anchor Point of all three layers must be at the joint: the shoulder at the shoulder joint, the forearm at the elbow, the hand at the forearm–hand joint. If the arm was rigged with Duik IK, turn IK off in this composition (switch the Duik IK/FK parameter to FK).</p></div></li>
     <li><div class="st-card"><div class="st-title">2. Motion — shoulder</div><p>On the shoulder layer press <kbd>R</kbd>: at <b>0:00</b> set Rotation = <b>0°</b>, at <b>0:10</b> set <b>−120°</b> (the arm is raised). Press <kbd>F9</kbd> on both keyframes. The arm rises along an arc — the forearm and hand follow the shoulder (FK).</p></div></li>
@@ -711,7 +711,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Two-bone IK with an expression">
   <h2>Lab task 17.2. Two-bone IK with an expression</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="For task 17.2"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Controller</div><p>Create a new composition <b>IK_Expr</b> (or a copy of the character). <span class="menu">Layer → New → Null Object</span>, named <b>IK_Qol</b>; place it <b>at the hand</b> (at the forearm–hand joint). The shoulder and forearm layers should have no parent (or be linked only to the body), and <b>the forearm</b> should be linked to <b>the shoulder</b> so that it sits at the elbow. Hand → Forearm.</p></div></li>
     <li><div class="st-card"><div class="st-title">Checking the Anchor Points</div><p>Shoulder Anchor — at the shoulder joint, Forearm Anchor — at the elbow, Hand Anchor — at the forearm–hand joint. The expression takes the lengths from exactly the distances between these points. Layer Scale must be <b>100 %</b> (if needed, change the size inside the precomp).</p></div></li>
@@ -787,7 +787,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.3" data-sub="Leg IK and FK/IK comparison">
   <h2>Lab task 17.3. Comparing leg IK and FK/IK</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="For task 17.3"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Leg IK</div><p>Copy of the character composition: <b>Squat_IK</b>. Create a Null or shape layer (<b>C_Foot_L</b>) for the foot controller and place it at the ankle. In the Timeline select in order: <b>thigh → shin → foot → C_Foot_L</b> (controller last). <span class="menu">Duik Bassel → Links &amp; Constraints → IK</span>. Repeat for the other leg. If the character was Auto-Rigged in Lab 15, IK already exists.</p></div></li>
     <li><div class="st-card"><div class="st-title">Body controller</div><p>The thigh layers (or their parent hip) should be parented to the <b>C_Body</b> controller. The leg controllers must <b>not</b> be parented to C_Body — they stay at the composition root (or in a shared "Root" null); otherwise they would rise off the ground with the body.</p></div></li>

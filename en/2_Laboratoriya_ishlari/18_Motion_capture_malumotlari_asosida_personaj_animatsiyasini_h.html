@@ -570,19 +570,19 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
   <h3>How each type works (extra information)</h3>
   <div class="tabs">
-    <div class="tab" data-label="Optik markerli">
+    <div class="tab" data-label="Optical with markers">
       <p>The actor wears a black suit with 40–60 <b>reflective (passive) ball markers</b> attached. Dozens of infrared cameras mounted on the studio walls see the light of their own lamps reflected from the markers. If each marker is visible to at least <b>two cameras</b>, its 3D coordinate is calculated by <b>triangulation</b> (the point where two rays intersect). Then the software “names” the markers (labeling) and calculates the skeleton joints from them (solving).</p>
       <p><b>Problem:</b> if a marker is hidden (occlusion – the hand covers the body), it “disappears” for several frames and is restored by hand (gap filling). There are also systems with active (LED) markers.</p>
     </div>
-    <div class="tab" data-label="Inersial (IMU)">
+    <div class="tab" data-label="Inertial (IMU)">
       <p>An <b>IMU</b> (inertial measurement unit) is attached to every body segment (thigh, shin, shoulder…): an <b>accelerometer</b> (linear acceleration), a <b>gyroscope</b> (angular velocity) and often a <b>magnetometer</b> (compass). The orientation of a segment is found by integrating the gyroscope data over time.</p>
       <p><b>Cause of drift:</b> in integration every tiny error accumulates – over time the character slowly “floats away” or turns. That is why it is corrected with the magnetometer, foot-ground contact and periodic calibration (T-pose). The advantage – no cameras: it works outdoors, on stage, even underwater.</p>
     </div>
-    <div class="tab" data-label="Markersiz (video + AI)">
+    <div class="tab" data-label="Markerless (video + AI)">
       <p>A neural network finds the key points on the body (keypoints: shoulder, elbow, wrist, knee…) in every frame – this is called <b>pose estimation</b>. Popular open approaches: OpenPose, Google MediaPipe; commercial services: Move.ai, DeepMotion, Rokoko Video and others. A single camera gives only 2D – the depth (3D) is “guessed” by the model, so multi-camera options are more accurate.</p>
       <p><b>Errors:</b> blur in fast movement (motion blur), when body parts cover each other, in loose clothing, mixing up left and right; the result often shakes – it needs cleanup.</p>
     </div>
-    <div class="tab" data-label="Yuz mocap">
+    <div class="tab" data-label="Face mocap">
       <p>Small dots are drawn on the face, or, without markers, a camera (often head-mounted – <b>head-mounted camera, HMC</b>) films the face up close. The software turns the movement of the eyebrows, eyes and mouth corners into <b>blendshape</b> (facial shape) weights. Apps based on a phone’s depth camera (for example iPhone TrueDepth) such as Live Link Face work on the same principle.</p>
       <p>Adobe Character Animator is also a simple “facial mocap” that tracks the face through a webcam (plan item 3).</p>
     </div>
@@ -638,7 +638,7 @@ Frame Time: <span class="n">0.04</span>                  <span class="c">// 1/0.
   <div class="callout note"><span class="ct">Capabilities in After Effects</span><p>AE does not work directly with a 3D skeleton (BVH/FBX). Its “mocap” tools are: <b>Tracker</b> (Track Motion, Stabilize Motion, Track Camera – the 3D Camera Tracker), <b>Face Tracking</b> (mask-based; CC 2018 also has the <b>Face Tracking (Detailed Features)</b> mode), expressions and Duik Bassel IK. For full 3D mocap, programs like Blender, Maya, MotionBuilder and Unreal are used; their render result is then composited in AE.</p></div>
 
   <div class="l18-task"><small>Lab assignment 18.1</small>Preparing the movement video</div>
-  <div class="timer" data-min="15" data-label="Topshiriq 18.1 uchun"></div>
+  <div class="timer" data-min="15" data-label="For task 18.1"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">Markers</div>
       <p>Stick brightly colored (contrasting with the background) square stickers on the <b>shoulder, elbow and wrist</b>. Recommended: 2–3 cm, matte (non-glossy) paper; three different colors for the three markers (for example red, green, blue) so the tracker does not get confused. Wear plain dark clothes so that the markers contrast sharply with them.</p></div></li>
@@ -763,7 +763,7 @@ Frame Time: <span class="n">0.04</span>                  <span class="c">// 1/0.
   </div>
 
   <div class="l18-task"><small>Lab assignment 18.2</small>Tracking the markers and passing them to the character</div>
-  <div class="timer" data-min="30" data-label="Topshiriq 18.2 uchun"></div>
+  <div class="timer" data-min="30" data-label="For task 18.2"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">Tracking</div>
       <p>Select the video layer and in the Tracker panel (<span class="menu">Window → Tracker</span>) click <b>Track Motion</b>. The video opens in the Layer window. Place <b>Track Point 1</b> on the wrist marker (drag from inside the inner square, not by the “+” in the middle). Fit the inner square to the <b>marker size</b> and the outer square to the <b>movement distance</b> (the outer square should be larger than how far the marker moves in one frame).</p>
@@ -880,7 +880,7 @@ pYelka + (bilak - yelka) * k</pre></div>
 [value[<span class="n">0</span>], h]</pre></div>
 
   <div class="l18-task"><small>Lab assignment 18.3</small>Recording facial movement and voice</div>
-  <div class="timer" data-min="20" data-label="Topshiriq 18.3 uchun"></div>
+  <div class="timer" data-min="20" data-label="For task 18.3"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">Puppet</div>
       <p>In Character Animator use <span class="menu">File → Import</span> to open one of the ready template puppets (for example <b>Starter puppet</b>) or your own character. Select the puppet and create a scene with <b>Add to New Scene</b>.</p></div></li>

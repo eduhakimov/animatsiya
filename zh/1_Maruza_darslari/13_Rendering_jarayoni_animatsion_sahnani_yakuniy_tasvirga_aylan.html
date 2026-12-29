@@ -600,7 +600,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     </tbody></table></div>
 
   <div class="tabs">
-    <div class="tab" data-label="Rasterizatsiya">
+    <div class="tab" data-label="光栅化">
       <p>按<b>从物体到像素</b>的方向工作。每个三角形的顶点先通过相机矩阵投影到屏幕上（顶点着色器），然后找出三角形覆盖的像素（光栅化），再计算每个像素的颜色（片元/像素着色器）。哪个三角形在前面，由<b>Z 缓冲</b>（深度缓冲）决定：每个像素都保存离相机最近的值。</p>
       <p>阴影（shadow map）、反射（screen-space reflections、cube map）和 GI（light map、SSAO）都是靠各种「小技巧」近似出来的。所以它才这么快：现代 GPU 每秒能处理数十亿个三角形。</p></div>
     <div class="tab" data-label="Ray tracing">
@@ -609,7 +609,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     <div class="tab" data-label="Path tracing">
       <p>卡吉亚在 1986 年的论文中，不仅提出了渲染方程，还给出了求解方法——<b>路径追踪</b>。对每个像素，光线打到表面后，会按照材质的规律朝<b>随机方向</b>继续前进，反弹若干次，直到「找到」光源为止。一条路径就是一个采样（sample）。大量采样的平均值会逼近真实值（蒙特卡洛积分）。</p>
       <p>一条重要规律：噪点按 <b>1/√N</b> 的比例减少——要把噪点<b>减半</b>，采样数就得增加到<b>4 倍</b>。所以现代渲染器都要配合「降噪器」（denoiser，去除噪点的神经网络，例如 NVIDIA OptiX 或 Intel Open Image Denoise）一起工作。</p></div>
-    <div class="tab" data-label="Gibrid">
+    <div class="tab" data-label="混合型">
       <p>自 2018 年起，显卡上出现了加速光线追踪的硬件单元（NVIDIA RTX，之后是 AMD 和 Intel）。混合方式用光栅化绘制主画面，只为阴影、反射或 GI 追踪少量光线，再用降噪器清理结果。Unreal Engine 5 的 <b>Lumen</b> 系统和 Blender 的 <b>Eevee</b> 都是实时渲染的例子。虚拟制片（在 LED 墙前拍摄）用的正是这项技术。</p></div>
   </div>
 

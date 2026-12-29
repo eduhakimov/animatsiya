@@ -652,7 +652,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <h3>变换与矩阵——直观讲解</h3>
   <p>改变场景中物体有三种基本操作：<b>移动</b>（Translate / Position）、<b>旋转</b>（Rotate / Rotation）和<b>缩放</b>（Scale）。计算机把每一种操作作用在顶点上：立方体的8个顶点在每一帧都会被“搬”到新的坐标。</p>
   <div class="tabs">
-    <div class="tab" data-label="Matritsa nima?">
+    <div class="tab" data-label="什么是矩阵？">
       <p>这三种操作被合并成一个<b>4×4变换矩阵</b>。可以这样“读”它（你在上面的演示中已经见过）：</p>
       <ul class="clean">
         <li><b>第1列</b>——物体的局部X轴在World坐标系中指向哪里（其长度＝X方向的缩放）；</li>
@@ -661,12 +661,12 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
       </ul>
       <p>对于未旋转、缩放为100%的物体，上面的3×3部分就是<b>单位矩阵</b>（对角线为1，其余为0）。所以3D软件里的“Reset Transform”或“Freeze Transformations”，就是把矩阵恢复成单位矩阵。</p>
     </div>
-    <div class="tab" data-label="Tartib muhim">
+    <div class="tab" data-label="顺序很重要">
       <p>矩阵乘法<b>不满足交换律</b>：“先旋转再移动”和“先移动再旋转”结果不同。标准顺序是<b>M = T · R · S</b>——先缩放，再旋转，最后移动（作用于顶点时从右向左依次应用）。</p>
       <p>旋转同样与顺序有关（欧拉角）：X→Y→Z和Z→Y→X会得到不同的朝向。在Maya中由<i>Rotate Order</i>参数控制，在Blender中由<i>Rotation Mode</i>（XYZ Euler、Quaternion……）控制。上面的演示中，R = R<sub>z</sub>·R<sub>y</sub>·R<sub>x</sub>。</p>
       <div class="callout warn"><span class="ct">万向节死锁（Gimbal lock）</span><p>使用欧拉角时，当中间那根轴转到90°，另外两根轴会重合，于是一个自由度就“消失”了。为了避开这个问题，3D软件使用<b>四元数</b>。After Effects中的<b>Orientation</b>属性正是这样工作的——沿最短路径插值（你将在实验课L02中试一试）。</p></div>
     </div>
-    <div class="tab" data-label="Ota-ona = koʻpaytma">
+    <div class="tab" data-label="父级 = 乘积">
       <p>子物体在World中的矩阵＝<b>父物体矩阵 × 子物体的局部矩阵</b>。所以父物体移动或旋转时，子物体会跟着一起动，因为它“待”在父物体的局部坐标系里。如果层级很深（肩 → 前臂 → 手掌 → 手指），矩阵就会一路连乘——这就是<b>FK（正向运动学，Forward Kinematics）</b>的数学基础。</p>
     </div>
   </div>

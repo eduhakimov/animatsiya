@@ -832,7 +832,7 @@ value + off * on                                    <span class="cm">// 若 Chec
 
 <section class="sec" data-tocuz="Topshiriq 15.1" data-sub="眼睛和头部控制">
   <h2>实验任务 15.1. 眼睛和头的控制</h2>
-  <div class="timer" data-min="20" data-label="Topshiriq 15.1 uchun"></div>
+  <div class="timer" data-min="20" data-label="任务 15.1 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">打开角色并检查图层</div><p>打开实验课 14 中的角色项目（<span class="menu">File → Open Project</span>，<kbd>Ctrl</kbd>+<kbd>O</kbd>），并用 <span class="menu">File → Save As</span> 保存为 <code>Lab15_Familiya/L15_Familiya.aep</code>。在角色合成中，检查 <b>Bosh</b>（头）、<b>Boʻyin</b>（脖子）、<b>Qovoq_L</b>、<b>Qovoq_R</b>（眼睑）图层是否是独立的。眼睑是画在眼睛上的肤色矩形/椭圆形。</p></div></li>
     <li><div class="st-card"><div class="st-title">1. 控制图层（Null“Kontrol”）</div><p><span class="menu">Layer → New → Null Object</span>（俄语界面：<span class="menu">Слой → Создать → Пустой объект</span>），<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>。按 <kbd>Enter</kbd> 把它命名为 <b>Kontrol</b>（名称必须完全一致 — 表达式通过这个名称来引用）。把 null 拖到合成边缘：它不会被渲染。</p></div></li>
@@ -1078,7 +1078,7 @@ value + off * on                                    <span class="cm">// 若 Chec
 
 <section class="sec" data-tocuz="Topshiriq 15.2" data-sub="柔性尾巴绑定">
   <h2>实验任务 15.2. 柔软的尾巴 rig</h2>
-  <div class="timer" data-min="20" data-label="Topshiriq 15.2 uchun"></div>
+  <div class="timer" data-min="20" data-label="任务 15.2 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 路径 — 用 Pen Tool 画尾巴</div><p>在角色合成中不选中任何图层（<kbd>F2</kbd> — 取消选择），选取 <b>Pen Tool</b>（<kbd>G</kbd>）。在工具栏中设置 <b>Fill: None</b>，<b>Stroke</b> 设为尾巴的颜色。从尾巴根部到尖端依次放置 <b>4 个点</b>（点击并拖动一个点，会得到平滑的贝塞尔点）。按 <kbd>Enter</kbd> — 形状完成。把图层命名为 <b>Dum</b>（尾巴）。</p></div></li>
     <li><div class="st-card"><div class="st-title">Stroke 设置</div><p>在 Timeline 中：<span class="menu">Dum → Contents → Shape 1 → Stroke 1</span>：<b>Stroke Width = 25</b>，<b>Line Cap = Round Cap</b>（俄语界面：<i>Закругленное окончание</i>），<b>Line Join = Round Join</b>。AE 2020+ 中另外：在 <i>Taper</i> 部分把 <b>End Length</b> 设为 60–80%，尾巴尖端就会变细（CC 2018 中没有此功能 — 可改用第二个形状或 Puppet 方法，让 Stroke Width 向尖端变小）。</p></div></li>
@@ -1274,7 +1274,7 @@ value + off * on                                    <span class="cm">// 若 Chec
 
 <section class="sec" data-tocuz="Topshiriq 15.3" data-sub="用 Duik Bassel 绑定手臂和腿">
   <h2>实验任务 15.3. 用 Duik Bassel 绑定手臂和腿</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 15.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="任务 15.3 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 安装</div><p>从 <b>rainboxlab.org</b> 下载并解压 Duik Bassel 压缩包。把 <code>Duik Bassel.jsx</code> 文件（16.x 版）复制到 <code>C:\Program Files\Adobe\Adobe After Effects CC 2018\Support Files\Scripts\ScriptUI Panels</code>（Windows 询问时，用管理员权限确认）。关闭并重新打开 After Effects。</p></div></li>
     <li><div class="st-card"><div class="st-title">权限与打开面板</div><p>在 <span class="menu">Edit → Preferences → General</span>（<span class="menu">Правка → Настройки → Общие</span>）中勾选 <b>Allow Scripts to Write Files and Access Network</b>（<i>Разрешить сценариям выполнять запись файлов и осуществлять доступ к сети</i>）。然后打开 <span class="menu">Window → Duik Bassel.jsx</span>。把面板停靠在界面边缘。首次运行时 Duik 会创建设置文件夹 — 请等待几秒钟。</p></div></li>

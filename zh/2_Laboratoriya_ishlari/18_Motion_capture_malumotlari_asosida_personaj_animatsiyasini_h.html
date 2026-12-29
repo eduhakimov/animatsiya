@@ -570,19 +570,19 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
   <h3>各类型如何工作（补充信息）</h3>
   <div class="tabs">
-    <div class="tab" data-label="Optik markerli">
+    <div class="tab" data-label="光学标记式">
       <p>演员穿黑色服装，上面贴 40–60 个<b>反光（被动）球形标记点</b>。安装在摄影棚墙壁上的几十台红外摄像机，能看到自带灯光经标记点反射回来的光。只要每个标记点至少被<b>两台摄像机</b>看到，就可以用<b>三角测量</b>（两条光线的交点）计算出它的 3D 坐标。然后软件给标记点「命名」（labeling），并据此计算骨架关节（solving）。</p>
       <p><b>问题：</b>如果标记点被遮挡（occlusion——手挡住身体），它会「消失」几帧，需要手动补回（gap filling）。也有使用主动式（LED）标记点的系统。</p>
     </div>
-    <div class="tab" data-label="Inersial (IMU)">
+    <div class="tab" data-label="惯性式（IMU）">
       <p>每个身体部位（大腿、小腿、肩膀……）上都装有一个 <b>IMU</b>（惯性测量单元）：<b>加速度计</b>（线性加速度）、<b>陀螺仪</b>（角速度），通常还有<b>磁力计</b>（指南针）。通过对陀螺仪数据按时间积分，得到该部位的朝向。</p>
       <p><b>漂移的原因：</b>积分时每个微小误差都会累积——时间一长，角色会慢慢「漂走」或转向。因此要借助磁力计、脚与地面的接触以及定期校准（T-pose）来修正。优点是不需要摄像机，在室外、舞台上甚至水下都能用。</p>
     </div>
-    <div class="tab" data-label="Markersiz (video + AI)">
+    <div class="tab" data-label="无标记（视频 + AI）">
       <p>神经网络在每一帧中找出身体的关键点（keypoints：肩、肘、腕、膝……），这叫<b>姿态估计（pose estimation）</b>。常见的开源方案有 OpenPose、Google MediaPipe；商业服务有 Move.ai、DeepMotion、Rokoko Video 等。单个摄像机只能得到 2D，深度（3D）由模型「猜测」，所以多机位方案更准确。</p>
       <p><b>错误：</b>快速动作时的模糊（motion blur）、身体部位互相遮挡、宽松衣物、左右搞混；结果常常抖动——需要清理。</p>
     </div>
-    <div class="tab" data-label="Yuz mocap">
+    <div class="tab" data-label="面部动捕">
       <p>在脸上画小点，或者不用标记点，由摄像机（通常戴在头上——<b>头戴摄像机，head-mounted camera, HMC</b>）近距离拍摄面部。软件把眉毛、眼睛和嘴角的动作转换成 <b>blendshape</b>（面部形状）的权重。基于手机深度摄像头（例如 iPhone TrueDepth）的应用，如 Live Link Face，也是同样的原理。</p>
       <p>Adobe Character Animator 也是一种简单的「面部动捕」，通过摄像头跟踪面部（计划第3项）。</p>
     </div>
@@ -638,7 +638,7 @@ Frame Time: <span class="n">0.04</span>                  <span class="c">// 1/0.
   <div class="callout note"><span class="ct">After Effects 中的功能</span><p>AE 不能直接处理 3D 骨架（BVH/FBX）。它的「动捕」工具有：<b>Tracker</b>（Track Motion、Stabilize Motion、Track Camera——3D Camera Tracker）、<b>Face Tracking</b>（基于蒙版，CC 2018 还有 <b>Face Tracking (Detailed Features)</b> 模式）、表达式和 Duik Bassel IK。完整的 3D 动捕要用 Blender、Maya、MotionBuilder、Unreal 等软件；它们的渲染结果再到 AE 里合成。</p></div>
 
   <div class="l18-task"><small>实验任务18.1</small>准备动作视频</div>
-  <div class="timer" data-min="15" data-label="Topshiriq 18.1 uchun"></div>
+  <div class="timer" data-min="15" data-label="任务 18.1 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">标记点</div>
       <p>在<b>肩、肘和手腕</b>上贴颜色鲜艳（与背景形成对比）的方形贴纸。建议：2–3 厘米，哑光（不反光）纸；三个标记点用三种不同颜色（例如红、绿、蓝），避免跟踪时搞混。衣服选单一深色，让标记点与之形成强烈对比。</p></div></li>
@@ -763,7 +763,7 @@ Frame Time: <span class="n">0.04</span>                  <span class="c">// 1/0.
   </div>
 
   <div class="l18-task"><small>实验任务18.2</small>跟踪标记点并传给角色</div>
-  <div class="timer" data-min="30" data-label="Topshiriq 18.2 uchun"></div>
+  <div class="timer" data-min="30" data-label="任务 18.2 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">跟踪</div>
       <p>选中视频图层，在 Tracker 面板（<span class="menu">Window → Tracker</span>）中点击 <b>Track Motion</b>。视频会在 Layer 窗口中打开。把 <b>Track Point 1</b> 放到手腕标记点上（从内框内部拖动，不要拖中间的「+」）。内框调到与<b>标记点大小</b>一致，外框调到与<b>运动距离</b>匹配（外框要比标记点一帧内移动的距离大）。</p>
@@ -880,7 +880,7 @@ pYelka + (bilak - yelka) * k</pre></div>
 [value[<span class="n">0</span>], h]</pre></div>
 
   <div class="l18-task"><small>实验任务18.3</small>录制面部动作和声音</div>
-  <div class="timer" data-min="20" data-label="Topshiriq 18.3 uchun"></div>
+  <div class="timer" data-min="20" data-label="任务 18.3 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">木偶（puppet）</div>
       <p>在 Character Animator 中用 <span class="menu">File → Import</span> 打开一个现成的模板木偶（例如 <b>Starter puppet</b>）或你自己的角色。选中木偶，用 <b>Add to New Scene</b> 创建场景。</p></div></li>

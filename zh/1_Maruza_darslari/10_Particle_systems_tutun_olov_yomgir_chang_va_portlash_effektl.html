@@ -857,22 +857,22 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     </tbody></table></div>
 
   <div class="tabs">
-    <div class="tab" data-label="Tutun">
+    <div class="tab" data-label="烟雾">
       <p><b>物理：</b>热气体上升（负 gravity），冷却时减速（drag），与空气混合形成漩涡（强湍流）。<b>外观：</b>Size over Life 0.2 → 1.2（膨胀），Opacity over Life——快速出现、缓慢消失，Normal 混合。<b>错误：</b>又小又多的粒子 → 看起来像“沙子”。</p>
     </div>
-    <div class="tab" data-label="Olov">
+    <div class="tab" data-label="火焰">
       <p><b>物理：</b>快速向上，寿命短（0.5–1 秒）——让火舌不要太高。<b>颜色：</b>像黑体辐射：最热的地方是白黄色，冷却时变红，然后变成烟。<b>Add</b>模式——重叠处“变热”而发白。上面叠加 Glow、Turbulent Displace——火舌的抖动；空气因高温而“颤动”（heat haze）用 Displacement Map 做。</p>
     </div>
-    <div class="tab" data-label="Yomgʻir">
+    <div class="tab" data-label="雨">
       <p><b>物理：</b>雨滴很快达到终端速度（空气阻力与重力平衡）——所以它们几乎以<b>匀速</b>下落。<b>外观：</b>在摄像机曝光期间，雨滴会留下一道痕迹——streak。<b>纵深：</b>远景——小、多、模糊；近景——大、少、快、略微模糊（失焦）。</p>
     </div>
-    <div class="tab" data-label="Qor">
+    <div class="tab" data-label="雪">
       <p><b>物理：</b>雪花又轻又平——drag 大，终端速度小（≈ 1 米/秒），对气流非常敏感——强湍流和左右摆动。<b>外观：</b>不同大小的柔和白点；近处的图层大而模糊（DOF），远处的图层小而密。</p>
     </div>
-    <div class="tab" data-label="Chang">
+    <div class="tab" data-label="灰尘">
       <p><b>物理：</b>几乎没有重量——gravity ≈ 0，velocity 非常小，缓慢的布朗运动。<b>外观：</b>只有被光束照到时才可见（丁达尔效应）——所以要和 CC Light Rays 或带遮罩的光束一起使用。</p>
     </div>
-    <div class="tab" data-label="Portlash">
+    <div class="tab" data-label="爆炸">
       <p><b>物理：</b>一次性的<b>Burst</b>（Birth Rate 只在 1–2 帧内很大，然后为 0），非常大的初始速度和强空气阻力——碎片飞得很快，然后急剧减速（ease-out）。随后火球升起，而烟存活很久。每一个都是<b>单独的系统</b>（见下方演示）。</p>
     </div>
   </div>

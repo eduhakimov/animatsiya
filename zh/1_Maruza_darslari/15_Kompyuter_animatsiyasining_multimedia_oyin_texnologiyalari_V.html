@@ -1173,7 +1173,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   </div>
   <div class="callout info"><span class="ct">你知道吗？</span><p>After Effects 的脚本用<strong>ExtendScript</strong>（基于 JavaScript 的语言）编写，通过<span class="menu">File → Scripts → Run Script File</span>运行。<strong>Duik</strong> 也正是这样的脚本。会编程的动画师可以自己开发工具来自动化工作流程，把效率提高好几倍。</p></div>
   <div class="tabs">
-    <div class="tab" data-label="ExtendScript misoli">
+    <div class="tab" data-label="ExtendScript 示例">
       <p>下面的脚本会给所选合成里的所有图层依次打上入场关键帧（opacity 0 → 100），间隔 0.1 秒——手动给 30 个图层做要花 10 分钟，脚本 1 秒就完成。</p>
       <pre style="margin:0;padding:14px 16px;overflow-x:auto;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);font:13px/1.6 var(--f-mono)"><code style="background:none;padding:0">var comp = app.project.activeItem;          // 当前合成
 app.beginUndoGroup("依次入场");
@@ -1185,7 +1185,7 @@ for (var i = 1; i &lt;= comp.numLayers; i++) {
 }
 app.endUndoGroup();</code></pre>
     </div>
-    <div class="tab" data-label="Portfolio maslahatlari">
+    <div class="tab" data-label="作品集建议">
       <ul class="clean">
         <li>质量 &gt; 数量：5 件出色的作品胜过 20 件平庸的作品。</li>
         <li>每件作品都要写明：目标、你的角色、使用的工具、制作过程（storyboard → animatic → 成片）。</li>

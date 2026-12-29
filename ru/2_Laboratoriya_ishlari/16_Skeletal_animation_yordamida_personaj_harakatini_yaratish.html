@@ -588,7 +588,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Ключевые позы прыжка">
   <h2>Лабораторное задание 16.1. Ключевые позы прыжка</h2>
-  <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
+  <div class="timer" data-min="20" data-label="На задание 16.1"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">Подготовка</div><p>Откройте проект персонажа с ригом из лабораторной работы 15 и сохраните его через <span class="menu">File → Save As</span> как <code>Lab16_Familiya/L16_Familiya.aep</code>. Убедитесь, что композиция персонажа имеет <b>25 fps</b> и длится не менее <b>2 с</b> (<span class="menu">Composition → Composition Settings</span>, <kbd>Ctrl</kbd>+<kbd>K</kbd>). Анимируемые контроллеры: <b>C_Body</b> (таз), <b>C_Foot_L/R</b>, <b>C_Hand_L/R</b>, голова. Соберите их наверху Timeline, а остальные слои скройте через <b>Shy</b> (🙈).</p></div></li>
     <li><div class="st-card"><div class="st-title">1. Поза 1 — 0:00 стойка</div><p>Поставьте индикатор времени на 0:00 (<kbd>Home</kbd>). Выделите все контроллеры и поставьте keyframe клавишами <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (Position) и <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Rotation). Нейтральная, но «живая» поза: немного веса на одной ноге, руки расслаблены.</p></div></li>
@@ -659,7 +659,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Цикл ходьбы на месте">
   <h2>Лабораторное задание 16.2. Цикл ходьбы на месте</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="На задание 16.2"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Композиция</div><p>Дублируйте композицию персонажа (<kbd>Ctrl</kbd>+<kbd>D</kbd> в панели Project) и назовите её <b>Walk_Cycle</b>. <kbd>Ctrl</kbd>+<kbd>K</kbd>: Frame Rate = <b>25</b>. Задайте Work Area на кадры 0–24: поставьте индикатор времени на 0 и нажмите <kbd>B</kbd>, на 24 — и нажмите <kbd>N</kbd>. При рабочей области <b>0–24</b> виден и 24-й кадр, но цикл состоит из кадров 0–23, а 24 = 0.</p></div></li>
     <li><div class="st-card"><div class="st-title">2. Ключевые позы: Contact (0, 12, 24)</div><p>На кадре 0: контроллер правой ноги впереди, левой — сзади (длина шага — например, 160 px), правая рука сзади, левая впереди. Поставьте keyframe на все контроллеры. На кадре 12 — то же самое, но ноги и руки <b>поменяны местами</b>. Выделите keyframe кадра 0, скопируйте их и вставьте на кадр 24 — кадр 24 должен быть <b>точной копией</b> кадра 0.</p></div></li>
@@ -1054,7 +1054,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Ходьба по сцене и вторичные движения">
   <h2>Лабораторное задание 16.3. Ходьба по сцене и вторичное движение</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="На задание 16.3"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Фон</div><p>Новая композиция <b>Scene_Walk</b> (1920×1080, 25 fps, 10 с). Фон с параллаксом: 3 слоя — дальний (горы), средний (деревья), ближний (земля/дорожка). Камера или слои фона движутся с разной скоростью: дальний — медленно (например, 20 % скорости ближнего), средний — 50 %, ближний — 100 %. 3D-способ: сделайте слои 3D, разнесите их по Z и добавьте Camera (лабораторная работа 12). Перетащите в неё композицию персонажа (<b>Walk_Cycle</b>) из панели Project.</p></div></li>
     <li><div class="st-card"><div class="st-title">Управляющий null</div><p>Новый Null — <b>Walker</b>. Сделайте слой Walk_Cycle дочерним (Parent) к нему. Теперь перемещение Walker двигает всего персонажа, а цикл крутится внутри (<code>loopOut</code> внутри precomp). Если precomp Walk_Cycle короче Scene_Walk — правая кнопка по слою → <span class="menu">Time → Enable Time Remapping</span> и впишите в Time Remap <code>loopOut("cycle")</code> либо сделайте длительность precomp 10 с.</p></div></li>

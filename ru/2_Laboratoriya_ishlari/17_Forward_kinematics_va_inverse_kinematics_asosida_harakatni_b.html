@@ -576,7 +576,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 17.1" data-sub="Взмах рукой с FK">
   <h2>Лабораторное задание 17.1. Махание рукой с помощью FK</h2>
-  <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
+  <div class="timer" data-min="15" data-label="На задание 17.1"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Подготовка — проверка иерархии</div><p>Сохраните персонажа из лабораторных работ 15–16 как <code>Lab17_Familiya/L17_Familiya.aep</code>. Создайте копию композиции с именем <b>FK_Wave</b>. Нажмите <kbd>Shift</kbd>+<kbd>F4</kbd>, чтобы открыть столбец Parent: должно быть <b>Panja → Bilak</b>, <b>Bilak → Yelka</b>, <b>Yelka → Tana</b>. Anchor Point у всех трёх слоёв — в суставе: у плеча — в плечевом суставе, у предплечья — в локте, у кисти — в суставе предплечье–кисть. Если рука была настроена через Duik IK, отключите в этой композиции IK (переключите параметр Duik IK/FK на FK).</p></div></li>
     <li><div class="st-card"><div class="st-title">2. Движение — плечо</div><p>На слое плеча нажмите <kbd>R</kbd>: на <b>0:00</b> задайте Rotation = <b>0°</b>, на <b>0:10</b> — <b>−120°</b> (рука поднимается). Выделите оба ключа и нажмите <kbd>F9</kbd>. Рука поднимается по дуге — предплечье и кисть следуют за плечом (FK).</p></div></li>
@@ -711,7 +711,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.2" data-sub="Двухзвенный IK через выражение">
   <h2>Лабораторное задание 17.2. Двухзвенная IK через выражение</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="На задание 17.2"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Контроллер</div><p>Новая композиция <b>IK_Expr</b> (или копия персонажа). <span class="menu">Layer → New → Null Object</span>, имя <b>IK_Qol</b>; поместите его <b>на место кисти</b> (в сустав предплечье–кисть). Слои плеча и предплечья должны быть без Parent (или привязаны только к телу), а <b>предплечье</b> — привязано <b>к плечу</b> так, чтобы оно находилось в локте. Кисть → Предплечье.</p></div></li>
     <li><div class="st-card"><div class="st-title">Проверка Anchor Point</div><p>Anchor плеча — в плечевом суставе, Anchor предплечья — в локте, Anchor кисти — в суставе предплечье–кисть. Длины в выражении берутся как расстояния именно между этими точками. Scale слоёв должен быть <b>100 %</b> (при необходимости меняйте размер внутри precomp).</p></div></li>
@@ -787,7 +787,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.3" data-sub="IK ноги и сравнение FK/IK">
   <h2>Лабораторное задание 17.3. Сравнение IK и FK/IK ноги</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="На задание 17.3"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. IK ноги</div><p>Копия композиции персонажа — <b>Squat_IK</b>. Создайте Null или слой-фигуру (<b>C_Foot_L</b>) для контроллера ноги и поставьте его на щиколотку. В Timeline выделяйте по порядку: <b>бедро → голень → стопа → C_Foot_L</b> (контроллер последним). <span class="menu">Duik Bassel → Links &amp; Constraints → IK</span>. Повторите для второй ноги. Если в лабораторной работе 15 использовался Auto-Rig, IK уже есть.</p></div></li>
     <li><div class="st-card"><div class="st-title">Контроллер тела</div><p>Слои бедра (или их родительский таз) должны быть привязаны к контроллеру <b>C_Body</b>. А контроллеры ног <b>не</b> привязываются к C_Body — они находятся в корне композиции (или в общем нуле «Root»), иначе поднимутся над землёй вместе с телом.</p></div></li>

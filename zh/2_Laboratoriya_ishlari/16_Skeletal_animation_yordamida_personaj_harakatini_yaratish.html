@@ -588,7 +588,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.1" data-sub="跳跃动作的关键姿势">
   <h2>实验任务 16.1。跳跃的关键姿势</h2>
-  <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
+  <div class="timer" data-min="20" data-label="任务 16.1 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">准备</div><p>打开实验课 15 中已绑定骨骼的角色项目，用 <span class="menu">File → Save As</span> 另存为 <code>Lab16_Familiya/L16_Familiya.aep</code>。检查角色合成是否为 <b>25 fps</b>，时长至少 <b>2 秒</b>（<span class="menu">Composition → Composition Settings</span>，<kbd>Ctrl</kbd>+<kbd>K</kbd>）。需要做动画的控制器：<b>C_Body</b>（骨盆）、<b>C_Foot_L/R</b>、<b>C_Hand_L/R</b>、头部。把它们集中放在 Timeline 顶部，其余图层用 <b>Shy</b>（🙈）隐藏。</p></div></li>
     <li><div class="st-card"><div class="st-title">1. 姿势 1——0:00 站立</div><p>把时间指示器移到 0:00（<kbd>Home</kbd>）。选中所有控制器，用 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>（Position）和 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（Rotation）设置 keyframe。姿势中性但“有生气”：重心稍微落在一条腿上，双臂放松。</p></div></li>
@@ -659,7 +659,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.2" data-sub="原地行走循环">
   <h2>实验任务 16.2。原地步行循环</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="任务 16.2 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 合成</div><p>复制角色合成（在 Project 面板中按 <kbd>Ctrl</kbd>+<kbd>D</kbd>），命名为 <b>Walk_Cycle</b>。<kbd>Ctrl</kbd>+<kbd>K</kbd>：Frame Rate = <b>25</b>。把 Work Area 设为第 0–24 帧：时间指示器放在 0 并按 <kbd>B</kbd>，放在 24 并按 <kbd>N</kbd>。工作区为 <b>0–24</b> 时第 24 帧也能看到——但循环由第 0–23 帧组成，24 = 0。</p></div></li>
     <li><div class="st-card"><div class="st-title">2. 关键姿势：Contact（0、12、24）</div><p>第 0 帧：右脚控制器在前，左脚在后（步长——例如 160 px），右臂在后，左臂在前。给所有控制器设置 keyframe。第 12 帧——同样的姿势，但腿和手臂<b>左右互换</b>。选中第 0 帧的 keyframe，复制后粘贴到第 24 帧——第 24 帧必须是第 0 帧的<b>精确复制</b>。</p></div></li>
@@ -1054,7 +1054,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 16.3" data-sub="场景中的行走与次要动作">
   <h2>实验任务 16.3。场景中的行走与次级运动</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="任务 16.3 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 背景</div><p>新建合成 <b>Scene_Walk</b>（1920×1080，25 fps，10 秒）。视差背景：3 个图层——远景（山）、中景（树）、近景（地面/小路）。摄像机或背景图层以不同速度移动：远景慢（例如近景速度的 20%），中景 50%，近景 100%。3D 方式：把图层设为 3D，沿 Z 轴拉开距离并添加 Camera（实验课 12）。把角色合成（<b>Walk_Cycle</b>）从 Project 面板拖进去。</p></div></li>
     <li><div class="st-card"><div class="st-title">控制 null</div><p>新建一个 Null——<b>Walker</b>。把 Walk_Cycle 图层设为它的子级（Parent）。这样移动 Walker 就移动整个角色，而循环在内部运行（precomp 内的 <code>loopOut</code>）。如果 Walk_Cycle precomp 比 Scene_Walk 短——右键该图层 → <span class="menu">Time → Enable Time Remapping</span>，并在 Time Remap 上写 <code>loopOut("cycle")</code>，或者把 precomp 时长设为 10 秒。</p></div></li>

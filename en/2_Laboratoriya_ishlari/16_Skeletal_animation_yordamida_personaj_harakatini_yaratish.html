@@ -588,7 +588,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.1" data-sub="Key poses of a jump">
   <h2>Lab task 16.1. Key poses of the jump</h2>
-  <div class="timer" data-min="20" data-label="Topshiriq 16.1 uchun"></div>
+  <div class="timer" data-min="20" data-label="For task 16.1"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">Preparation</div><p>Open the rigged character project from Lab 15 and save it with <span class="menu">File → Save As</span> as <code>Lab16_Familiya/L16_Familiya.aep</code>. Check that the character composition is <b>25 fps</b> and at least <b>2 s</b> long (<span class="menu">Composition → Composition Settings</span>, <kbd>Ctrl</kbd>+<kbd>K</kbd>). Controllers to animate: <b>C_Body</b> (pelvis), <b>C_Foot_L/R</b>, <b>C_Hand_L/R</b>, head. Stack them at the top of the Timeline and hide the other layers with <b>Shy</b> (🙈).</p></div></li>
     <li><div class="st-card"><div class="st-title">1. Pose 1 — 0:00 standing</div><p>Move the current-time indicator to 0:00 (<kbd>Home</kbd>). Select all controllers and set keyframes with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (Position) and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Rotation). A neutral but “alive” pose: a little weight on one leg, arms relaxed.</p></div></li>
@@ -659,7 +659,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 16.2" data-sub="Walk cycle in place">
   <h2>Lab task 16.2. Walk cycle in place</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="For task 16.2"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Composition</div><p>Duplicate the character composition (<kbd>Ctrl</kbd>+<kbd>D</kbd> in the Project panel) and rename it <b>Walk_Cycle</b>. <kbd>Ctrl</kbd>+<kbd>K</kbd>: Frame Rate = <b>25</b>. Set the Work Area to frames 0–24: put the current-time indicator at 0 and press <kbd>B</kbd>, put it at 24 and press <kbd>N</kbd>. With the work area <b>0–24</b> frame 24 is also visible — but the cycle consists of frames 0–23, and 24 = 0.</p></div></li>
     <li><div class="st-card"><div class="st-title">2. Key poses: Contact (0, 12, 24)</div><p>At frame 0: the right foot controller is in front, the left behind (step length — for example, 160 px), the right arm back, the left arm forward. Set keyframes on all controllers. At frame 12 — the same, but the legs and arms are <b>swapped</b>. Select the frame 0 keyframes, copy them and paste at frame 24 — frame 24 must be an <b>exact copy</b> of frame 0.</p></div></li>
@@ -1054,7 +1054,7 @@ value - s * amp * thisComp.frameDuration</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 16.3" data-sub="Walking through the scene and secondary motion">
   <h2>Lab task 16.3. Walking in a scene and secondary motion</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 16.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="For task 16.3"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. Background</div><p>A new composition <b>Scene_Walk</b> (1920×1080, 25 fps, 10 s). Parallax background: 3 layers — far (mountains), middle (trees), near (ground/path). The camera or the background layers move at different speeds: far — slow (for example, 20% of the near speed), middle — 50%, near — 100%. The 3D way: make the layers 3D, move them apart along Z and add a Camera (Lab 12). Drag the character composition (<b>Walk_Cycle</b>) from the Project panel into it.</p></div></li>
     <li><div class="st-card"><div class="st-title">Control null</div><p>A new Null — <b>Walker</b>. Parent the Walk_Cycle layer to it. Now moving Walker moves the whole character, while the cycle runs inside (<code>loopOut</code> inside the precomp). If the Walk_Cycle precomp is shorter than Scene_Walk — right-click the layer → <span class="menu">Time → Enable Time Remapping</span> and write <code>loopOut("cycle")</code> on Time Remap, or make the precomp 10 s long.</p></div></li>

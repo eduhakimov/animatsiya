@@ -576,7 +576,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 
 <section class="sec" data-tocuz="Topshiriq 17.1" data-sub="用 FK 制作挥手动作">
   <h2>实验任务17.1. 用FK做挥手</h2>
-  <div class="timer" data-min="15" data-label="Topshiriq 17.1 uchun"></div>
+  <div class="timer" data-min="15" data-label="任务 17.1 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 准备——检查层级</div><p>把实验课15–16中的角色保存为<code>Lab17_Familiya/L17_Familiya.aep</code>。创建名为<b>FK_Wave</b>的合成副本。按<kbd>Shift</kbd>+<kbd>F4</kbd>打开Parent列：应为<b>Panja → Bilak</b>、<b>Bilak → Yelka</b>、<b>Yelka → Tana</b>。三个图层的Anchor Point都在关节处：肩的在肩关节，前臂的在肘部，手的在前臂与手的关节。如果手臂用Duik IK绑定过，请在此合成中关闭IK（把Duik的IK/FK参数切换为FK）。</p></div></li>
     <li><div class="st-card"><div class="st-title">2. 动作——肩</div><p>在肩图层上按<kbd>R</kbd>：在<b>0:00</b>设置Rotation = <b>0°</b>，在<b>0:10</b>设置<b>−120°</b>（手臂抬起）。选中两个关键帧，按<kbd>F9</kbd>。手臂沿弧线抬起——前臂和手跟随肩（FK）。</p></div></li>
@@ -711,7 +711,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.2" data-sub="用表达式实现双关节 IK">
   <h2>实验任务17.2. 用表达式做双骨骼IK</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.2 uchun"></div>
+  <div class="timer" data-min="25" data-label="任务 17.2 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 控制器</div><p>新建合成<b>IK_Expr</b>（或角色副本）。<span class="menu">Layer → New → Null Object</span>，命名为<b>IK_Qol</b>；把它放在<b>手的位置</b>（前臂与手的关节处）。肩和前臂图层不设Parent（或只关联到身体），并且让<b>前臂</b>关联到<b>肩</b>，使它位于肘部。手 → 前臂。</p></div></li>
     <li><div class="st-card"><div class="st-title">检查Anchor Point</div><p>肩的Anchor在肩关节，前臂的Anchor在肘部，手的Anchor在前臂与手的关节。表达式正是取这些点之间的距离作为长度。图层的Scale应为<b>100 %</b>（必要时在precomp内部改变尺寸）。</p></div></li>
@@ -787,7 +787,7 @@ radiansToDegrees(s*theta2 + r0 - r2)</code></pre></div>
 
 <section class="sec" data-tocuz="Topshiriq 17.3" data-sub="腿部 IK 与 FK/IK 对比">
   <h2>实验任务17.3. 比较腿部IK与FK/IK</h2>
-  <div class="timer" data-min="25" data-label="Topshiriq 17.3 uchun"></div>
+  <div class="timer" data-min="25" data-label="任务 17.3 用时"></div>
   <ol class="steps">
     <li><div class="st-card"><div class="st-title">1. 腿部IK</div><p>角色合成的副本：<b>Squat_IK</b>。为腿部控制器创建一个Null或形状图层（<b>C_Foot_L</b>），放在脚踝处。在Timeline中依次选中：<b>大腿 → 小腿 → 脚 → C_Foot_L</b>（控制器最后）。<span class="menu">Duik Bassel → Links &amp; Constraints → IK</span>。另一条腿重复同样操作。如果在实验课15中做过Auto-Rig，IK已经存在。</p></div></li>
     <li><div class="st-card"><div class="st-title">身体控制器</div><p>大腿图层（或它们的父级骨盆）应设为<b>C_Body</b>控制器的子级。而腿部控制器<b>不能</b>设为C_Body的子级——它们位于合成根部（或公共的“Root”空对象下），否则会随身体一起离开地面。</p></div></li>

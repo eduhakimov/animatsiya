@@ -652,7 +652,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <h3>Transformations and matrices — an intuitive explanation</h3>
   <p>There are three basic operations for changing an object in a scene: <b>moving</b> (Translate / Position), <b>rotating</b> (Rotate / Rotation) and <b>scaling</b> (Scale). The computer applies each of them to the vertices: the 8 vertices of the cube are “moved” to new coordinates every frame.</p>
   <div class="tabs">
-    <div class="tab" data-label="Matritsa nima?">
+    <div class="tab" data-label="What is a matrix?">
       <p>All three operations are combined into a single <b>4×4 transformation matrix</b>. You can “read” it like this (you saw it in the demo above):</p>
       <ul class="clean">
         <li><b>Column 1</b> — where the object’s local X axis points in the World system (its length = the scale along X);</li>
@@ -661,12 +661,12 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
       </ul>
       <p>For an unrotated object at 100% scale, the 3×3 part above is the <b>identity matrix</b> (1 on the diagonal, 0 elsewhere). That is why “Reset Transform” or “Freeze Transformations” in 3D programs means returning the matrix to the identity matrix.</p>
     </div>
-    <div class="tab" data-label="Tartib muhim">
+    <div class="tab" data-label="Order matters">
       <p>Matrix multiplication is <b>not commutative</b>: “rotate first, then move” and “move first, then rotate” give different results. The standard order is <b>M = T · R · S</b> — first scale, then rotate, and move last (applied to a vertex from right to left).</p>
       <p>Rotations also depend on order (Euler angles): X→Y→Z and Z→Y→X give different orientations. In Maya this is controlled by the <i>Rotate Order</i> parameter, in Blender by <i>Rotation Mode</i> (XYZ Euler, Quaternion…). In the demo above, R = R<sub>z</sub>·R<sub>y</sub>·R<sub>x</sub>.</p>
       <div class="callout warn"><span class="ct">Gimbal lock</span><p>With Euler angles, when the middle axis is turned by 90°, the other two axes line up and one degree of freedom is “lost”. To avoid this, 3D programs use <b>quaternions</b>. The <b>Orientation</b> property in After Effects works exactly like that — it interpolates along the shortest path (you will try it in Lab L02).</p></div>
     </div>
-    <div class="tab" data-label="Ota-ona = koʻpaytma">
+    <div class="tab" data-label="Parent = product">
       <p>A child object’s matrix in World = <b>the parent’s matrix × the child’s local matrix</b>. That is why, when the parent moves or rotates, the child moves along with it, because it “sits” in the parent’s local system. If the hierarchy is deep (shoulder → forearm → hand → finger), the matrices are multiplied in a chain — this is the mathematical basis of <b>FK (Forward Kinematics)</b>.</p>
     </div>
   </div>

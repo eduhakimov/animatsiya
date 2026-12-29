@@ -600,7 +600,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     </tbody></table></div>
 
   <div class="tabs">
-    <div class="tab" data-label="Rasterizatsiya">
+    <div class="tab" data-label="Rasterization">
       <p>Works in the direction <b>from object to pixel</b>. The vertices of every triangle are projected onto the screen with the camera matrix (vertex shader), then the pixels covered by the triangle are found (rasterization), and the color of each pixel is computed (fragment/pixel shader). Which triangle is in front is decided by the <b>Z-buffer</b> (depth buffer): for every pixel it stores the value closest to the camera.</p>
       <p>Shadows (shadow maps), reflections (screen-space reflections, cube maps) and GI (light maps, SSAO) are all approximated with separate "tricks". That is why it is so fast: a modern GPU processes billions of triangles per second.</p></div>
     <div class="tab" data-label="Ray tracing">
@@ -609,7 +609,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
     <div class="tab" data-label="Path tracing">
       <p>In his 1986 paper Kajiya proposed not only the rendering equation but also a way to solve it — <b>path tracing</b>. For each pixel, once the ray hits a surface, it continues in a <b>random direction</b> according to the material's law and bounces several times until it "finds" a light source. One path is one sample. The average of many samples converges to the true value (Monte Carlo integration).</p>
       <p>An important law: noise decreases in proportion to <b>1/√N</b> — to cut the noise <b>by half</b> you must increase the samples <b>four times</b>. That is why modern renderers work together with a "denoiser" (a noise-removing neural network, such as NVIDIA OptiX or Intel Open Image Denoise).</p></div>
-    <div class="tab" data-label="Gibrid">
+    <div class="tab" data-label="Hybrid">
       <p>Since 2018, graphics cards have had hardware units that accelerate ray tracing (NVIDIA RTX, later AMD and Intel). In the hybrid method the main image is drawn by rasterization, only a small number of rays are traced for shadows, reflections or GI, and the result is cleaned with a denoiser. Unreal Engine 5's <b>Lumen</b> system and Blender's <b>Eevee</b> are examples of real-time rendering. Virtual production (filming in front of LED walls) uses exactly this technology.</p></div>
   </div>
 

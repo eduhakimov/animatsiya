@@ -851,13 +851,13 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p>计算机计算物理系统时不是连续进行的，而是按<strong>很小的时间步（Δt）</strong>来算。最简单的方法是<strong>欧拉法</strong>：每一步用 <code>v = v + a·Δt</code> 更新速度，用 <code>x = x + v·Δt</code> 更新位置。这个方法很快，但步长大时可能不准确、不稳定（弹簧会<b>「炸开」</b>）。因此游戏和模拟引擎会使用半隐式欧拉法（symplectic Euler）、韦尔莱法和龙格–库塔法。这些方法对第14讲座中讲到的实时系统也很重要。</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Aniq Euler">
+    <div class="tab" data-label="显式欧拉">
       <p><b>显式欧拉法。</b>先用<i>旧的</i>速度更新位置，再更新速度。在弹簧中，每一步都会<b>凭空增加</b>一点能量 → 振幅不断变大，系统就「炸开」了。</p>
       <div class="m09-code"><span class="lab">Explicit Euler</span><pre>a = F(x) / m;
 x = x + v * dt;   <span class="c">// 用旧的 v</span>
 v = v + a * dt;</pre></div>
     </div>
-    <div class="tab" data-label="Yarim yashirin Euler">
+    <div class="tab" data-label="半隐式欧拉">
       <p><b>半隐式（辛）欧拉法。</b>只是把两行的顺序对调：先更新速度，再用<i>新的</i>速度更新位置。能量平均来说是守恒的——所以许多游戏引擎，如 Box2D 和 PhysX，都以它为基础。</p>
       <div class="m09-code"><span class="lab">Semi-implicit Euler</span><pre>a = F(x) / m;
 v = v + a * dt;

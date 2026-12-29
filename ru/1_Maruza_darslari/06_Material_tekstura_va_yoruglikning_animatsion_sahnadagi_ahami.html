@@ -876,13 +876,13 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
   <p style="font-size:.88rem;color:var(--muted)">* — дополнение к таблице из книги; карты, которые всегда встречаются в PBR-наборах (например, Substance, Quixel Megascans). Столбец «Цветовое пространство» — тоже дополнение: цветные изображения должны читаться как sRGB, а карты «данных» (normal, roughness…) — обязательно как <em>Non-Color/Linear</em>, иначе материал получится неправильным.</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Normal vs Bump">
+    <div class="tab" data-label="Normal и Bump">
       <p><strong>Bump map</strong> — одноканальное чёрно-белое изображение: белый — высоко, чёрный — низко. Программа вычисляет наклон по разнице соседних пикселей. <strong>Normal map</strong> же хранит наклон напрямую: канал R — отклонение по X, G — по Y, B — по Z. Ровному месту с нормалью (0, 0, 1) соответствует RGB(128, 128, 255), поэтому карты нормалей голубовато-фиолетовые.</p>
     </div>
     <div class="tab" data-label="Displacement">
       <p><strong>Displacement</strong> — единственный тип карты, который меняет и <em>силуэт</em>: вершины действительно смещаются. Для этого меш должен быть достаточно плотным (subdivision/tessellation) — рендер замедляется. Normal/bump лишь «обманывают» освещение: посмотрите на край сферы — её контур всё равно гладкий.</p>
     </div>
-    <div class="tab" data-label="OpenGL va DirectX">
+    <div class="tab" data-label="OpenGL и DirectX">
       <p>Карты нормалей бывают двух конвенций: <strong>OpenGL</strong> (Y+ — Blender, Maya, Unity) и <strong>DirectX</strong> (Y− — Unreal, 3ds Max). Если поставить карту не того типа, выпуклости будут выглядеть вдавленными. Решение — инвертировать зелёный (G) канал.</p>
     </div>
   </div>
